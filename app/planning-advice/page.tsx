@@ -310,6 +310,20 @@ export default function PlanningAdvicePage() {
                         <ArrowRight className="ml-2 h-4 w-4" />
                       </Link>
                     </Button>
+                  ) : index === 1 ? (
+                    <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+                      <Link href="/risk-assessment">
+                        Use Tool
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
+                  ) : index === 2 ? (
+                    <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+                      <Link href="/dca-planner">
+                        Use Tool
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
                   ) : (
                     <Button className="w-full bg-blue-600 hover:bg-blue-700">
                       Use Tool
