@@ -174,7 +174,7 @@ export default function PlanningAdvicePage() {
               <div className="relative">
                 <Input
                   type="text"
-                  placeholder="Cum te putem ajuta?"
+                  placeholder="Need help?"
                   className="w-64 pl-4 pr-10 py-1 rounded-full text-black"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -724,7 +724,7 @@ export default function PlanningAdvicePage() {
             <div className="space-y-4">
               <h4 className="text-lg font-semibold text-white mb-4">Contact</h4>
               <div className="text-gray-300 text-sm space-y-1">
-                <p>support@vpinvestments.com</p>
+                <p>support@vp-investments.eu</p>
                 <p>+40 750 228 948</p>
                 <p>Mon-Fri: 9:00 AM - 6:00 PM EST</p>
               </div>

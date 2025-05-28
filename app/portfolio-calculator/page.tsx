@@ -745,7 +745,7 @@ export default function PortfolioCalculatorPage() {
                   </Link>
                 </li>
                 <li>
-                  <a href="#" className="text-gray-300 hover:text-white transition-colors text-sm">
+                  <a href="/risk-assessment" className="text-gray-300 hover:text-white transition-colors text-sm">
                     Risk Assessment
                   </a>
                 </li>
