@@ -325,9 +325,11 @@ export default function PlanningAdvicePage() {
                       </Link>
                     </Button>
                   ) : (
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
-                      Use Tool
-                      <ArrowRight className="ml-2 h-4 w-4" />
+                    <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+                      <Link href="/retirement-planning">
+                        Use Tool
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
                     </Button>
                   )}
                 </CardContent>
