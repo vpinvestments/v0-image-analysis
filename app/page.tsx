@@ -27,6 +27,9 @@ export default function HomePage() {
               <Link href="/" className="text-blue-600 font-medium">
                 Home
               </Link>
+              <Link href="/todays-gem" className="text-gray-600 hover:text-blue-600 transition-colors">
+                Today's Gem
+              </Link>
               <Link href="/planning-advice" className="text-gray-600 hover:text-blue-600 transition-colors">
                 Planning Tools
               </Link>
