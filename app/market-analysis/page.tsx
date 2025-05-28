@@ -683,41 +683,47 @@ export default function MarketAnalysisPage() {
     return () => clearInterval(interval)
   }, [])
 
-  // TradingView Widget Component
   const TradingViewWidget = () => {
     useEffect(() => {
-      const script = document.createElement("script")
-      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
-      script.type = "text/javascript"
-      script.async = true
-      script.innerHTML = JSON.stringify({
-        autosize: true,
-        symbol: "BINANCE:BTCUSDT",
-        interval: "D",
-        timezone: "Etc/UTC",
-        theme: "light",
-        style: "1",
-        locale: "en",
-        enable_publishing: false,
-        allow_symbol_change: true,
-        calendar: false,
-        support_host: "https://www.tradingview.com",
-      })
+      const loadWidget = () => {
+        const script = document.createElement("script")
+        script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
+        script.type = "text/javascript"
+        script.async = true
+        script.innerHTML = JSON.stringify({
+          autosize: true,
+          symbol: "BINANCE:BTCUSDT",
+          interval: "D",
+          timezone: "Etc/UTC",
+          theme: "light",
+          style: "1",
+          locale: "en",
+          enable_publishing: false,
+          allow_symbol_change: true,
+          calendar: false,
+          support_host: "https://www.tradingview.com",
+        })
 
-      const container = document.getElementById("tradingview-widget")
-      if (container) {
-        container.innerHTML = ""
-        container.appendChild(script)
+        const container = document.getElementById("tradingview-widget")
+        if (container) {
+          container.innerHTML = ""
+          container.appendChild(script)
+        }
       }
 
+      // Load widget after a short delay to ensure DOM is ready
+      const timer = setTimeout(loadWidget, 100)
+
       return () => {
+        clearTimeout(timer)
+        const container = document.getElementById("tradingview-widget")
         if (container) {
           container.innerHTML = ""
         }
       }
     }, [])
 
-    return null // This component is now handled in the main JSX
+    return null
   }
 
   const getSentimentColor = (sentiment: string) => {
@@ -1107,7 +1113,7 @@ export default function MarketAnalysisPage() {
 
           {/* Sidebar */}
           <div className="space-y-8">
-            {/* TradingView Live Chart - Made Much Larger */}
+            {/* TradingView Live Chart */}
             <Card className="shadow-lg">
               <CardHeader className="pb-4">
                 <CardTitle className="text-xl">Live Bitcoin Chart</CardTitle>
@@ -1115,6 +1121,7 @@ export default function MarketAnalysisPage() {
               <CardContent className="p-0">
                 <div className="tradingview-widget-container h-96">
                   <div id="tradingview-widget" className="tradingview-widget h-full"></div>
+                  <TradingViewWidget />
                 </div>
               </CardContent>
             </Card>
