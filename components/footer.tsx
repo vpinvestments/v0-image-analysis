@@ -66,8 +66,8 @@ export function Footer() {
             <h4 className="text-lg font-semibold">Resources</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/todays-gem" className="text-gray-300 hover:text-blue-400 transition-colors">
-                  Today's Gem
+                <Link href="/todays-gem" className="text-gray-300 hover:text-blue-400 transition-colors font-medium">
+                  Today's Gem ⭐
                 </Link>
               </li>
               <li>

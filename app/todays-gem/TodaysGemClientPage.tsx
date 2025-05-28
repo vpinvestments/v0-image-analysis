@@ -332,10 +332,149 @@ function TodaysGemClientPage() {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-3">TradingView Chart</h3>
-                    <div className="bg-gray-100 rounded-lg p-4 h-40 flex items-center justify-center">
-                      <p className="text-gray-500 text-sm text-center">
-                        TradingView chart would be embedded here in production
-                      </p>
+                    <div className="bg-white rounded-lg overflow-hidden" style={{ height: "320px" }}>
+                      <iframe
+                        src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_76d87&symbol=BINANCE%3ASOLUSD&interval=4H&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=1&saveimage=1&toolbarbg=F1F3F6&studies=[]&hideideas=1&theme=Light&style=1&timezone=Etc%2FUTC&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=localhost&utm_medium=widget&utm_campaign=chart&utm_term=BINANCE%3ASOLUSD"
+                        style={{ width: "100%", height: "100%", border: "none" }}
+                        title="TradingView Chart"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Technical Analysis */}
+              <div className="bg-white rounded-xl shadow-md p-6">
+                <h2 className="text-2xl font-bold mb-6">Detailed Technical Analysis</h2>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Technical Indicators */}
+                  <div>
+                    <h3 className="font-semibold mb-4">Technical Indicators</h3>
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm font-medium">RSI (14)</span>
+                        <div className="flex items-center">
+                          <span className="text-sm mr-2">58.3</span>
+                          <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Neutral</span>
+                        </div>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm font-medium">MACD</span>
+                        <div className="flex items-center">
+                          <span className="text-sm mr-2">+2.14</span>
+                          <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Bullish</span>
+                        </div>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm font-medium">Bollinger Bands</span>
+                        <div className="flex items-center">
+                          <span className="text-sm mr-2">Mid-Band</span>
+                          <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Consolidating</span>
+                        </div>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm font-medium">Moving Average (50)</span>
+                        <div className="flex items-center">
+                          <span className="text-sm mr-2">$138.45</span>
+                          <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Above</span>
+                        </div>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm font-medium">Volume Profile</span>
+                        <div className="flex items-center">
+                          <span className="text-sm mr-2">High</span>
+                          <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Strong</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chart Patterns */}
+                  <div>
+                    <h3 className="font-semibold mb-4">Chart Patterns & Signals</h3>
+                    <div className="space-y-4">
+                      <div className="p-4 border border-green-200 bg-green-50 rounded-lg">
+                        <h4 className="font-medium text-green-800 mb-2">Ascending Triangle</h4>
+                        <p className="text-sm text-green-700">
+                          Price is forming an ascending triangle pattern with higher lows and consistent resistance at
+                          $150. Breakout above this level could target $175-$180.
+                        </p>
+                      </div>
+                      <div className="p-4 border border-blue-200 bg-blue-50 rounded-lg">
+                        <h4 className="font-medium text-blue-800 mb-2">Volume Confirmation</h4>
+                        <p className="text-sm text-blue-700">
+                          Recent price movements are supported by above-average volume, indicating strong institutional
+                          interest and conviction in the current trend.
+                        </p>
+                      </div>
+                      <div className="p-4 border border-purple-200 bg-purple-50 rounded-lg">
+                        <h4 className="font-medium text-purple-800 mb-2">Fibonacci Levels</h4>
+                        <p className="text-sm text-purple-700">
+                          Price is currently testing the 61.8% Fibonacci retracement level from the recent high. This
+                          level often acts as strong support in uptrends.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Social Media Metrics */}
+                <div className="mt-8 pt-6 border-t border-gray-100">
+                  <h3 className="font-semibold mb-4">Social Media Sentiment & Metrics</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="text-center p-4 bg-blue-50 rounded-lg">
+                      <div className="text-2xl font-bold text-blue-600">847K</div>
+                      <div className="text-sm text-gray-600">Twitter Followers</div>
+                      <div className="text-xs text-green-600 mt-1">+2.3% (24h)</div>
+                    </div>
+                    <div className="text-center p-4 bg-purple-50 rounded-lg">
+                      <div className="text-2xl font-bold text-purple-600">92.4K</div>
+                      <div className="text-sm text-gray-600">Reddit Members</div>
+                      <div className="text-xs text-green-600 mt-1">+1.8% (24h)</div>
+                    </div>
+                    <div className="text-center p-4 bg-green-50 rounded-lg">
+                      <div className="text-2xl font-bold text-green-600">78%</div>
+                      <div className="text-sm text-gray-600">Positive Sentiment</div>
+                      <div className="text-xs text-green-600 mt-1">+5% (24h)</div>
+                    </div>
+                    <div className="text-center p-4 bg-orange-50 rounded-lg">
+                      <div className="text-2xl font-bold text-orange-600">156</div>
+                      <div className="text-sm text-gray-600">Social Volume Score</div>
+                      <div className="text-xs text-green-600 mt-1">+12% (24h)</div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <h4 className="font-medium mb-3">Trending Topics</h4>
+                      <div className="flex flex-wrap gap-2">
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">#SolanaUpgrade</span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">#DeFiGrowth</span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                          #NFTMarketplace
+                        </span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                          #InstitutionalAdoption
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-medium mb-3">Key Influencer Mentions</h4>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>@crypto_analyst</span>
+                          <span className="text-green-600">Bullish</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>@blockchain_expert</span>
+                          <span className="text-green-600">Positive</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>@defi_researcher</span>
+                          <span className="text-yellow-600">Neutral</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
