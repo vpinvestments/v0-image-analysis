@@ -303,10 +303,19 @@ export default function PlanningAdvicePage() {
                       {tool.time}
                     </span>
                   </div>
-                  <Button className="w-full bg-blue-600 hover:bg-blue-700">
-                    Use Tool
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  {index === 0 ? (
+                    <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+                      <Link href="/portfolio-calculator">
+                        Use Tool
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                      Use Tool
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ))}
