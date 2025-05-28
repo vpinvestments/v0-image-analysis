@@ -212,7 +212,7 @@ export default function HomePage() {
                   </li>
                 </ul>
                 <Button variant="outline" className="w-full" asChild>
-                  <Link href="/portfolio-calculator">Learn More</Link>
+                  <Link href="/vp-vault">Learn More</Link>
                 </Button>
               </CardContent>
             </Card>
