@@ -217,11 +217,13 @@ export default function CustomerServicePage() {
                   </div>
                   <CardTitle className="text-xl text-gray-900">Phone Support</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 mb-4">Speak directly with our support team</p>
-                  <p className="font-semibold text-gray-900 mb-2">+40 750 228 948</p>
-                  <p className="text-sm text-gray-500">Mon-Fri: 9:00 AM - 6:00 PM EST</p>
-                  <Button className="mt-4 bg-blue-600 hover:bg-blue-700">Call Now</Button>
+                <CardContent className="flex flex-col items-center text-center space-y-4">
+                  <p className="text-gray-600">Speak directly with our support team</p>
+                  <div className="space-y-2">
+                    <p className="font-semibold text-gray-900">+40 750 228 948</p>
+                    <p className="text-sm text-gray-500">Mon-Fri: 9:00 AM - 6:00 PM EST</p>
+                  </div>
+                  <Button className="bg-blue-600 hover:bg-blue-700 w-full">Call Now</Button>
                 </CardContent>
               </Card>
 
@@ -233,11 +235,13 @@ export default function CustomerServicePage() {
                   </div>
                   <CardTitle className="text-xl text-gray-900">Email Support</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 mb-4">Send us a detailed message</p>
-                  <p className="font-semibold text-gray-900 mb-2">support@vpinvestments.com</p>
-                  <p className="text-sm text-gray-500">Response within 24 hours</p>
-                  <Button className="mt-4 bg-green-600 hover:bg-green-700">Send Email</Button>
+                <CardContent className="flex flex-col items-center text-center space-y-4">
+                  <p className="text-gray-600">Send us a detailed message</p>
+                  <div className="space-y-2">
+                    <p className="font-semibold text-gray-900">support@vpinvestments.com</p>
+                    <p className="text-sm text-gray-500">Response within 24 hours</p>
+                  </div>
+                  <Button className="bg-green-600 hover:bg-green-700 w-full">Send Email</Button>
                 </CardContent>
               </Card>
 
@@ -249,11 +253,13 @@ export default function CustomerServicePage() {
                   </div>
                   <CardTitle className="text-xl text-gray-900">Live Chat</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 mb-4">Chat with us in real-time</p>
-                  <p className="font-semibold text-gray-900 mb-2">Available 24/7</p>
-                  <p className="text-sm text-gray-500">Instant responses</p>
-                  <Button className="mt-4 bg-purple-600 hover:bg-purple-700">Start Chat</Button>
+                <CardContent className="flex flex-col items-center text-center space-y-4">
+                  <p className="text-gray-600">Chat with us in real-time</p>
+                  <div className="space-y-2">
+                    <p className="font-semibold text-gray-900">Available 24/7</p>
+                    <p className="text-sm text-gray-500">Instant responses</p>
+                  </div>
+                  <Button className="bg-purple-600 hover:bg-purple-700 w-full">Start Chat</Button>
                 </CardContent>
               </Card>
             </div>

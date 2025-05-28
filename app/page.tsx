@@ -231,9 +231,6 @@ export default function Homepage() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <a href="#" className="hover:text-green-200 font-medium whitespace-nowrap">
-                Why VP Investments
-              </a>
             </div>
           </div>
 
@@ -285,10 +282,6 @@ export default function Homepage() {
                     </a>
                   </div>
                 </div>
-
-                <a href="#" className="block py-2 px-4 hover:bg-green-600 rounded-md transition-colors">
-                  Why VP Investments
-                </a>
               </div>
             </div>
           )}
