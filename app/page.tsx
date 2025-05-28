@@ -194,7 +194,10 @@ export default function Homepage() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <a href="#" className="hover:text-green-200 font-medium whitespace-nowrap">
+              <a
+                href="https://www.vp-investments.eu/planning-advice"
+                className="hover:text-green-200 font-medium whitespace-nowrap"
+              >
                 Planning & Advice
               </a>
               <a href="#" className="hover:text-green-200 font-medium whitespace-nowrap">
