@@ -243,7 +243,7 @@ export default function HomePage() {
                   </li>
                 </ul>
                 <Button variant="outline" className="w-full" asChild>
-                  <Link href="/planning-advice">Explore Tools</Link>
+                  <Link href="/vp-crypto-control">Learn More</Link>
                 </Button>
               </CardContent>
             </Card>
