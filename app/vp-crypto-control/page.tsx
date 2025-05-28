@@ -168,7 +168,7 @@ export default function VPCryptoControlPage() {
         {/* How It Works */}
         <div className="bg-white rounded-lg shadow-lg p-8 mb-16">
           <h2 className="text-3xl font-bold text-center mb-8">How VP Crypto Control Works</h2>
-          <div className="grid md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="text-center">
               <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-purple-600 font-bold text-xl">1</span>
@@ -209,7 +209,7 @@ export default function VPCryptoControlPage() {
         </div>
 
         {/* Key Features */}
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
@@ -298,7 +298,7 @@ export default function VPCryptoControlPage() {
         {/* Security & Trust */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-center mb-8">Security & Trust</h2>
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center">
@@ -384,7 +384,7 @@ export default function VPCryptoControlPage() {
         {/* Pricing Plans */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-center mb-8">Service Plans</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <Badge className="mb-2 self-start">Starter</Badge>
@@ -552,7 +552,7 @@ export default function VPCryptoControlPage() {
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-center mb-8">Supported Exchanges</h2>
           <div className="bg-white rounded-lg shadow-lg p-8">
-            <div className="grid md:grid-cols-3 gap-8 text-center">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
               <div>
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="font-bold text-gray-600">B</span>

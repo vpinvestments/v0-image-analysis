@@ -15,6 +15,7 @@ import {
   Brain,
   Heart,
   Calculator,
+  BarChart3,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -645,7 +646,7 @@ export default function RiskAssessmentPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid md:grid-cols-2 gap-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="text-center">
                       <div className="mb-6">
                         <Badge className={`text-2xl px-6 py-3 ${getRiskColor(riskProfile!.overall)}`}>
@@ -792,66 +793,81 @@ export default function RiskAssessmentPage() {
                 </Card>
               )}
 
-              {/* Next Steps */}
+              {/* Scenario Analysis */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Next Steps</CardTitle>
+                  <CardTitle className="flex items-center text-xl">
+                    <BarChart3 className="h-5 w-5 mr-3 text-purple-600" />
+                    Scenario Analysis
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <h4 className="font-semibold text-gray-900">Recommended Actions:</h4>
-                      <div className="space-y-3">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
-                            1
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Next Steps */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Next Steps</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="space-y-4">
+                            <h4 className="font-semibold text-gray-900">Recommended Actions:</h4>
+                            <div className="space-y-3">
+                              <div className="flex items-center space-x-3">
+                                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
+                                  1
+                                </div>
+                                <span className="text-gray-700">
+                                  Use our Portfolio Calculator with your risk profile
+                                </span>
+                              </div>
+                              <div className="flex items-center space-x-3">
+                                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
+                                  2
+                                </div>
+                                <span className="text-gray-700">Consider VP Vault for professional management</span>
+                              </div>
+                              <div className="flex items-center space-x-3">
+                                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
+                                  3
+                                </div>
+                                <span className="text-gray-700">Schedule a consultation with our experts</span>
+                              </div>
+                            </div>
                           </div>
-                          <span className="text-gray-700">Use our Portfolio Calculator with your risk profile</span>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
-                            2
-                          </div>
-                          <span className="text-gray-700">Consider VP Vault for professional management</span>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
-                            3
-                          </div>
-                          <span className="text-gray-700">Schedule a consultation with our experts</span>
-                        </div>
-                      </div>
-                    </div>
 
-                    <div className="space-y-4">
-                      <h4 className="font-semibold text-gray-900">Educational Resources:</h4>
-                      <div className="space-y-2">
-                        <a href="#" className="block text-blue-600 hover:underline text-sm">
-                          → Risk Management Guide
-                        </a>
-                        <a href="#" className="block text-blue-600 hover:underline text-sm">
-                          → Cryptocurrency Basics Course
-                        </a>
-                        <a href="#" className="block text-blue-600 hover:underline text-sm">
-                          → Portfolio Diversification Strategies
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+                          <div className="space-y-4">
+                            <h4 className="font-semibold text-gray-900">Educational Resources:</h4>
+                            <div className="space-y-2">
+                              <a href="#" className="block text-blue-600 hover:underline text-sm">
+                                → Risk Management Guide
+                              </a>
+                              <a href="#" className="block text-blue-600 hover:underline text-sm">
+                                → Cryptocurrency Basics Course
+                              </a>
+                              <a href="#" className="block text-blue-600 hover:underline text-sm">
+                                → Portfolio Diversification Strategies
+                              </a>
+                            </div>
+                          </div>
+                        </div>
 
-                  <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t">
-                    <Button asChild className="bg-green-600 hover:bg-green-700">
-                      <Link href="/portfolio-calculator">
-                        Use Portfolio Calculator
-                        <Calculator className="ml-2 h-4 w-4" />
-                      </Link>
-                    </Button>
-                    <Button variant="outline" onClick={restartAssessment}>
-                      Retake Assessment
-                    </Button>
-                    <Button variant="outline" asChild>
-                      <Link href="/customer-service">Schedule Consultation</Link>
-                    </Button>
+                        <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t">
+                          <Button asChild className="bg-green-600 hover:bg-green-700">
+                            <Link href="/portfolio-calculator">
+                              Use Portfolio Calculator
+                              <Calculator className="ml-2 h-4 w-4" />
+                            </Link>
+                          </Button>
+                          <Button variant="outline" onClick={restartAssessment}>
+                            Retake Assessment
+                          </Button>
+                          <Button variant="outline" asChild>
+                            <Link href="/customer-service">Schedule Consultation</Link>
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
                 </CardContent>
               </Card>

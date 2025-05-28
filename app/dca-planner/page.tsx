@@ -535,7 +535,7 @@ export default function DCAPlanner() {
             </TabsList>
 
             <TabsContent value="planner" className="space-y-8">
-              <div className="grid lg:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* DCA Settings */}
                 <div className="space-y-8">
                   <Card>
@@ -1071,7 +1071,7 @@ export default function DCAPlanner() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">DCA vs. Lump Sum Investment</h3>
 
@@ -1215,7 +1215,7 @@ export default function DCAPlanner() {
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
-                    <table className="w-full">
+                    <table className="w-full min-w-[600px]">
                       <thead>
                         <tr className="border-b">
                           <th className="text-left py-3 px-4">Strategy</th>

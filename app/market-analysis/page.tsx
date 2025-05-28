@@ -878,7 +878,7 @@ export default function MarketAnalysisPage() {
           </CardContent>
         </Card>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Analysis */}
           <div className="lg:col-span-2 space-y-8">
             {/* Market Sentiment */}
@@ -906,7 +906,7 @@ export default function MarketAnalysisPage() {
                 </div>
                 <p className="text-gray-700 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.conclusion}</p>
 
-                <div className="grid md:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="bg-gray-50 p-6 rounded-lg">
                     <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
                       <Target className="h-5 w-5 mr-2" />

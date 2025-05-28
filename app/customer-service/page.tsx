@@ -142,7 +142,7 @@ export default function CustomerServicePage() {
 
       <FluidContainer className="py-12">
         {/* Contact Methods */}
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           <Card className="text-center hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -235,7 +235,7 @@ export default function CustomerServicePage() {
           </CardHeader>
           <CardContent>
             <form className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
                     First Name
@@ -249,7 +249,7 @@ export default function CustomerServicePage() {
                   <Input id="lastName" placeholder="Enter your last name" />
                 </div>
               </div>
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
                     Email Address
@@ -333,7 +333,7 @@ export default function CustomerServicePage() {
         </Card>
 
         {/* Support Features */}
-        <div className="grid md:grid-cols-4 gap-8 mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
           <div className="text-center">
             <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Clock className="h-8 w-8 text-blue-600" />

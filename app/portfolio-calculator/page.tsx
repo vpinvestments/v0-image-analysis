@@ -324,7 +324,7 @@ export default function PortfolioCalculatorPage() {
       {/* Main Content */}
       <div className="py-12">
         <FluidContainer>
-          <div className="grid lg:grid-cols-2 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Calculator Form */}
             <div className="space-y-8">
               <Card>

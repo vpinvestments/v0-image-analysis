@@ -350,7 +350,7 @@ export default function RetirementPlanningPage() {
       <div className="py-12">
         <FluidContainer>
           <div className="max-w-7xl mx-auto">
-            <div className="grid lg:grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               {/* Input Form */}
               <div className="space-y-8">
                 <Card>
@@ -362,7 +362,7 @@ export default function RetirementPlanningPage() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     {/* Age Inputs */}
-                    <div className="grid md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="currentAge">Current Age</Label>
                         <Input
@@ -507,7 +507,7 @@ export default function RetirementPlanningPage() {
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-6">
-                        <div className="grid md:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="text-center p-4 bg-blue-50 rounded-lg">
                             <div className="text-3xl font-bold text-blue-600">{results.yearsToRetirement}</div>
                             <div className="text-sm text-gray-600">Years to Retirement</div>
