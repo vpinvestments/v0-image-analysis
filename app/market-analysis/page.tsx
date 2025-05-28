@@ -105,8 +105,142 @@ interface AnalysisData {
   }
 }
 
+// Generate fallback analysis data
+const generateFallbackAnalysis = (): AnalysisData => {
+  return {
+    date: new Date().toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }),
+    price: 43250,
+    priceChange: 1250,
+    priceChangePercent: 2.98,
+    sentiment: "bullish",
+    resistance: {
+      strong: 46700,
+      moderate: 45200,
+      weak: 44100,
+    },
+    support: {
+      strong: 39800,
+      moderate: 41300,
+      weak: 42400,
+    },
+    volume: "$28.5B",
+    marketCap: "$850B",
+    analysis: {
+      technical:
+        "Bitcoin shows strong bullish momentum with a clear breakout above key resistance levels. The daily candle formation shows strong buying pressure with minimal upper wicks, indicating sustained demand at these levels.",
+      fundamental:
+        "From a fundamental perspective, Bitcoin's outlook remains positive amid growing institutional adoption and favorable macroeconomic conditions. Recent spot ETF inflows have accelerated, demonstrating sustained institutional demand.",
+      sentiment:
+        "Market sentiment has shifted decisively bullish, with multiple indicators confirming positive investor psychology. The Crypto Fear & Greed Index has moved into the 'Greed' territory, reflecting growing optimism.",
+      onChain:
+        "On-chain metrics strongly support the bullish case, with multiple indicators suggesting accumulation and long-term conviction. Exchange reserves have decreased significantly, suggesting reduced selling pressure as coins move to cold storage.",
+      conclusion:
+        "In conclusion, Bitcoin presents a compelling bullish case across multiple analytical frameworks. While short-term volatility and profit-taking pullbacks should be expected, the weight of evidence suggests Bitcoin is in the early-to-mid stages of a sustainable bullish trend.",
+    },
+    keyPoints: {
+      technical: [
+        "Strong 2.98% price appreciation with moderate volume confirmation",
+        "Breakout above key resistance at $42,000 with strong momentum",
+        "RSI at 68.5 showing strength without reaching extreme overbought conditions",
+        "Golden cross formation with 50-day MA crossing above 100-day MA",
+        "Price testing 0.5 Fibonacci retracement level from previous all-time high",
+      ],
+      fundamental: [
+        "Spot Bitcoin ETFs recorded net inflows of $250M in the past 24 hours",
+        "Institutional adoption expanding with new public companies announcing BTC allocations",
+        "Macro environment supportive with expectations of Fed rate cuts",
+        "Bitcoin halving approaching, historically a bullish catalyst",
+        "Regulatory clarity improving with new frameworks in key jurisdictions",
+      ],
+      onChain: [
+        "Exchange reserves decreased by 8,500 BTC in the past week",
+        "Long-term holder supply reached 65% of circulating supply, an all-time high",
+        "Mining hash rate hit new record at 512.5 EH/s",
+        "New address creation increased by 28% month-over-month",
+        "Realized cap increased by $45B in the past month",
+      ],
+      sentiment: [
+        "Crypto Fear & Greed Index at 72, in 'Greed' territory",
+        "Social media sentiment analysis shows 35% increase in positive Bitcoin discussions",
+        "Put/call ratio on Bitcoin options declined to 0.52",
+        "Retail interest surging with exchange account creations up 28%",
+        "Search volume for Bitcoin-related terms increased by 42%",
+      ],
+    },
+    technicalIndicators: {
+      rsi: 68.5,
+      macd: "bullish",
+      movingAverage: {
+        ma50: "above",
+        ma100: "above",
+        ma200: "above",
+      },
+      bollingerBands: "upper",
+      fibonacciLevel: "Testing 0.5 retracement from ATH",
+    },
+    marketStructure: {
+      trend: "uptrend",
+      phase: "markup",
+      keyLevels: [
+        {
+          level: 46700,
+          type: "resistance",
+          strength: "strong",
+        },
+        {
+          level: 45200,
+          type: "resistance",
+          strength: "moderate",
+        },
+        {
+          level: 44100,
+          type: "resistance",
+          strength: "weak",
+        },
+        {
+          level: 42400,
+          type: "support",
+          strength: "weak",
+        },
+        {
+          level: 41300,
+          type: "support",
+          strength: "moderate",
+        },
+        {
+          level: 39800,
+          type: "support",
+          strength: "strong",
+        },
+      ],
+    },
+    prediction: {
+      shortTerm: "Bullish",
+      mediumTerm: "Cautiously Bullish",
+      target: {
+        conservative: 45400,
+        moderate: 46700,
+        aggressive: 48400,
+      },
+      stopLoss: 40650,
+      riskRewardRatio: 2.5,
+    },
+    institutionalActivity: {
+      netFlow: "inflow",
+      spotEtfFlow: "Strong inflows of $250M+ in the last 24h",
+      derivativesOpenInterest: "Increasing, suggesting growing speculative interest",
+      fundingRate: 0.015,
+    },
+  }
+}
+
 export default function MarketAnalysisPage() {
-  const [currentAnalysis, setCurrentAnalysis] = useState<AnalysisData | null>(null)
+  const [currentAnalysis, setCurrentAnalysis] = useState<AnalysisData>(generateFallbackAnalysis())
   const [loading, setLoading] = useState(true)
   const [priceError, setPriceError] = useState<string | null>(null)
 
@@ -528,7 +662,7 @@ export default function MarketAnalysisPage() {
         const analysis = generateAnalysisFromPrice(priceData)
         setCurrentAnalysis(analysis)
       } else {
-        // Fallback to simulated data if API fails
+        // Keep fallback data if API fails
         setCurrentAnalysis(generateFallbackAnalysis())
       }
     } catch (error) {
@@ -537,139 +671,6 @@ export default function MarketAnalysisPage() {
       setPriceError("Using simulated data due to API limitations")
     } finally {
       setLoading(false)
-    }
-  }
-
-  const generateFallbackAnalysis = (): AnalysisData => {
-    return {
-      date: new Date().toLocaleDateString("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }),
-      price: 43250,
-      priceChange: 1250,
-      priceChangePercent: 2.98,
-      sentiment: "bullish",
-      resistance: {
-        strong: 46700,
-        moderate: 45200,
-        weak: 44100,
-      },
-      support: {
-        strong: 39800,
-        moderate: 41300,
-        weak: 42400,
-      },
-      volume: "$28.5B",
-      marketCap: "$850B",
-      analysis: {
-        technical:
-          "Bitcoin shows strong bullish momentum with a clear breakout above key resistance levels. The daily candle formation shows strong buying pressure with minimal upper wicks, indicating sustained demand at these levels.",
-        fundamental:
-          "From a fundamental perspective, Bitcoin's outlook remains positive amid growing institutional adoption and favorable macroeconomic conditions. Recent spot ETF inflows have accelerated, demonstrating sustained institutional demand.",
-        sentiment:
-          "Market sentiment has shifted decisively bullish, with multiple indicators confirming positive investor psychology. The Crypto Fear & Greed Index has moved into the 'Greed' territory, reflecting growing optimism.",
-        onChain:
-          "On-chain metrics strongly support the bullish case, with multiple indicators suggesting accumulation and long-term conviction. Exchange reserves have decreased significantly, suggesting reduced selling pressure as coins move to cold storage.",
-        conclusion:
-          "In conclusion, Bitcoin presents a compelling bullish case across multiple analytical frameworks. While short-term volatility and profit-taking pullbacks should be expected, the weight of evidence suggests Bitcoin is in the early-to-mid stages of a sustainable bullish trend.",
-      },
-      keyPoints: {
-        technical: [
-          "Strong 2.98% price appreciation with moderate volume confirmation",
-          "Breakout above key resistance at $42,000 with strong momentum",
-          "RSI at 68.5 showing strength without reaching extreme overbought conditions",
-          "Golden cross formation with 50-day MA crossing above 100-day MA",
-          "Price testing 0.5 Fibonacci retracement level from previous all-time high",
-        ],
-        fundamental: [
-          "Spot Bitcoin ETFs recorded net inflows of $250M in the past 24 hours",
-          "Institutional adoption expanding with new public companies announcing BTC allocations",
-          "Macro environment supportive with expectations of Fed rate cuts",
-          "Bitcoin halving approaching, historically a bullish catalyst",
-          "Regulatory clarity improving with new frameworks in key jurisdictions",
-        ],
-        onChain: [
-          "Exchange reserves decreased by 8,500 BTC in the past week",
-          "Long-term holder supply reached 65% of circulating supply, an all-time high",
-          "Mining hash rate hit new record at 512.5 EH/s",
-          "New address creation increased by 28% month-over-month",
-          "Realized cap increased by $45B in the past month",
-        ],
-        sentiment: [
-          "Crypto Fear & Greed Index at 72, in 'Greed' territory",
-          "Social media sentiment analysis shows 35% increase in positive Bitcoin discussions",
-          "Put/call ratio on Bitcoin options declined to 0.52",
-          "Retail interest surging with exchange account creations up 28%",
-          "Search volume for Bitcoin-related terms increased by 42%",
-        ],
-      },
-      technicalIndicators: {
-        rsi: 68.5,
-        macd: "bullish",
-        movingAverage: {
-          ma50: "above",
-          ma100: "above",
-          ma200: "above",
-        },
-        bollingerBands: "upper",
-        fibonacciLevel: "Testing 0.5 retracement from ATH",
-      },
-      marketStructure: {
-        trend: "uptrend",
-        phase: "markup",
-        keyLevels: [
-          {
-            level: 46700,
-            type: "resistance",
-            strength: "strong",
-          },
-          {
-            level: 45200,
-            type: "resistance",
-            strength: "moderate",
-          },
-          {
-            level: 44100,
-            type: "resistance",
-            strength: "weak",
-          },
-          {
-            level: 42400,
-            type: "support",
-            strength: "weak",
-          },
-          {
-            level: 41300,
-            type: "support",
-            strength: "moderate",
-          },
-          {
-            level: 39800,
-            type: "support",
-            strength: "strong",
-          },
-        ],
-      },
-      prediction: {
-        shortTerm: "Bullish",
-        mediumTerm: "Cautiously Bullish",
-        target: {
-          conservative: 45400,
-          moderate: 46700,
-          aggressive: 48400,
-        },
-        stopLoss: 40650,
-        riskRewardRatio: 2.5,
-      },
-      institutionalActivity: {
-        netFlow: "inflow",
-        spotEtfFlow: "Strong inflows of $250M+ in the last 24h",
-        derivativesOpenInterest: "Increasing, suggesting growing speculative interest",
-        fundingRate: 0.015,
-      },
     }
   }
 
@@ -739,6 +740,17 @@ export default function MarketAnalysisPage() {
       default:
         return <AlertTriangle className="h-4 w-4" />
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading real-time market analysis...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
