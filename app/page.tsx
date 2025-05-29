@@ -1,110 +1,179 @@
 "use client"
-
-import Image from "next/image"
 import Link from "next/link"
-import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { ArrowRight, Shield, TrendingUp, Users, Zap, CheckCircle } from "lucide-react"
 
 export default function Home() {
-  const [isOpen, setIsOpen] = useState(false)
-
   return (
-    <div className="font-sans antialiased">
-      {/* Header */}
-      <header className="bg-white shadow">
-        <div className="container mx-auto px-4 py-6 flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <Image src="/logo.svg" alt="Your Company Logo" width={32} height={32} className="mr-2" />
-            <span className="font-bold text-xl">Your Company</span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-6">
-            <Link href="/" className="text-gray-600 hover:text-blue-600 transition-colors">
-              Home
-            </Link>
-            <Link href="/about" className="text-gray-600 hover:text-blue-600 transition-colors">
-              About
-            </Link>
-            <Link href="/services" className="text-gray-600 hover:text-blue-600 transition-colors">
-              Services
-            </Link>
-            <Link href="/contact" className="text-gray-600 hover:text-blue-600 transition-colors">
-              Contact
-            </Link>
-          </nav>
-
-          {/* Mobile Navigation Button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden text-gray-500 hover:text-gray-800 focus:outline-none focus:text-gray-800"
-            aria-label="Open Menu"
-          >
-            <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24">
-              {isOpen ? (
-                <path
-                  fillRule="evenodd"
-                  d="M18.278 16.864a1 1 0 0 1-1.414 1.414l-4.829-4.828-4.828 4.828a1 1 0 0 1-1.414-1.414l4.828-4.829-4.828-4.828a1 1 0 0 1 1.414-1.414l4.829 4.828 4.828-4.828a1 1 0 1 1 1.414 1.414l-4.828 4.829 4.828 4.828z"
-                />
-              ) : (
-                <path
-                  fillRule="evenodd"
-                  d="M4 5h16a1 1 0 0 1 0 2H4a1 1 0 1 1 0-2zm0 6h16a1 1 0 0 1 0 2H4a1 1 0 1 1 0-2zm0 6h16a1 1 0 0 1 0 2H4a1 1 0 1 1 0-2z"
-                />
-              )}
-            </svg>
-          </button>
-        </div>
-
-        {/* Mobile Navigation Menu */}
-        {isOpen && (
-          <div className="md:hidden bg-gray-50 py-2">
-            <nav className="flex flex-col space-y-2">
-              <Link
-                href="/"
-                className="block px-3 py-2 text-gray-600 hover:text-blue-600 transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                Home
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      {/* Hero Section */}
+      <section className="py-20 px-4">
+        <div className="max-w-6xl mx-auto text-center">
+          <Badge variant="secondary" className="mb-4">
+            🚀 Professional Crypto Trading Solutions
+          </Badge>
+          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+            Your Gateway to
+            <span className="text-blue-600"> Professional</span>
+            <br />
+            Cryptocurrency Trading
+          </h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+            VP Investments offers cutting-edge cryptocurrency trading services, secure portfolio management, and expert
+            market analysis to help you navigate the digital asset landscape with confidence.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" asChild>
+              <Link href="/vp-vault">
+                Start with VP Vault <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
-              <Link
-                href="/about"
-                className="block px-3 py-2 text-gray-600 hover:text-blue-600 transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                About
-              </Link>
-              <Link
-                href="/services"
-                className="block px-3 py-2 text-gray-600 hover:text-blue-600 transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                Services
-              </Link>
-              <Link
-                href="/contact"
-                className="block px-3 py-2 text-gray-600 hover:text-blue-600 transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                Contact
-              </Link>
-            </nav>
+            </Button>
+            <Button variant="outline" size="lg" asChild>
+              <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
+                Get Trading Signals
+              </a>
+            </Button>
           </div>
-        )}
-      </header>
+        </div>
+      </section>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-4">Welcome!</h1>
-        <p className="text-gray-700 leading-relaxed">
-          This is a basic Next.js template with a responsive navigation menu. Feel free to customize it to your needs.
-        </p>
-      </main>
+      {/* Features Section */}
+      <section className="py-16 px-4 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Choose VP Investments?</h2>
+            <p className="text-lg text-gray-600">Professional-grade tools and services for serious crypto investors</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            <Card>
+              <CardHeader>
+                <Shield className="h-12 w-12 text-blue-600 mb-4" />
+                <CardTitle>Bank-Level Security</CardTitle>
+                <CardDescription>
+                  Multi-signature wallets and institutional-grade security protocols protect your investments
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <Card>
+              <CardHeader>
+                <TrendingUp className="h-12 w-12 text-green-600 mb-4" />
+                <CardTitle>Expert Analysis</CardTitle>
+                <CardDescription>
+                  Professional market analysis and trading signals from experienced cryptocurrency traders
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <Card>
+              <CardHeader>
+                <Users className="h-12 w-12 text-purple-600 mb-4" />
+                <CardTitle>Dedicated Support</CardTitle>
+                <CardDescription>
+                  24/7 customer support and personalized investment guidance from our expert team
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-100 py-4 text-center">
-        <p className="text-gray-500">&copy; {new Date().getFullYear()} Your Company. All rights reserved.</p>
-      </footer>
+      {/* Services Section */}
+      <section className="py-16 px-4 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Our Services</h2>
+            <p className="text-lg text-gray-600">Comprehensive cryptocurrency investment solutions</p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8">
+            <Card className="p-6">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="h-6 w-6 text-blue-600" />
+                  VP Vault
+                </CardTitle>
+                <CardDescription>
+                  Secure cryptocurrency portfolio management with multi-signature protection and professional oversight.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 mb-4">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    Multi-signature security
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    Professional management
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    Institutional-grade custody
+                  </li>
+                </ul>
+                <Button asChild>
+                  <Link href="/vp-vault">Learn More</Link>
+                </Button>
+              </CardContent>
+            </Card>
+            <Card className="p-6">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Zap className="h-6 w-6 text-yellow-600" />
+                  VP Crypto Control
+                </CardTitle>
+                <CardDescription>
+                  Advanced trading automation with API integration and performance-based fee structure.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 mb-4">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    API-based trading
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    Performance-based fees
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    Multiple exchange support
+                  </li>
+                </ul>
+                <Button asChild>
+                  <Link href="/vp-crypto-control">Learn More</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 px-4 bg-blue-600 text-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold mb-4">Ready to Start Your Crypto Journey?</h2>
+          <p className="text-xl mb-8 opacity-90">
+            Join thousands of investors who trust VP Investments for their cryptocurrency trading needs.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" variant="secondary" asChild>
+              <Link href="/vp-vault">Get Started with VP Vault</Link>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="text-white border-white hover:bg-white hover:text-blue-600"
+              asChild
+            >
+              <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
+                Access Trading Signals
+              </a>
+            </Button>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

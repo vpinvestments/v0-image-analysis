@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { FluidContainer } from "@/components/fluid-container"
 import {
@@ -220,7 +219,6 @@ export default function CryptoNewsClient() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navigation />
         <div className="animate-pulse">
           <div className="bg-gradient-to-r from-blue-600 to-green-600 h-32"></div>
           <FluidContainer>
@@ -242,8 +240,6 @@ export default function CryptoNewsClient() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navigation />
-
       {/* Compact Hero Section */}
       <div className="bg-gradient-to-r from-blue-600 to-green-600 text-white">
         <FluidContainer>

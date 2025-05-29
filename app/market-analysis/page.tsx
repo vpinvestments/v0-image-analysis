@@ -24,7 +24,6 @@ import { Badge } from "@/components/ui/badge"
 import { useState, useEffect } from "react"
 import { FluidContainer } from "@/components/fluid-container"
 import Link from "next/link"
-import { Menu } from "lucide-react"
 
 interface BitcoinPrice {
   bitcoin: {
@@ -761,53 +760,6 @@ export default function MarketAnalysisPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation */}
-      <nav className="bg-white shadow-sm border-b">
-        <FluidContainer>
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">VP</span>
-              </div>
-              <span className="font-bold text-xl text-gray-900">VP Investments</span>
-            </Link>
-
-            <div className="hidden md:flex items-center space-x-8">
-              <Link href="/" className="text-gray-600 hover:text-blue-600 transition-colors">
-                Home
-              </Link>
-              <Link href="/planning-advice" className="text-gray-600 hover:text-blue-600 transition-colors">
-                Planning Tools
-              </Link>
-              <Link href="/market-analysis" className="text-blue-600 font-medium">
-                Market Analysis
-              </Link>
-              <Link href="/crypto-rankings" className="text-gray-600 hover:text-blue-600 transition-colors">
-                Crypto Rankings
-              </Link>
-              <Link href="/customer-service" className="text-gray-600 hover:text-blue-600 transition-colors">
-                Support
-              </Link>
-            </div>
-
-            <div className="hidden md:flex items-center space-x-4">
-              <Button variant="outline" asChild>
-                <Link href="/portfolio-calculator">Portfolio Calculator</Link>
-              </Button>
-              <Button asChild>
-                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                  Get Signals
-                </a>
-              </Button>
-            </div>
-
-            <button className="md:hidden">
-              <Menu className="h-6 w-6" />
-            </button>
-          </div>
-        </FluidContainer>
-      </nav>
-
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-16">
         <FluidContainer>

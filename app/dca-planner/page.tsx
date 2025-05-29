@@ -2,7 +2,6 @@
 import Link from "next/link"
 import {
   Search,
-  Menu,
   X,
   TrendingUp,
   DollarSign,
@@ -447,66 +446,6 @@ export default function DCAPlanner() {
       </div>
 
       {/* Main Navigation */}
-      <nav className="text-white shadow-lg" style={{ backgroundColor: "#27ae60" }}>
-        <FluidContainer>
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-2">
-              <Link href="/planning-advice" className="hover:text-green-200 font-medium">
-                ← Back to Planning & Advice
-              </Link>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <div className="md:hidden">
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 rounded-md hover:bg-green-600 transition-colors"
-                aria-label="Toggle mobile menu"
-              >
-                {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
-            </div>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex space-x-8">
-              <Link href="/" className="hover:text-green-200 font-medium">
-                Home
-              </Link>
-              <Link href="/market-analysis" className="hover:text-green-200 font-medium">
-                Market Analysis
-              </Link>
-              <Link href="/planning-advice" className="hover:text-green-200 font-medium">
-                Planning & Advice
-              </Link>
-              <span className="text-green-200 font-medium">DCA Planner</span>
-            </div>
-          </div>
-
-          {/* Mobile Menu */}
-          {isMobileMenuOpen && (
-            <div className="md:hidden border-t border-green-600 py-4">
-              <div className="space-y-4">
-                <Link href="/" className="block py-2 px-4 hover:bg-green-600 rounded-md transition-colors">
-                  Home
-                </Link>
-                <Link
-                  href="/market-analysis"
-                  className="block py-2 px-4 hover:bg-green-600 rounded-md transition-colors"
-                >
-                  Market Analysis
-                </Link>
-                <Link
-                  href="/planning-advice"
-                  className="block py-2 px-4 hover:bg-green-600 rounded-md transition-colors"
-                >
-                  Planning & Advice
-                </Link>
-                <span className="block py-2 px-4 bg-green-600 rounded-md font-medium">DCA Planner</span>
-              </div>
-            </div>
-          )}
-        </FluidContainer>
-      </nav>
 
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-blue-600 to-green-600 text-white py-16">
