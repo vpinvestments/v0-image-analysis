@@ -9,14 +9,14 @@ interface NewsArticle {
   sourceUrl: string
   publishedAt: string
   category: string
-  imageUrl?: string
+  imageUrl: string
   readTime: number
   verified: boolean
   tags: string[]
   author?: string
 }
 
-// Reliable crypto news sources
+// Reliable crypto news sources with RSS feeds
 const CRYPTO_NEWS_SOURCES = [
   {
     name: "CoinDesk",
@@ -44,22 +44,25 @@ const CRYPTO_NEWS_SOURCES = [
   },
 ]
 
-async function fetchRSSFeed(url: string): Promise<any[]> {
+async function fetchRSSFeed(source: (typeof CRYPTO_NEWS_SOURCES)[0]): Promise<any[]> {
   try {
-    const response = await fetch(url, {
+    const response = await fetch(source.rss, {
       headers: {
         "User-Agent": "VP-Investments-News-Aggregator/1.0",
+        Accept: "application/rss+xml, application/xml, text/xml",
       },
+      next: { revalidate: 300 }, // Cache for 5 minutes
     })
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
+      console.error(`Failed to fetch ${source.name}: ${response.status}`)
+      return []
     }
 
     const xmlText = await response.text()
-
-    // Parse RSS XML (simplified parser)
     const items: any[] = []
+
+    // Parse RSS XML
     const itemRegex = /<item>([\s\S]*?)<\/item>/g
     let match
 
@@ -69,7 +72,18 @@ async function fetchRSSFeed(url: string): Promise<any[]> {
       const getTagContent = (tag: string) => {
         const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i")
         const match = itemXml.match(regex)
-        return match ? match[1].replace(/<!\[CDATA\[(.*?)\]\]>/g, "$1").trim() : ""
+        if (!match) return ""
+
+        let content = match[1]
+        // Remove CDATA wrapper if present
+        content = content.replace(/<!\[CDATA\[(.*?)\]\]>/g, "$1")
+        // Decode HTML entities
+        content = content
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&amp;/g, "&")
+          .replace(/&quot;/g, '"')
+        return content.trim()
       }
 
       const title = getTagContent("title")
@@ -78,26 +92,50 @@ async function fetchRSSFeed(url: string): Promise<any[]> {
       const pubDate = getTagContent("pubDate")
       const category = getTagContent("category") || "general"
 
-      // Extract image from description or media:content
-      const imageRegex = /<img[^>]+src="([^">]+)"/i
-      const imageMatch = description.match(imageRegex)
-      const imageUrl = imageMatch ? imageMatch[1] : undefined
+      // Extract image from description, media:content, or enclosure
+      let imageUrl = ""
 
-      if (title && description && link) {
+      // Try media:content first
+      const mediaMatch = itemXml.match(/<media:content[^>]+url="([^"]+)"/i)
+      if (mediaMatch) {
+        imageUrl = mediaMatch[1]
+      } else {
+        // Try img tag in description
+        const imgMatch = description.match(/<img[^>]+src="([^"]+)"/i)
+        if (imgMatch) {
+          imageUrl = imgMatch[1]
+        } else {
+          // Try enclosure
+          const enclosureMatch = itemXml.match(/<enclosure[^>]+url="([^"]+)"[^>]+type="image/i)
+          if (enclosureMatch) {
+            imageUrl = enclosureMatch[1]
+          }
+        }
+      }
+
+      // Only include articles with images and valid content
+      if (title && description && link && imageUrl) {
+        // Clean description of HTML tags for summary
+        const cleanDescription = description
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+
         items.push({
           title,
-          description,
+          description: cleanDescription,
           link,
           pubDate,
           category,
           imageUrl,
+          source: source.name,
         })
       }
     }
 
     return items
   } catch (error) {
-    console.error(`Error fetching RSS from ${url}:`, error)
+    console.error(`Error fetching RSS from ${source.name}:`, error)
     return []
   }
 }
@@ -108,27 +146,52 @@ async function fetchArticleContent(url: string): Promise<string> {
       headers: {
         "User-Agent": "VP-Investments-News-Aggregator/1.0",
       },
+      next: { revalidate: 3600 }, // Cache for 1 hour
     })
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
+      return ""
     }
 
     const html = await response.text()
 
-    // Extract main content (simplified extraction)
-    const contentRegex = /<article[^>]*>([\s\S]*?)<\/article>/i
-    const match = html.match(contentRegex)
+    // Extract main content using multiple strategies
+    let content = ""
 
-    if (match) {
-      // Clean HTML tags and return text content
-      return match[1]
+    // Try article tag first
+    const articleMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i)
+    if (articleMatch) {
+      content = articleMatch[1]
+    } else {
+      // Try main content div patterns
+      const contentPatterns = [
+        /<div[^>]*class="[^"]*content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
+        /<div[^>]*class="[^"]*post[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
+        /<div[^>]*class="[^"]*entry[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
+      ]
+
+      for (const pattern of contentPatterns) {
+        const match = html.match(pattern)
+        if (match) {
+          content = match[1]
+          break
+        }
+      }
+    }
+
+    if (content) {
+      // Clean HTML and extract text
+      content = content
         .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
         .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
+        .replace(/<nav[^>]*>[\s\S]*?<\/nav>/gi, "")
+        .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, "")
+        .replace(/<aside[^>]*>[\s\S]*?<\/aside>/gi, "")
         .replace(/<[^>]+>/g, " ")
         .replace(/\s+/g, " ")
         .trim()
-        .substring(0, 2000) // Limit content length
+
+      return content.substring(0, 3000) // Limit content length
     }
 
     return ""
@@ -143,12 +206,14 @@ function categorizeArticle(title: string, description: string): string {
 
   if (text.includes("bitcoin") || text.includes("btc")) return "bitcoin"
   if (text.includes("ethereum") || text.includes("eth")) return "ethereum"
-  if (text.includes("defi") || text.includes("decentralized")) return "defi"
-  if (text.includes("nft") || text.includes("token")) return "nft"
-  if (text.includes("regulation") || text.includes("sec") || text.includes("government")) return "regulation"
-  if (text.includes("trading") || text.includes("price") || text.includes("market")) return "market"
-  if (text.includes("technology") || text.includes("blockchain")) return "technology"
-  if (text.includes("institutional") || text.includes("bank")) return "institutional"
+  if (text.includes("defi") || text.includes("decentralized finance")) return "defi"
+  if (text.includes("nft") || text.includes("non-fungible")) return "nft"
+  if (text.includes("regulation") || text.includes("sec") || text.includes("government") || text.includes("legal"))
+    return "regulation"
+  if (text.includes("trading") || text.includes("price") || text.includes("market") || text.includes("exchange"))
+    return "market"
+  if (text.includes("technology") || text.includes("blockchain") || text.includes("protocol")) return "technology"
+  if (text.includes("institutional") || text.includes("bank") || text.includes("etf")) return "institutional"
 
   return "general"
 }
@@ -169,47 +234,60 @@ export async function GET(request: NextRequest) {
 
     const allArticles: NewsArticle[] = []
 
-    // Fetch from all sources
-    for (const source of CRYPTO_NEWS_SOURCES) {
+    // Fetch from all sources in parallel
+    const sourcePromises = CRYPTO_NEWS_SOURCES.map(async (source) => {
       try {
         console.log(`Fetching from ${source.name}...`)
-        const rssItems = await fetchRSSFeed(source.rss)
+        const rssItems = await fetchRSSFeed(source)
 
-        for (const item of rssItems.slice(0, 5)) {
-          // Limit per source
-          // Only include articles with images
-          if (!item.imageUrl) continue
+        const articlePromises = rssItems.slice(0, 8).map(async (item) => {
+          try {
+            // Fetch full article content
+            const content = await fetchArticleContent(item.link)
+            if (!content || content.length < 200) {
+              return null // Skip articles without sufficient content
+            }
 
-          const content = await fetchArticleContent(item.link)
-          if (!content) continue // Skip if we can't get content
+            const articleCategory = categorizeArticle(item.title, item.description)
 
-          const articleCategory = categorizeArticle(item.title, item.description)
+            // Filter by category if specified
+            if (category !== "all" && articleCategory !== category) {
+              return null
+            }
 
-          // Filter by category if specified
-          if (category !== "all" && articleCategory !== category) continue
+            const article: NewsArticle = {
+              id: `${source.name.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+              title: item.title,
+              summary: item.description.substring(0, 300) + (item.description.length > 300 ? "..." : ""),
+              content: content,
+              source: source.name,
+              sourceUrl: item.link,
+              publishedAt: item.pubDate || new Date().toISOString(),
+              category: articleCategory,
+              imageUrl: item.imageUrl,
+              readTime: calculateReadTime(content),
+              verified: source.verified,
+              tags: [articleCategory, source.name.toLowerCase()],
+              author: source.name,
+            }
 
-          const article: NewsArticle = {
-            id: `${source.name.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-            title: item.title,
-            summary: item.description.replace(/<[^>]+>/g, "").substring(0, 200) + "...",
-            content: content,
-            source: source.name,
-            sourceUrl: item.link,
-            publishedAt: item.pubDate || new Date().toISOString(),
-            category: articleCategory,
-            imageUrl: item.imageUrl,
-            readTime: calculateReadTime(content),
-            verified: source.verified,
-            tags: [articleCategory, source.name.toLowerCase()],
-            author: source.name,
+            return article
+          } catch (error) {
+            console.error(`Error processing article from ${source.name}:`, error)
+            return null
           }
+        })
 
-          allArticles.push(article)
-        }
+        const articles = await Promise.all(articlePromises)
+        return articles.filter(Boolean) as NewsArticle[]
       } catch (error) {
         console.error(`Error processing ${source.name}:`, error)
+        return []
       }
-    }
+    })
+
+    const sourceResults = await Promise.all(sourcePromises)
+    sourceResults.forEach((articles) => allArticles.push(...articles))
 
     // Sort by publication date (newest first)
     allArticles.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
@@ -217,7 +295,7 @@ export async function GET(request: NextRequest) {
     // Limit results
     const limitedArticles = allArticles.slice(0, limit)
 
-    console.log(`Successfully fetched ${limitedArticles.length} verified articles`)
+    console.log(`Successfully fetched ${limitedArticles.length} verified articles with images`)
 
     return NextResponse.json({
       articles: limitedArticles,
@@ -228,7 +306,14 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error in crypto news API:", error)
     return NextResponse.json(
-      { error: "Failed to fetch crypto news", details: error instanceof Error ? error.message : "Unknown error" },
+      {
+        error: "Failed to fetch crypto news",
+        details: error instanceof Error ? error.message : "Unknown error",
+        articles: [],
+        total: 0,
+        sources: [],
+        lastUpdated: new Date().toISOString(),
+      },
       { status: 500 },
     )
   }
