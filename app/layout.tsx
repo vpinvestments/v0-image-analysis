@@ -2,6 +2,10 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
+import { ThemeProvider } from "@/components/theme-provider"
+import { Navigation } from "@/components/navigation"
+import { Footer } from "@/components/footer"
+import { FluidContainer } from "@/components/fluid-container"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
       "Professional cryptocurrency trading services with secure blockchain technology and expert portfolio management.",
     type: "website",
   },
-    generator: 'v0.dev'
+  generator: "v0.dev",
 }
 
 export default function RootLayout({
@@ -28,7 +32,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <Navigation />
+          <main>
+            <FluidContainer>{children}</FluidContainer>
+          </main>
+          <Footer />
+        </ThemeProvider>
+      </body>
     </html>
   )
 }
