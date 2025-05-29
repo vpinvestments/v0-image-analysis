@@ -248,8 +248,8 @@ export default function PortfolioCalculatorPage() {
         <FluidContainer>
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-2">
-              <Link href="/planning-advice" className="hover:text-green-200 font-medium">
-                ← Back to Planning & Advice
+              <Link href="/" className="text-xl font-bold text-white hover:text-green-200">
+                VP INVESTMENTS
               </Link>
             </div>
 
@@ -265,9 +265,12 @@ export default function PortfolioCalculatorPage() {
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex space-x-8">
+            <div className="hidden md:flex items-center space-x-8">
               <Link href="/" className="hover:text-green-200 font-medium">
                 Home
+              </Link>
+              <Link href="/todays-gem" className="hover:text-green-200 font-medium">
+                Today's Gem
               </Link>
               <Link href="/market-analysis" className="hover:text-green-200 font-medium">
                 Market Analysis
@@ -285,6 +288,9 @@ export default function PortfolioCalculatorPage() {
               <div className="space-y-4">
                 <Link href="/" className="block py-2 px-4 hover:bg-green-600 rounded-md transition-colors">
                   Home
+                </Link>
+                <Link href="/todays-gem" className="block py-2 px-4 hover:bg-green-600 rounded-md transition-colors">
+                  Today's Gem
                 </Link>
                 <Link
                   href="/market-analysis"
@@ -322,6 +328,7 @@ export default function PortfolioCalculatorPage() {
       </div>
 
       {/* Main Content */}
+
       <div className="py-12">
         <FluidContainer>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
