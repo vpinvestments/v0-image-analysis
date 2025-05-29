@@ -37,6 +37,14 @@ export function Navigation() {
               Today's Gem
             </Link>
             <Link
+              href="/crypto-news"
+              className={`text-sm font-medium ${
+                isActive("/crypto-news") ? "text-blue-600" : "text-gray-600 hover:text-blue-600"
+              }`}
+            >
+              Crypto News
+            </Link>
+            <Link
               href="/vp-vault"
               className={`text-sm font-medium ${
                 isActive("/vp-vault") ? "text-blue-600" : "text-gray-600 hover:text-blue-600"
@@ -106,6 +114,17 @@ export function Navigation() {
               onClick={() => setIsMenuOpen(false)}
             >
               Today's Gem
+            </Link>
+            <Link
+              href="/crypto-news"
+              className={`block px-3 py-2 rounded-md text-base font-medium ${
+                isActive("/crypto-news")
+                  ? "bg-blue-50 text-blue-600"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-blue-600"
+              }`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Crypto News
             </Link>
             <Link
               href="/vp-vault"
