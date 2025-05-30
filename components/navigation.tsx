@@ -29,6 +29,7 @@ import {
   HelpCircle,
   Phone,
   TrendingDown,
+  CreditCard,
 } from "lucide-react"
 import { FluidContainer } from "./fluid-container"
 import { cn } from "@/lib/utils"
@@ -177,6 +178,12 @@ export function Navigation() {
           href: "/crypto-news",
           description: "Latest crypto news",
           icon: <Newspaper className="h-5 w-5" />,
+        },
+        {
+          name: "Crypto Cards",
+          href: "/crypto-cards",
+          description: "Cryptocurrency debit & credit cards",
+          icon: <CreditCard className="h-5 w-5" />,
         },
         {
           name: "Planning Advice",
