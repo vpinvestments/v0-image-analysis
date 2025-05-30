@@ -35,6 +35,7 @@ import {
 } from "lucide-react"
 import { FluidContainer } from "./fluid-container"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/lib/auth-context"
 
 type DropdownItem = {
   name: string
@@ -54,6 +55,7 @@ export function Navigation() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const pathname = usePathname()
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const { user, logout } = useAuth()
 
   const isActive = (path: string) => {
     return pathname === path
@@ -288,16 +290,27 @@ export function Navigation() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
-            <Button
-              variant="outline"
-              className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
-              asChild
-            >
-              <Link href="/login">
+            {user ? (
+              <Button
+                variant="outline"
+                className="border-red-600 text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={logout}
+              >
                 <LogIn className="h-4 w-4 mr-1" />
-                Sign In
-              </Link>
-            </Button>
+                Sign Out
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                asChild
+              >
+                <Link href="/login">
+                  <LogIn className="h-4 w-4 mr-1" />
+                  Sign In
+                </Link>
+              </Button>
+            )}
             <Button
               variant="outline"
               className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
@@ -395,12 +408,26 @@ export function Navigation() {
             ))}
 
             <div className="pt-4 space-y-2">
-              <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
-                <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+              {user ? (
+                <Button
+                  variant="outline"
+                  className="w-full border-red-600 text-red-600"
+                  onClick={() => {
+                    logout()
+                    setIsMenuOpen(false)
+                  }}
+                >
                   <LogIn className="h-4 w-4 mr-1" />
-                  Sign In
-                </Link>
-              </Button>
+                  Sign Out
+                </Button>
+              ) : (
+                <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
+                  <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+                    <LogIn className="h-4 w-4 mr-1" />
+                    Sign In
+                  </Link>
+                </Button>
+              )}
               <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
                 <Link href="/portfolio-calculator" onClick={() => setIsMenuOpen(false)}>
                   Portfolio Calculator
