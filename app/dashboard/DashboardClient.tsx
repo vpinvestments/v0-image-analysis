@@ -7,7 +7,18 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { BarChart3, Bell, CreditCard, DollarSign, LineChart, LogOut, PieChart, Shield, Wallet } from "lucide-react"
+import {
+  BarChart3,
+  Bell,
+  CreditCard,
+  DollarSign,
+  LineChart,
+  LogOut,
+  PieChart,
+  Shield,
+  Wallet,
+  ArrowUpRight,
+} from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import KYCForm from "@/components/KYCForm"
 import { useState } from "react"
@@ -133,6 +144,53 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </Card>
             </div>
 
+            {/* VP Vault Featured Product */}
+            <Card className="border-0 shadow-sm bg-gradient-to-r from-blue-50 to-green-50 border-blue-200">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center text-blue-900">
+                      <Shield className="h-6 w-6 mr-2" />
+                      VP Vault - Premium Investment Solution
+                    </CardTitle>
+                    <CardDescription className="text-blue-700">
+                      Institutional-grade cryptocurrency security with professional management
+                    </CardDescription>
+                  </div>
+                  <Badge className="bg-blue-600 text-white">Featured</Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-900">Up to 20x</div>
+                    <p className="text-sm text-blue-700">Potential Returns in 3 Years</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-900">Multi-Sig</div>
+                    <p className="text-sm text-blue-700">Enterprise Security</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-900">24/7</div>
+                    <p className="text-sm text-blue-700">Professional Management</p>
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Link href="/dashboard/vp-vault-subscription" className="flex-1">
+                    <Button className="w-full bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700">
+                      Start VP Vault Subscription
+                      <ArrowUpRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link href="/vp-vault">
+                    <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
+                      Learn More
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Quick Actions */}
             <Card className="border-0 shadow-sm">
               <CardHeader>
@@ -141,7 +199,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <Link href="/vp-vault">
+                  <Link href="/dashboard/vp-vault-subscription">
                     <Button variant="outline" className="w-full h-24 flex flex-col items-center justify-center">
                       <Wallet className="h-6 w-6 mb-2" />
                       <span>VP Vault</span>
@@ -183,8 +241,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <p className="text-gray-600 mb-6 max-w-md mx-auto">
                     Start building your crypto portfolio with our secure platform
                   </p>
-                  <Link href="/vp-vault">
-                    <Button className="bg-gradient-to-r from-blue-600 to-blue-700">Start Investing</Button>
+                  <Link href="/dashboard/vp-vault-subscription">
+                    <Button className="bg-gradient-to-r from-blue-600 to-blue-700">
+                      Start Investing with VP Vault
+                    </Button>
                   </Link>
                 </div>
               </CardContent>
