@@ -6,7 +6,30 @@ import { Button } from "@/components/ui/button"
 import { useState, useRef, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X, ChevronDown, BarChart2, Briefcase, Settings, BookOpen } from "lucide-react"
+import {
+  Menu,
+  X,
+  ChevronDown,
+  BarChart2,
+  Briefcase,
+  Settings,
+  BookOpen,
+  TrendingUp,
+  Globe,
+  Coins,
+  LineChart,
+  Calculator,
+  Shield,
+  DollarSign,
+  PiggyBank,
+  Vault,
+  Zap,
+  Building2,
+  Newspaper,
+  HelpCircle,
+  Phone,
+  TrendingDown,
+} from "lucide-react"
 import { FluidContainer } from "./fluid-container"
 import { cn } from "@/lib/utils"
 
@@ -14,6 +37,7 @@ type DropdownItem = {
   name: string
   href: string
   description?: string
+  icon?: React.ReactNode
 }
 
 type DropdownCategory = {
@@ -58,38 +82,114 @@ export function Navigation() {
       name: "Market Data",
       icon: <BarChart2 className="h-4 w-4" />,
       items: [
-        { name: "Today's Gem", href: "/todays-gem", description: "Daily featured cryptocurrency" },
-        { name: "Market Overview", href: "/market-overview", description: "Global market metrics" },
-        { name: "Crypto Rankings", href: "/crypto-rankings", description: "Top cryptocurrencies" },
-        { name: "Market Analysis", href: "/market-analysis", description: "Technical analysis" },
+        {
+          name: "Today's Gem",
+          href: "/todays-gem",
+          description: "Daily featured cryptocurrency",
+          icon: <TrendingUp className="h-5 w-5" />,
+        },
+        {
+          name: "Market Overview",
+          href: "/market-overview",
+          description: "Global market metrics",
+          icon: <Globe className="h-5 w-5" />,
+        },
+        {
+          name: "Crypto Rankings",
+          href: "/crypto-rankings",
+          description: "Top cryptocurrencies",
+          icon: <Coins className="h-5 w-5" />,
+        },
+        {
+          name: "Market Analysis",
+          href: "/market-analysis",
+          description: "Technical analysis",
+          icon: <LineChart className="h-5 w-5" />,
+        },
+        {
+          name: "Crypto ETFs",
+          href: "/crypto-etfs",
+          description: "ETFs and investment funds",
+          icon: <TrendingDown className="h-5 w-5" />,
+        },
       ],
     },
     {
       name: "Tools",
       icon: <Briefcase className="h-4 w-4" />,
       items: [
-        { name: "Portfolio Calculator", href: "/portfolio-calculator", description: "Plan your investments" },
-        { name: "Risk Assessment", href: "/risk-assessment", description: "Evaluate your risk profile" },
-        { name: "DCA Planner", href: "/dca-planner", description: "Dollar-cost averaging strategy" },
-        { name: "Retirement Planning", href: "/retirement-planning", description: "Long-term planning" },
+        {
+          name: "Portfolio Calculator",
+          href: "/portfolio-calculator",
+          description: "Plan your investments",
+          icon: <Calculator className="h-5 w-5" />,
+        },
+        {
+          name: "Risk Assessment",
+          href: "/risk-assessment",
+          description: "Evaluate your risk profile",
+          icon: <Shield className="h-5 w-5" />,
+        },
+        {
+          name: "DCA Planner",
+          href: "/dca-planner",
+          description: "Dollar-cost averaging strategy",
+          icon: <DollarSign className="h-5 w-5" />,
+        },
+        {
+          name: "Retirement Planning",
+          href: "/retirement-planning",
+          description: "Long-term planning",
+          icon: <PiggyBank className="h-5 w-5" />,
+        },
       ],
     },
     {
       name: "Services",
       icon: <Settings className="h-4 w-4" />,
       items: [
-        { name: "VP Vault", href: "/vp-vault", description: "Secure crypto storage" },
-        { name: "VP Crypto Control", href: "/vp-crypto-control", description: "Advanced trading tools" },
-        { name: "Exchanges", href: "/exchanges", description: "Compare crypto exchanges" },
+        {
+          name: "VP Vault",
+          href: "/vp-vault",
+          description: "Secure crypto storage",
+          icon: <Vault className="h-5 w-5" />,
+        },
+        {
+          name: "VP Crypto Control",
+          href: "/vp-crypto-control",
+          description: "Advanced trading tools",
+          icon: <Zap className="h-5 w-5" />,
+        },
+        {
+          name: "Exchanges",
+          href: "/exchanges",
+          description: "Compare crypto exchanges",
+          icon: <Building2 className="h-5 w-5" />,
+        },
       ],
     },
     {
       name: "Resources",
       icon: <BookOpen className="h-4 w-4" />,
       items: [
-        { name: "News", href: "/crypto-news", description: "Latest crypto news" },
-        { name: "Planning Advice", href: "/planning-advice", description: "Investment guidance" },
-        { name: "Support", href: "/customer-service", description: "Customer service" },
+        {
+          name: "News",
+          href: "/crypto-news",
+          description: "Latest crypto news",
+          icon: <Newspaper className="h-5 w-5" />,
+        },
+        {
+          name: "Planning Advice",
+          href: "/planning-advice",
+          description: "Investment guidance",
+          icon: <HelpCircle className="h-5 w-5" />,
+        },
+        {
+          name: "Support",
+          href: "/customer-service",
+          description: "Customer service",
+          icon: <Phone className="h-5 w-5" />,
+        },
       ],
     },
   ]
@@ -106,7 +206,11 @@ export function Navigation() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-1" ref={dropdownRef}>
+          <div
+            className="hidden md:flex items-center space-x-1"
+            ref={dropdownRef}
+            onMouseLeave={() => setOpenDropdown(null)}
+          >
             <Link
               href="/"
               className={cn(
@@ -126,7 +230,7 @@ export function Navigation() {
                       ? "text-blue-600 bg-blue-50"
                       : "text-gray-600 hover:text-blue-600 hover:bg-blue-50",
                   )}
-                  onClick={() => handleDropdownToggle(category.name)}
+                  onMouseEnter={() => setOpenDropdown(category.name)}
                 >
                   <span className="flex items-center">
                     {category.icon}
@@ -141,22 +245,30 @@ export function Navigation() {
                 </button>
 
                 {openDropdown === category.name && (
-                  <div className="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 transition-all duration-200 ease-in-out transform origin-top-left z-50">
-                    <div className="py-1 divide-y divide-gray-100">
+                  <div
+                    className="absolute left-0 mt-2 w-72 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 transition-all duration-200 ease-in-out transform origin-top-left z-50"
+                    onMouseLeave={() => setOpenDropdown(null)}
+                  >
+                    <div className="py-2 divide-y divide-gray-100">
                       {category.items.map((item) => (
                         <Link
                           key={item.name}
                           href={item.href}
                           className={cn(
-                            "block px-4 py-2 text-sm transition-colors",
+                            "flex items-center px-6 py-4 text-sm transition-colors hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50",
                             isActive(item.href)
                               ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                              : "text-gray-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50",
+                              : "text-gray-700",
                           )}
                           onClick={() => setOpenDropdown(null)}
                         >
-                          <div className="font-medium">{item.name}</div>
-                          {item.description && <p className="text-xs text-gray-500 mt-0.5">{item.description}</p>}
+                          <div className="flex items-center space-x-4 w-full">
+                            <div className="flex-shrink-0 text-blue-600">{item.icon}</div>
+                            <div className="flex-1">
+                              <div className="font-medium text-base">{item.name}</div>
+                              {item.description && <p className="text-sm text-gray-500 mt-1">{item.description}</p>}
+                            </div>
+                          </div>
                         </Link>
                       ))}
                     </div>
