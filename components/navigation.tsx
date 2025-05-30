@@ -294,6 +294,15 @@ export function Navigation() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
+            {user && (
+              <Button
+                variant="outline"
+                className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                asChild
+              >
+                <Link href="/dashboard">Dashboard</Link>
+              </Button>
+            )}
             {isAdmin && (
               <Button
                 variant="outline"
@@ -424,6 +433,13 @@ export function Navigation() {
             ))}
 
             <div className="pt-4 space-y-2">
+              {user && (
+                <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
+                  <Link href="/dashboard" onClick={() => setIsMenuOpen(false)}>
+                    Dashboard
+                  </Link>
+                </Button>
+              )}
               {isAdmin && (
                 <Button variant="outline" className="w-full border-purple-600 text-purple-600" asChild>
                   <Link href="/admin" onClick={() => setIsMenuOpen(false)}>
