@@ -32,6 +32,7 @@ import {
   CreditCard,
   LogIn,
   UserPlus,
+  Crown,
 } from "lucide-react"
 import { FluidContainer } from "./fluid-container"
 import { cn } from "@/lib/utils"
@@ -205,6 +206,9 @@ export function Navigation() {
     },
   ]
 
+  // Check if user is admin
+  const isAdmin = user?.email === "admin@vpinvestments.com"
+
   return (
     <header className="bg-white shadow-md border-b sticky top-0 z-50">
       <FluidContainer>
@@ -290,6 +294,18 @@ export function Navigation() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
+            {isAdmin && (
+              <Button
+                variant="outline"
+                className="border-purple-600 text-purple-600 hover:bg-purple-50 hover:text-purple-700"
+                asChild
+              >
+                <Link href="/admin">
+                  <Crown className="h-4 w-4 mr-1" />
+                  Admin
+                </Link>
+              </Button>
+            )}
             {user ? (
               <Button
                 variant="outline"
@@ -408,6 +424,14 @@ export function Navigation() {
             ))}
 
             <div className="pt-4 space-y-2">
+              {isAdmin && (
+                <Button variant="outline" className="w-full border-purple-600 text-purple-600" asChild>
+                  <Link href="/admin" onClick={() => setIsMenuOpen(false)}>
+                    <Crown className="h-4 w-4 mr-1" />
+                    Admin Dashboard
+                  </Link>
+                </Button>
+              )}
               {user ? (
                 <Button
                   variant="outline"

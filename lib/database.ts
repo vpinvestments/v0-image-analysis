@@ -9,6 +9,7 @@ export type User = {
   createdAt: Date
   kycStatus?: "not_started" | "pending" | "approved" | "rejected"
   kycData?: KYCData
+  isAdmin?: boolean
 }
 
 export type KYCData = {
@@ -32,7 +33,7 @@ export type KYCData = {
   postalCode: string
   country: string
   addressProofType: "utility_bill" | "bank_statement" | "tax_document" | "rental_agreement"
-  addressProofFile?: string // File path/URL for uploaded document
+  addressProofFile?: string
 
   // Financial Information
   employmentStatus: "employed" | "self_employed" | "unemployed" | "retired" | "student"
@@ -66,7 +67,6 @@ export type KYCData = {
   rejectionReason?: string
 }
 
-// File storage type
 export type UploadedFile = {
   id: string
   userId: string
@@ -75,12 +75,57 @@ export type UploadedFile = {
   mimeType: string
   size: number
   uploadedAt: Date
-  fileData: string // Base64 encoded file data for demo purposes
+  fileData: string
+}
+
+export type AdminPage = {
+  id: string
+  title: string
+  slug: string
+  content: string
+  metaDescription?: string
+  isPublished: boolean
+  createdAt: Date
+  updatedAt: Date
+  createdBy: string
+}
+
+export type AdminNewsArticle = {
+  id: string
+  title: string
+  slug: string
+  content: string
+  summary: string
+  imageUrl?: string
+  category: string
+  tags: string[]
+  isPublished: boolean
+  publishedAt?: Date
+  createdAt: Date
+  updatedAt: Date
+  createdBy: string
+  author: string
 }
 
 class Database {
   private users: User[] = []
   private files: UploadedFile[] = []
+  private pages: AdminPage[] = []
+  private newsArticles: AdminNewsArticle[] = []
+
+  constructor() {
+    // Create default admin user
+    this.users.push({
+      id: "admin-1",
+      email: "admin@vpinvestments.com",
+      name: "Administrator",
+      password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
+      investmentExperience: "advanced",
+      riskTolerance: "high",
+      createdAt: new Date(),
+      isAdmin: true,
+    })
+  }
 
   async createUser(user: Omit<User, "id" | "createdAt">): Promise<User> {
     const newUser = {
@@ -115,6 +160,27 @@ class Database {
     return this.users[userIndex]
   }
 
+  async updateKYCStatus(
+    userId: string,
+    status: "approved" | "rejected",
+    reviewedBy: string,
+    rejectionReason?: string,
+  ): Promise<User | null> {
+    const userIndex = this.users.findIndex((user) => user.id === userId)
+    if (userIndex === -1) return null
+
+    if (this.users[userIndex].kycData) {
+      this.users[userIndex].kycData.reviewedAt = new Date()
+      this.users[userIndex].kycData.reviewedBy = reviewedBy
+      if (rejectionReason) {
+        this.users[userIndex].kycData.rejectionReason = rejectionReason
+      }
+    }
+
+    this.users[userIndex].kycStatus = status
+    return this.users[userIndex]
+  }
+
   // File storage methods
   async storeFile(file: Omit<UploadedFile, "id" | "uploadedAt">): Promise<UploadedFile> {
     const newFile = {
@@ -131,8 +197,101 @@ class Database {
     return this.files.find((file) => file.id === id) || null
   }
 
+  // Page management methods
+  async createPage(page: Omit<AdminPage, "id" | "createdAt" | "updatedAt">): Promise<AdminPage> {
+    const newPage = {
+      ...page,
+      id: Math.random().toString(36).substring(2, 15),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }
+    this.pages.push(newPage)
+    return newPage
+  }
+
+  async updatePage(id: string, updates: Partial<AdminPage>): Promise<AdminPage | null> {
+    const pageIndex = this.pages.findIndex((page) => page.id === id)
+    if (pageIndex === -1) return null
+
+    this.pages[pageIndex] = {
+      ...this.pages[pageIndex],
+      ...updates,
+      updatedAt: new Date(),
+    }
+    return this.pages[pageIndex]
+  }
+
+  async deletePage(id: string): Promise<boolean> {
+    const pageIndex = this.pages.findIndex((page) => page.id === id)
+    if (pageIndex === -1) return false
+
+    this.pages.splice(pageIndex, 1)
+    return true
+  }
+
+  async getPageBySlug(slug: string): Promise<AdminPage | null> {
+    return this.pages.find((page) => page.slug === slug && page.isPublished) || null
+  }
+
+  async getAllPages(): Promise<AdminPage[]> {
+    return this.pages
+  }
+
+  // News article management methods
+  async createNewsArticle(
+    article: Omit<AdminNewsArticle, "id" | "createdAt" | "updatedAt">,
+  ): Promise<AdminNewsArticle> {
+    const newArticle = {
+      ...article,
+      id: Math.random().toString(36).substring(2, 15),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }
+    this.newsArticles.push(newArticle)
+    return newArticle
+  }
+
+  async updateNewsArticle(id: string, updates: Partial<AdminNewsArticle>): Promise<AdminNewsArticle | null> {
+    const articleIndex = this.newsArticles.findIndex((article) => article.id === id)
+    if (articleIndex === -1) return null
+
+    this.newsArticles[articleIndex] = {
+      ...this.newsArticles[articleIndex],
+      ...updates,
+      updatedAt: new Date(),
+    }
+    return this.newsArticles[articleIndex]
+  }
+
+  async deleteNewsArticle(id: string): Promise<boolean> {
+    const articleIndex = this.newsArticles.findIndex((article) => article.id === id)
+    if (articleIndex === -1) return false
+
+    this.newsArticles.splice(articleIndex, 1)
+    return true
+  }
+
+  async getAllNewsArticles(): Promise<AdminNewsArticle[]> {
+    return this.newsArticles
+  }
+
+  async getPublishedNewsArticles(): Promise<AdminNewsArticle[]> {
+    return this.newsArticles.filter((article) => article.isPublished)
+  }
+
   getAllUsers() {
-    return this.users.map((user) => ({ email: user.email, id: user.id, kycStatus: user.kycStatus }))
+    return this.users.map((user) => ({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      kycStatus: user.kycStatus,
+      createdAt: user.createdAt,
+      isAdmin: user.isAdmin || false,
+    }))
+  }
+
+  getAllUsersWithKYC() {
+    return this.users.filter((user) => !user.isAdmin)
   }
 }
 
