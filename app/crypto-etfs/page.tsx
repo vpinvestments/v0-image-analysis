@@ -157,55 +157,49 @@ export default function CryptoETFsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50">
-      {/* Hero Section */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">Crypto ETFs & Investment Funds</h1>
-          <p className="text-xl text-gray-600 mb-4 max-w-3xl mx-auto">
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Page Header */}
+        <div className="text-center mb-12">
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Crypto ETFs & Investment Funds</h1>
+          <p className="text-lg text-gray-600 mb-2 max-w-3xl mx-auto">
             Discover institutional-grade cryptocurrency investment vehicles. Compare ETFs, mutual funds, and hedge funds
             that provide exposure to digital assets.
           </p>
-          <p className="text-lg text-gray-500 max-w-2xl mx-auto">
+          <p className="text-gray-500 max-w-2xl mx-auto">
             From Bitcoin ETFs to blockchain technology funds, explore professional investment options in the crypto
             space. Click any ETF for detailed analysis and real-time data.
           </p>
         </div>
-      </section>
 
-      {/* Market Stats */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            <Card className="text-center">
-              <CardContent className="pt-6">
-                <DollarSign className="h-12 w-12 text-blue-600 mx-auto mb-4" />
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">$25.8B</h3>
-                <p className="text-gray-600">Total Crypto ETF AUM</p>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardContent className="pt-6">
-                <Building2 className="h-12 w-12 text-green-600 mx-auto mb-4" />
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">47</h3>
-                <p className="text-gray-600">Active Crypto ETFs</p>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardContent className="pt-6">
-                <Users className="h-12 w-12 text-purple-600 mx-auto mb-4" />
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">2.1M</h3>
-                <p className="text-gray-600">Institutional Investors</p>
-              </CardContent>
-            </Card>
-          </div>
+        {/* Market Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+          <Card className="text-center">
+            <CardContent className="pt-6">
+              <DollarSign className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">$25.8B</h3>
+              <p className="text-gray-600">Total Crypto ETF AUM</p>
+            </CardContent>
+          </Card>
+          <Card className="text-center">
+            <CardContent className="pt-6">
+              <Building2 className="h-12 w-12 text-green-600 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">47</h3>
+              <p className="text-gray-600">Active Crypto ETFs</p>
+            </CardContent>
+          </Card>
+          <Card className="text-center">
+            <CardContent className="pt-6">
+              <Users className="h-12 w-12 text-purple-600 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">2.1M</h3>
+              <p className="text-gray-600">Institutional Investors</p>
+            </CardContent>
+          </Card>
         </div>
-      </section>
 
-      {/* Crypto ETFs Section */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8">Cryptocurrency ETFs</h2>
+        {/* Crypto ETFs Section */}
+        <div className="mb-16">
+          <h2 className="text-2xl font-bold text-gray-900 mb-8">Cryptocurrency ETFs</h2>
           <p className="text-gray-600 mb-8">
             Click any ETF card to view detailed information, real-time pricing, and comprehensive analysis.
           </p>
@@ -262,12 +256,10 @@ export default function CryptoETFsPage() {
             ))}
           </div>
         </div>
-      </section>
 
-      {/* Investment Funds Section */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8">Crypto Investment Funds</h2>
+        {/* Investment Funds Section */}
+        <div className="mb-16">
+          <h2 className="text-2xl font-bold text-gray-900 mb-8">Crypto Investment Funds</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
             {investmentFunds.map((fund) => (
               <Card key={fund.name} className="hover:shadow-lg transition-shadow">
@@ -304,13 +296,11 @@ export default function CryptoETFsPage() {
             ))}
           </div>
         </div>
-      </section>
 
-      {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-green-500">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">Ready to Invest in Crypto ETFs?</h2>
-          <p className="text-xl text-blue-100 mb-8">
+        {/* CTA Section */}
+        <div className="bg-gradient-to-r from-blue-600 to-green-500 rounded-lg p-8 text-center text-white">
+          <h2 className="text-2xl font-bold mb-4">Ready to Invest in Crypto ETFs?</h2>
+          <p className="text-lg text-blue-100 mb-6">
             Get professional guidance on cryptocurrency investment strategies and portfolio allocation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -330,24 +320,17 @@ export default function CryptoETFsPage() {
             </Button>
           </div>
         </div>
-      </section>
 
-      {/* Disclaimer */}
-      <section className="py-8 bg-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center text-sm text-gray-600">
-            <p className="mb-2">
-              <strong>Disclaimer:</strong> The information provided is for educational purposes only and should not be
-              considered as investment advice.
-            </p>
-            <p>
-              Past performance does not guarantee future results. Cryptocurrency investments are subject to high
-              volatility and risk. Please consult with a qualified financial advisor before making investment decisions.
-              Data updates every 5 minutes during market hours.
-            </p>
-          </div>
+        {/* Disclaimer */}
+        <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <p className="text-sm text-yellow-800">
+            <strong>Disclaimer:</strong> The information provided is for educational purposes only and should not be
+            considered as investment advice. Past performance does not guarantee future results. Cryptocurrency
+            investments are subject to high volatility and risk. Please consult with a qualified financial advisor
+            before making investment decisions. Data updates every 5 minutes during market hours.
+          </p>
         </div>
-      </section>
+      </div>
 
       {/* ETF Detail Modal */}
       {selectedETF && <ETFDetailModal isOpen={isModalOpen} onClose={handleCloseModal} ticker={selectedETF} />}

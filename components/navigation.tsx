@@ -30,6 +30,8 @@ import {
   Phone,
   TrendingDown,
   CreditCard,
+  LogIn,
+  UserPlus,
 } from "lucide-react"
 import { FluidContainer } from "./fluid-container"
 import { cn } from "@/lib/utils"
@@ -137,12 +139,6 @@ export function Navigation() {
           description: "Dollar-cost averaging strategy",
           icon: <DollarSign className="h-5 w-5" />,
         },
-        {
-          name: "Retirement Planning",
-          href: "/retirement-planning",
-          description: "Long-term planning",
-          icon: <PiggyBank className="h-5 w-5" />,
-        },
       ],
     },
     {
@@ -162,10 +158,10 @@ export function Navigation() {
           icon: <Zap className="h-5 w-5" />,
         },
         {
-          name: "Exchanges",
-          href: "/exchanges",
-          description: "Compare crypto exchanges",
-          icon: <Building2 className="h-5 w-5" />,
+          name: "Retirement Planning",
+          href: "/retirement-planning",
+          description: "Long-term planning",
+          icon: <PiggyBank className="h-5 w-5" />,
         },
       ],
     },
@@ -184,6 +180,12 @@ export function Navigation() {
           href: "/crypto-cards",
           description: "Cryptocurrency debit & credit cards",
           icon: <CreditCard className="h-5 w-5" />,
+        },
+        {
+          name: "Exchanges",
+          href: "/exchanges",
+          description: "Compare crypto exchanges",
+          icon: <Building2 className="h-5 w-5" />,
         },
         {
           name: "Planning Advice",
@@ -291,6 +293,16 @@ export function Navigation() {
               className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
               asChild
             >
+              <Link href="/login">
+                <LogIn className="h-4 w-4 mr-1" />
+                Sign In
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+              asChild
+            >
               <Link href="/portfolio-calculator">Portfolio Calculator</Link>
             </Button>
             <Button
@@ -300,6 +312,15 @@ export function Navigation() {
               <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
                 Get Signals
               </a>
+            </Button>
+            <Button
+              className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
+              asChild
+            >
+              <Link href="/register">
+                <UserPlus className="h-4 w-4 mr-1" />
+                Register
+              </Link>
             </Button>
           </div>
 
@@ -375,6 +396,12 @@ export function Navigation() {
 
             <div className="pt-4 space-y-2">
               <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
+                <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+                  <LogIn className="h-4 w-4 mr-1" />
+                  Sign In
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
                 <Link href="/portfolio-calculator" onClick={() => setIsMenuOpen(false)}>
                   Portfolio Calculator
                 </Link>
@@ -388,6 +415,12 @@ export function Navigation() {
                 >
                   Get Signals
                 </a>
+              </Button>
+              <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
+                <Link href="/register" onClick={() => setIsMenuOpen(false)}>
+                  <UserPlus className="h-4 w-4 mr-1" />
+                  Register
+                </Link>
               </Button>
             </div>
           </div>

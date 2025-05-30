@@ -470,13 +470,13 @@ export default function CryptoCardsPage() {
     <div className="min-h-screen bg-gray-50">
       <FluidContainer>
         <div className="py-12">
-          {/* Hero Section */}
+          {/* Page Header */}
           <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">Best Cryptocurrency Cards 2024</h1>
-            <p className="text-xl text-gray-600 mb-2">
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Best Cryptocurrency Cards 2024</h1>
+            <p className="text-lg text-gray-600 mb-2">
               Compare the top crypto debit and credit cards with rewards, fees, and features
             </p>
-            <p className="text-lg text-gray-500">Spend your crypto anywhere Visa and Mastercard are accepted</p>
+            <p className="text-gray-500">Spend your crypto anywhere Visa and Mastercard are accepted</p>
           </div>
 
           {/* Stats Section */}
@@ -648,8 +648,8 @@ export default function CryptoCardsPage() {
 
           {/* CTA Section */}
           <div className="bg-gradient-to-r from-blue-600 to-green-500 rounded-lg p-8 text-center text-white">
-            <h2 className="text-3xl font-bold mb-4">Ready to Start Earning Crypto Rewards?</h2>
-            <p className="text-xl mb-6">Calculate your potential earnings and get personalized card recommendations</p>
+            <h2 className="text-2xl font-bold mb-4">Ready to Start Earning Crypto Rewards?</h2>
+            <p className="text-lg mb-6">Calculate your potential earnings and get personalized card recommendations</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="secondary" asChild>
                 <Link href="/portfolio-calculator">
