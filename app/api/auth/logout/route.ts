@@ -1,12 +1,11 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import { destroySession } from "@/lib/auth"
 
-export async function POST(_request: NextRequest) {
+export async function POST() {
   try {
     await destroySession()
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error("Logout error:", error)
-    return NextResponse.json({ error: "An error occurred during logout" }, { status: 500 })
+    return NextResponse.json({ error: "Logout failed" }, { status: 500 })
   }
 }
