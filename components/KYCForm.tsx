@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { AlertCircle, CheckCircle, FileText, Shield, User, Wallet } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { countries } from "@/lib/countries"
 
 interface KYCFormProps {
   user: {
@@ -29,6 +30,9 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState("")
   const [submitSuccess, setSubmitSuccess] = useState(false)
+
+  const [uploadedFiles, setUploadedFiles] = useState<{ [key: string]: any }>({})
+  const [uploadingFiles, setUploadingFiles] = useState<{ [key: string]: boolean }>({})
 
   const [formData, setFormData] = useState({
     // Personal Information
@@ -51,6 +55,7 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     postalCode: "",
     country: "",
     addressProofType: "",
+    addressProofFile: "",
 
     // Financial Information
     employmentStatus: "",
@@ -83,6 +88,43 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
+  const handleFileUpload = async (file: File, fieldName: string) => {
+    setUploadingFiles((prev) => ({ ...prev, [fieldName]: true }))
+
+    try {
+      const token = localStorage.getItem("token")
+      if (!token) {
+        throw new Error("No authentication token found")
+      }
+
+      const formData = new FormData()
+      formData.append("file", file)
+
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || "File upload failed")
+      }
+
+      const result = await response.json()
+      setUploadedFiles((prev) => ({ ...prev, [fieldName]: result }))
+      updateFormData(fieldName + "File", result.fileId)
+    } catch (error) {
+      console.error("File upload error:", error)
+      alert(error instanceof Error ? error.message : "File upload failed")
+    } finally {
+      setUploadingFiles((prev) => ({ ...prev, [fieldName]: false }))
+    }
+  }
+
   const validateStep = (step: string) => {
     switch (step) {
       case "personal":
@@ -107,7 +149,8 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
           formData.city &&
           formData.postalCode &&
           formData.country &&
-          formData.addressProofType
+          formData.addressProofType &&
+          uploadedFiles.addressProof
         )
       case "financial":
         return formData.employmentStatus && formData.occupation && formData.annualIncome && formData.sourceOfFunds
@@ -329,13 +372,11 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                     <SelectValue placeholder="Select nationality" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="US">United States</SelectItem>
-                    <SelectItem value="GB">United Kingdom</SelectItem>
-                    <SelectItem value="DE">Germany</SelectItem>
-                    <SelectItem value="FR">France</SelectItem>
-                    <SelectItem value="CA">Canada</SelectItem>
-                    <SelectItem value="AU">Australia</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    {countries.map((country) => (
+                      <SelectItem key={country.code} value={country.code}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -349,13 +390,11 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                     <SelectValue placeholder="Select country" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="US">United States</SelectItem>
-                    <SelectItem value="GB">United Kingdom</SelectItem>
-                    <SelectItem value="DE">Germany</SelectItem>
-                    <SelectItem value="FR">France</SelectItem>
-                    <SelectItem value="CA">Canada</SelectItem>
-                    <SelectItem value="AU">Australia</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    {countries.map((country) => (
+                      <SelectItem key={country.code} value={country.code}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -415,13 +454,11 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                     <SelectValue placeholder="Select country" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="US">United States</SelectItem>
-                    <SelectItem value="GB">United Kingdom</SelectItem>
-                    <SelectItem value="DE">Germany</SelectItem>
-                    <SelectItem value="FR">France</SelectItem>
-                    <SelectItem value="CA">Canada</SelectItem>
-                    <SelectItem value="AU">Australia</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    {countries.map((country) => (
+                      <SelectItem key={country.code} value={country.code}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -466,13 +503,11 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                       <SelectValue placeholder="Select country" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="US">United States</SelectItem>
-                      <SelectItem value="GB">United Kingdom</SelectItem>
-                      <SelectItem value="DE">Germany</SelectItem>
-                      <SelectItem value="FR">France</SelectItem>
-                      <SelectItem value="CA">Canada</SelectItem>
-                      <SelectItem value="AU">Australia</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      {countries.map((country) => (
+                        <SelectItem key={country.code} value={country.code}>
+                          {country.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -493,6 +528,30 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                     <SelectItem value="rental_agreement">Rental Agreement</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+              <div>
+                <Label htmlFor="addressProofUpload">Upload Address Proof Document *</Label>
+                <div className="mt-2">
+                  <input
+                    id="addressProofUpload"
+                    type="file"
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) {
+                        handleFileUpload(file, "addressProof")
+                      }
+                    }}
+                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  {uploadingFiles.addressProof && <p className="text-sm text-blue-600 mt-1">Uploading...</p>}
+                  {uploadedFiles.addressProof && (
+                    <p className="text-sm text-green-600 mt-1">
+                      ✓ {uploadedFiles.addressProof.originalName} uploaded successfully
+                    </p>
+                  )}
+                </div>
+                <p className="text-xs text-gray-500 mt-1">Accepted formats: PDF, DOC, DOCX, JPG, PNG, GIF (Max 5MB)</p>
               </div>
             </div>
           </TabsContent>

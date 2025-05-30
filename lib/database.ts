@@ -32,6 +32,7 @@ export type KYCData = {
   postalCode: string
   country: string
   addressProofType: "utility_bill" | "bank_statement" | "tax_document" | "rental_agreement"
+  addressProofFile?: string // File path/URL for uploaded document
 
   // Financial Information
   employmentStatus: "employed" | "self_employed" | "unemployed" | "retired" | "student"
@@ -65,8 +66,21 @@ export type KYCData = {
   rejectionReason?: string
 }
 
+// File storage type
+export type UploadedFile = {
+  id: string
+  userId: string
+  filename: string
+  originalName: string
+  mimeType: string
+  size: number
+  uploadedAt: Date
+  fileData: string // Base64 encoded file data for demo purposes
+}
+
 class Database {
   private users: User[] = []
+  private files: UploadedFile[] = []
 
   async createUser(user: Omit<User, "id" | "createdAt">): Promise<User> {
     const newUser = {
@@ -99,6 +113,22 @@ class Database {
 
     console.log("KYC data updated for user:", userId)
     return this.users[userIndex]
+  }
+
+  // File storage methods
+  async storeFile(file: Omit<UploadedFile, "id" | "uploadedAt">): Promise<UploadedFile> {
+    const newFile = {
+      ...file,
+      id: Math.random().toString(36).substring(2, 15),
+      uploadedAt: new Date(),
+    }
+    this.files.push(newFile)
+    console.log("File stored:", newFile.filename)
+    return newFile
+  }
+
+  async getFileById(id: string): Promise<UploadedFile | null> {
+    return this.files.find((file) => file.id === id) || null
   }
 
   getAllUsers() {
