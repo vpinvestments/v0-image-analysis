@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { CheckCircle } from "lucide-react"
+import { CheckCircle, AlertCircle } from "lucide-react"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -25,9 +25,22 @@ export default function LoginPage() {
   })
 
   useEffect(() => {
-    // Check for success message from registration
-    if (searchParams.get("message") === "registration_success") {
+    // Check for messages from URL parameters
+    const message = searchParams.get("message")
+    const errorParam = searchParams.get("error")
+
+    if (message === "registration_success") {
       setSuccessMessage("Account created successfully! Please sign in with your credentials.")
+    }
+
+    if (errorParam === "session_error") {
+      setError("Your session has expired. Please sign in again.")
+    }
+
+    // Clean up URL parameters
+    if (message || errorParam) {
+      const newUrl = window.location.pathname
+      window.history.replaceState({}, "", newUrl)
     }
   }, [searchParams])
 
@@ -78,10 +91,8 @@ export default function LoginPage() {
 
       console.log("Login successful! Redirecting to dashboard...")
 
-      // Small delay to ensure session is properly set
-      setTimeout(() => {
-        router.push("/dashboard")
-      }, 500)
+      // Redirect to dashboard
+      router.push("/dashboard")
     } catch (err) {
       console.error("Login error:", err)
       setError(err instanceof Error ? err.message : "An error occurred during login")
@@ -109,6 +120,7 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
                 <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
