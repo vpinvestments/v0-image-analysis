@@ -1,12 +1,30 @@
-import { redirect } from "next/navigation"
-import { getUserFromSession } from "@/lib/auth"
+"use client"
+
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useAuth } from "@/lib/auth-context"
 import DashboardClient from "./DashboardClient"
 
-export default async function DashboardPage() {
-  const user = await getUserFromSession()
+export default function DashboardPage() {
+  const { user, isLoading } = useAuth()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push("/login")
+    }
+  }, [user, isLoading, router])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+      </div>
+    )
+  }
 
   if (!user) {
-    redirect("/login")
+    return null
   }
 
   return <DashboardClient user={user} />

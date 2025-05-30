@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/database"
-import { createUserSession } from "@/lib/auth"
+import { createToken } from "@/lib/jwt"
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,16 +15,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
 
-    // Create session
-    await createUserSession(user.id)
+    // Create JWT token
+    const token = createToken({
+      userId: user.id,
+      email: user.email,
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
+    })
 
-    // Return success
+    const { password: _, ...userWithoutPassword } = user
     return NextResponse.json({
       success: true,
-      user: { id: user.id, email: user.email, name: user.name },
+      token,
+      user: userWithoutPassword,
     })
   } catch (error) {
-    console.error("Login error:", error)
     return NextResponse.json({ error: "Login failed" }, { status: 500 })
   }
 }
