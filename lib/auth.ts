@@ -15,7 +15,7 @@ export async function createUserSession(userId: string) {
       secure: false, // Allow for development
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7, // 1 week
+      maxAge: 60 * 60 * 24 * 7, // 1 week,
     })
 
     return session
