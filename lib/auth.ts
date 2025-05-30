@@ -21,39 +21,30 @@ export async function createUserSession(userId: string) {
 }
 
 export async function getUserFromSession() {
-  try {
-    const sessionId = cookies().get(SESSION_COOKIE_NAME)?.value
+  const sessionId = cookies().get(SESSION_COOKIE_NAME)?.value
 
-    if (!sessionId) {
-      return null
-    }
-
-    const session = await db.getSessionById(sessionId)
-
-    if (!session || new Date() > session.expiresAt) {
-      if (session) {
-        await db.deleteSession(session.id)
-      }
-      cookies().delete(SESSION_COOKIE_NAME)
-      return null
-    }
-
-    return db.getUserById(session.userId)
-  } catch (error) {
-    console.error("Error getting user from session:", error)
+  if (!sessionId) {
     return null
   }
+
+  const session = await db.getSessionById(sessionId)
+
+  if (!session || new Date() > session.expiresAt) {
+    if (session) {
+      await db.deleteSession(session.id)
+    }
+    cookies().delete(SESSION_COOKIE_NAME)
+    return null
+  }
+
+  return db.getUserById(session.userId)
 }
 
 export async function destroySession() {
-  try {
-    const sessionId = cookies().get(SESSION_COOKIE_NAME)?.value
+  const sessionId = cookies().get(SESSION_COOKIE_NAME)?.value
 
-    if (sessionId) {
-      await db.deleteSession(sessionId)
-      cookies().delete(SESSION_COOKIE_NAME)
-    }
-  } catch (error) {
-    console.error("Error destroying session:", error)
+  if (sessionId) {
+    await db.deleteSession(sessionId)
+    cookies().delete(SESSION_COOKIE_NAME)
   }
 }
