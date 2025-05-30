@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
     const user = await db.getUserById(payload.userId)
 
-    if (!user || !user.isAdmin) {
+    if (!user || user.email !== "admin@vpinvestments.com") {
       return NextResponse.json({ error: "Not an admin" }, { status: 403 })
     }
 
