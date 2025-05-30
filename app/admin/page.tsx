@@ -5,148 +5,162 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Loader2 } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { Loader2, Shield, Users, Newspaper, FileText } from "lucide-react"
 import { UserKYCManager } from "@/components/admin/UserKYCManager"
 import { NewsManager } from "@/components/admin/NewsManager"
 import { PageManager } from "@/components/admin/PageManager"
 
-export default function AdminDashboard() {
+export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(true)
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [authError, setAuthError] = useState<string | null>(null)
   const { user, token } = useAuth()
   const router = useRouter()
 
   useEffect(() => {
-    const checkAdminAuth = async () => {
-      try {
-        // Check if user is logged in
-        if (!user || !token) {
-          router.push("/login?redirect=/admin")
-          return
-        }
+    const checkAuth = () => {
+      console.log("Admin page - checking auth...")
+      console.log("User:", user)
+      console.log("Token:", token ? "Present" : "Missing")
 
-        // Check if user is admin
-        if (user.email !== "admin@vpinvestments.com") {
-          setError("You don't have admin privileges")
-          setTimeout(() => {
-            router.push("/")
-          }, 3000)
-          return
-        }
-
-        // Verify token with server
-        const response = await fetch("/api/admin/check-auth", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-
-        if (!response.ok) {
-          throw new Error("Authentication failed")
-        }
-
-        const data = await response.json()
-        setIsAdmin(data.isAdmin)
-      } catch (error) {
-        console.error("Admin auth error:", error)
-        setError("Authentication failed")
-        setTimeout(() => {
-          router.push("/login?redirect=/admin")
-        }, 3000)
-      } finally {
-        setIsLoading(false)
+      // Step 1: Check if user is logged in
+      if (!user || !token) {
+        console.log("No user or token, redirecting to login")
+        router.push("/login")
+        return
       }
+
+      // Step 2: Check if user is admin
+      if (user.email !== "admin@vpinvestments.com") {
+        console.log("User is not admin:", user.email)
+        setAuthError("Access denied. Admin privileges required.")
+        setIsLoading(false)
+        return
+      }
+
+      console.log("Admin access granted")
+      setIsLoading(false)
     }
 
-    checkAdminAuth()
+    // Add a small delay to ensure auth context is loaded
+    const timer = setTimeout(checkAuth, 100)
+    return () => clearTimeout(timer)
   }, [user, token, router])
 
+  // Loading state
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-2 text-xl">Loading admin dashboard...</span>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="container mx-auto mt-8 max-w-md">
-        <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-        <div className="mt-4 text-center">
-          <p>Redirecting...</p>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading Admin Dashboard</h2>
+          <p className="text-gray-600">Verifying admin access...</p>
         </div>
       </div>
     )
   }
 
-  if (!isAdmin) {
+  // Error state
+  if (authError) {
     return (
-      <div className="container mx-auto mt-8 max-w-md">
-        <Alert>
-          <AlertTitle>Checking Access</AlertTitle>
-          <AlertDescription>Verifying admin privileges...</AlertDescription>
-        </Alert>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="max-w-md w-full">
+          <Alert variant="destructive" className="mb-4">
+            <Shield className="h-4 w-4" />
+            <AlertDescription>{authError}</AlertDescription>
+          </Alert>
+          <div className="text-center">
+            <Button onClick={() => router.push("/")} variant="outline">
+              Return to Homepage
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }
 
+  // Admin dashboard
   return (
-    <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Welcome, {user?.name || user?.email}</p>
+    <div className="min-h-screen bg-gray-50">
+      <div className="bg-white shadow-sm border-b">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+              <p className="text-gray-600 mt-1">Welcome back, {user?.name || "Administrator"}</p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Shield className="h-6 w-6 text-green-600" />
+              <span className="text-sm font-medium text-green-600">Admin Access</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <Tabs defaultValue="users" className="space-y-4">
-        <TabsList className="mb-4">
-          <TabsTrigger value="users">Users & KYC</TabsTrigger>
-          <TabsTrigger value="news">News Articles</TabsTrigger>
-          <TabsTrigger value="pages">Pages</TabsTrigger>
-        </TabsList>
+      <div className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="users" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:grid-cols-3">
+            <TabsTrigger value="users" className="flex items-center space-x-2">
+              <Users className="h-4 w-4" />
+              <span>Users & KYC</span>
+            </TabsTrigger>
+            <TabsTrigger value="news" className="flex items-center space-x-2">
+              <Newspaper className="h-4 w-4" />
+              <span>News</span>
+            </TabsTrigger>
+            <TabsTrigger value="pages" className="flex items-center space-x-2">
+              <FileText className="h-4 w-4" />
+              <span>Pages</span>
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="users">
-          <Card>
-            <CardHeader>
-              <CardTitle>User & KYC Management</CardTitle>
-              <CardDescription>Manage users and review KYC applications</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <UserKYCManager />
-            </CardContent>
-          </Card>
-        </TabsContent>
+          <TabsContent value="users" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Users className="h-5 w-5" />
+                  <span>User & KYC Management</span>
+                </CardTitle>
+                <CardDescription>Manage registered users and review KYC applications</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <UserKYCManager />
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        <TabsContent value="news">
-          <Card>
-            <CardHeader>
-              <CardTitle>News Article Management</CardTitle>
-              <CardDescription>Create and manage news articles</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <NewsManager />
-            </CardContent>
-          </Card>
-        </TabsContent>
+          <TabsContent value="news" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Newspaper className="h-5 w-5" />
+                  <span>News Article Management</span>
+                </CardTitle>
+                <CardDescription>Create, edit, and manage news articles</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <NewsManager />
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        <TabsContent value="pages">
-          <Card>
-            <CardHeader>
-              <CardTitle>Page Management</CardTitle>
-              <CardDescription>Create, edit, and manage website pages</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <PageManager />
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="pages" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <FileText className="h-5 w-5" />
+                  <span>Page Management</span>
+                </CardTitle>
+                <CardDescription>Create, edit, and manage website pages</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <PageManager />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   )
 }
