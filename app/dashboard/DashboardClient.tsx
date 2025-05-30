@@ -176,12 +176,13 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/dashboard/vp-vault-subscription" className="flex-1">
-                    <Button className="w-full bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700">
-                      Start VP Vault Subscription
-                      <ArrowUpRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </Link>
+                  <Button
+                    onClick={() => router.push("/dashboard/vp-vault-subscription")}
+                    className="w-full bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 flex-1"
+                  >
+                    Start VP Vault Subscription
+                    <ArrowUpRight className="ml-2 h-4 w-4" />
+                  </Button>
                   <Link href="/vp-vault">
                     <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
                       Learn More

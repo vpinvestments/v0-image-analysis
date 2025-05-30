@@ -1,26 +1,20 @@
 import type { Metadata } from "next"
-import { getServerSession } from "next-auth"
-import { redirect } from "next/navigation"
 import { FluidContainer } from "@/components/fluid-container"
 import VPVaultSubscriptionFlow from "@/components/VPVaultSubscriptionFlow"
-import { getUserFromSession } from "@/lib/auth"
 
 export const metadata: Metadata = {
   title: "VP Vault Subscription | VP Investments",
   description: "Subscribe to VP Vault, our premium investment solution with institutional-grade security",
 }
 
-export default async function VPVaultSubscriptionPage() {
-  const session = await getServerSession()
-
-  if (!session) {
-    redirect("/login?callbackUrl=/dashboard/vp-vault-subscription")
-  }
-
-  const user = await getUserFromSession(session)
-
-  if (!user) {
-    redirect("/login?callbackUrl=/dashboard/vp-vault-subscription")
+export default function VPVaultSubscriptionPage() {
+  // Mock user data for now - in a real app this would come from your auth system
+  const user = {
+    id: "user-123",
+    email: "user@example.com",
+    name: "John Doe",
+    investmentExperience: "intermediate" as const,
+    riskTolerance: "medium" as const,
   }
 
   return (
