@@ -7,6 +7,62 @@ export type User = {
   investmentExperience: "beginner" | "intermediate" | "advanced"
   riskTolerance: "low" | "medium" | "high"
   createdAt: Date
+  kycStatus?: "not_started" | "pending" | "approved" | "rejected"
+  kycData?: KYCData
+}
+
+export type KYCData = {
+  // Personal Information
+  firstName: string
+  lastName: string
+  dateOfBirth: string
+  nationality: string
+  countryOfResidence: string
+
+  // Identity Document
+  documentType: "passport" | "national_id" | "driving_license"
+  documentNumber: string
+  documentIssueDate: string
+  documentExpiryDate: string
+  documentIssuingCountry: string
+
+  // Address Information
+  streetAddress: string
+  city: string
+  postalCode: string
+  country: string
+  addressProofType: "utility_bill" | "bank_statement" | "tax_document" | "rental_agreement"
+
+  // Financial Information
+  employmentStatus: "employed" | "self_employed" | "unemployed" | "retired" | "student"
+  occupation: string
+  employer?: string
+  annualIncome: string
+  sourceOfFunds: "salary" | "business_income" | "investments" | "inheritance" | "savings" | "other"
+  sourceOfFundsDetails?: string
+
+  // Investment Information
+  investmentPurpose: "long_term_growth" | "short_term_trading" | "retirement" | "speculation" | "diversification"
+  expectedInvestmentAmount: string
+
+  // PEP (Politically Exposed Person) Check
+  isPEP: boolean
+  pepDetails?: string
+
+  // Beneficial Ownership (for entities)
+  isBeneficialOwner: boolean
+  beneficialOwnerDetails?: string
+
+  // Compliance
+  sanctionsCheck: boolean
+  termsAccepted: boolean
+  privacyPolicyAccepted: boolean
+  marketingConsent: boolean
+
+  submittedAt: Date
+  reviewedAt?: Date
+  reviewedBy?: string
+  rejectionReason?: string
 }
 
 class Database {
@@ -17,6 +73,7 @@ class Database {
       ...user,
       id: Math.random().toString(36).substring(2, 15),
       createdAt: new Date(),
+      kycStatus: "not_started" as const,
     }
     this.users.push(newUser)
     return newUser
@@ -30,8 +87,22 @@ class Database {
     return this.users.find((user) => user.id === id) || null
   }
 
+  async updateUserKYC(userId: string, kycData: KYCData): Promise<User | null> {
+    const userIndex = this.users.findIndex((user) => user.id === userId)
+    if (userIndex === -1) return null
+
+    this.users[userIndex] = {
+      ...this.users[userIndex],
+      kycData,
+      kycStatus: "pending",
+    }
+
+    console.log("KYC data updated for user:", userId)
+    return this.users[userIndex]
+  }
+
   getAllUsers() {
-    return this.users.map((user) => ({ email: user.email, id: user.id }))
+    return this.users.map((user) => ({ email: user.email, id: user.id, kycStatus: user.kycStatus }))
   }
 }
 

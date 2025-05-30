@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { BarChart3, Bell, CreditCard, DollarSign, LineChart, LogOut, PieChart, Shield, Wallet } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
+import KYCForm from "@/components/KYCForm"
+import { useState } from "react"
 
 interface DashboardUser {
   id: string
@@ -27,9 +29,16 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   const router = useRouter()
   const { logout } = useAuth()
 
+  const [refreshKey, setRefreshKey] = useState(0)
+
   const handleLogout = () => {
     logout()
     router.push("/")
+  }
+
+  const handleKYCSubmitted = () => {
+    setRefreshKey((prev) => prev + 1)
+    // In a real app, you would refetch user data here
   }
 
   const getRiskBadgeColor = (risk: string) => {
@@ -183,41 +192,45 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           </TabsContent>
 
           <TabsContent value="profile" className="space-y-6">
-            <Card className="border-0 shadow-sm">
-              <CardHeader>
-                <CardTitle>Profile Information</CardTitle>
-                <CardDescription>Your account details and preferences</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <h3 className="text-sm font-medium text-gray-500 mb-2">Personal Information</h3>
-                    <div className="space-y-2">
-                      <p>
-                        <span className="font-medium">Name:</span> {user.name}
-                      </p>
-                      <p>
-                        <span className="font-medium">Email:</span> {user.email}
-                      </p>
-                    </div>
-                  </div>
+            <div className="space-y-6">
+              <KYCForm user={user} onKYCSubmitted={handleKYCSubmitted} />
 
-                  <div>
-                    <h3 className="text-sm font-medium text-gray-500 mb-2">Investment Profile</h3>
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-medium">Experience:</span>
-                        <Badge className="bg-blue-100 text-blue-800">{user.investmentExperience}</Badge>
+              <Card className="border-0 shadow-sm">
+                <CardHeader>
+                  <CardTitle>Profile Information</CardTitle>
+                  <CardDescription>Your account details and preferences</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <h3 className="text-sm font-medium text-gray-500 mb-2">Personal Information</h3>
+                      <div className="space-y-2">
+                        <p>
+                          <span className="font-medium">Name:</span> {user.name}
+                        </p>
+                        <p>
+                          <span className="font-medium">Email:</span> {user.email}
+                        </p>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="font-medium">Risk Tolerance:</span>
-                        <Badge className={getRiskBadgeColor(user.riskTolerance)}>{user.riskTolerance}</Badge>
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-medium text-gray-500 mb-2">Investment Profile</h3>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="font-medium">Experience:</span>
+                          <Badge className="bg-blue-100 text-blue-800">{user.investmentExperience}</Badge>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <span className="font-medium">Risk Tolerance:</span>
+                          <Badge className={getRiskBadgeColor(user.riskTolerance)}>{user.riskTolerance}</Badge>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
       </FluidContainer>
