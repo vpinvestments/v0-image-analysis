@@ -5,7 +5,6 @@ import DashboardClient from "./DashboardClient"
 export default async function DashboardPage() {
   try {
     console.log("=== DASHBOARD PAGE ACCESS ===")
-    console.log("Getting user from session...")
 
     const user = await getUserFromSession()
 
@@ -20,7 +19,6 @@ export default async function DashboardPage() {
     return <DashboardClient user={user} />
   } catch (error) {
     console.error("=== DASHBOARD ERROR ===", error)
-    // Redirect to login without error parameter to avoid 404
     redirect("/login")
   }
 }

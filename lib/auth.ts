@@ -5,6 +5,7 @@ const SESSION_COOKIE_NAME = "vp_session"
 
 export async function createUserSession(userId: string) {
   try {
+    console.log("=== CREATING SESSION ===")
     console.log("Creating session for user:", userId)
 
     const session = await db.createSession(userId)
@@ -15,21 +16,23 @@ export async function createUserSession(userId: string) {
     cookieStore.set(SESSION_COOKIE_NAME, session.id, {
       httpOnly: true,
       path: "/",
-      secure: process.env.NODE_ENV === "production",
+      secure: false, // Set to false for development
       maxAge: 60 * 60 * 24 * 7, // 1 week
       sameSite: "lax",
     })
 
     console.log("Session cookie set successfully")
+    console.log("=== SESSION CREATION COMPLETE ===")
     return session
   } catch (error) {
-    console.error("Error creating user session:", error)
+    console.error("=== SESSION CREATION ERROR ===", error)
     throw error
   }
 }
 
 export async function getUserFromSession() {
   try {
+    console.log("=== GETTING USER FROM SESSION ===")
     const cookieStore = cookies()
     const sessionId = cookieStore.get(SESSION_COOKIE_NAME)?.value
 
@@ -63,9 +66,10 @@ export async function getUserFromSession() {
     }
 
     console.log("User retrieved successfully:", user.email)
+    console.log("=== GET USER FROM SESSION COMPLETE ===")
     return user
   } catch (error) {
-    console.error("Error getting user from session:", error)
+    console.error("=== GET USER FROM SESSION ERROR ===", error)
     return null
   }
 }

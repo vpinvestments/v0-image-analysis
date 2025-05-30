@@ -19,6 +19,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [debugInfo, setDebugInfo] = useState<string | null>(null)
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -49,12 +50,14 @@ export default function LoginPage() {
     setFormData((prev) => ({ ...prev, [name]: value }))
     // Clear error when user starts typing
     if (error) setError(null)
+    if (debugInfo) setDebugInfo(null)
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
+    setDebugInfo(null)
 
     console.log("=== LOGIN FORM SUBMIT ===")
     console.log("Login attempt for email:", formData.email)
@@ -68,6 +71,7 @@ export default function LoginPage() {
 
     try {
       console.log("Sending login request...")
+      setDebugInfo("Sending login request...")
 
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -75,27 +79,33 @@ export default function LoginPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: formData.email,
+          email: formData.email.trim(),
           password: formData.password,
         }),
       })
 
       console.log("Login response status:", response.status)
+      setDebugInfo(`Response status: ${response.status}`)
 
       const data = await response.json()
       console.log("Login response data:", data)
 
       if (!response.ok) {
+        console.error("Login failed:", data)
+        setDebugInfo(`Login failed: ${data.error}`)
         throw new Error(data.error || "Login failed")
       }
 
       console.log("Login successful! Redirecting to dashboard...")
+      setDebugInfo("Login successful! Redirecting...")
 
-      // Redirect to dashboard
-      router.push("/dashboard")
+      // Force a page reload to ensure session is properly set
+      window.location.href = "/dashboard"
     } catch (err) {
       console.error("Login error:", err)
-      setError(err instanceof Error ? err.message : "An error occurred during login")
+      const errorMessage = err instanceof Error ? err.message : "An error occurred during login"
+      setError(errorMessage)
+      setDebugInfo(`Error: ${errorMessage}`)
     } finally {
       setIsLoading(false)
     }
@@ -114,6 +124,12 @@ export default function LoginPage() {
               <Alert className="mb-4 border-green-200 bg-green-50">
                 <CheckCircle className="h-4 w-4 text-green-600" />
                 <AlertDescription className="text-green-700">{successMessage}</AlertDescription>
+              </Alert>
+            )}
+
+            {debugInfo && (
+              <Alert className="mb-4 border-blue-200 bg-blue-50">
+                <AlertDescription className="text-blue-700">Debug: {debugInfo}</AlertDescription>
               </Alert>
             )}
 
@@ -157,6 +173,16 @@ export default function LoginPage() {
                 {isLoading ? "Signing In..." : "Sign In"}
               </Button>
             </form>
+
+            <div className="mt-4 p-3 bg-gray-50 rounded text-xs">
+              <strong>Debug Info:</strong>
+              <br />
+              Email: {formData.email}
+              <br />
+              Password Length: {formData.password.length}
+              <br />
+              Loading: {isLoading ? "Yes" : "No"}
+            </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-2">
             <div className="text-sm text-center text-gray-500">
