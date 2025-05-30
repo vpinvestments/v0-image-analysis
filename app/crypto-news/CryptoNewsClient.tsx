@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { FluidContainer } from "@/components/fluid-container"
 import {
   TrendingUp,
@@ -17,6 +17,7 @@ import {
   ExternalLink,
   CheckCircle,
   Clock,
+  RefreshCw,
 } from "lucide-react"
 
 interface NewsSource {
@@ -58,35 +59,107 @@ export default function CryptoNewsClient() {
   const [news, setNews] = useState<NewsArticle[]>([])
   const [filteredNews, setFilteredNews] = useState<NewsArticle[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null)
   const [verificationInfo, setVerificationInfo] = useState<any>(null)
+  const [lastUpdated, setLastUpdated] = useState<string>("")
+  const [nextUpdate, setNextUpdate] = useState<number>(0)
 
-  useEffect(() => {
-    const loadNews = async () => {
+  const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const countdownRef = useRef<NodeJS.Timeout | null>(null)
+
+  const loadNews = useCallback(
+    async (isManualRefresh = false) => {
       try {
-        setIsLoading(true)
-        const response = await fetch("/api/crypto-news")
+        if (isManualRefresh) {
+          setIsRefreshing(true)
+        } else if (news.length === 0) {
+          setIsLoading(true)
+        }
+
+        setError(null)
+
+        const response = await fetch("/api/crypto-news", {
+          cache: "no-store",
+          headers: {
+            "Cache-Control": "no-cache",
+          },
+        })
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+
         const data = await response.json()
 
         if (data.error) {
           throw new Error(data.error)
         }
 
-        setNews(data.articles)
-        setFilteredNews(data.articles)
+        setNews(data.articles || [])
         setVerificationInfo(data.verificationInfo)
+        setLastUpdated(new Date().toLocaleTimeString())
+        setNextUpdate(Date.now() + 5 * 60 * 1000) // 5 minutes from now
+
+        console.log(`Loaded ${data.articles?.length || 0} verified articles`)
       } catch (err) {
-        setError("Failed to load verified news. Please try again later.")
         console.error("Error fetching news:", err)
+        setError(err instanceof Error ? err.message : "Failed to load verified news. Please try again later.")
       } finally {
         setIsLoading(false)
+        setIsRefreshing(false)
+      }
+    },
+    [news.length],
+  )
+
+  // Auto-refresh every 5 minutes
+  useEffect(() => {
+    // Initial load
+    loadNews()
+
+    // Set up auto-refresh interval
+    intervalRef.current = setInterval(
+      () => {
+        console.log("Auto-refreshing news...")
+        loadNews()
+      },
+      5 * 60 * 1000,
+    ) // 5 minutes
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current)
+      }
+      if (countdownRef.current) {
+        clearInterval(countdownRef.current)
       }
     }
+  }, [loadNews])
 
-    loadNews()
-  }, [])
+  // Countdown timer for next update
+  useEffect(() => {
+    if (nextUpdate > 0) {
+      countdownRef.current = setInterval(() => {
+        const now = Date.now()
+        if (now >= nextUpdate) {
+          setNextUpdate(0)
+          if (countdownRef.current) {
+            clearInterval(countdownRef.current)
+          }
+        }
+      }, 1000)
 
+      return () => {
+        if (countdownRef.current) {
+          clearInterval(countdownRef.current)
+        }
+      }
+    }
+  }, [nextUpdate])
+
+  // Filter news based on category and search
   useEffect(() => {
     let filtered = news
 
@@ -116,7 +189,21 @@ export default function CryptoNewsClient() {
     return date.toLocaleDateString()
   }
 
-  if (isLoading) {
+  const getTimeUntilNextUpdate = () => {
+    if (nextUpdate === 0) return ""
+    const remaining = Math.max(0, nextUpdate - Date.now())
+    const minutes = Math.floor(remaining / 60000)
+    const seconds = Math.floor((remaining % 60000) / 1000)
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`
+  }
+
+  const handleManualRefresh = () => {
+    if (!isRefreshing && !isLoading) {
+      loadNews(true)
+    }
+  }
+
+  if (isLoading && news.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50">
         <div className="animate-pulse">
@@ -137,14 +224,14 @@ export default function CryptoNewsClient() {
     )
   }
 
-  if (error) {
+  if (error && news.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Oops! Something went wrong</h2>
           <p className="text-gray-600 mb-6">{error}</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => loadNews(true)}
             className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
           >
             Try Again
@@ -192,6 +279,45 @@ export default function CryptoNewsClient() {
 
       <FluidContainer>
         <div className="py-8">
+          {/* Status Bar with Refresh Button */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-4 text-sm text-gray-600">
+                <div className="flex items-center">
+                  <Clock className="h-4 w-4 mr-2" />
+                  Last updated: {lastUpdated}
+                </div>
+                {nextUpdate > 0 && (
+                  <div className="flex items-center">
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Next update in: {getTimeUntilNextUpdate()}
+                  </div>
+                )}
+                <div className="flex items-center">
+                  <Newspaper className="h-4 w-4 mr-2" />
+                  {news.length} verified articles
+                </div>
+              </div>
+              <button
+                onClick={handleManualRefresh}
+                disabled={isRefreshing || isLoading}
+                className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  isRefreshing || isLoading
+                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    : "bg-blue-50 text-blue-600 hover:bg-blue-100"
+                }`}
+              >
+                <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
+                {isRefreshing ? "Refreshing..." : "Refresh Now"}
+              </button>
+            </div>
+            {error && (
+              <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-red-600 text-sm">{error}</p>
+              </div>
+            )}
+          </div>
+
           {/* Search and Filter Bar */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
             <div className="flex flex-col lg:flex-row gap-4 mb-6">
@@ -222,6 +348,10 @@ export default function CryptoNewsClient() {
             <div className="flex flex-wrap gap-3">
               {categories.map((category) => {
                 const IconComponent = category.icon
+                const categoryCount = news.filter(
+                  (article) => category.id === "all" || article.category?.toLowerCase() === category.id.toLowerCase(),
+                ).length
+
                 return (
                   <button
                     key={category.id}
@@ -234,6 +364,7 @@ export default function CryptoNewsClient() {
                   >
                     <IconComponent className="h-4 w-4 mr-2" />
                     {category.name}
+                    <span className="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-xs">{categoryCount}</span>
                   </button>
                 )
               })}
@@ -363,14 +494,16 @@ export default function CryptoNewsClient() {
                             <h4 className="font-medium text-gray-900">{source.name}</h4>
                             <p className="text-sm text-gray-500">Reliability: {source.reliability}%</p>
                           </div>
-                          <a
-                            href={selectedArticle.sourceUrls[index]}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50"
-                          >
-                            <ExternalLink className="h-4 w-4" />
-                          </a>
+                          {selectedArticle.sourceUrls[index] && (
+                            <a
+                              href={selectedArticle.sourceUrls[index]}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50"
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                            </a>
+                          )}
                         </div>
                       </div>
                     ))}
