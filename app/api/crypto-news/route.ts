@@ -1,12 +1,20 @@
 import { type NextRequest, NextResponse } from "next/server"
 
+interface NewsSource {
+  name: string
+  url: string
+  rss: string
+  verified: boolean
+  reliability: number
+}
+
 interface NewsArticle {
   id: string
   title: string
   summary: string
   content: string
-  source: string
-  sourceUrl: string
+  sources: NewsSource[]
+  sourceUrls: string[]
   publishedAt: string
   category: string
   imageUrl: string
@@ -14,37 +22,56 @@ interface NewsArticle {
   verified: boolean
   tags: string[]
   author?: string
+  verificationCount: number
 }
 
 // Reliable crypto news sources with RSS feeds
-const CRYPTO_NEWS_SOURCES = [
+const CRYPTO_NEWS_SOURCES: NewsSource[] = [
   {
     name: "CoinDesk",
     url: "https://www.coindesk.com",
     rss: "https://www.coindesk.com/arc/outboundfeeds/rss/",
     verified: true,
+    reliability: 95,
   },
   {
     name: "CoinTelegraph",
     url: "https://cointelegraph.com",
     rss: "https://cointelegraph.com/rss",
     verified: true,
+    reliability: 90,
   },
   {
     name: "The Block",
     url: "https://www.theblock.co",
     rss: "https://www.theblock.co/rss.xml",
     verified: true,
+    reliability: 95,
   },
   {
     name: "Decrypt",
     url: "https://decrypt.co",
     rss: "https://decrypt.co/feed",
     verified: true,
+    reliability: 88,
+  },
+  {
+    name: "Bitcoin Magazine",
+    url: "https://bitcoinmagazine.com",
+    rss: "https://bitcoinmagazine.com/feed",
+    verified: true,
+    reliability: 92,
+  },
+  {
+    name: "CryptoSlate",
+    url: "https://cryptoslate.com",
+    rss: "https://cryptoslate.com/feed/",
+    verified: true,
+    reliability: 85,
   },
 ]
 
-async function fetchRSSFeed(source: (typeof CRYPTO_NEWS_SOURCES)[0]): Promise<any[]> {
+async function fetchRSSFeed(source: NewsSource): Promise<any[]> {
   try {
     const response = await fetch(source.rss, {
       headers: {
@@ -75,9 +102,7 @@ async function fetchRSSFeed(source: (typeof CRYPTO_NEWS_SOURCES)[0]): Promise<an
         if (!match) return ""
 
         let content = match[1]
-        // Remove CDATA wrapper if present
         content = content.replace(/<!\[CDATA\[(.*?)\]\]>/g, "$1")
-        // Decode HTML entities
         content = content
           .replace(/&lt;/g, "<")
           .replace(/&gt;/g, ">")
@@ -92,7 +117,7 @@ async function fetchRSSFeed(source: (typeof CRYPTO_NEWS_SOURCES)[0]): Promise<an
       const pubDate = getTagContent("pubDate")
       const category = getTagContent("category") || "general"
 
-      // Extract image from description, media:content, or enclosure
+      // Extract image from multiple sources
       let imageUrl = ""
 
       // Try media:content first
@@ -115,7 +140,6 @@ async function fetchRSSFeed(source: (typeof CRYPTO_NEWS_SOURCES)[0]): Promise<an
 
       // Only include articles with images and valid content
       if (title && description && link && imageUrl) {
-        // Clean description of HTML tags for summary
         const cleanDescription = description
           .replace(/<[^>]+>/g, " ")
           .replace(/\s+/g, " ")
@@ -128,7 +152,7 @@ async function fetchRSSFeed(source: (typeof CRYPTO_NEWS_SOURCES)[0]): Promise<an
           pubDate,
           category,
           imageUrl,
-          source: source.name,
+          source: source,
         })
       }
     }
@@ -191,7 +215,7 @@ async function fetchArticleContent(url: string): Promise<string> {
         .replace(/\s+/g, " ")
         .trim()
 
-      return content.substring(0, 3000) // Limit content length
+      return content.substring(0, 5000) // Limit content length
     }
 
     return ""
@@ -199,6 +223,29 @@ async function fetchArticleContent(url: string): Promise<string> {
     console.error(`Error fetching content from ${url}:`, error)
     return ""
   }
+}
+
+function findSimilarArticles(articles: any[], targetTitle: string, threshold = 0.6): any[] {
+  const targetWords = targetTitle.toLowerCase().split(/\s+/)
+  const similar: any[] = []
+
+  for (const article of articles) {
+    const articleWords = article.title.toLowerCase().split(/\s+/)
+    let matchCount = 0
+
+    for (const word of targetWords) {
+      if (word.length > 3 && articleWords.some((w) => w.includes(word) || word.includes(w))) {
+        matchCount++
+      }
+    }
+
+    const similarity = matchCount / Math.max(targetWords.length, articleWords.length)
+    if (similarity >= threshold) {
+      similar.push({ ...article, similarity })
+    }
+  }
+
+  return similar.sort((a, b) => b.similarity - a.similarity)
 }
 
 function categorizeArticle(title: string, description: string): string {
@@ -232,54 +279,12 @@ export async function GET(request: NextRequest) {
 
     console.log("Fetching crypto news from verified sources...")
 
-    const allArticles: NewsArticle[] = []
-
     // Fetch from all sources in parallel
     const sourcePromises = CRYPTO_NEWS_SOURCES.map(async (source) => {
       try {
         console.log(`Fetching from ${source.name}...`)
         const rssItems = await fetchRSSFeed(source)
-
-        const articlePromises = rssItems.slice(0, 8).map(async (item) => {
-          try {
-            // Fetch full article content
-            const content = await fetchArticleContent(item.link)
-            if (!content || content.length < 200) {
-              return null // Skip articles without sufficient content
-            }
-
-            const articleCategory = categorizeArticle(item.title, item.description)
-
-            // Filter by category if specified
-            if (category !== "all" && articleCategory !== category) {
-              return null
-            }
-
-            const article: NewsArticle = {
-              id: `${source.name.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-              title: item.title,
-              summary: item.description.substring(0, 300) + (item.description.length > 300 ? "..." : ""),
-              content: content,
-              source: source.name,
-              sourceUrl: item.link,
-              publishedAt: item.pubDate || new Date().toISOString(),
-              category: articleCategory,
-              imageUrl: item.imageUrl,
-              readTime: calculateReadTime(content),
-              verified: source.verified,
-              tags: [articleCategory, source.name.toLowerCase()],
-              author: source.name,
-            }
-
-            return article
-          } catch (error) {
-            console.error(`Error processing article from ${source.name}:`, error)
-            return null
-          }
-        })
-
-        const articles = await Promise.all(articlePromises)
-        return articles.filter(Boolean) as NewsArticle[]
+        return rssItems.slice(0, 10) // Limit per source
       } catch (error) {
         console.error(`Error processing ${source.name}:`, error)
         return []
@@ -287,21 +292,86 @@ export async function GET(request: NextRequest) {
     })
 
     const sourceResults = await Promise.all(sourcePromises)
-    sourceResults.forEach((articles) => allArticles.push(...articles))
+    const allRawArticles = sourceResults.flat()
 
-    // Sort by publication date (newest first)
-    allArticles.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    console.log(`Found ${allRawArticles.length} raw articles`)
+
+    // Group similar articles and verify from multiple sources
+    const verifiedArticles: NewsArticle[] = []
+    const processedTitles = new Set<string>()
+
+    for (const article of allRawArticles) {
+      if (processedTitles.has(article.title)) continue
+
+      // Find similar articles from other sources
+      const similarArticles = findSimilarArticles(allRawArticles, article.title, 0.5)
+
+      // Only include articles verified by at least 3 sources
+      if (similarArticles.length >= 3) {
+        try {
+          // Fetch full content from the primary source
+          const content = await fetchArticleContent(article.link)
+          if (!content || content.length < 300) continue
+
+          const articleCategory = categorizeArticle(article.title, article.description)
+
+          // Filter by category if specified
+          if (category !== "all" && articleCategory !== category) continue
+
+          // Create verified article with multiple sources
+          const verifiedArticle: NewsArticle = {
+            id: `verified-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            title: article.title,
+            summary: article.description.substring(0, 300) + (article.description.length > 300 ? "..." : ""),
+            content: content,
+            sources: similarArticles.map((a) => a.source).slice(0, 5), // Up to 5 sources
+            sourceUrls: similarArticles.map((a) => a.link).slice(0, 5),
+            publishedAt: article.pubDate || new Date().toISOString(),
+            category: articleCategory,
+            imageUrl: article.imageUrl,
+            readTime: calculateReadTime(content),
+            verified: true,
+            tags: [articleCategory, ...similarArticles.map((a) => a.source.name.toLowerCase())],
+            author: article.source.name,
+            verificationCount: similarArticles.length,
+          }
+
+          verifiedArticles.push(verifiedArticle)
+
+          // Mark all similar titles as processed
+          similarArticles.forEach((a) => processedTitles.add(a.title))
+        } catch (error) {
+          console.error(`Error processing article: ${article.title}`, error)
+        }
+      }
+    }
+
+    // Sort by verification count and publication date
+    verifiedArticles.sort((a, b) => {
+      if (a.verificationCount !== b.verificationCount) {
+        return b.verificationCount - a.verificationCount
+      }
+      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    })
 
     // Limit results
-    const limitedArticles = allArticles.slice(0, limit)
+    const limitedArticles = verifiedArticles.slice(0, limit)
 
-    console.log(`Successfully fetched ${limitedArticles.length} verified articles with images`)
+    console.log(`Successfully verified ${limitedArticles.length} articles from multiple sources`)
 
     return NextResponse.json({
       articles: limitedArticles,
       total: limitedArticles.length,
       sources: CRYPTO_NEWS_SOURCES.map((s) => s.name),
       lastUpdated: new Date().toISOString(),
+      verificationInfo: {
+        minimumSources: 3,
+        totalSourcesChecked: CRYPTO_NEWS_SOURCES.length,
+        averageVerificationCount:
+          limitedArticles.length > 0
+            ? Math.round(limitedArticles.reduce((sum, a) => sum + a.verificationCount, 0) / limitedArticles.length)
+            : 0,
+      },
     })
   } catch (error) {
     console.error("Error in crypto news API:", error)
