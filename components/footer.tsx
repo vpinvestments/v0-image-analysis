@@ -71,6 +71,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/market-overview" className="text-gray-300 hover:text-blue-400 transition-colors">
+                  Market Overview
+                </Link>
+              </li>
+              <li>
                 <Link href="/exchanges" className="text-gray-300 hover:text-blue-400 transition-colors">
                   Exchange Comparison
                 </Link>

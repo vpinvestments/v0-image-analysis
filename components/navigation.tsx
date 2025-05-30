@@ -41,6 +41,9 @@ export function Navigation() {
             <Link href="/crypto-news" className="text-gray-600 hover:text-blue-600 transition-colors">
               News
             </Link>
+            <Link href="/market-overview" className="text-gray-600 hover:text-blue-600 transition-colors">
+              Market Overview
+            </Link>
             <Link href="/exchanges" className="text-gray-600 hover:text-blue-600 transition-colors">
               Exchanges
             </Link>
@@ -107,6 +110,17 @@ export function Navigation() {
               onClick={() => setIsMenuOpen(false)}
             >
               News
+            </Link>
+            <Link
+              href="/market-overview"
+              className={`block px-3 py-2 rounded-md text-base font-medium ${
+                isActive("/market-overview")
+                  ? "bg-blue-50 text-blue-600"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-blue-600"
+              }`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Market Overview
             </Link>
             <Link
               href="/exchanges"
