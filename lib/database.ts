@@ -1,4 +1,4 @@
-// Simple in-memory database for demonstration
+// Simple in-memory database with localStorage persistence
 export type User = {
   id: string
   email: string
@@ -112,19 +112,82 @@ class Database {
   private files: UploadedFile[] = []
   private pages: AdminPage[] = []
   private newsArticles: AdminNewsArticle[] = []
+  private initialized = false
 
   constructor() {
-    // Create default admin user
-    this.users.push({
-      id: "admin-1",
-      email: "admin@vpinvestments.com",
-      name: "Administrator",
-      password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
-      investmentExperience: "advanced",
-      riskTolerance: "high",
-      createdAt: new Date(),
-      isAdmin: true,
-    })
+    this.loadFromStorage()
+    this.ensureAdminExists()
+  }
+
+  // Load data from localStorage if available
+  private loadFromStorage() {
+    if (typeof window !== "undefined") {
+      try {
+        const storedUsers = localStorage.getItem("vp_users")
+        const storedFiles = localStorage.getItem("vp_files")
+        const storedPages = localStorage.getItem("vp_pages")
+        const storedNews = localStorage.getItem("vp_news")
+
+        if (storedUsers) this.users = JSON.parse(storedUsers)
+        if (storedFiles) this.files = JSON.parse(storedFiles)
+        if (storedPages) this.pages = JSON.parse(storedPages)
+        if (storedNews) this.newsArticles = JSON.parse(storedNews)
+
+        // Convert string dates back to Date objects
+        this.users = this.users.map((user) => ({
+          ...user,
+          createdAt: new Date(user.createdAt),
+          kycData: user.kycData
+            ? {
+                ...user.kycData,
+                submittedAt: new Date(user.kycData.submittedAt),
+                reviewedAt: user.kycData.reviewedAt ? new Date(user.kycData.reviewedAt) : undefined,
+              }
+            : undefined,
+        }))
+
+        this.initialized = true
+        console.log("Database loaded from localStorage")
+      } catch (error) {
+        console.error("Error loading from localStorage:", error)
+      }
+    }
+  }
+
+  // Save data to localStorage
+  private saveToStorage() {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("vp_users", JSON.stringify(this.users))
+        localStorage.setItem("vp_files", JSON.stringify(this.files))
+        localStorage.setItem("vp_pages", JSON.stringify(this.pages))
+        localStorage.setItem("vp_news", JSON.stringify(this.newsArticles))
+      } catch (error) {
+        console.error("Error saving to localStorage:", error)
+      }
+    }
+  }
+
+  // Ensure admin user exists
+  private ensureAdminExists() {
+    const adminEmail = "admin@vpinvestments.com"
+    const adminExists = this.users.some((user) => user.email === adminEmail)
+
+    if (!adminExists) {
+      this.users.push({
+        id: "admin-1",
+        email: adminEmail,
+        name: "Administrator",
+        password: "password", // In production, use hashed passwords
+        investmentExperience: "advanced",
+        riskTolerance: "high",
+        createdAt: new Date(),
+        isAdmin: true,
+        kycStatus: "approved",
+      })
+      console.log("Admin user created:", adminEmail)
+      this.saveToStorage()
+    }
   }
 
   async createUser(user: Omit<User, "id" | "createdAt">): Promise<User> {
@@ -135,10 +198,15 @@ class Database {
       kycStatus: "not_started" as const,
     }
     this.users.push(newUser)
+    this.saveToStorage()
     return newUser
   }
 
   async getUserByEmail(email: string): Promise<User | null> {
+    // Ensure admin exists before checking
+    if (email === "admin@vpinvestments.com") {
+      this.ensureAdminExists()
+    }
     return this.users.find((user) => user.email === email) || null
   }
 
@@ -156,7 +224,7 @@ class Database {
       kycStatus: "pending",
     }
 
-    console.log("KYC data updated for user:", userId)
+    this.saveToStorage()
     return this.users[userIndex]
   }
 
@@ -178,6 +246,7 @@ class Database {
     }
 
     this.users[userIndex].kycStatus = status
+    this.saveToStorage()
     return this.users[userIndex]
   }
 
@@ -189,7 +258,7 @@ class Database {
       uploadedAt: new Date(),
     }
     this.files.push(newFile)
-    console.log("File stored:", newFile.filename)
+    this.saveToStorage()
     return newFile
   }
 
@@ -206,6 +275,7 @@ class Database {
       updatedAt: new Date(),
     }
     this.pages.push(newPage)
+    this.saveToStorage()
     return newPage
   }
 
@@ -218,6 +288,7 @@ class Database {
       ...updates,
       updatedAt: new Date(),
     }
+    this.saveToStorage()
     return this.pages[pageIndex]
   }
 
@@ -226,6 +297,7 @@ class Database {
     if (pageIndex === -1) return false
 
     this.pages.splice(pageIndex, 1)
+    this.saveToStorage()
     return true
   }
 
@@ -248,6 +320,7 @@ class Database {
       updatedAt: new Date(),
     }
     this.newsArticles.push(newArticle)
+    this.saveToStorage()
     return newArticle
   }
 
@@ -260,6 +333,7 @@ class Database {
       ...updates,
       updatedAt: new Date(),
     }
+    this.saveToStorage()
     return this.newsArticles[articleIndex]
   }
 
@@ -268,6 +342,7 @@ class Database {
     if (articleIndex === -1) return false
 
     this.newsArticles.splice(articleIndex, 1)
+    this.saveToStorage()
     return true
   }
 

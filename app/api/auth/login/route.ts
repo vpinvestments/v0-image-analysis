@@ -11,6 +11,10 @@ export async function POST(request: NextRequest) {
     }
 
     const user = await db.getUserByEmail(email)
+
+    // Debug log
+    console.log("Login attempt:", { email, foundUser: !!user })
+
     if (!user || user.password !== password) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
@@ -19,6 +23,7 @@ export async function POST(request: NextRequest) {
     const token = createToken({
       userId: user.id,
       email: user.email,
+      isAdmin: user.isAdmin || false,
       exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
     })
 
@@ -29,6 +34,7 @@ export async function POST(request: NextRequest) {
       user: userWithoutPassword,
     })
   } catch (error) {
+    console.error("Login error:", error)
     return NextResponse.json({ error: "Login failed" }, { status: 500 })
   }
 }

@@ -1,25 +1,16 @@
-// Simple JWT implementation for demo
+// Simple JWT implementation for demo purposes
+// In production, use a proper JWT library
+
 export function createToken(payload: any): string {
-  const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))
-  const body = btoa(JSON.stringify(payload))
-  const signature = btoa("demo-signature") // In production, use proper signing
-  return `${header}.${body}.${signature}`
+  // In a real app, you would sign this with a secret key
+  return btoa(JSON.stringify(payload))
 }
 
 export function verifyToken(token: string): any {
   try {
-    const parts = token.split(".")
-    if (parts.length !== 3) return null
-
-    const payload = JSON.parse(atob(parts[1]))
-
-    // Check expiration
-    if (payload.exp && Date.now() > payload.exp) {
-      return null
-    }
-
-    return payload
-  } catch {
+    // In a real app, you would verify the signature
+    return JSON.parse(atob(token))
+  } catch (error) {
     return null
   }
 }
