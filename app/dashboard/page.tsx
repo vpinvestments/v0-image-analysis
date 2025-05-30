@@ -3,11 +3,22 @@ import { getUserFromSession } from "@/lib/auth"
 import DashboardClient from "./DashboardClient"
 
 export default async function DashboardPage() {
-  const user = await getUserFromSession()
+  try {
+    console.log("Dashboard page: Getting user from session...")
 
-  if (!user) {
-    redirect("/login")
+    const user = await getUserFromSession()
+
+    if (!user) {
+      console.log("No user found, redirecting to login")
+      redirect("/login")
+    }
+
+    console.log("User found, rendering dashboard for:", user.email)
+
+    return <DashboardClient user={user} />
+  } catch (error) {
+    console.error("Dashboard page error:", error)
+    // Instead of crashing, redirect to login
+    redirect("/login?error=session_error")
   }
-
-  return <DashboardClient user={user} />
 }
