@@ -382,9 +382,13 @@ export default function CryptoNewsClient() {
                 >
                   <div className="relative">
                     <img
-                      src={article.imageUrl || "/placeholder.svg"}
+                      src={article.imageUrl || "/placeholder.svg?height=300&width=500&text=Crypto+News"}
                       alt={article.title}
                       className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement
+                        target.src = "/placeholder.svg?height=300&width=500&text=" + encodeURIComponent(article.title)
+                      }}
                     />
                     <div className="absolute top-3 left-3 flex items-center bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium">
                       <CheckCircle className="h-3 w-3 mr-1" />
@@ -467,9 +471,14 @@ export default function CryptoNewsClient() {
               {/* Article Image */}
               <div className="relative h-64 bg-gray-100">
                 <img
-                  src={selectedArticle.imageUrl || "/placeholder.svg"}
+                  src={selectedArticle.imageUrl || "/placeholder.svg?height=300&width=600&text=Crypto+News"}
                   alt={selectedArticle.title}
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement
+                    target.src =
+                      "/placeholder.svg?height=300&width=600&text=" + encodeURIComponent(selectedArticle.title)
+                  }}
                 />
               </div>
 
