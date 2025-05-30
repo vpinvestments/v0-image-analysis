@@ -346,6 +346,10 @@ class Database {
     return true
   }
 
+  async getNewsArticleById(id: string): Promise<AdminNewsArticle | null> {
+    return this.newsArticles.find((article) => article.id === id) || null
+  }
+
   async getAllNewsArticles(): Promise<AdminNewsArticle[]> {
     return this.newsArticles
   }
@@ -371,3 +375,6 @@ class Database {
 }
 
 export const db = new Database()
+
+// Export function to get database instance
+export const getDatabase = () => db
