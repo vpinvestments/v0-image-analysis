@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { AlertCircle, CheckCircle, FileText, Shield, User, Wallet } from "lucide-react"
+import { AlertCircle, CheckCircle, FileText, Shield, User, Wallet, Upload } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { countries } from "@/lib/countries"
 
@@ -92,29 +92,38 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     setUploadingFiles((prev) => ({ ...prev, [fieldName]: true }))
 
     try {
-      const token = localStorage.getItem("token")
+      // Get token from localStorage
+      const token = localStorage.getItem("auth_token")
+      console.log("File upload - token check:", token ? "Present" : "Missing")
+
       if (!token) {
-        throw new Error("No authentication token found")
+        throw new Error("No authentication token found. Please login again.")
       }
 
       const formData = new FormData()
       formData.append("file", file)
 
+      console.log("Uploading file:", file.name, "Size:", file.size, "Type:", file.type)
+
       const response = await fetch("/api/upload", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: formData,
       })
 
+      console.log("Upload response status:", response.status)
+
       if (!response.ok) {
         const errorData = await response.json()
+        console.error("Upload error response:", errorData)
         throw new Error(errorData.error || "File upload failed")
       }
 
       const result = await response.json()
+      console.log("Upload successful:", result)
+
       setUploadedFiles((prev) => ({ ...prev, [fieldName]: result }))
       updateFormData(fieldName + "File", result.fileId)
     } catch (error) {
@@ -166,7 +175,7 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     setSubmitError("")
 
     try {
-      const token = localStorage.getItem("token")
+      const token = localStorage.getItem("auth_token")
       if (!token) {
         throw new Error("No authentication token found")
       }
@@ -532,26 +541,45 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
               <div>
                 <Label htmlFor="addressProofUpload">Upload Address Proof Document *</Label>
                 <div className="mt-2">
-                  <input
-                    id="addressProofUpload"
-                    type="file"
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      if (file) {
-                        handleFileUpload(file, "addressProof")
-                      }
-                    }}
-                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                  />
-                  {uploadingFiles.addressProof && <p className="text-sm text-blue-600 mt-1">Uploading...</p>}
+                  <div className="flex items-center justify-center w-full">
+                    <label
+                      htmlFor="addressProofUpload"
+                      className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+                    >
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <Upload className="w-8 h-8 mb-4 text-gray-500" />
+                        <p className="mb-2 text-sm text-gray-500">
+                          <span className="font-semibold">Click to upload</span> or drag and drop
+                        </p>
+                        <p className="text-xs text-gray-500">PDF, DOC, DOCX, JPG, PNG, GIF (MAX. 5MB)</p>
+                      </div>
+                      <input
+                        id="addressProofUpload"
+                        type="file"
+                        className="hidden"
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0]
+                          if (file) {
+                            handleFileUpload(file, "addressProof")
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {uploadingFiles.addressProof && (
+                    <div className="flex items-center mt-2 text-blue-600">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
+                      <span className="text-sm">Uploading...</span>
+                    </div>
+                  )}
                   {uploadedFiles.addressProof && (
-                    <p className="text-sm text-green-600 mt-1">
-                      ✓ {uploadedFiles.addressProof.originalName} uploaded successfully
-                    </p>
+                    <div className="flex items-center mt-2 text-green-600">
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      <span className="text-sm">✓ {uploadedFiles.addressProof.originalName} uploaded successfully</span>
+                    </div>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Accepted formats: PDF, DOC, DOCX, JPG, PNG, GIF (Max 5MB)</p>
               </div>
             </div>
           </TabsContent>
