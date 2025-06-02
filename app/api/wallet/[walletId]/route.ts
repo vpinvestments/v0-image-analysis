@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { walletStorage } from "@/lib/wallet-storage"
-import { SafeAPI } from "@/lib/safe-api"
+import { SafeSDK } from "@/lib/safe-sdk"
+import { ethers } from "ethers"
 
 export async function GET(request: NextRequest, { params }: { params: { walletId: string } }) {
   try {
@@ -11,10 +12,13 @@ export async function GET(request: NextRequest, { params }: { params: { walletId
     }
 
     // Update balance if it's a multisig wallet
-    if (wallet.type === "multisig" && wallet.safeAddress) {
+    if (wallet.type === "multisig" && wallet.safeAddress && wallet.deploymentStatus === "deployed") {
       try {
-        const safeAPI = new SafeAPI(wallet.network)
-        const balances = await safeAPI.getSafeBalance(wallet.safeAddress)
+        const provider = new ethers.JsonRpcProvider("https://eth-mainnet.alchemyapi.io/v2/demo")
+        const signer = ethers.Wallet.createRandom().connect(provider)
+        const safeSDK = new SafeSDK(provider, signer, wallet.network === "mainnet" ? 1 : 5)
+
+        const balances = await safeSDK.getSafeBalances(wallet.safeAddress)
 
         // Update wallet balance
         const ethBalance = balances.find((b: any) => b.tokenAddress === null)

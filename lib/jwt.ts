@@ -31,6 +31,9 @@ export function verifyToken(token: string): any {
   }
 }
 
+// Add the missing verifyJWT export (alias for verifyToken)
+export const verifyJWT = verifyToken
+
 export function verifyAdminToken(token: string): any {
   const payload = verifyToken(token)
   if (!payload || !payload.isAdmin) {

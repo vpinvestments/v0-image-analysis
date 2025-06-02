@@ -8,6 +8,12 @@ interface User {
   id: string
   email: string
   name: string
+  firstName?: string
+  lastName?: string
+  investmentExperience?: string
+  riskTolerance?: string
+  kycStatus?: string
+  createdAt?: Date
 }
 
 interface AuthContextType {
@@ -16,6 +22,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<boolean>
   logout: () => void
   loading: boolean
+  isLoading: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -36,24 +43,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.log("Auth init - stored user:", storedUser ? "Present" : "Missing")
 
         if (storedToken && storedUser) {
-          const userData = JSON.parse(storedUser)
+          try {
+            const userData = JSON.parse(storedUser)
 
-          // Verify token is still valid
-          const response = await fetch("/api/auth/verify", {
-            headers: {
-              Authorization: `Bearer ${storedToken}`,
-            },
-          })
+            // Verify token is still valid
+            const response = await fetch("/api/auth/verify", {
+              headers: {
+                Authorization: `Bearer ${storedToken}`,
+              },
+            })
 
-          if (response.ok) {
-            setToken(storedToken)
-            setUser(userData)
-            console.log("Auth restored for user:", userData.email)
-          } else {
-            // Token invalid, clear storage
+            if (response.ok) {
+              setToken(storedToken)
+              setUser(userData)
+              console.log("Auth restored for user:", userData.email)
+            } else {
+              // Token invalid, clear storage
+              localStorage.removeItem("auth_token")
+              localStorage.removeItem("auth_user")
+              console.log("Token invalid, cleared storage")
+            }
+          } catch (parseError) {
+            console.error("Error parsing stored user data:", parseError)
             localStorage.removeItem("auth_token")
             localStorage.removeItem("auth_user")
-            console.log("Token invalid, cleared storage")
           }
         }
       } catch (error) {
@@ -113,7 +126,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/")
   }
 
-  return <AuthContext.Provider value={{ user, token, login, logout, loading }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        login,
+        logout,
+        loading,
+        isLoading: loading,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
 export function useAuth() {

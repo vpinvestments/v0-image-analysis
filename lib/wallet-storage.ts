@@ -15,22 +15,25 @@ export interface Wallet {
   threshold?: number
   safeAddress?: string
   safeVersion?: string
+  deploymentStatus?: "pending" | "deployed" | "failed"
 }
 
 export interface Transaction {
   id: string
   walletId: string
   hash: string
+  safeTxHash?: string
   from: string
   to: string
   value: string
-  status: "pending" | "confirmed" | "failed"
+  status: "pending" | "confirmed" | "failed" | "awaiting_confirmations"
   timestamp: string
   gasUsed?: string
   gasPrice?: string
   type: "send" | "receive" | "multisig"
   confirmations?: number
   requiredConfirmations?: number
+  confirmedBy?: string[]
 }
 
 // In-memory storage (replace with database in production)
@@ -48,7 +51,6 @@ export const walletStorage = {
     }
     wallets.push(newWallet)
     console.log("Wallet added to storage. Total wallets:", wallets.length)
-    console.log("All wallets:", wallets)
     return newWallet
   },
 
@@ -105,7 +107,7 @@ export const walletStorage = {
   },
 }
 
-// Utility functions - simplified without ethers dependency
+// Utility functions
 export const generateWalletAddress = () => {
   // Generate a mock Ethereum address for demo purposes
   const randomHex = () => Math.floor(Math.random() * 16).toString(16)

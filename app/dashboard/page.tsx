@@ -6,16 +6,17 @@ import { useAuth } from "@/lib/auth-context"
 import DashboardClient from "./DashboardClient"
 
 export default function DashboardPage() {
-  const { user, isLoading } = useAuth()
+  const { user, loading } = useAuth()
   const router = useRouter()
 
   useEffect(() => {
-    if (!isLoading && !user) {
-      router.push("/login")
+    if (!loading && !user) {
+      console.log("No user found, redirecting to login")
+      router.push("/login?redirect=/dashboard")
     }
-  }, [user, isLoading, router])
+  }, [user, loading, router])
 
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>

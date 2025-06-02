@@ -22,7 +22,7 @@ export default function LoginPage() {
   const { login } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirect = searchParams.get("redirect") || "/"
+  const redirect = searchParams.get("redirect") || "/dashboard"
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,14 +35,8 @@ export default function LoginPage() {
       if (success) {
         console.log("Login successful, redirecting to:", redirect)
 
-        // Special handling for admin redirect
-        if (redirect === "/admin") {
-          router.push("/admin")
-        } else if (redirect === "/") {
-          router.push("/dashboard")
-        } else {
-          router.push(redirect)
-        }
+        // Force a full page navigation to ensure proper state
+        window.location.href = redirect
       } else {
         setError("Invalid email or password")
       }
@@ -125,6 +119,13 @@ export default function LoginPage() {
 
           <div className="mt-4 p-3 bg-gray-50 rounded-md">
             <p className="text-xs text-gray-600 text-center">
+              <strong>Test Account:</strong>
+              <br />
+              Email: test@example.com
+              <br />
+              Password: password
+            </p>
+            <p className="text-xs text-gray-600 text-center mt-2">
               <strong>Admin Access:</strong>
               <br />
               Email: admin@vpinvestments.com
