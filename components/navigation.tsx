@@ -237,7 +237,7 @@ export function Navigation() {
             </Link>
 
             {categories.map((category) => (
-              <div key={category.name} className="relative">
+              <div key={category.name} className="relative group">
                 <button
                   className={cn(
                     "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors",
@@ -246,6 +246,7 @@ export function Navigation() {
                       : "text-gray-600 hover:text-blue-600 hover:bg-blue-50",
                   )}
                   onMouseEnter={() => setOpenDropdown(category.name)}
+                  onClick={() => handleDropdownToggle(category.name)}
                 >
                   <span className="flex items-center">
                     {category.icon}
@@ -259,36 +260,39 @@ export function Navigation() {
                   />
                 </button>
 
-                {openDropdown === category.name && (
-                  <div
-                    className="absolute left-0 mt-2 w-72 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 transition-all duration-200 ease-in-out transform origin-top-left z-50"
-                    onMouseLeave={() => setOpenDropdown(null)}
-                  >
-                    <div className="py-2 divide-y divide-gray-100">
-                      {category.items.map((item) => (
-                        <Link
-                          key={item.name}
-                          href={item.href}
-                          className={cn(
-                            "flex items-center px-6 py-4 text-sm transition-colors hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50",
-                            isActive(item.href)
-                              ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                              : "text-gray-700",
-                          )}
-                          onClick={() => setOpenDropdown(null)}
-                        >
-                          <div className="flex items-center space-x-4 w-full">
-                            <div className="flex-shrink-0 text-blue-600">{item.icon}</div>
-                            <div className="flex-1">
-                              <div className="font-medium text-base">{item.name}</div>
-                              {item.description && <p className="text-sm text-gray-500 mt-1">{item.description}</p>}
-                            </div>
+                {/* Desktop Dropdown */}
+                <div
+                  className={cn(
+                    "absolute left-0 mt-2 w-72 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 transition-all duration-200 ease-in-out transform origin-top-left z-50",
+                    openDropdown === category.name ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible",
+                  )}
+                  onMouseEnter={() => setOpenDropdown(category.name)}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <div className="py-2 divide-y divide-gray-100">
+                    {category.items.map((item) => (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        className={cn(
+                          "flex items-center px-6 py-4 text-sm transition-colors hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50",
+                          isActive(item.href)
+                            ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
+                            : "text-gray-700",
+                        )}
+                        onClick={() => setOpenDropdown(null)}
+                      >
+                        <div className="flex items-center space-x-4 w-full">
+                          <div className="flex-shrink-0 text-blue-600">{item.icon}</div>
+                          <div className="flex-1">
+                            <div className="font-medium text-base">{item.name}</div>
+                            {item.description && <p className="text-sm text-gray-500 mt-1">{item.description}</p>}
                           </div>
-                        </Link>
-                      ))}
-                    </div>
+                        </div>
+                      </Link>
+                    ))}
                   </div>
-                )}
+                </div>
               </div>
             ))}
           </div>
@@ -393,7 +397,11 @@ export function Navigation() {
                       ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
                       : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
                   )}
-                  onClick={() => handleDropdownToggle(`mobile-${category.name}`)}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    handleDropdownToggle(`mobile-${category.name}`)
+                  }}
+                  type="button"
                 >
                   <span className="flex items-center">
                     {category.icon}

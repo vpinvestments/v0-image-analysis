@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server"
-
-// In a real app, this would interact with a database
-const subscriptions: any[] = []
+import { subscriptionStorage, type VPVaultSubscription } from "@/lib/subscription-storage"
 
 export async function POST(request: Request) {
   try {
     // Parse the request body
     const data = await request.json()
+    console.log("Received subscription data:", data)
 
     // Validate required fields
     if (!data.monthlyAmount || !data.securityModule || !data.paymentMethod) {
@@ -14,7 +13,7 @@ export async function POST(request: Request) {
     }
 
     // Create subscription record
-    const subscription = {
+    const subscription: VPVaultSubscription = {
       id: `sub_${Date.now()}`,
       userId: data.userId || "mock_user_123",
       monthlyAmount: data.monthlyAmount,
@@ -26,12 +25,15 @@ export async function POST(request: Request) {
       status: "active",
       createdAt: new Date().toISOString(),
       nextBillingDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      currentValue: data.monthlyAmount, // Starting value
+      totalInvested: data.monthlyAmount,
+      performance: Math.random() * 10 - 2, // Random performance between -2% and 8%
     }
 
-    // In a real app, you would save this to a database
-    subscriptions.push(subscription)
+    // Add to storage
+    subscriptionStorage.add(subscription)
 
-    console.log("Subscription created:", subscription)
+    console.log("Subscription created successfully:", subscription)
 
     // Return success response
     return NextResponse.json({
