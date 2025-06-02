@@ -115,8 +115,42 @@ class Database {
   private initialized = false
 
   constructor() {
+    this.initializeDatabase()
+  }
+
+  private initializeDatabase() {
+    // Initialize with default users
+    this.users = [
+      {
+        id: "admin-1",
+        email: "admin@vpinvestments.com",
+        name: "Administrator",
+        password: "password",
+        investmentExperience: "advanced",
+        riskTolerance: "high",
+        createdAt: new Date(),
+        isAdmin: true,
+        kycStatus: "approved",
+      },
+      {
+        id: "test-1",
+        email: "test@example.com",
+        name: "Test User",
+        password: "password",
+        investmentExperience: "beginner",
+        riskTolerance: "medium",
+        createdAt: new Date(),
+        kycStatus: "not_started",
+      },
+    ]
+
+    // Try to load from localStorage if available
     this.loadFromStorage()
-    this.ensureAdminExists()
+    this.initialized = true
+    console.log(
+      "Database initialized with users:",
+      this.users.map((u) => u.email),
+    )
   }
 
   // Load data from localStorage if available
@@ -128,25 +162,30 @@ class Database {
         const storedPages = localStorage.getItem("vp_pages")
         const storedNews = localStorage.getItem("vp_news")
 
-        if (storedUsers) this.users = JSON.parse(storedUsers)
+        if (storedUsers) {
+          const parsedUsers = JSON.parse(storedUsers)
+          // Merge with default users, avoiding duplicates
+          parsedUsers.forEach((user: User) => {
+            if (!this.users.find((u) => u.email === user.email)) {
+              this.users.push({
+                ...user,
+                createdAt: new Date(user.createdAt),
+                kycData: user.kycData
+                  ? {
+                      ...user.kycData,
+                      submittedAt: new Date(user.kycData.submittedAt),
+                      reviewedAt: user.kycData.reviewedAt ? new Date(user.kycData.reviewedAt) : undefined,
+                    }
+                  : undefined,
+              })
+            }
+          })
+        }
+
         if (storedFiles) this.files = JSON.parse(storedFiles)
         if (storedPages) this.pages = JSON.parse(storedPages)
         if (storedNews) this.newsArticles = JSON.parse(storedNews)
 
-        // Convert string dates back to Date objects
-        this.users = this.users.map((user) => ({
-          ...user,
-          createdAt: new Date(user.createdAt),
-          kycData: user.kycData
-            ? {
-                ...user.kycData,
-                submittedAt: new Date(user.kycData.submittedAt),
-                reviewedAt: user.kycData.reviewedAt ? new Date(user.kycData.reviewedAt) : undefined,
-              }
-            : undefined,
-        }))
-
-        this.initialized = true
         console.log("Database loaded from localStorage")
       } catch (error) {
         console.error("Error loading from localStorage:", error)
@@ -168,29 +207,13 @@ class Database {
     }
   }
 
-  // Ensure admin user exists
-  private ensureAdminExists() {
-    const adminEmail = "admin@vpinvestments.com"
-    const adminExists = this.users.some((user) => user.email === adminEmail)
-
-    if (!adminExists) {
-      this.users.push({
-        id: "admin-1",
-        email: adminEmail,
-        name: "Administrator",
-        password: "password", // In production, use hashed passwords
-        investmentExperience: "advanced",
-        riskTolerance: "high",
-        createdAt: new Date(),
-        isAdmin: true,
-        kycStatus: "approved",
-      })
-      console.log("Admin user created:", adminEmail)
-      this.saveToStorage()
-    }
-  }
-
   async createUser(user: Omit<User, "id" | "createdAt">): Promise<User> {
+    // Check if user already exists
+    const existingUser = this.users.find((u) => u.email === user.email)
+    if (existingUser) {
+      throw new Error("User with this email already exists")
+    }
+
     const newUser = {
       ...user,
       id: Math.random().toString(36).substring(2, 15),
@@ -199,15 +222,14 @@ class Database {
     }
     this.users.push(newUser)
     this.saveToStorage()
+    console.log("Created new user:", newUser.email)
     return newUser
   }
 
   async getUserByEmail(email: string): Promise<User | null> {
-    // Ensure admin exists before checking
-    if (email === "admin@vpinvestments.com") {
-      this.ensureAdminExists()
-    }
-    return this.users.find((user) => user.email === email) || null
+    const user = this.users.find((user) => user.email === email) || null
+    console.log("getUserByEmail:", email, "found:", !!user)
+    return user
   }
 
   async getUserById(id: string): Promise<User | null> {

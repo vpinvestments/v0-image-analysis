@@ -34,15 +34,36 @@ export default function LoginPage() {
 
       if (success) {
         console.log("Login successful, redirecting to:", redirect)
-
-        // Force a full page navigation to ensure proper state
-        window.location.href = redirect
+        router.push(redirect)
       } else {
         setError("Invalid email or password")
       }
     } catch (error) {
       console.error("Login error:", error)
       setError("An error occurred during login")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleTestLogin = async (testEmail: string, testPassword: string) => {
+    setEmail(testEmail)
+    setPassword(testPassword)
+    setError("")
+    setIsLoading(true)
+
+    try {
+      const success = await login(testEmail, testPassword)
+
+      if (success) {
+        console.log("Test login successful, redirecting to:", redirect)
+        router.push(redirect)
+      } else {
+        setError("Test login failed")
+      }
+    } catch (error) {
+      console.error("Test login error:", error)
+      setError("An error occurred during test login")
     } finally {
       setIsLoading(false)
     }
@@ -117,21 +138,34 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="mt-4 p-3 bg-gray-50 rounded-md">
-            <p className="text-xs text-gray-600 text-center">
-              <strong>Test Account:</strong>
-              <br />
-              Email: test@example.com
-              <br />
-              Password: password
-            </p>
-            <p className="text-xs text-gray-600 text-center mt-2">
-              <strong>Admin Access:</strong>
-              <br />
-              Email: admin@vpinvestments.com
-              <br />
-              Password: password
-            </p>
+          <div className="mt-4 space-y-2">
+            <div className="p-3 bg-gray-50 rounded-md">
+              <p className="text-xs text-gray-600 text-center mb-2">
+                <strong>Test Accounts:</strong>
+              </p>
+              <div className="space-y-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs"
+                  onClick={() => handleTestLogin("test@example.com", "password")}
+                  disabled={isLoading}
+                >
+                  Login as Test User
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs"
+                  onClick={() => handleTestLogin("admin@vpinvestments.com", "password")}
+                  disabled={isLoading}
+                >
+                  Login as Admin
+                </Button>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

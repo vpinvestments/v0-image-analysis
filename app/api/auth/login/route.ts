@@ -6,14 +6,16 @@ export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json()
 
+    console.log("Login attempt for:", email)
+
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 })
     }
 
     const user = await db.getUserByEmail(email)
 
-    // Debug log
-    console.log("Login attempt:", { email, foundUser: !!user })
+    console.log("User found:", !!user)
+    console.log("Password match:", user ? user.password === password : false)
 
     if (!user || user.password !== password) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
@@ -28,6 +30,9 @@ export async function POST(request: NextRequest) {
     })
 
     const { password: _, ...userWithoutPassword } = user
+
+    console.log("Login successful for:", user.email)
+
     return NextResponse.json({
       success: true,
       token,

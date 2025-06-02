@@ -14,12 +14,20 @@ interface User {
   riskTolerance?: string
   kycStatus?: string
   createdAt?: Date
+  isAdmin?: boolean
 }
 
 interface AuthContextType {
   user: User | null
   token: string | null
   login: (email: string, password: string) => Promise<boolean>
+  register: (
+    email: string,
+    password: string,
+    name: string,
+    investmentExperience?: string,
+    riskTolerance?: string,
+  ) => Promise<boolean>
   logout: () => void
   loading: boolean
   isLoading: boolean
@@ -94,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const data = await response.json()
+      console.log("Login response:", data)
 
       if (response.ok && data.token && data.user) {
         setToken(data.token)
@@ -110,6 +119,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (error) {
       console.error("Login error:", error)
+      return false
+    }
+  }
+
+  const register = async (
+    email: string,
+    password: string,
+    name: string,
+    investmentExperience?: string,
+    riskTolerance?: string,
+  ): Promise<boolean> => {
+    try {
+      console.log("Attempting registration for:", email)
+
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          name,
+          investmentExperience,
+          riskTolerance,
+        }),
+      })
+
+      const data = await response.json()
+      console.log("Registration response:", data)
+
+      if (response.ok && data.token && data.user) {
+        setToken(data.token)
+        setUser(data.user)
+
+        localStorage.setItem("auth_token", data.token)
+        localStorage.setItem("auth_user", JSON.stringify(data.user))
+
+        console.log("Registration successful for:", data.user.email)
+        return true
+      } else {
+        console.log("Registration failed:", data.error)
+        return false
+      }
+    } catch (error) {
+      console.error("Registration error:", error)
       return false
     }
   }
@@ -132,6 +187,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         token,
         login,
+        register,
         logout,
         loading,
         isLoading: loading,
