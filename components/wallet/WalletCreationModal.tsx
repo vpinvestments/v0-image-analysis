@@ -10,16 +10,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Wallet, Shield, Plus, Minus, Users, Lock, Info } from "lucide-react"
-import { validateAddress } from "@/lib/wallet-storage"
 
 interface WalletCreationModalProps {
   isOpen: boolean
   onClose: () => void
-  onWalletCreated: () => void
+  onSuccess: () => void // Changed from onWalletCreated to onSuccess to match usage
   userId: string
 }
 
-export default function WalletCreationModal({ isOpen, onClose, onWalletCreated, userId }: WalletCreationModalProps) {
+export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId }: WalletCreationModalProps) {
   const [step, setStep] = useState(1)
   const [walletType, setWalletType] = useState<"single" | "multisig">("single")
   const [name, setName] = useState("")
@@ -45,6 +44,11 @@ export default function WalletCreationModal({ isOpen, onClose, onWalletCreated, 
     const newOwners = [...owners]
     newOwners[index] = address
     setOwners(newOwners)
+  }
+
+  const validateAddress = (address: string) => {
+    // Simple Ethereum address validation
+    return /^0x[a-fA-F0-9]{40}$/.test(address)
   }
 
   const validateForm = () => {
@@ -87,7 +91,6 @@ export default function WalletCreationModal({ isOpen, onClose, onWalletCreated, 
       })
 
       console.log("Response status:", response.status)
-      console.log("Response headers:", response.headers)
 
       // Check if response is JSON
       const contentType = response.headers.get("content-type")
@@ -102,7 +105,7 @@ export default function WalletCreationModal({ isOpen, onClose, onWalletCreated, 
 
       if (response.ok && responseData.success) {
         console.log("Wallet created successfully:", responseData.wallet)
-        onWalletCreated()
+        onSuccess() // Call onSuccess instead of onWalletCreated
         onClose()
         resetForm()
         alert(

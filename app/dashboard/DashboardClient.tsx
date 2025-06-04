@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -25,6 +25,9 @@ import {
 import KYCForm from "@/components/KYCForm"
 import WalletCreationModal from "@/components/wallet/WalletCreationModal"
 import WalletCard from "@/components/wallet/WalletCard"
+import SendTransactionModal from "@/components/wallet/SendTransactionModal"
+import { useToast } from "@/components/ui/use-toast"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 
 interface Subscription {
   id: string
@@ -36,80 +39,107 @@ interface Subscription {
 }
 
 interface WalletInterface {
-  // Renamed to avoid conflict
   id: string
   name: string
   type: "single" | "multisig"
   address: string
-  balance: number
+  balance: {
+    eth: string
+    usd: string
+  }
   network: string
   owners?: string[]
   threshold?: number
-  isDeployed?: boolean
+  deploymentStatus?: string
+  safeVersion?: string
   createdAt: string
 }
 
-export default function DashboardClient() {
+function DashboardClient() {
   const { user } = useAuth()
+  const { toast } = useToast()
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
-  const [wallets, setWallets] = useState<WalletInterface[]>([]) // Updated type
+  const [wallets, setWallets] = useState<WalletInterface[]>([])
   const [isLoadingSubscriptions, setIsLoadingSubscriptions] = useState(true)
   const [isLoadingWallets, setIsLoadingWallets] = useState(true)
   const [showWalletModal, setShowWalletModal] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [selectedWallet, setSelectedWallet] = useState<WalletInterface | null>(null)
+  const [showSendModal, setShowSendModal] = useState(false)
+  const [showTransactionsDialog, setShowTransactionsDialog] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
-  // Fetch subscriptions
-  const fetchSubscriptions = useCallback(async () => {
-    if (!user?.id) return
+  // Create a stable wallet action handler
+  const createWalletActionHandler = (
+    setSelectedWallet: React.Dispatch<React.SetStateAction<WalletInterface | null>>,
+    setShowSendModal: React.Dispatch<React.SetStateAction<boolean>>,
+    setShowTransactionsDialog: React.Dispatch<React.SetStateAction<boolean>>,
+    setShowDeleteConfirm: React.Dispatch<React.SetStateAction<boolean>>,
+  ) => {
+    return (action: string, wallet: WalletInterface) => {
+      setSelectedWallet(wallet)
 
-    try {
-      setIsLoadingSubscriptions(true)
-      const response = await fetch(`/api/vp-vault/subscriptions?userId=${user.id}&_=${Date.now()}`)
-      if (response.ok) {
-        const data = await response.json()
-        setSubscriptions(data.subscriptions || [])
+      switch (action) {
+        case "send":
+          setShowSendModal(true)
+          break
+        case "viewTransactions":
+          setShowTransactionsDialog(true)
+          break
+        case "delete":
+          setShowDeleteConfirm(true)
+          break
+        default:
+          console.error("Unknown wallet action:", action)
       }
-    } catch (error) {
-      console.error("Error fetching subscriptions:", error)
-    } finally {
-      setIsLoadingSubscriptions(false)
     }
-  }, [user?.id])
+  }
 
-  // Fetch wallets
-  const fetchWallets = useCallback(async () => {
-    if (!user?.id) return
+  const handleWalletAction = useMemo(() => {
+    return createWalletActionHandler(
+      setSelectedWallet,
+      setShowSendModal,
+      setShowTransactionsDialog,
+      setShowDeleteConfirm,
+    )
+  }, [setSelectedWallet, setShowSendModal, setShowTransactionsDialog, setShowDeleteConfirm])
 
-    try {
-      setIsLoadingWallets(true)
-      const response = await fetch(`/api/wallet/user/${user.id}?_=${Date.now()}`)
-      if (response.ok) {
-        const data = await response.json()
-        setWallets(data.wallets || [])
-      }
-    } catch (error) {
-      console.error("Error fetching wallets:", error)
-    } finally {
-      setIsLoadingWallets(false)
-    }
-  }, [user?.id])
-
-  // Load data on mount and when refreshKey changes
+  // Load data on mount and when user.id or refreshKey changes
   useEffect(() => {
-    fetchSubscriptions()
-    fetchWallets()
-  }, [fetchSubscriptions, fetchWallets, refreshKey])
+    async function loadData() {
+      if (!user?.id) return
 
-  // Handle refresh
-  const handleRefresh = useCallback(() => {
-    setRefreshKey((prev) => prev + 1)
-  }, [])
+      // Fetch subscriptions
+      try {
+        setIsLoadingSubscriptions(true)
+        const response = await fetch(`/api/vp-vault/subscriptions?userId=${user.id}&_=${Date.now()}`)
+        if (response.ok) {
+          const data = await response.json()
+          setSubscriptions(data.subscriptions || [])
+        }
+      } catch (error) {
+        console.error("Error fetching subscriptions:", error)
+      } finally {
+        setIsLoadingSubscriptions(false)
+      }
 
-  // Handle wallet creation success
-  const handleWalletCreated = useCallback(() => {
-    setShowWalletModal(false)
-    handleRefresh()
-  }, [handleRefresh])
+      // Fetch wallets
+      try {
+        setIsLoadingWallets(true)
+        const response = await fetch(`/api/wallet/user/${user.id}?_=${Date.now()}`)
+        if (response.ok) {
+          const data = await response.json()
+          setWallets(data.wallets || [])
+        }
+      } catch (error) {
+        console.error("Error fetching wallets:", error)
+      } finally {
+        setIsLoadingWallets(false)
+      }
+    }
+
+    loadData()
+  }, [user?.id, refreshKey])
 
   // Calculate portfolio statistics
   const portfolioStats = useMemo(() => {
@@ -121,7 +151,7 @@ export default function DashboardClient() {
     }, 0)
 
     const totalWalletValue = wallets.reduce((sum, wallet) => {
-      return sum + (wallet.balance || 0)
+      return sum + Number.parseFloat(wallet.balance?.usd || "0")
     }, 0)
 
     const totalPortfolioValue = totalSubscriptionValue + totalWalletValue
@@ -148,6 +178,87 @@ export default function DashboardClient() {
   }
 
   const currentKycConfig = kycStatusConfig[kycStatus as keyof typeof kycStatusConfig] || kycStatusConfig.pending
+
+  // Stable event handlers
+  const handleRefresh = React.useCallback(() => {
+    setRefreshKey((prev) => prev + 1)
+  }, [])
+
+  const handleWalletCreated = React.useCallback(() => {
+    setShowWalletModal(false)
+    setRefreshKey((prev) => prev + 1)
+    toast({
+      title: "Wallet Created",
+      description: "Your new wallet has been created successfully.",
+    })
+  }, [toast])
+
+  const handleTransactionSent = React.useCallback(() => {
+    setShowSendModal(false)
+    setSelectedWallet(null)
+    setRefreshKey((prev) => prev + 1)
+  }, [])
+
+  const handleDeleteWallet = React.useCallback(async () => {
+    if (!selectedWallet) return
+
+    try {
+      const response = await fetch(`/api/wallet/${selectedWallet.id}`, {
+        method: "DELETE",
+      })
+
+      if (response.ok) {
+        toast({
+          title: "Wallet Deleted",
+          description: "The wallet has been deleted successfully.",
+        })
+        setRefreshKey((prev) => prev + 1)
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete the wallet. Please try again.",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      console.error("Error deleting wallet:", error)
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setShowDeleteConfirm(false)
+      setSelectedWallet(null)
+    }
+  }, [selectedWallet, toast])
+
+  const handleCloseWalletModal = React.useCallback(() => {
+    setShowWalletModal(false)
+  }, [])
+
+  const handleCloseSendModal = React.useCallback(() => {
+    setShowSendModal(false)
+    setSelectedWallet(null)
+  }, [])
+
+  const handleCloseTransactionsDialog = React.useCallback(() => {
+    setShowTransactionsDialog(false)
+    setSelectedWallet(null)
+  }, [])
+
+  const handleCloseDeleteConfirm = React.useCallback(() => {
+    setShowDeleteConfirm(false)
+    setSelectedWallet(null)
+  }, [])
+
+  const handleOpenWalletModal = React.useCallback(() => {
+    setShowWalletModal(true)
+  }, [])
+
+  const handleNavigateToSubscription = React.useCallback(() => {
+    window.location.href = "/dashboard/vp-vault-subscription"
+  }, [])
 
   if (!user) {
     return (
@@ -284,15 +395,11 @@ export default function DashboardClient() {
                   <CardDescription>Manage your investments and portfolio</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <Button onClick={() => setShowWalletModal(true)} className="w-full justify-start" variant="outline">
+                  <Button onClick={handleOpenWalletModal} className="w-full justify-start" variant="outline">
                     <Plus className="h-4 w-4 mr-2" />
                     Create New Wallet
                   </Button>
-                  <Button
-                    onClick={() => (window.location.href = "/dashboard/vp-vault-subscription")}
-                    className="w-full justify-start"
-                    variant="outline"
-                  >
+                  <Button onClick={handleNavigateToSubscription} className="w-full justify-start" variant="outline">
                     <CreditCard className="h-4 w-4 mr-2" />
                     Start VP Vault Subscription
                   </Button>
@@ -340,9 +447,7 @@ export default function DashboardClient() {
                     <CreditCard className="h-12 w-12 mx-auto mb-4 text-gray-400" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">No Active Subscriptions</h3>
                     <p className="text-gray-600 mb-4">Start your investment journey with VP Vault</p>
-                    <Button onClick={() => (window.location.href = "/dashboard/vp-vault-subscription")}>
-                      Start VP Vault Subscription
-                    </Button>
+                    <Button onClick={handleNavigateToSubscription}>Start VP Vault Subscription</Button>
                   </div>
                 )}
               </CardContent>
@@ -355,7 +460,7 @@ export default function DashboardClient() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <span>Cryptocurrency Wallets</span>
-                  <Button onClick={() => setShowWalletModal(true)} size="sm">
+                  <Button onClick={handleOpenWalletModal} size="sm">
                     <Plus className="h-4 w-4 mr-2" />
                     Create Wallet
                   </Button>
@@ -371,7 +476,7 @@ export default function DashboardClient() {
                 ) : wallets.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {wallets.map((wallet) => (
-                      <WalletCard key={wallet.id} wallet={wallet} onUpdate={handleRefresh} />
+                      <WalletCard key={wallet.id} wallet={wallet} onUpdate={handleWalletAction} />
                     ))}
                   </div>
                 ) : (
@@ -379,7 +484,7 @@ export default function DashboardClient() {
                     <Wallet className="h-12 w-12 mx-auto mb-4 text-gray-400" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">No Wallets Created</h3>
                     <p className="text-gray-600 mb-4">Create your first cryptocurrency wallet to get started</p>
-                    <Button onClick={() => setShowWalletModal(true)}>
+                    <Button onClick={handleOpenWalletModal}>
                       <Plus className="h-4 w-4 mr-2" />
                       Create Your First Wallet
                     </Button>
@@ -482,10 +587,66 @@ export default function DashboardClient() {
       {/* Wallet Creation Modal */}
       <WalletCreationModal
         isOpen={showWalletModal}
-        onClose={() => setShowWalletModal(false)}
+        onClose={handleCloseWalletModal}
         onSuccess={handleWalletCreated}
         userId={user.id}
       />
+
+      {/* Send Transaction Modal */}
+      <SendTransactionModal
+        isOpen={showSendModal}
+        onClose={handleCloseSendModal}
+        wallet={selectedWallet}
+        onTransactionSent={handleTransactionSent}
+      />
+
+      {/* Transaction History Dialog */}
+      <Dialog open={showTransactionsDialog} onOpenChange={handleCloseTransactionsDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Transaction History</DialogTitle>
+            <DialogDescription>View all transactions for this wallet.</DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-center text-gray-600">No transactions found for this wallet yet.</p>
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={handleCloseTransactionsDialog}>Close</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteConfirm} onOpenChange={handleCloseDeleteConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Wallet</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this wallet? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="font-medium">Wallet: {selectedWallet?.name}</p>
+            <p className="text-sm text-gray-600">
+              Address:{" "}
+              {selectedWallet?.address
+                ? `${selectedWallet.address.substring(0, 6)}...${selectedWallet.address.substring(selectedWallet.address.length - 4)}`
+                : ""}
+            </p>
+          </div>
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={handleCloseDeleteConfirm}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteWallet}>
+              Delete
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
+
+// Wrap the component in React.memo to prevent unnecessary re-renders
+export default React.memo(DashboardClient)
