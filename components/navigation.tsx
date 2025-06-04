@@ -33,6 +33,8 @@ import {
   LogIn,
   UserPlus,
   Crown,
+  Repeat,
+  CalendarIcon,
 } from "lucide-react"
 import { FluidContainer } from "./fluid-container"
 import { cn } from "@/lib/utils"
@@ -66,7 +68,11 @@ export function Navigation() {
     setIsMenuOpen(!isMenuOpen)
   }
 
-  const handleDropdownToggle = (dropdown: string) => {
+  const handleDropdownToggle = (dropdown: string, e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
     setOpenDropdown(openDropdown === dropdown ? null : dropdown)
   }
 
@@ -118,6 +124,12 @@ export function Navigation() {
           description: "ETFs and investment funds",
           icon: <TrendingDown className="h-5 w-5" />,
         },
+        {
+          name: "Crypto Events",
+          href: "/crypto-events",
+          description: "Cryptocurrency events calendar",
+          icon: <CalendarIcon className="h-5 w-5" />,
+        },
       ],
     },
     {
@@ -141,6 +153,12 @@ export function Navigation() {
           href: "/dca-planner",
           description: "Dollar-cost averaging strategy",
           icon: <DollarSign className="h-5 w-5" />,
+        },
+        {
+          name: "Crypto Converter",
+          href: "/crypto-converter",
+          description: "Convert between currencies",
+          icon: <Repeat className="h-5 w-5" />,
         },
       ],
     },
@@ -209,6 +227,12 @@ export function Navigation() {
   // Check if user is admin
   const isAdmin = user?.email === "admin@vpinvestments.com"
 
+  // Handle navigation and close menu
+  const handleNavigation = () => {
+    setIsMenuOpen(false)
+    setOpenDropdown(null)
+  }
+
   return (
     <header className="bg-white shadow-md border-b sticky top-0 z-50">
       <FluidContainer>
@@ -246,7 +270,7 @@ export function Navigation() {
                       : "text-gray-600 hover:text-blue-600 hover:bg-blue-50",
                   )}
                   onMouseEnter={() => setOpenDropdown(category.name)}
-                  onClick={() => handleDropdownToggle(category.name)}
+                  onClick={(e) => handleDropdownToggle(category.name, e)}
                 >
                   <span className="flex items-center">
                     {category.icon}
@@ -383,7 +407,7 @@ export function Navigation() {
                   ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
                   : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600"
               }`}
-              onClick={() => setIsMenuOpen(false)}
+              onClick={handleNavigation}
             >
               Home
             </Link>
@@ -397,10 +421,7 @@ export function Navigation() {
                       ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
                       : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
                   )}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    handleDropdownToggle(`mobile-${category.name}`)
-                  }}
+                  onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
                   type="button"
                 >
                   <span className="flex items-center">
@@ -427,10 +448,7 @@ export function Navigation() {
                             ? "border-blue-500 bg-blue-50 text-blue-700"
                             : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-blue-600 hover:border-blue-300",
                         )}
-                        onClick={() => {
-                          setIsMenuOpen(false)
-                          setOpenDropdown(null)
-                        }}
+                        onClick={handleNavigation}
                       >
                         {item.name}
                       </Link>
@@ -443,14 +461,14 @@ export function Navigation() {
             <div className="pt-4 space-y-2">
               {user && (
                 <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
-                  <Link href="/dashboard" onClick={() => setIsMenuOpen(false)}>
+                  <Link href="/dashboard" onClick={handleNavigation}>
                     Dashboard
                   </Link>
                 </Button>
               )}
               {isAdmin && (
                 <Button variant="outline" className="w-full border-purple-600 text-purple-600" asChild>
-                  <Link href="/admin" onClick={() => setIsMenuOpen(false)}>
+                  <Link href="/admin" onClick={handleNavigation}>
                     <Crown className="h-4 w-4 mr-1" />
                     Admin Dashboard
                   </Link>
@@ -462,7 +480,7 @@ export function Navigation() {
                   className="w-full border-red-600 text-red-600"
                   onClick={() => {
                     logout()
-                    setIsMenuOpen(false)
+                    handleNavigation()
                   }}
                 >
                   <LogIn className="h-4 w-4 mr-1" />
@@ -470,14 +488,14 @@ export function Navigation() {
                 </Button>
               ) : (
                 <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
-                  <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+                  <Link href="/login" onClick={handleNavigation}>
                     <LogIn className="h-4 w-4 mr-1" />
                     Sign In
                   </Link>
                 </Button>
               )}
               <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
-                <Link href="/portfolio-calculator" onClick={() => setIsMenuOpen(false)}>
+                <Link href="/portfolio-calculator" onClick={handleNavigation}>
                   Portfolio Calculator
                 </Link>
               </Button>
@@ -486,13 +504,13 @@ export function Navigation() {
                   href="https://cryptosignals.ro/register"
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setIsMenuOpen(false)}
+                  onClick={handleNavigation}
                 >
                   Get Signals
                 </a>
               </Button>
               <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
-                <Link href="/register" onClick={() => setIsMenuOpen(false)}>
+                <Link href="/register" onClick={handleNavigation}>
                   <UserPlus className="h-4 w-4 mr-1" />
                   Register
                 </Link>
