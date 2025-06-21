@@ -26,6 +26,7 @@ import {
   CreditCard,
   Repeat,
   CalendarIcon,
+  Pickaxe,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -77,7 +78,7 @@ export function Navigation() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  /* ---------- category definitions (unchanged) ---------- */
+  /* ---------- category definitions ---------- */
   const categories: DropdownCategory[] = [
     {
       name: "Market Data",
@@ -118,6 +119,12 @@ export function Navigation() {
           href: "/crypto-events",
           description: "Cryptocurrency events calendar",
           icon: <CalendarIcon className="h-5 w-5" />,
+        },
+        {
+          name: "Crypto Mining",
+          href: "/crypto-mining",
+          description: "Mining profitability & hardware",
+          icon: <Pickaxe className="h-5 w-5" />,
         },
       ],
     },
