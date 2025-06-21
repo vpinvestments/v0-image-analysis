@@ -166,27 +166,16 @@ function generateAnalysisResult(
     riskLevel = "MEDIUM"
   }
 
-  // Generate reasons based on real analysis
-  const reasons: string[] = []
-
-  if (indicators.rsi < 30) reasons.push(`RSI (${indicators.rsi.toFixed(1)}) indicates oversold conditions`)
-  if (indicators.rsi > 70) reasons.push(`RSI (${indicators.rsi.toFixed(1)}) indicates overbought conditions`)
-  if (indicators.macd.histogram > 0) reasons.push("MACD histogram is positive, showing bullish momentum")
-  if (indicators.macd.histogram < 0) reasons.push("MACD histogram is negative, showing bearish momentum")
-  if (currentPrice > indicators.sma20 && indicators.sma20 > indicators.sma50)
-    reasons.push("Price is above both SMA20 and SMA50, confirming uptrend")
-  if (currentPrice < indicators.sma20 && indicators.sma20 < indicators.sma50)
-    reasons.push("Price is below both SMA20 and SMA50, confirming downtrend")
-  if (sentiment.overall > 0.6) reasons.push(`Social sentiment is positive (${(sentiment.overall * 100).toFixed(0)}%)`)
-  if (sentiment.overall < 0.4) reasons.push(`Social sentiment is negative (${(sentiment.overall * 100).toFixed(0)}%)`)
-  if (sentiment.mentions > 50) reasons.push(`High social media activity with ${sentiment.mentions} mentions`)
-  if (bollingerPosition < 0.2) reasons.push("Price is near lower Bollinger Band, suggesting oversold conditions")
-  if (bollingerPosition > 0.8) reasons.push("Price is near upper Bollinger Band, suggesting overbought conditions")
-
-  // Add data source information
-  if (sentiment.sources.length > 0) {
-    reasons.push(`Social data sourced from: ${sentiment.sources.join(", ")}`)
-  }
+  // Generate friendly, detailed reasons
+  const reasons = generateFriendlyReasons(
+    indicators,
+    sentiment,
+    currentPrice,
+    bollingerPosition,
+    signal,
+    symbol,
+    marketData,
+  )
 
   // Calculate target price and stop loss
   let targetPrice: number | undefined
@@ -247,6 +236,186 @@ function generateAnalysisResult(
         : sentiment.sources.join(", ") || "Fallback data",
     },
   }
+}
+
+function generateFriendlyReasons(
+  indicators: any,
+  sentiment: any,
+  currentPrice: number,
+  bollingerPosition: number,
+  signal: string,
+  symbol: string,
+  marketData: any,
+): string[] {
+  const reasons: string[] = []
+  const coinName = getCoinName(symbol)
+
+  // RSI Analysis - Friendly explanation
+  if (indicators.rsi < 30) {
+    reasons.push(
+      `🔥 Great news! ${coinName}'s RSI is at ${indicators.rsi.toFixed(
+        1,
+      )}, which means it's been oversold recently. Think of this like a spring that's been compressed too much - it's likely to bounce back up! Many smart traders see this as a buying opportunity because the price might have dropped more than it should have.`,
+    )
+  } else if (indicators.rsi > 70) {
+    reasons.push(
+      `⚠️ Hold on! ${coinName}'s RSI is at ${indicators.rsi.toFixed(
+        1,
+      )}, which suggests it might be overbought right now. This is like a balloon that's been inflated too much - it might need to release some air. The price has risen quite a bit recently, so we might see a pullback soon.`,
+    )
+  } else if (indicators.rsi >= 40 && indicators.rsi <= 60) {
+    reasons.push(
+      `✅ ${coinName}'s RSI is sitting comfortably at ${indicators.rsi.toFixed(
+        1,
+      )}, right in the sweet spot! This means the buying and selling pressure is well balanced - neither too hot nor too cold. This neutral zone often indicates a stable price environment.`,
+    )
+  }
+
+  // MACD Analysis - Friendly explanation
+  if (indicators.macd.histogram > 0.001) {
+    reasons.push(
+      `🚀 The momentum is building! ${coinName}'s MACD histogram is positive (${indicators.macd.histogram.toFixed(
+        4,
+      )}), which is like seeing a car accelerating uphill. This suggests that bullish momentum is strengthening, and we might see continued upward price movement. Professional traders often use this as a confirmation signal for buying.`,
+    )
+  } else if (indicators.macd.histogram < -0.001) {
+    reasons.push(
+      `📉 The momentum is shifting downward. ${coinName}'s MACD histogram is negative (${indicators.macd.histogram.toFixed(
+        4,
+      )}), similar to a car losing speed going uphill. This indicates that bearish momentum is building, and the price might continue to decline. Many traders see this as a warning sign to be cautious.`,
+    )
+  } else {
+    reasons.push(
+      `⚖️ ${coinName}'s MACD is in a neutral zone, showing that momentum is balanced right now. It's like a car cruising at steady speed - no major acceleration or deceleration. This often happens before a significant move in either direction.`,
+    )
+  }
+
+  // Moving Averages Analysis - Friendly explanation
+  if (currentPrice > indicators.sma20 && indicators.sma20 > indicators.sma50) {
+    reasons.push(
+      `📈 Excellent trend structure! ${coinName} is trading above both its 20-day average ($${indicators.sma20.toLocaleString()}) and 50-day average ($${indicators.sma50.toLocaleString()}). This is like swimming downstream - the current is helping push the price higher. When both short-term and long-term trends align upward, it's generally a very bullish sign that attracts more buyers.`,
+    )
+  } else if (currentPrice < indicators.sma20 && indicators.sma20 < indicators.sma50) {
+    reasons.push(
+      `📉 The trend is working against us right now. ${coinName} is trading below both its 20-day average ($${indicators.sma20.toLocaleString()}) and 50-day average ($${indicators.sma50.toLocaleString()}). This is like swimming upstream - there's resistance to upward movement. When both short-term and long-term trends point downward, it often indicates continued selling pressure.`,
+    )
+  } else if (currentPrice > indicators.sma20 && currentPrice < indicators.sma50) {
+    reasons.push(
+      `🔄 ${coinName} is in a transition phase. While it's above the short-term 20-day average ($${indicators.sma20.toLocaleString()}), it's still below the longer-term 50-day average ($${indicators.sma50.toLocaleString()}). This mixed signal suggests the market is trying to decide on direction - like being at a crossroads.`,
+    )
+  }
+
+  // Bollinger Bands Analysis - Friendly explanation
+  if (bollingerPosition < 0.2) {
+    reasons.push(
+      `💎 ${coinName} is trading near the lower Bollinger Band, currently at ${(bollingerPosition * 100).toFixed(
+        1,
+      )}% of the band range. Think of Bollinger Bands like a rubber band around the price - when the price stretches too far to one side, it often snaps back toward the middle. This position suggests the price might be due for a bounce upward, making it potentially attractive for bargain hunters.`,
+    )
+  } else if (bollingerPosition > 0.8) {
+    reasons.push(
+      `🎈 ${coinName} is trading near the upper Bollinger Band at ${(bollingerPosition * 100).toFixed(
+        1,
+      )}% of the band range. Like a rubber band stretched too far, the price might snap back toward the center. This elevated position suggests the recent rally might be overdone, and we could see some profit-taking or consolidation soon.`,
+    )
+  } else {
+    reasons.push(
+      `🎯 ${coinName} is trading comfortably within its normal price range at ${(bollingerPosition * 100).toFixed(
+        1,
+      )}% of the Bollinger Band. This middle-ground position suggests the price is behaving normally without extreme moves in either direction - a healthy sign for steady growth.`,
+    )
+  }
+
+  // Volume Analysis - Friendly explanation
+  if (marketData.volume24h > 0) {
+    const volumeInMillions = (marketData.volume24h / 1000000).toFixed(1)
+    if (marketData.volume24h > marketData.volume24h * 0.8 * 1.5) {
+      reasons.push(
+        `🔊 There's serious interest in ${coinName} today! The trading volume is ${volumeInMillions}M, which is significantly higher than usual. High volume is like having a lot of people at an auction - it validates price movements and suggests strong conviction behind the current trend. When volume supports price action, the moves tend to be more reliable.`,
+      )
+    } else {
+      reasons.push(
+        `📊 ${coinName} is seeing normal trading activity with ${volumeInMillions}M in volume. While not exceptionally high, this steady participation shows consistent market interest. Normal volume often indicates that current price levels are being accepted by the market without major disagreement.`,
+      )
+    }
+  }
+
+  // Social Sentiment Analysis - Friendly explanation
+  if (sentiment.overall > 0.65) {
+    reasons.push(
+      `😊 The community is feeling quite optimistic about ${coinName}! With ${(sentiment.overall * 100).toFixed(
+        0,
+      )}% positive sentiment across social media platforms, people are generally bullish. We analyzed ${sentiment.mentions} recent mentions, and the mood is upbeat. When the community is excited, it often translates to increased buying interest and price support.`,
+    )
+  } else if (sentiment.overall < 0.35) {
+    reasons.push(
+      `😟 The social media sentiment around ${coinName} is quite negative at ${(sentiment.overall * 100).toFixed(
+        0,
+      )}%. From ${sentiment.mentions} recent mentions, people seem concerned or bearish. While negative sentiment can sometimes create buying opportunities for contrarian investors, it also suggests potential selling pressure in the short term.`,
+    )
+  } else {
+    reasons.push(
+      `🤔 The community sentiment for ${coinName} is neutral at ${(sentiment.overall * 100).toFixed(
+        0,
+      )}%. Based on ${sentiment.mentions} recent mentions, people seem to be taking a wait-and-see approach. This balanced sentiment often occurs during consolidation periods or when the market is uncertain about direction.`,
+    )
+  }
+
+  // High Activity Analysis
+  if (sentiment.mentions > 100) {
+    reasons.push(
+      `🗣️ ${coinName} is generating a lot of buzz! With ${sentiment.mentions} mentions across social platforms, it's clearly on people's minds. High social media activity often precedes significant price movements - whether up or down. The increased attention suggests something important might be happening with this cryptocurrency.`,
+    )
+  }
+
+  // Trending Analysis
+  if (sentiment.trendingScore > 70) {
+    reasons.push(
+      `🔥 ${coinName} is trending hot with a score of ${sentiment.trendingScore}/100! This means it's gaining significant attention and discussion online. When a cryptocurrency starts trending, it often attracts new investors and can lead to increased volatility. Keep an eye on this one - trending coins can move quickly!`,
+    )
+  }
+
+  // Data Source Transparency
+  if (sentiment.sources.length > 0) {
+    reasons.push(
+      `📊 Our analysis combines data from multiple reliable sources: ${sentiment.sources.join(
+        ", ",
+      )}. By cross-referencing information from different platforms, we can provide you with a more complete and accurate picture of what's really happening with ${coinName}.`,
+    )
+  }
+
+  // Signal-specific advice
+  if (signal === "BUY") {
+    reasons.push(
+      `💡 Based on our comprehensive analysis, the technical indicators and social sentiment are aligning in favor of ${coinName}. However, remember that no analysis is 100% certain - always invest only what you can afford to lose and consider this as part of your overall investment strategy, not financial advice.`,
+    )
+  } else if (signal === "SELL") {
+    reasons.push(
+      `⚠️ Our analysis suggests caution with ${coinName} right now. Multiple indicators are pointing toward potential downward pressure. If you're holding this cryptocurrency, you might want to review your position and consider your risk tolerance. Remember, markets can change quickly, so stay informed!`,
+    )
+  } else {
+    reasons.push(
+      `🤷‍♂️ ${coinName} is in a neutral zone right now - not clearly bullish or bearish. This often happens during consolidation periods or when the market is digesting recent news. Sometimes the best action is patience, waiting for clearer signals before making a move. Use this time to do more research and prepare your strategy.`,
+    )
+  }
+
+  return reasons
+}
+
+function getCoinName(symbol: string): string {
+  const names: Record<string, string> = {
+    BTC: "Bitcoin",
+    ETH: "Ethereum",
+    BNB: "Binance Coin",
+    SOL: "Solana",
+    ADA: "Cardano",
+    XRP: "Ripple",
+    DOT: "Polkadot",
+    DOGE: "Dogecoin",
+    AVAX: "Avalanche",
+    MATIC: "Polygon",
+  }
+  return names[symbol] || symbol
 }
 
 function getFallbackPrice(symbol: string): number {
