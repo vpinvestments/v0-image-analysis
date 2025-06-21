@@ -1,6 +1,5 @@
 "use client"
 
-import { Calendar } from "@/components/ui/calendar"
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -84,6 +83,13 @@ export default function CryptoMiningClient() {
   const [maintenanceCost, setMaintenanceCost] = useState("2")
   const [initialInvestment, setInitialInvestment] = useState("")
   const [priceScenario, setPriceScenario] = useState("current")
+
+  useEffect(() => {
+    // Initialize with default calculation on component mount
+    if (!calculationResults && miningData.length > 0 && hardwareData.length > 0) {
+      calculateProfitability()
+    }
+  }, [miningData, hardwareData])
 
   useEffect(() => {
     fetchMiningData()
@@ -269,6 +275,11 @@ export default function CryptoMiningClient() {
       ]
       setHardwareData(mockHardware)
       setLoading(false)
+
+      // Trigger initial calculation after data is loaded
+      setTimeout(() => {
+        calculateProfitability()
+      }, 200)
     } catch (error) {
       console.error("Error fetching hardware data:", error)
       setLoading(false)
@@ -356,7 +367,10 @@ export default function CryptoMiningClient() {
 
   useEffect(() => {
     if (miningData.length > 0 && hardwareData.length > 0) {
-      calculateProfitability()
+      // Add a small delay to ensure all state is updated
+      setTimeout(() => {
+        calculateProfitability()
+      }, 100)
     }
   }, [
     selectedCoin,
@@ -849,7 +863,7 @@ export default function CryptoMiningClient() {
                       <Card>
                         <CardHeader>
                           <CardTitle className="flex items-center">
-                            <Calendar className="h-5 w-5 mr-2" />
+                            <Clock className="h-5 w-5 mr-2" />
                             Comprehensive Profitability Timeline
                           </CardTitle>
                           <CardDescription>Projected earnings and investment recovery analysis</CardDescription>
