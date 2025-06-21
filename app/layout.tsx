@@ -6,7 +6,6 @@ import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { AuthProvider } from "@/lib/auth-context"
 import { Analytics } from "@vercel/analytics/react"
-import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Suspense } from "react"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -28,12 +27,14 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           <Navigation />
-          <Suspense>
-            <main>{children}</main>
+          <main>{children}</main>
+
+          {/* Load analytics non-blocking */}
+          <Suspense fallback={null}>
+            <Analytics />
           </Suspense>
+
           <Footer />
-          <Analytics />
-          <SpeedInsights />
         </AuthProvider>
       </body>
     </html>
