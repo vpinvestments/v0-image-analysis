@@ -75,30 +75,24 @@ export default function Home() {
   useEffect(() => {
     const fetchMarketData = async () => {
       try {
-        // Fetch top 100 cryptocurrencies
-        const cryptoResponse = await fetch(
-          "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=24h,7d",
-        )
-        const cryptoResult = await cryptoResponse.json()
+        const res = await fetch("/api/market-data")
+        if (!res.ok) throw new Error("Proxy failed")
 
-        // Fetch global market data
-        const globalResponse = await fetch("https://api.coingecko.com/api/v3/global")
-        const globalResult = await globalResponse.json()
+        const { coins, global } = await res.json()
 
-        // --- parse & store global data -----------------------
-        const global = globalResult.data ?? {}
         const parsedGlobal: GlobalData = {
           total_market_cap: global?.total_market_cap?.usd ?? 0,
           total_volume: global?.total_volume?.usd ?? 0,
           market_cap_change_percentage_24h: global?.market_cap_change_percentage_24h_usd ?? 0,
           active_cryptocurrencies: global?.active_cryptocurrencies ?? 0,
         }
-        setGlobalData(parsedGlobal)
 
-        setCryptoData(cryptoResult)
-        setTrendingCoins(cryptoResult.slice(0, 5))
+        setCryptoData(coins)
+        setTrendingCoins(coins.slice(0, 5))
+        setGlobalData(parsedGlobal)
       } catch (error) {
         console.error("Error fetching market data:", error)
+        // NOTE: we already have the fallbackData / global fallback below
         // Fallback data
         const fallbackData = [
           {
