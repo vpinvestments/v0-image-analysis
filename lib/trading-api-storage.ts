@@ -37,6 +37,7 @@ class TradingAPIStorage {
 
   constructor() {
     this.loadFromStorage()
+    this.initializeMockAccounts()
   }
 
   private loadFromStorage() {
@@ -150,6 +151,104 @@ class TradingAPIStorage {
     this.positions.splice(index, 1)
     this.saveToStorage()
     return true
+  }
+
+  private initializeMockAccounts() {
+    // Only add mock accounts if no credentials exist
+    if (this.credentials.length === 0) {
+      const mockAccounts: Omit<ExchangeCredentials, "id" | "createdAt">[] = [
+        {
+          userId: "demo-user",
+          exchange: "binance",
+          name: "Binance Demo Account",
+          apiKey: "demo_binance_api_key_12345",
+          apiSecret: "demo_binance_secret_67890",
+          sandbox: true,
+          isActive: true,
+          permissions: ["spot", "futures", "margin", "wallet"],
+          lastUsed: new Date(Date.now() - 86400000), // 1 day ago
+        },
+        {
+          userId: "demo-user",
+          exchange: "kucoin",
+          name: "KuCoin Trading Account",
+          apiKey: "demo_kucoin_api_key_abcde",
+          apiSecret: "demo_kucoin_secret_fghij",
+          passphrase: "demo_passphrase_123",
+          sandbox: true,
+          isActive: true,
+          permissions: ["spot", "futures", "margin"],
+          lastUsed: new Date(Date.now() - 172800000), // 2 days ago
+        },
+        {
+          userId: "demo-user",
+          exchange: "okx",
+          name: "OKX Futures Account",
+          apiKey: "demo_okx_api_key_xyz789",
+          apiSecret: "demo_okx_secret_uvw456",
+          passphrase: "demo_okx_pass_789",
+          sandbox: true,
+          isActive: true,
+          permissions: ["futures", "spot", "options"],
+          lastUsed: new Date(Date.now() - 3600000), // 1 hour ago
+        },
+      ]
+
+      mockAccounts.forEach((account) => {
+        this.addCredentials(account)
+      })
+
+      // Add some mock positions
+      this.addMockPositions()
+    }
+  }
+
+  private addMockPositions() {
+    const mockPositions: Omit<TradingPosition, "id" | "createdAt" | "updatedAt">[] = [
+      {
+        userId: "demo-user",
+        exchangeId: this.credentials.find((c) => c.exchange === "binance")?.id || "binance-demo",
+        symbol: "BTCUSDT",
+        side: "long",
+        size: 0.5,
+        entryPrice: 43250.0,
+        currentPrice: 44100.0,
+        pnl: 425.0,
+        pnlPercent: 1.96,
+        margin: 2162.5,
+        leverage: 10,
+      },
+      {
+        userId: "demo-user",
+        exchangeId: this.credentials.find((c) => c.exchange === "kucoin")?.id || "kucoin-demo",
+        symbol: "ETHUSDT",
+        side: "short",
+        size: 2.0,
+        entryPrice: 2650.0,
+        currentPrice: 2620.0,
+        pnl: 60.0,
+        pnlPercent: 1.13,
+        margin: 1325.0,
+        leverage: 4,
+      },
+      {
+        userId: "demo-user",
+        exchangeId: this.credentials.find((c) => c.exchange === "okx")?.id || "okx-demo",
+        symbol: "BTCUSDT",
+        side: "long",
+        size: 0.25,
+        entryPrice: 43800.0,
+        currentPrice: 44100.0,
+        pnl: 75.0,
+        pnlPercent: 0.68,
+        margin: 1095.0,
+        leverage: 20,
+      },
+    ]
+
+    mockPositions.forEach((position) => {
+      this.addPosition(position)
+    })
   }
 }
 

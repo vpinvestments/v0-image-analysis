@@ -1,15 +1,16 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getUserFromSession } from "@/lib/auth"
 import { tradingAPIStorage } from "@/lib/trading-api-storage"
+import { getUserFromSession } from "@/lib/auth"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getUserFromSession()
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
 
-    const positions = tradingAPIStorage.getPositionsByUserId(user.id)
+    // For demo purposes, use demo-user if no user is logged in
+    const userId = user?.id || "demo-user"
+
+    const positions = tradingAPIStorage.getPositionsByUserId(userId)
+
     return NextResponse.json({ positions })
   } catch (error) {
     console.error("Error fetching positions:", error)
