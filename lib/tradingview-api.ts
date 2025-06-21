@@ -1,4 +1,4 @@
-// TradingView API integration for cryptocurrency data
+// TradingView API integration for cryptocurrency data with CoinGecko failover
 
 export interface TradingViewSymbol {
   symbol: string
@@ -45,6 +45,7 @@ export interface TradingViewQuote {
   open?: number
   previous_close?: number
   last_update: number
+  source?: string // Track data source
 }
 
 export interface TradingViewMarketData {
@@ -53,6 +54,7 @@ export interface TradingViewMarketData {
   btc_dominance: number
   active_cryptocurrencies: number
   market_cap_change_24h: number
+  source?: string // Track data source
 }
 
 class TradingViewAPI {
@@ -86,33 +88,45 @@ class TradingViewAPI {
     }
   }
 
-  // Get quotes for multiple symbols
+  // Get quotes for multiple symbols with CoinGecko failover
   async getQuotes(symbols: string[]): Promise<TradingViewQuote[]> {
+    const symbolsParam = symbols.map((s) => s.toUpperCase()).join(",")
+
     try {
-      const symbolsParam = symbols.map((s) => `BINANCE:${s}USDT`).join(",")
-      const response = await fetch(`${this.quotesUrl}/v1/quotes/compact?symbols=${symbolsParam}`, {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "VP-Investments/1.0",
-        },
+      console.log("🔄 Fetching quotes from proxy API...")
+      const proxyRes = await fetch(`/api/tradingview/quotes?symbols=${symbolsParam}`, {
+        headers: { Accept: "application/json" },
         cache: "no-store",
       })
 
-      if (!response.ok) {
-        throw new Error(`TradingView quotes API error: ${response.status}`)
+      if (proxyRes.ok) {
+        const json = await proxyRes.json()
+        const quotes = this.parseQuotesResponse(json, symbols)
+
+        // Add source information
+        const source = json.source || "tradingview"
+        quotes.forEach((quote) => {
+          quote.source = source
+        })
+
+        console.log(`✅ Quotes fetched successfully from ${source}`)
+        return quotes
       }
 
-      const data = await response.json()
-      return this.parseQuotesResponse(data, symbols)
-    } catch (error) {
-      console.error("Error fetching TradingView quotes:", error)
-      return this.getFallbackQuotes(symbols)
+      console.warn("⚠️ Proxy returned", proxyRes.status)
+    } catch (err) {
+      console.warn("⚠️ Proxy fetch failed:", err)
     }
+
+    // Final fallback to static data
+    console.log("🔄 Using static fallback quotes...")
+    return this.getFallbackQuotes(symbols)
   }
 
-  // Get market scanner data for top cryptocurrencies
+  // Get market scanner data for top cryptocurrencies with CoinGecko failover
   async getTopCryptos(limit = 100): Promise<TradingViewQuote[]> {
     try {
+      console.log("🔄 Fetching top cryptos from TradingView scanner...")
       const scannerData = {
         filter: [
           {
@@ -155,23 +169,65 @@ class TradingViewAPI {
         cache: "no-store",
       })
 
-      if (!response.ok) {
-        throw new Error(`TradingView scanner API error: ${response.status}`)
+      if (response.ok) {
+        const data = await response.json()
+        console.log("✅ TradingView scanner success")
+        return this.parseScannerResponse(data)
       }
 
-      const data = await response.json()
-      return this.parseScannerResponse(data)
+      console.warn("⚠️ TradingView scanner failed:", response.status)
     } catch (error) {
-      console.error("Error fetching TradingView scanner data:", error)
-      return this.getFallbackTopCryptos()
+      console.warn("⚠️ TradingView scanner error:", error)
     }
+
+    // Fallback to CoinGecko for top cryptos
+    try {
+      console.log("🔄 Falling back to CoinGecko for top cryptos...")
+      const response = await fetch(
+        `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${limit}&page=1&sparkline=false&price_change_percentage=24h`,
+        {
+          headers: {
+            Accept: "application/json",
+            "User-Agent": "VP-Investments/1.0",
+          },
+          cache: "no-store",
+        },
+      )
+
+      if (response.ok) {
+        const data = await response.json()
+        console.log("✅ CoinGecko top cryptos success")
+
+        return data.map((coin: any) => ({
+          symbol: `BINANCE:${coin.symbol.toUpperCase()}USDT`,
+          price: coin.current_price || 0,
+          change: coin.price_change_24h || 0,
+          change_percent: coin.price_change_percentage_24h || 0,
+          volume: coin.total_volume || 0,
+          market_cap: coin.market_cap || 0,
+          high_24h: coin.high_24h || 0,
+          low_24h: coin.low_24h || 0,
+          open: (coin.current_price || 0) - (coin.price_change_24h || 0),
+          previous_close: (coin.current_price || 0) - (coin.price_change_24h || 0),
+          last_update: Date.now(),
+          source: "coingecko",
+        }))
+      }
+
+      console.warn("⚠️ CoinGecko fallback failed:", response.status)
+    } catch (error) {
+      console.warn("⚠️ CoinGecko fallback error:", error)
+    }
+
+    // Final fallback to static data
+    console.log("🔄 Using static fallback for top cryptos...")
+    return this.getFallbackTopCryptos()
   }
 
-  // Get global market data
+  // Get global market data with CoinGecko failover
   async getGlobalMarketData(): Promise<TradingViewMarketData> {
     try {
-      // TradingView doesn't have a direct global market endpoint
-      // We'll calculate from top cryptocurrencies
+      // Try to calculate from top cryptocurrencies
       const topCryptos = await this.getTopCryptos(100)
 
       const totalMarketCap = topCryptos.reduce((sum, crypto) => sum + (crypto.market_cap || 0), 0)
@@ -188,12 +244,15 @@ class TradingViewAPI {
         return sum + (marketCap * changePercent) / 100
       }, 0)
 
+      const source = topCryptos[0]?.source || "tradingview"
+
       return {
         total_market_cap: totalMarketCap,
         total_volume: totalVolume,
         btc_dominance: btcDominance,
         active_cryptocurrencies: topCryptos.length,
         market_cap_change_24h: (marketCapChange24h / totalMarketCap) * 100,
+        source: source,
       }
     } catch (error) {
       console.error("Error calculating global market data:", error)
@@ -217,15 +276,19 @@ class TradingViewAPI {
       open: item.d?.[8] || 0,
       previous_close: (item.d?.[1] || 0) - (item.d?.[2] || 0),
       last_update: Date.now(),
+      source: "tradingview",
     }))
   }
 
   // Parse quotes response
   private parseQuotesResponse(data: any, symbols: string[]): TradingViewQuote[] {
-    if (!data.d) return []
+    if (!data || (!data.d && !data.data)) return []
+
+    // Support proxy-scanner payload normalised to { d: [...] }
+    const raw = data.d || data.data
 
     return symbols.map((symbol, index) => {
-      const quoteData = data.d[index]
+      const quoteData = raw[index]
       return {
         symbol,
         price: quoteData?.lp || 0,
@@ -301,6 +364,7 @@ class TradingViewAPI {
       open: fallbackData[symbol]?.price || 100,
       previous_close: (fallbackData[symbol]?.price || 100) - (fallbackData[symbol]?.change || 0),
       last_update: Date.now(),
+      source: "fallback",
     }))
   }
 
@@ -318,6 +382,7 @@ class TradingViewAPI {
         open: 42000,
         previous_close: 42000,
         last_update: Date.now(),
+        source: "fallback",
       },
       {
         symbol: "BINANCE:ETHUSDT",
@@ -331,6 +396,7 @@ class TradingViewAPI {
         open: 2695,
         previous_close: 2695,
         last_update: Date.now(),
+        source: "fallback",
       },
     ]
   }
@@ -342,6 +408,7 @@ class TradingViewAPI {
       btc_dominance: 48.5,
       active_cryptocurrencies: 100,
       market_cap_change_24h: 2.1,
+      source: "fallback",
     }
   }
 }

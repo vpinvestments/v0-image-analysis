@@ -24,15 +24,7 @@ import { Badge } from "@/components/ui/badge"
 import { useState, useEffect } from "react"
 import { FluidContainer } from "@/components/fluid-container"
 import Link from "next/link"
-
-interface BitcoinPrice {
-  bitcoin: {
-    usd: number
-    usd_24h_change: number
-    usd_market_cap: number
-    usd_24h_vol: number
-  }
-}
+import { tradingViewAPI, type TradingViewQuote } from "@/lib/tradingview-api"
 
 interface AnalysisData {
   date: string
@@ -243,33 +235,32 @@ export default function MarketAnalysisPage() {
   const [loading, setLoading] = useState(true)
   const [priceError, setPriceError] = useState<string | null>(null)
 
-  // Fetch real Bitcoin price from CoinGecko API
-  const fetchBitcoinPrice = async (): Promise<BitcoinPrice | null> => {
+  // Fetch real Bitcoin price from TradingView API
+  const fetchBitcoinPrice = async (): Promise<TradingViewQuote | null> => {
     try {
-      const response = await fetch(
-        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true",
-      )
+      console.log("Fetching Bitcoin data from TradingView API...")
+      const quotes = await tradingViewAPI.getQuotes(["BTC"])
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
+      if (quotes && quotes.length > 0) {
+        console.log("TradingView Bitcoin data:", quotes[0])
+        return quotes[0]
       }
 
-      const data = await response.json()
-      return data
+      throw new Error("No Bitcoin data received from TradingView")
     } catch (error) {
-      console.error("Error fetching Bitcoin price:", error)
-      setPriceError("Unable to fetch real-time price data")
+      console.error("Error fetching Bitcoin price from TradingView:", error)
+      setPriceError("Unable to fetch real-time price data from TradingView")
       return null
     }
   }
 
-  // Generate analysis based on real price data
-  const generateAnalysisFromPrice = (priceData: BitcoinPrice): AnalysisData => {
-    const currentPrice = priceData.bitcoin.usd
-    const priceChange24h = (currentPrice * priceData.bitcoin.usd_24h_change) / 100
-    const priceChangePercent = priceData.bitcoin.usd_24h_change
-    const marketCap = priceData.bitcoin.usd_market_cap
-    const volume24h = priceData.bitcoin.usd_24h_vol
+  // Generate analysis based on real price data from TradingView
+  const generateAnalysisFromPrice = (priceData: TradingViewQuote): AnalysisData => {
+    const currentPrice = priceData.price
+    const priceChange24h = priceData.change
+    const priceChangePercent = priceData.change_percent
+    const marketCap = priceData.market_cap || 850000000000
+    const volume24h = priceData.volume
 
     // Determine sentiment based on price change and other factors
     let sentiment: "bullish" | "bearish" | "neutral"
@@ -655,19 +646,22 @@ export default function MarketAnalysisPage() {
     setPriceError(null)
 
     try {
+      console.log("Loading Bitcoin analysis from TradingView...")
       const priceData = await fetchBitcoinPrice()
 
       if (priceData) {
+        console.log("Generating analysis from TradingView data...")
         const analysis = generateAnalysisFromPrice(priceData)
         setCurrentAnalysis(analysis)
+        console.log("Analysis updated successfully")
       } else {
-        // Keep fallback data if API fails
+        console.log("Using fallback analysis data")
         setCurrentAnalysis(generateFallbackAnalysis())
       }
     } catch (error) {
       console.error("Error loading analysis:", error)
       setCurrentAnalysis(generateFallbackAnalysis())
-      setPriceError("Using simulated data due to API limitations")
+      setPriceError("Using simulated data due to TradingView API limitations")
     } finally {
       setLoading(false)
     }
@@ -677,7 +671,13 @@ export default function MarketAnalysisPage() {
     loadAnalysis()
 
     // Refresh data every 5 minutes
-    const interval = setInterval(loadAnalysis, 5 * 60 * 1000)
+    const interval = setInterval(
+      () => {
+        console.log("Auto-refreshing Bitcoin analysis...")
+        loadAnalysis()
+      },
+      5 * 60 * 1000,
+    )
 
     return () => clearInterval(interval)
   }, [])
@@ -752,7 +752,7 @@ export default function MarketAnalysisPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading real-time market analysis...</p>
+          <p className="text-gray-600">Loading real-time market analysis from TradingView...</p>
         </div>
       </div>
     )
@@ -766,7 +766,7 @@ export default function MarketAnalysisPage() {
           <div className="text-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">Real-Time Bitcoin Market Analysis</h1>
             <p className="text-xl md:text-2xl text-blue-100 mb-6 max-w-3xl mx-auto">
-              Professional in-depth analysis powered by CoinGecko API and VP Investments expertise
+              Professional in-depth analysis powered by TradingView API and VP Investments expertise
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="secondary" asChild>
@@ -1053,10 +1053,10 @@ export default function MarketAnalysisPage() {
                 <div>
                   <h5 className="font-semibold text-yellow-800 text-lg mb-2">Risk Disclaimer</h5>
                   <p className="text-yellow-700 leading-relaxed">
-                    This analysis is for educational purposes only and should not be considered as financial advice.
-                    Cryptocurrency markets are highly volatile and unpredictable. Always conduct your own research and
-                    consider your risk tolerance before making investment decisions. Past performance is not indicative
-                    of future results.
+                    This analysis is for educational purposes only an does not constitute financial advice.
+                    Cryptocurrency investments are highly volatile and carry significant risk. Past performance does not
+                    guarantee future results. Always conduct your own research and consider consulting with a qualified
+                    financial advisor before making investment decisions.
                   </p>
                 </div>
               </div>
@@ -1065,154 +1065,68 @@ export default function MarketAnalysisPage() {
 
           {/* Sidebar */}
           <div className="space-y-8">
-            {/* TradingView Live Chart */}
-            <Card className="shadow-lg">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-xl">Live Bitcoin Chart</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="tradingview-widget-container h-96">
-                  <div id="tradingview-widget" className="tradingview-widget h-full"></div>
-                  <TradingViewWidget />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Technical Indicators */}
+            {/* Live Chart */}
             <Card className="shadow-lg">
               <CardHeader className="pb-4">
                 <CardTitle className="flex items-center space-x-3 text-xl">
-                  <Activity className="h-5 w-5" />
-                  <span>Technical Indicators</span>
+                  <LineChart className="h-5 w-5" />
+                  <span>Live Bitcoin Chart</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-4 bg-gray-50 rounded-lg">
-                    <h4 className="font-semibold text-gray-900 mb-2 text-lg">RSI (14)</h4>
-                    <div className="text-3xl font-bold text-blue-600">
-                      {currentAnalysis.technicalIndicators.rsi.toFixed(1)}
+              <CardContent>
+                <div className="h-96 bg-gray-100 rounded-lg overflow-hidden">
+                  <div id="tradingview-widget" className="h-full w-full">
+                    <div className="flex items-center justify-center h-full">
+                      <div className="text-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                        <p className="text-gray-600 text-sm">Loading TradingView Chart...</p>
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-600 mt-2">
-                      {currentAnalysis.technicalIndicators.rsi > 70
-                        ? "Overbought"
-                        : currentAnalysis.technicalIndicators.rsi < 30
-                          ? "Oversold"
-                          : "Neutral"}
-                    </p>
-                  </div>
-                  <div className="text-center p-4 bg-gray-50 rounded-lg">
-                    <h4 className="font-semibold text-gray-900 mb-2 text-lg">MACD</h4>
-                    <div
-                      className={`text-2xl font-bold capitalize ${getSentimentColor(currentAnalysis.technicalIndicators.macd).split(" ")[0]}`}
-                    >
-                      {currentAnalysis.technicalIndicators.macd}
-                    </div>
-                    <p className="text-sm text-gray-600 mt-2">Signal Line</p>
                   </div>
                 </div>
-
-                <div className="space-y-4 mt-6">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">MA (50)</span>
-                    <Badge
-                      className={`${
-                        currentAnalysis.technicalIndicators.movingAverage.ma50 === "above"
-                          ? "bg-green-100 text-green-600"
-                          : currentAnalysis.technicalIndicators.movingAverage.ma50 === "below"
-                            ? "bg-red-100 text-red-600"
-                            : "bg-yellow-100 text-yellow-600"
-                      }`}
-                    >
-                      {currentAnalysis.technicalIndicators.movingAverage.ma50}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">MA (100)</span>
-                    <Badge
-                      className={`${
-                        currentAnalysis.technicalIndicators.movingAverage.ma100 === "above"
-                          ? "bg-green-100 text-green-600"
-                          : currentAnalysis.technicalIndicators.movingAverage.ma100 === "below"
-                            ? "bg-red-100 text-red-600"
-                            : "bg-yellow-100 text-yellow-600"
-                      }`}
-                    >
-                      {currentAnalysis.technicalIndicators.movingAverage.ma100}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">MA (200)</span>
-                    <Badge
-                      className={`${
-                        currentAnalysis.technicalIndicators.movingAverage.ma200 === "above"
-                          ? "bg-green-100 text-green-600"
-                          : currentAnalysis.technicalIndicators.movingAverage.ma200 === "below"
-                            ? "bg-red-100 text-red-600"
-                            : "bg-yellow-100 text-yellow-600"
-                      }`}
-                    >
-                      {currentAnalysis.technicalIndicators.movingAverage.ma200}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Bollinger Bands</span>
-                    <Badge
-                      className={`${
-                        currentAnalysis.technicalIndicators.bollingerBands === "upper"
-                          ? "bg-green-100 text-green-600"
-                          : currentAnalysis.technicalIndicators.bollingerBands === "lower"
-                            ? "bg-red-100 text-red-600"
-                            : "bg-yellow-100 text-yellow-600"
-                      }`}
-                    >
-                      {currentAnalysis.technicalIndicators.bollingerBands}
-                    </Badge>
-                  </div>
-                </div>
-
-                <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-                  <h4 className="font-semibold text-blue-900 mb-2 text-lg">Fibonacci Level</h4>
-                  <p className="text-blue-700 leading-relaxed">{currentAnalysis.technicalIndicators.fibonacciLevel}</p>
-                </div>
+                <TradingViewWidget />
               </CardContent>
             </Card>
 
-            {/* Market Data */}
+            {/* Market Stats */}
             <Card className="shadow-lg">
               <CardHeader className="pb-4">
                 <CardTitle className="flex items-center space-x-3 text-xl">
                   <DollarSign className="h-5 w-5" />
-                  <span>Market Data</span>
+                  <span>Market Statistics</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between text-base">
+                <div className="flex justify-between items-center py-3 border-b border-gray-100">
                   <span className="text-gray-600">24h Volume</span>
                   <span className="font-semibold text-gray-900">{currentAnalysis.volume}</span>
                 </div>
-                <div className="flex justify-between text-base">
+                <div className="flex justify-between items-center py-3 border-b border-gray-100">
                   <span className="text-gray-600">Market Cap</span>
                   <span className="font-semibold text-gray-900">{currentAnalysis.marketCap}</span>
                 </div>
-                <div className="flex justify-between text-base">
-                  <span className="text-gray-600">Trend</span>
-                  <Badge
-                    className={`${
-                      currentAnalysis.marketStructure.trend === "uptrend"
-                        ? "bg-green-100 text-green-600"
-                        : currentAnalysis.marketStructure.trend === "downtrend"
-                          ? "bg-red-100 text-red-600"
-                          : "bg-yellow-100 text-yellow-600"
-                    }`}
-                  >
-                    {currentAnalysis.marketStructure.trend}
+                <div className="flex justify-between items-center py-3 border-b border-gray-100">
+                  <span className="text-gray-600">RSI (14)</span>
+                  <span className="font-semibold text-gray-900">
+                    {currentAnalysis.technicalIndicators.rsi.toFixed(1)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center py-3 border-b border-gray-100">
+                  <span className="text-gray-600">MACD Signal</span>
+                  <Badge className={`${getSentimentColor(currentAnalysis.technicalIndicators.macd)} px-2 py-1 text-xs`}>
+                    {currentAnalysis.technicalIndicators.macd.toUpperCase()}
                   </Badge>
                 </div>
-                <div className="flex justify-between text-base">
-                  <span className="text-gray-600">Market Phase</span>
-                  <span className="font-semibold capitalize text-gray-900">
-                    {currentAnalysis.marketStructure.phase}
+                <div className="flex justify-between items-center py-3 border-b border-gray-100">
+                  <span className="text-gray-600">Trend</span>
+                  <Badge className={`${getSentimentColor(currentAnalysis.sentiment)} px-2 py-1 text-xs`}>
+                    {currentAnalysis.marketStructure.trend.toUpperCase()}
+                  </Badge>
+                </div>
+                <div className="flex justify-between items-center py-3">
+                  <span className="text-gray-600">Fibonacci Level</span>
+                  <span className="font-semibold text-gray-900 text-sm">
+                    {currentAnalysis.technicalIndicators.fibonacciLevel}
                   </span>
                 </div>
               </CardContent>
@@ -1226,90 +1140,66 @@ export default function MarketAnalysisPage() {
                   <span>Institutional Activity</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-3 text-lg">Spot ETF Flows</h4>
-                  <p className="text-gray-600 leading-relaxed">{currentAnalysis.institutionalActivity.spotEtfFlow}</p>
+              <CardContent className="space-y-4">
+                <div className="flex justify-between items-center py-3 border-b border-gray-100">
+                  <span className="text-gray-600">Net Flow</span>
+                  <Badge
+                    className={`px-2 py-1 text-xs ${
+                      currentAnalysis.institutionalActivity.netFlow === "inflow"
+                        ? "bg-green-100 text-green-600"
+                        : currentAnalysis.institutionalActivity.netFlow === "outflow"
+                          ? "bg-red-100 text-red-600"
+                          : "bg-gray-100 text-gray-600"
+                    }`}
+                  >
+                    {currentAnalysis.institutionalActivity.netFlow.toUpperCase()}
+                  </Badge>
                 </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-3 text-lg">Derivatives Open Interest</h4>
-                  <p className="text-gray-600 leading-relaxed">
+                <div className="py-3 border-b border-gray-100">
+                  <span className="text-gray-600 block mb-2">Spot ETF Flows</span>
+                  <span className="font-semibold text-gray-900 text-sm">
+                    {currentAnalysis.institutionalActivity.spotEtfFlow}
+                  </span>
+                </div>
+                <div className="py-3 border-b border-gray-100">
+                  <span className="text-gray-600 block mb-2">Derivatives OI</span>
+                  <span className="font-semibold text-gray-900 text-sm">
                     {currentAnalysis.institutionalActivity.derivativesOpenInterest}
-                  </p>
+                  </span>
                 </div>
-                <div className="flex justify-between text-base">
+                <div className="flex justify-between items-center py-3">
                   <span className="text-gray-600">Funding Rate</span>
                   <span
                     className={`font-semibold ${
                       currentAnalysis.institutionalActivity.fundingRate > 0 ? "text-green-600" : "text-red-600"
                     }`}
                   >
-                    {currentAnalysis.institutionalActivity.fundingRate > 0 ? "+" : ""}
                     {(currentAnalysis.institutionalActivity.fundingRate * 100).toFixed(3)}%
                   </span>
                 </div>
-                <div className="flex justify-between text-base">
-                  <span className="text-gray-600">Net Flow</span>
-                  <Badge
-                    className={`${
-                      currentAnalysis.institutionalActivity.netFlow === "inflow"
-                        ? "bg-green-100 text-green-600"
-                        : currentAnalysis.institutionalActivity.netFlow === "outflow"
-                          ? "bg-red-100 text-red-600"
-                          : "bg-yellow-100 text-yellow-600"
-                    }`}
-                  >
-                    {currentAnalysis.institutionalActivity.netFlow}
-                  </Badge>
-                </div>
               </CardContent>
             </Card>
 
-            {/* Data Source Info */}
+            {/* Quick Actions */}
             <Card className="shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="text-xl">Data Source</CardTitle>
+                <CardTitle className="text-xl">Quick Actions</CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <span className="text-gray-600">Live data from CoinGecko API</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                    <span className="text-gray-600">Updates every 5 minutes</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                    <span className="text-gray-600">Professional analysis by VP Investments</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Get Signals CTA */}
-            <Card className="bg-gradient-to-r from-green-600 to-blue-600 text-white shadow-xl">
-              <CardContent className="p-8 text-center">
-                <h3 className="text-2xl font-bold mb-3">Get Premium Signals</h3>
-                <p className="text-green-100 mb-6 text-lg leading-relaxed">
-                  Access our professional trading signals and detailed market analysis
-                </p>
-                <Button size="lg" asChild className="bg-white text-green-600 hover:bg-gray-100">
+              <CardContent className="space-y-4">
+                <Button className="w-full" size="lg" asChild>
+                  <Link href="/portfolio-calculator">Calculate Portfolio</Link>
+                </Button>
+                <Button className="w-full" variant="outline" size="lg" asChild>
+                  <Link href="/risk-assessment">Assess Risk</Link>
+                </Button>
+                <Button className="w-full" variant="outline" size="lg" asChild>
                   <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                    Subscribe Now
+                    Get Trading Signals
                   </a>
                 </Button>
               </CardContent>
             </Card>
           </div>
-        </div>
-
-        {/* Refresh Button */}
-        <div className="text-center mt-12">
-          <Button onClick={loadAnalysis} disabled={loading} size="lg" className="bg-blue-600 hover:bg-blue-700">
-            {loading ? "Refreshing..." : "Refresh Analysis"}
-          </Button>
         </div>
       </FluidContainer>
     </div>
