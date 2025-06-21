@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,9 +23,29 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
   const [walletType, setWalletType] = useState<"single" | "multisig">("single")
   const [name, setName] = useState("")
   const [network, setNetwork] = useState("mainnet")
-  const [owners, setOwners] = useState([""])
-  const [threshold, setThreshold] = useState(1)
+  const [owners, setOwners] = useState([""]) // Keep initial for single-sig
+  const [threshold, setThreshold] = useState(1) // Keep initial for single-sig
   const [isCreating, setIsCreating] = useState(false)
+
+  // Keep threshold within valid range whenever owners (or walletType) change
+  useEffect(() => {
+    if (walletType !== "multisig") return
+    const max = Math.max(1, owners.length)
+    if (threshold > max) setThreshold(max)
+  }, [owners, threshold, walletType])
+
+  // Add this new handler function
+  const handleSetWalletType = (type: "single" | "multisig") => {
+    setWalletType(type)
+    if (type === "multisig") {
+      setOwners(["", ""]) // Default to two owner fields for 2-of-2
+      setThreshold(2) // Default threshold to 2
+    } else {
+      // Reset if switching to single or from a previous multisig configuration
+      setOwners([""])
+      setThreshold(1)
+    }
+  }
 
   const addOwner = () => {
     setOwners([...owners, ""])
@@ -56,7 +76,7 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
 
     if (walletType === "multisig") {
       const validOwners = owners.filter((owner) => owner.trim() && validateAddress(owner))
-      return validOwners.length >= threshold && threshold >= 1
+      return validOwners.length >= threshold && threshold >= 1 && validOwners.length === owners.length
     }
 
     return true
@@ -163,7 +183,7 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
                 className={`cursor-pointer transition-all ${
                   walletType === "single" ? "ring-2 ring-blue-500 bg-blue-50" : "hover:shadow-md"
                 }`}
-                onClick={() => setWalletType("single")}
+                onClick={() => handleSetWalletType("single")} // Updated onClick
               >
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -196,31 +216,33 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
                 className={`cursor-pointer transition-all ${
                   walletType === "multisig" ? "ring-2 ring-blue-500 bg-blue-50" : "hover:shadow-md"
                 }`}
-                onClick={() => setWalletType("multisig")}
+                onClick={() => handleSetWalletType("multisig")} // Updated onClick
               >
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Shield className="h-5 w-5" />
-                    Multi-Signature Wallet
+                    Double Signature Safe Wallet
                   </CardTitle>
-                  <CardDescription>Secure wallet requiring multiple signatures (Safe)</CardDescription>
+                  <CardDescription>
+                    Enhanced security with 2-of-2 approvals, powered by Safe.global. (Recommended)
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
                     <Badge variant="secondary" className="bg-red-100 text-red-800">
-                      Enhanced security
+                      Maximum Security (2-of-2)
                     </Badge>
                     <Badge variant="secondary" className="bg-orange-100 text-orange-800">
-                      Shared control
+                      Shared Control
                     </Badge>
                     <Badge variant="secondary" className="bg-indigo-100 text-indigo-800">
-                      Business use
+                      Ideal for Joint Accounts
                     </Badge>
                   </div>
                   <div className="mt-4 text-sm text-gray-600">
-                    <p>• Multiple owner approval required</p>
-                    <p>• Institutional-grade security</p>
-                    <p>• Powered by Safe (Gnosis Safe)</p>
+                    <p>• Requires two approvals for transactions</p>
+                    <p>• Institutional-grade security via Safe.global</p>
+                    <p>• Perfect for partnerships or securing significant assets</p>
                   </div>
                 </CardContent>
               </Card>
@@ -356,14 +378,17 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Array.from({ length: owners.filter((o) => o.trim() && validateAddress(o)).length }, (_, i) => (
-                    <SelectItem key={i + 1} value={(i + 1).toString()}>
-                      <div className="flex items-center gap-2">
-                        <Lock className="h-3 w-3" />
-                        {i + 1} of {owners.filter((o) => o.trim() && validateAddress(o)).length} signatures required
-                      </div>
-                    </SelectItem>
-                  ))}
+                  {Array.from({ length: Math.max(1, owners.length) }, (_, i) => {
+                    const numSigs = i + 1
+                    return (
+                      <SelectItem key={numSigs} value={numSigs.toString()}>
+                        <div className="flex items-center gap-2">
+                          <Lock className="h-3 w-3" />
+                          {numSigs} of {owners.length} signature{owners.length === 1 ? "" : "s"} required
+                        </div>
+                      </SelectItem>
+                    )
+                  })}
                 </SelectContent>
               </Select>
             </div>
