@@ -19,7 +19,6 @@ import {
   Newspaper,
   CreditCard,
   HelpCircle,
-  Users,
   Award,
   Target,
   Clock,
@@ -31,6 +30,8 @@ import {
   Filter,
   ArrowUpDown,
   ExternalLink,
+  BookOpen,
+  Crown,
 } from "lucide-react"
 import { FluidContainer } from "@/components/fluid-container"
 
@@ -260,252 +261,50 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Main Content - Original Layout */}
-        <section className="py-12 bg-white">
+        {/* Core Services - Organized by Category */}
+        <section className="py-20 bg-white">
           <div className="container mx-auto px-4 md:px-6">
-            <div className="max-w-6xl mx-auto">
-              {/* Main Services Categories */}
-              <div className="mb-16">
-                <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">
-                  Comprehensive Cryptocurrency Resources
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {/* Market Data */}
-                  <Card className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-blue-500">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-blue-100 rounded-lg">
-                          <BarChart3 className="h-6 w-6 text-blue-600" />
-                        </div>
-                        <CardTitle className="text-lg">Market Data</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <CardDescription className="text-sm">
-                        Real-time cryptocurrency market information and analysis
-                      </CardDescription>
-                      <div className="space-y-2">
-                        <Link
-                          href="/todays-gem"
-                          className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                        >
-                          <TrendingUp className="h-4 w-4 mr-2" />
-                          Today's Gem Analysis
-                        </Link>
-                        <Link
-                          href="/crypto-rankings"
-                          className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                        >
-                          <Coins className="h-4 w-4 mr-2" />
-                          Top 50 Crypto Rankings
-                        </Link>
-                        <Link
-                          href="/market-analysis"
-                          className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                        >
-                          <LineChart className="h-4 w-4 mr-2" />
-                          Technical Analysis
-                        </Link>
-                        <Link
-                          href="/crypto-etfs"
-                          className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                        >
-                          <Globe className="h-4 w-4 mr-2" />
-                          Crypto ETFs & Funds
-                        </Link>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Investment Tools */}
-                  <Card className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-green-500">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-green-100 rounded-lg">
-                          <Calculator className="h-6 w-6 text-green-600" />
-                        </div>
-                        <CardTitle className="text-lg">Investment Tools</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <CardDescription className="text-sm">Professional calculators and planning tools</CardDescription>
-                      <div className="space-y-2">
-                        <Link
-                          href="/portfolio-calculator"
-                          className="flex items-center text-sm text-gray-600 hover:text-green-600 transition-colors"
-                        >
-                          <Calculator className="h-4 w-4 mr-2" />
-                          Portfolio Calculator
-                        </Link>
-                        <Link
-                          href="/risk-assessment"
-                          className="flex items-center text-sm text-gray-600 hover:text-green-600 transition-colors"
-                        >
-                          <Shield className="h-4 w-4 mr-2" />
-                          Risk Assessment
-                        </Link>
-                        <Link
-                          href="/dca-planner"
-                          className="flex items-center text-sm text-gray-600 hover:text-green-600 transition-colors"
-                        >
-                          <Target className="h-4 w-4 mr-2" />
-                          DCA Strategy Planner
-                        </Link>
-                        <Link
-                          href="/retirement-planning"
-                          className="flex items-center text-sm text-gray-600 hover:text-green-600 transition-colors"
-                        >
-                          <Clock className="h-4 w-4 mr-2" />
-                          Retirement Planning
-                        </Link>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Professional Services */}
-                  <Card className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-purple-500">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-purple-100 rounded-lg">
-                          <Vault className="h-6 w-6 text-purple-600" />
-                        </div>
-                        <CardTitle className="text-lg">Premium Services</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <CardDescription className="text-sm">
-                        Advanced trading and portfolio management solutions
-                      </CardDescription>
-                      <div className="space-y-2">
-                        <Link
-                          href="/vp-vault"
-                          className="flex items-center text-sm text-gray-600 hover:text-purple-600 transition-colors"
-                        >
-                          <Vault className="h-4 w-4 mr-2" />
-                          VP Vault Storage
-                        </Link>
-                        <Link
-                          href="/vp-crypto-control"
-                          className="flex items-center text-sm text-gray-600 hover:text-purple-600 transition-colors"
-                        >
-                          <Zap className="h-4 w-4 mr-2" />
-                          VP Crypto Control
-                        </Link>
-                        <Link
-                          href="/exchanges"
-                          className="flex items-center text-sm text-gray-600 hover:text-purple-600 transition-colors"
-                        >
-                          <Building2 className="h-4 w-4 mr-2" />
-                          Exchange Comparison
-                        </Link>
-                        <a
-                          href="https://cryptosignals.ro/register"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center text-sm text-gray-600 hover:text-purple-600 transition-colors"
-                        >
-                          <Award className="h-4 w-4 mr-2" />
-                          Trading Signals
-                        </a>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Resources & Education */}
-                  <Card className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-orange-500">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-orange-100 rounded-lg">
-                          <Newspaper className="h-6 w-6 text-orange-600" />
-                        </div>
-                        <CardTitle className="text-lg">Resources</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <CardDescription className="text-sm">Educational content and practical resources</CardDescription>
-                      <div className="space-y-2">
-                        <Link
-                          href="/crypto-news"
-                          className="flex items-center text-sm text-gray-600 hover:text-orange-600 transition-colors"
-                        >
-                          <Newspaper className="h-4 w-4 mr-2" />
-                          Latest Crypto News
-                        </Link>
-                        <Link
-                          href="/crypto-cards"
-                          className="flex items-center text-sm text-gray-600 hover:text-orange-600 transition-colors"
-                        >
-                          <CreditCard className="h-4 w-4 mr-2" />
-                          Crypto Cards Guide
-                        </Link>
-                        <Link
-                          href="/planning-advice"
-                          className="flex items-center text-sm text-gray-600 hover:text-orange-600 transition-colors"
-                        >
-                          <HelpCircle className="h-4 w-4 mr-2" />
-                          Investment Guidance
-                        </Link>
-                        <Link
-                          href="/customer-service"
-                          className="flex items-center text-sm text-gray-600 hover:text-orange-600 transition-colors"
-                        >
-                          <Users className="h-4 w-4 mr-2" />
-                          Expert Support
-                        </Link>
-                      </div>
-                    </CardContent>
-                  </Card>
+            <div className="max-w-7xl mx-auto">
+              {/* Market Intelligence */}
+              <div className="mb-20">
+                <div className="text-center mb-12">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                    <BarChart3 className="h-8 w-8 text-blue-600" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Market Intelligence</h3>
+                  <p className="text-gray-600">Real-time data, analysis, and market insights</p>
                 </div>
-              </div>
 
-              {/* Featured Tools Section */}
-              <div className="mb-16">
-                <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">Most Popular Tools</h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <Card className="text-center hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-                        <TrendingUp className="h-8 w-8 text-blue-600" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="p-2 bg-green-100 rounded-lg">
+                          <TrendingUp className="h-6 w-6 text-green-600" />
+                        </div>
+                        <CardTitle className="text-lg">Today's Gem</CardTitle>
                       </div>
-                      <CardTitle>Today's Gem</CardTitle>
                       <CardDescription>
-                        Daily cryptocurrency analysis with expert insights and market predictions
+                        Daily featured cryptocurrency with expert analysis and price predictions
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
                       <Button asChild className="w-full">
-                        <Link href="/todays-gem">View Analysis</Link>
+                        <Link href="/todays-gem">View Today's Pick</Link>
                       </Button>
                     </CardContent>
                   </Card>
 
-                  <Card className="text-center hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-                        <Calculator className="h-8 w-8 text-green-600" />
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="p-2 bg-purple-100 rounded-lg">
+                          <Coins className="h-6 w-6 text-purple-600" />
+                        </div>
+                        <CardTitle className="text-lg">Crypto Rankings</CardTitle>
                       </div>
-                      <CardTitle>Portfolio Calculator</CardTitle>
                       <CardDescription>
-                        Calculate potential returns and optimize your cryptocurrency investment strategy
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Button asChild className="w-full">
-                        <Link href="/portfolio-calculator">Start Calculating</Link>
-                      </Button>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="text-center hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="mx-auto w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
-                        <Coins className="h-8 w-8 text-purple-600" />
-                      </div>
-                      <CardTitle>Crypto Rankings</CardTitle>
-                      <CardDescription>
-                        Real-time rankings of top 50 cryptocurrencies with detailed market data
+                        Live rankings of top 50 cryptocurrencies with detailed market metrics
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -514,73 +313,267 @@ export default function Home() {
                       </Button>
                     </CardContent>
                   </Card>
+
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="p-2 bg-orange-100 rounded-lg">
+                          <LineChart className="h-6 w-6 text-orange-600" />
+                        </div>
+                        <CardTitle className="text-lg">Technical Analysis</CardTitle>
+                      </div>
+                      <CardDescription>
+                        Professional technical analysis with charts and trading indicators
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button asChild className="w-full">
+                        <Link href="/market-analysis">View Analysis</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
                 </div>
               </div>
 
-              {/* Why Choose Our Platform */}
-              <div className="mb-16">
-                <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">
-                  Why Choose VP Investments Platform
-                </h2>
+              {/* Investment Tools */}
+              <div className="mb-20">
+                <div className="text-center mb-12">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                    <Calculator className="h-8 w-8 text-green-600" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Investment Planning Tools</h3>
+                  <p className="text-gray-600">Professional calculators and strategy planners</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
+                        <Calculator className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <CardTitle className="text-base">Portfolio Calculator</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Button asChild size="sm" className="w-full">
+                        <Link href="/portfolio-calculator">Calculate</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-3">
+                        <Shield className="h-6 w-6 text-red-600" />
+                      </div>
+                      <CardTitle className="text-base">Risk Assessment</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Button asChild size="sm" className="w-full">
+                        <Link href="/risk-assessment">Assess Risk</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-3">
+                        <Target className="h-6 w-6 text-yellow-600" />
+                      </div>
+                      <CardTitle className="text-base">DCA Planner</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Button asChild size="sm" className="w-full">
+                        <Link href="/dca-planner">Plan DCA</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-3">
+                        <Clock className="h-6 w-6 text-purple-600" />
+                      </div>
+                      <CardTitle className="text-base">Retirement Planning</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Button asChild size="sm" className="w-full">
+                        <Link href="/retirement-planning">Plan Future</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+
+              {/* Premium Services */}
+              <div className="mb-20">
+                <div className="text-center mb-12">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
+                    <Crown className="h-8 w-8 text-purple-600" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Premium Services</h3>
+                  <p className="text-gray-600">Advanced solutions for serious investors</p>
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="text-center space-y-4">
-                    <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                      <BarChart3 className="h-8 w-8 text-blue-600" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900">Comprehensive Data</h3>
-                    <p className="text-gray-600">
-                      Access real-time market data, technical analysis, and comprehensive cryptocurrency information all
-                      in one place.
-                    </p>
-                  </div>
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg bg-gradient-to-br from-purple-50 to-blue-50">
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                        <Vault className="h-8 w-8 text-purple-600" />
+                      </div>
+                      <CardTitle className="text-xl">VP Vault</CardTitle>
+                      <CardDescription className="text-base">
+                        Secure cryptocurrency storage with institutional-grade security
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <Button asChild className="w-full bg-purple-600 hover:bg-purple-700">
+                        <Link href="/vp-vault">Learn More</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
 
-                  <div className="text-center space-y-4">
-                    <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
-                      <Calculator className="h-8 w-8 text-green-600" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900">Professional Tools</h3>
-                    <p className="text-gray-600">
-                      Utilize advanced calculators, risk assessment tools, and portfolio planners designed for serious
-                      investors.
-                    </p>
-                  </div>
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg bg-gradient-to-br from-blue-50 to-green-50">
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                        <Zap className="h-8 w-8 text-blue-600" />
+                      </div>
+                      <CardTitle className="text-xl">VP Crypto Control</CardTitle>
+                      <CardDescription className="text-base">
+                        Advanced trading platform with multi-exchange connectivity
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+                        <Link href="/vp-crypto-control">Explore Platform</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
 
-                  <div className="text-center space-y-4">
-                    <div className="mx-auto w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
-                      <Shield className="h-8 w-8 text-purple-600" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900">Expert Insights</h3>
-                    <p className="text-gray-600">
-                      Benefit from professional analysis, daily market insights, and expert guidance from experienced
-                      traders.
-                    </p>
-                  </div>
+                  <Card className="group hover:shadow-xl transition-all duration-300 border-0 shadow-lg bg-gradient-to-br from-green-50 to-yellow-50">
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                        <Award className="h-8 w-8 text-green-600" />
+                      </div>
+                      <CardTitle className="text-xl">Trading Signals</CardTitle>
+                      <CardDescription className="text-base">
+                        Professional trading signals from expert analysts
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <Button asChild className="w-full bg-green-600 hover:bg-green-700">
+                        <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
+                          Get Signals
+                        </a>
+                      </Button>
+                    </CardContent>
+                  </Card>
                 </div>
               </div>
 
-              {/* Call to Action */}
-              <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg p-8 text-center">
-                <div className="max-w-3xl mx-auto space-y-6">
-                  <h2 className="text-2xl font-bold text-white">Ready to Enhance Your Cryptocurrency Knowledge?</h2>
-                  <p className="text-lg text-blue-100">
-                    Join thousands of investors who rely on our platform for comprehensive cryptocurrency analysis and
-                    professional investment tools.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <Button size="lg" variant="secondary" asChild>
-                      <Link href="/todays-gem">Start with Today's Analysis</Link>
-                    </Button>
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      className="bg-transparent text-white border-white hover:bg-blue-600"
-                      asChild
-                    >
-                      <Link href="/portfolio-calculator">Try Our Calculator</Link>
-                    </Button>
+              {/* Resources & Education */}
+              <div>
+                <div className="text-center mb-12">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
+                    <BookOpen className="h-8 w-8 text-orange-600" />
                   </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Resources & Education</h3>
+                  <p className="text-gray-600">Stay informed with the latest news and educational content</p>
                 </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <Link href="/crypto-news" className="group">
+                    <Card className="h-full hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                      <CardHeader className="text-center">
+                        <Newspaper className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                        <CardTitle className="text-base">Crypto News</CardTitle>
+                      </CardHeader>
+                    </Card>
+                  </Link>
+
+                  <Link href="/exchanges" className="group">
+                    <Card className="h-full hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                      <CardHeader className="text-center">
+                        <Building2 className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                        <CardTitle className="text-base">Exchange Guide</CardTitle>
+                      </CardHeader>
+                    </Card>
+                  </Link>
+
+                  <Link href="/crypto-cards" className="group">
+                    <Card className="h-full hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                      <CardHeader className="text-center">
+                        <CreditCard className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                        <CardTitle className="text-base">Crypto Cards</CardTitle>
+                      </CardHeader>
+                    </Card>
+                  </Link>
+
+                  <Link href="/customer-service" className="group">
+                    <Card className="h-full hover:shadow-xl transition-all duration-300 border-0 shadow-lg">
+                      <CardHeader className="text-center">
+                        <HelpCircle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
+                        <CardTitle className="text-base">Support</CardTitle>
+                      </CardHeader>
+                    </Card>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Stats Section */}
+        <section className="py-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="max-w-6xl mx-auto">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                  <div className="text-3xl md:text-4xl font-bold mb-2">50K+</div>
+                  <div className="text-blue-100">Active Users</div>
+                </div>
+                <div>
+                  <div className="text-3xl md:text-4xl font-bold mb-2">€2.5B+</div>
+                  <div className="text-blue-100">Assets Managed</div>
+                </div>
+                <div>
+                  <div className="text-3xl md:text-4xl font-bold mb-2">25+</div>
+                  <div className="text-blue-100">Countries</div>
+                </div>
+                <div>
+                  <div className="text-3xl md:text-4xl font-bold mb-2">99.9%</div>
+                  <div className="text-blue-100">Uptime</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="py-20 bg-gray-50">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="max-w-4xl mx-auto text-center space-y-8">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
+                Ready to Start Your Crypto Investment Journey?
+              </h2>
+              <p className="text-xl text-gray-600">
+                Join thousands of investors who trust VP Investments for their cryptocurrency portfolio management.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button
+                  size="lg"
+                  className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white px-8 py-4 text-lg"
+                  asChild
+                >
+                  <Link href="/register">Create Free Account</Link>
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-8 py-4 text-lg"
+                  asChild
+                >
+                  <Link href="/dashboard">View Dashboard</Link>
+                </Button>
               </div>
             </div>
           </div>
