@@ -83,6 +83,7 @@ export default function CryptoMiningClient() {
   const [maintenanceCost, setMaintenanceCost] = useState("2")
   const [initialInvestment, setInitialInvestment] = useState("")
   const [priceScenario, setPriceScenario] = useState("current")
+  const [lastUpdated, setLastUpdated] = useState<string>("")
 
   useEffect(() => {
     // Initialize with default calculation on component mount
@@ -126,7 +127,21 @@ export default function CryptoMiningClient() {
 
   const fetchMiningData = async () => {
     try {
-      const mockData: MiningData[] = [
+      const response = await fetch("/api/mining-data")
+      const data = await response.json()
+
+      if (data.success && data.miningData) {
+        setMiningData(data.miningData)
+        setLastUpdated(data.lastUpdated)
+        console.log("✅ Mining data updated with live prices:", data.lastUpdated)
+      } else {
+        console.warn("⚠️ Using fallback mining data:", data.message)
+        setMiningData(data.miningData || [])
+      }
+    } catch (error) {
+      console.error("Error fetching mining data:", error)
+      // Keep existing fallback data structure but log the error
+      const fallbackData: MiningData[] = [
         {
           coin: "Bitcoin",
           symbol: "BTC",
@@ -203,9 +218,7 @@ export default function CryptoMiningClient() {
           roi: 10.2,
         },
       ]
-      setMiningData(mockData)
-    } catch (error) {
-      console.error("Error fetching mining data:", error)
+      setMiningData(fallbackData)
     }
   }
 
@@ -431,6 +444,15 @@ export default function CryptoMiningClient() {
             Real-time mining profitability analysis, hardware comparison, and comprehensive mining insights
           </p>
         </div>
+
+        {lastUpdated && (
+          <div className="text-center mb-4">
+            <div className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-green-100 text-green-800">
+              <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+              Live data • Last updated: {new Date(lastUpdated).toLocaleTimeString()}
+            </div>
+          </div>
+        )}
 
         <Tabs defaultValue="profitability" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
