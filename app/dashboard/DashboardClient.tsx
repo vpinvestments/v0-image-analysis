@@ -23,6 +23,7 @@ import {
   BarChart3,
   Settings,
   Crown,
+  LineChart,
 } from "lucide-react"
 import KYCForm from "@/components/KYCForm"
 import WalletCreationModal from "@/components/wallet/WalletCreationModal"
@@ -279,6 +280,10 @@ function DashboardClient() {
     router.push("/admin")
   }, [router])
 
+  const handleNavigateToTechnicalAnalysis = React.useCallback(() => {
+    router.push("/dashboard/technical-analysis")
+  }, [router])
+
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -364,11 +369,12 @@ function DashboardClient() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className={`grid w-full ${isAdmin ? "grid-cols-6" : "grid-cols-5"}`}>
+          <TabsList className={`grid w-full ${isAdmin ? "grid-cols-7" : "grid-cols-6"}`}>
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="wallets">Wallets</TabsTrigger>
             <TabsTrigger value="trading">Trading</TabsTrigger>
+            <TabsTrigger value="analysis">Technical Analysis</TabsTrigger>
             <TabsTrigger value="kyc">KYC</TabsTrigger>
             {isAdmin && <TabsTrigger value="admin">Admin</TabsTrigger>}
           </TabsList>
@@ -436,6 +442,14 @@ function DashboardClient() {
                   <Button onClick={handleNavigateToSubscription} className="w-full justify-start" variant="outline">
                     <CreditCard className="h-4 w-4 mr-2" />
                     Start VP Vault Subscription
+                  </Button>
+                  <Button
+                    onClick={handleNavigateToTechnicalAnalysis}
+                    className="w-full justify-start"
+                    variant="outline"
+                  >
+                    <LineChart className="h-4 w-4 mr-2" />
+                    AI Technical Analysis
                   </Button>
                 </CardContent>
               </Card>
@@ -577,6 +591,87 @@ function DashboardClient() {
                       </Button>
                     </CardContent>
                   </Card>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Technical Analysis Tab */}
+          <TabsContent value="analysis" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span className="flex items-center space-x-2">
+                    <LineChart className="h-5 w-5" />
+                    <span>AI-Powered Technical Analysis</span>
+                  </span>
+                  <Button onClick={handleNavigateToTechnicalAnalysis}>
+                    <TrendingUp className="h-4 w-4 mr-2" />
+                    Open Analysis Tool
+                  </Button>
+                </CardTitle>
+                <CardDescription>
+                  Get BUY/SELL signals with real-time technical and social sentiment analysis
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <h3 className="font-semibold text-lg">Technical Indicators</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <span className="text-sm">RSI (Relative Strength Index)</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span className="text-sm">MACD (Moving Average Convergence)</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                        <span className="text-sm">Bollinger Bands</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                        <span className="text-sm">Moving Averages (SMA/EMA)</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <h3 className="font-semibold text-lg">Social Sentiment</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span className="text-sm">Reddit Community Analysis</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <span className="text-sm">News Sentiment (Last 5 min)</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span className="text-sm">Social Media Buzz</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                        <span className="text-sm">Market Sentiment Score</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <div className="flex-shrink-0">
+                      <TrendingUp className="h-8 w-8 text-blue-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">AI-Powered Analysis</h4>
+                      <p className="text-sm text-gray-600">
+                        Our advanced algorithm combines technical indicators (70%) with real-time social sentiment (30%)
+                        to provide accurate BUY/SELL signals with confidence levels and risk assessment.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>

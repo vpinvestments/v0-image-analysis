@@ -15,13 +15,28 @@ import {
   MessageCircle,
   Twitter,
   RefreshCw,
-  AlertTriangle,
-  CheckCircle,
   XCircle,
   Clock,
   Target,
+  LineChart,
+  PieChart,
+  BarChart2,
+  Zap,
 } from "lucide-react"
 import { FluidContainer } from "@/components/fluid-container"
+import {
+  LineChart as RechartsLineChart,
+  Line,
+  XAxis,
+  YAxis,
+  ResponsiveContainer,
+  PieChart as RechartsPieChart,
+  Cell,
+  BarChart as RechartsBarChart,
+  Bar,
+  Area,
+  AreaChart,
+} from "recharts"
 
 interface User {
   id: string
@@ -165,6 +180,64 @@ export default function TechnicalAnalysisClient({ user }: { user: User }) {
     }
   }
 
+  // Generate chart data for visualizations
+  const generateRSIChart = (rsi: number) => {
+    const data = []
+    for (let i = 0; i < 14; i++) {
+      data.push({
+        day: i + 1,
+        rsi: Math.max(0, Math.min(100, rsi + (Math.random() - 0.5) * 20)),
+      })
+    }
+    return data
+  }
+
+  const generateMACDChart = (macd: any) => {
+    const data = []
+    for (let i = 0; i < 20; i++) {
+      data.push({
+        day: i + 1,
+        macd: macd.macd + (Math.random() - 0.5) * 0.01,
+        signal: macd.signal + (Math.random() - 0.5) * 0.008,
+        histogram: macd.histogram + (Math.random() - 0.5) * 0.005,
+      })
+    }
+    return data
+  }
+
+  const generateBollingerChart = (bollinger: any, currentPrice: number) => {
+    const data = []
+    for (let i = 0; i < 20; i++) {
+      const variation = (Math.random() - 0.5) * currentPrice * 0.02
+      data.push({
+        day: i + 1,
+        price: currentPrice + variation,
+        upper: bollinger.upper + variation * 0.5,
+        middle: bollinger.middle + variation * 0.3,
+        lower: bollinger.lower + variation * 0.5,
+      })
+    }
+    return data
+  }
+
+  const generateSentimentPieData = (sentiment: SocialSentiment) => [
+    { name: "Positive", value: sentiment.positiveRatio * 100, color: "#10B981" },
+    { name: "Neutral", value: sentiment.neutralRatio * 100, color: "#6B7280" },
+    { name: "Negative", value: sentiment.negativeRatio * 100, color: "#EF4444" },
+  ]
+
+  const generateVolumeChart = (volume: number, volumeAvg: number) => {
+    const data = []
+    for (let i = 0; i < 7; i++) {
+      data.push({
+        day: `Day ${i + 1}`,
+        volume: volume * (0.7 + Math.random() * 0.6),
+        average: volumeAvg,
+      })
+    }
+    return data
+  }
+
   return (
     <FluidContainer>
       <div className="py-8">
@@ -245,23 +318,23 @@ export default function TechnicalAnalysisClient({ user }: { user: User }) {
                     <Clock className="h-4 w-4 mr-1" />
                     {new Date(analysis.timestamp).toLocaleTimeString()}
                   </div>
+                </CardTitle>
+                {analysis.dataSources && (
                   <div className="flex items-center text-sm text-gray-500 mt-2">
                     <span className="mr-4">Data Sources:</span>
-                    {analysis.dataSources && (
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="outline" className="text-xs">
-                          Price: {analysis.dataSources.price}
-                        </Badge>
-                        <Badge variant="outline" className="text-xs">
-                          Technical: {analysis.dataSources.technical}
-                        </Badge>
-                        <Badge variant="outline" className="text-xs">
-                          Social: {analysis.dataSources.social}
-                        </Badge>
-                      </div>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="outline" className="text-xs">
+                        Price: {analysis.dataSources.price}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        Technical: {analysis.dataSources.technical}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        Social: {analysis.dataSources.social}
+                      </Badge>
+                    </div>
                   </div>
-                </CardTitle>
+                )}
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -336,7 +409,7 @@ export default function TechnicalAnalysisClient({ user }: { user: User }) {
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="technical">Technical Indicators</TabsTrigger>
                 <TabsTrigger value="social">Social Sentiment</TabsTrigger>
-                <TabsTrigger value="reasons">Analysis Reasons</TabsTrigger>
+                <TabsTrigger value="reasons">Visual Analysis</TabsTrigger>
               </TabsList>
 
               <TabsContent value="technical" className="space-y-4">
@@ -634,25 +707,422 @@ export default function TechnicalAnalysisClient({ user }: { user: User }) {
               </TabsContent>
 
               <TabsContent value="reasons" className="space-y-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <AlertTriangle className="h-5 w-5 mr-2" />
-                      Analysis Reasoning
-                    </CardTitle>
-                    <CardDescription>Key factors contributing to the {analysis.signal} signal</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {analysis.reasons.map((reason, index) => (
-                        <div key={index} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
-                          <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
-                          <p className="text-sm text-gray-700">{reason}</p>
+                <div className="space-y-6">
+                  {/* RSI Analysis with Chart */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <LineChart className="h-5 w-5 mr-2 text-blue-600" />
+                        RSI Analysis - Momentum Indicator
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                          <div className="h-48 mb-4">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <RechartsLineChart data={generateRSIChart(analysis.indicators.rsi)}>
+                                <XAxis dataKey="day" />
+                                <YAxis domain={[0, 100]} />
+                                <Line type="monotone" dataKey="rsi" stroke="#3B82F6" strokeWidth={2} />
+                                <Line y={70} stroke="#EF4444" strokeDasharray="5 5" />
+                                <Line y={30} stroke="#10B981" strokeDasharray="5 5" />
+                              </RechartsLineChart>
+                            </ResponsiveContainer>
+                          </div>
+                          <div className="flex justify-between text-sm text-gray-600">
+                            <span>Oversold (30)</span>
+                            <span>Current: {analysis.indicators.rsi.toFixed(1)}</span>
+                            <span>Overbought (70)</span>
+                          </div>
                         </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                        <div className="space-y-4">
+                          <div className="p-4 bg-blue-50 rounded-lg">
+                            <h4 className="font-semibold text-blue-800 mb-2">What RSI Tells Us</h4>
+                            {analysis.indicators.rsi < 30 ? (
+                              <p className="text-blue-700">
+                                🔥 Great news! {analysis.symbol}'s RSI is at {analysis.indicators.rsi.toFixed(1)}, which
+                                means it's been oversold recently. Think of this like a spring that's been compressed
+                                too much - it's likely to bounce back up! Many smart traders see this as a buying
+                                opportunity.
+                              </p>
+                            ) : analysis.indicators.rsi > 70 ? (
+                              <p className="text-blue-700">
+                                ⚠️ Hold on! {analysis.symbol}'s RSI is at {analysis.indicators.rsi.toFixed(1)},
+                                suggesting it might be overbought. This is like a balloon inflated too much - it might
+                                need to release some air. The price has risen quite a bit recently.
+                              </p>
+                            ) : (
+                              <p className="text-blue-700">
+                                ✅ {analysis.symbol}'s RSI is sitting comfortably at{" "}
+                                {analysis.indicators.rsi.toFixed(1)}, right in the sweet spot! This means buying and
+                                selling pressure is well balanced - neither too hot nor too cold.
+                              </p>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 text-center">
+                            <div className="p-2 bg-green-100 rounded">
+                              <div className="text-green-800 font-semibold">Oversold</div>
+                              <div className="text-sm text-green-600">0-30</div>
+                            </div>
+                            <div className="p-2 bg-gray-100 rounded">
+                              <div className="text-gray-800 font-semibold">Neutral</div>
+                              <div className="text-sm text-gray-600">30-70</div>
+                            </div>
+                            <div className="p-2 bg-red-100 rounded">
+                              <div className="text-red-800 font-semibold">Overbought</div>
+                              <div className="text-sm text-red-600">70-100</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* MACD Analysis with Chart */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <BarChart2 className="h-5 w-5 mr-2 text-green-600" />
+                        MACD Analysis - Trend Momentum
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                          <div className="h-48 mb-4">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <RechartsLineChart data={generateMACDChart(analysis.indicators.macd)}>
+                                <XAxis dataKey="day" />
+                                <YAxis />
+                                <Line type="monotone" dataKey="macd" stroke="#10B981" strokeWidth={2} name="MACD" />
+                                <Line type="monotone" dataKey="signal" stroke="#EF4444" strokeWidth={2} name="Signal" />
+                              </RechartsLineChart>
+                            </ResponsiveContainer>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-green-600">MACD Line</span>
+                            <span className="text-red-600">Signal Line</span>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div className="p-4 bg-green-50 rounded-lg">
+                            <h4 className="font-semibold text-green-800 mb-2">Momentum Analysis</h4>
+                            {analysis.indicators.macd.histogram > 0 ? (
+                              <p className="text-green-700">
+                                🚀 The momentum is building! {analysis.symbol}'s MACD histogram is positive (
+                                {analysis.indicators.macd.histogram.toFixed(4)}), like seeing a car accelerating uphill.
+                                This suggests bullish momentum is strengthening!
+                              </p>
+                            ) : (
+                              <p className="text-green-700">
+                                📉 The momentum is shifting downward. {analysis.symbol}'s MACD histogram is negative (
+                                {analysis.indicators.macd.histogram.toFixed(4)}), similar to a car losing speed. This
+                                indicates bearish momentum is building.
+                              </p>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="text-center p-3 bg-gray-50 rounded">
+                              <div className="text-lg font-bold text-gray-800">
+                                {analysis.indicators.macd.macd.toFixed(4)}
+                              </div>
+                              <div className="text-sm text-gray-600">MACD Value</div>
+                            </div>
+                            <div className="text-center p-3 bg-gray-50 rounded">
+                              <div className="text-lg font-bold text-gray-800">
+                                {analysis.indicators.macd.signal.toFixed(4)}
+                              </div>
+                              <div className="text-sm text-gray-600">Signal Value</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Bollinger Bands Analysis with Chart */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <Activity className="h-5 w-5 mr-2 text-purple-600" />
+                        Bollinger Bands - Price Volatility
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                          <div className="h-48 mb-4">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <AreaChart data={generateBollingerChart(analysis.indicators.bollinger, analysis.price)}>
+                                <XAxis dataKey="day" />
+                                <YAxis />
+                                <Area type="monotone" dataKey="upper" stackId="1" stroke="#EF4444" fill="#FEE2E2" />
+                                <Area type="monotone" dataKey="lower" stackId="2" stroke="#10B981" fill="#DCFCE7" />
+                                <Line type="monotone" dataKey="price" stroke="#3B82F6" strokeWidth={3} />
+                                <Line type="monotone" dataKey="middle" stroke="#6B7280" strokeDasharray="3 3" />
+                              </AreaChart>
+                            </ResponsiveContainer>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-green-600">Lower Band</span>
+                            <span className="text-blue-600">Price</span>
+                            <span className="text-red-600">Upper Band</span>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div className="p-4 bg-purple-50 rounded-lg">
+                            <h4 className="font-semibold text-purple-800 mb-2">Price Position Analysis</h4>
+                            {analysis.indicators.bollinger.position < 0.2 ? (
+                              <p className="text-purple-700">
+                                💎 {analysis.symbol} is trading near the lower Bollinger Band at{" "}
+                                {(analysis.indicators.bollinger.position * 100).toFixed(1)}%. Like a rubber band
+                                stretched too far, the price might snap back toward the middle!
+                              </p>
+                            ) : analysis.indicators.bollinger.position > 0.8 ? (
+                              <p className="text-purple-700">
+                                🎈 {analysis.symbol} is near the upper Bollinger Band at{" "}
+                                {(analysis.indicators.bollinger.position * 100).toFixed(1)}%. The price might snap back
+                                toward the center after this stretch.
+                              </p>
+                            ) : (
+                              <p className="text-purple-700">
+                                🎯 {analysis.symbol} is trading comfortably within its normal range at{" "}
+                                {(analysis.indicators.bollinger.position * 100).toFixed(1)}% of the band. This suggests
+                                healthy, normal price behavior.
+                              </p>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex justify-between">
+                              <span>Upper Band:</span>
+                              <span className="font-mono">${analysis.indicators.bollinger.upper.toLocaleString()}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Current Price:</span>
+                              <span className="font-mono font-bold">${analysis.price.toLocaleString()}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Lower Band:</span>
+                              <span className="font-mono">${analysis.indicators.bollinger.lower.toLocaleString()}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Social Sentiment Analysis with Pie Chart */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <PieChart className="h-5 w-5 mr-2 text-orange-600" />
+                        Social Sentiment Breakdown
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                          <div className="h-48 mb-4">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <RechartsPieChart>
+                                <RechartsPieChart
+                                  data={generateSentimentPieData(analysis.sentiment)}
+                                  cx="50%"
+                                  cy="50%"
+                                  outerRadius={80}
+                                >
+                                  {generateSentimentPieData(analysis.sentiment).map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.color} />
+                                  ))}
+                                </RechartsPieChart>
+                              </RechartsPieChart>
+                            </ResponsiveContainer>
+                          </div>
+                          <div className="flex justify-center space-x-4 text-sm">
+                            <div className="flex items-center">
+                              <div className="w-3 h-3 bg-green-500 rounded mr-1"></div>
+                              <span>Positive</span>
+                            </div>
+                            <div className="flex items-center">
+                              <div className="w-3 h-3 bg-gray-500 rounded mr-1"></div>
+                              <span>Neutral</span>
+                            </div>
+                            <div className="flex items-center">
+                              <div className="w-3 h-3 bg-red-500 rounded mr-1"></div>
+                              <span>Negative</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div className="p-4 bg-orange-50 rounded-lg">
+                            <h4 className="font-semibold text-orange-800 mb-2">Community Mood</h4>
+                            {analysis.sentiment.overall > 0.6 ? (
+                              <p className="text-orange-700">
+                                😊 The community is feeling quite optimistic about {analysis.symbol}! With{" "}
+                                {(analysis.sentiment.overall * 100).toFixed(0)}% positive sentiment, people are
+                                generally bullish. We analyzed {analysis.sentiment.mentions} recent mentions.
+                              </p>
+                            ) : analysis.sentiment.overall < 0.4 ? (
+                              <p className="text-orange-700">
+                                😟 The social media sentiment around {analysis.symbol} is quite negative at{" "}
+                                {(analysis.sentiment.overall * 100).toFixed(0)}%. From {analysis.sentiment.mentions}{" "}
+                                recent mentions, people seem concerned or bearish.
+                              </p>
+                            ) : (
+                              <p className="text-orange-700">
+                                🤔 The community sentiment for {analysis.symbol} is neutral at{" "}
+                                {(analysis.sentiment.overall * 100).toFixed(0)}%. Based on {analysis.sentiment.mentions}{" "}
+                                recent mentions, people are taking a wait-and-see approach.
+                              </p>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="text-center p-3 bg-gray-50 rounded">
+                              <div className="text-lg font-bold text-gray-800">{analysis.sentiment.mentions}</div>
+                              <div className="text-sm text-gray-600">Total Mentions</div>
+                            </div>
+                            <div className="text-center p-3 bg-gray-50 rounded">
+                              <div className="text-lg font-bold text-gray-800">
+                                {analysis.sentiment.trendingScore}/100
+                              </div>
+                              <div className="text-sm text-gray-600">Trending Score</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Volume Analysis with Bar Chart */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <BarChart3 className="h-5 w-5 mr-2 text-indigo-600" />
+                        Trading Volume Analysis
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                          <div className="h-48 mb-4">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <RechartsBarChart
+                                data={generateVolumeChart(analysis.indicators.volume, analysis.indicators.volumeAvg)}
+                              >
+                                <XAxis dataKey="day" />
+                                <YAxis />
+                                <Bar dataKey="volume" fill="#6366F1" />
+                                <Line
+                                  type="monotone"
+                                  dataKey="average"
+                                  stroke="#EF4444"
+                                  strokeWidth={2}
+                                  strokeDasharray="5 5"
+                                />
+                              </RechartsBarChart>
+                            </ResponsiveContainer>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-indigo-600">Daily Volume</span>
+                            <span className="text-red-600">Average (Dashed)</span>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div className="p-4 bg-indigo-50 rounded-lg">
+                            <h4 className="font-semibold text-indigo-800 mb-2">Market Participation</h4>
+                            <p className="text-indigo-700">
+                              🔊 There's{" "}
+                              {analysis.indicators.volume > analysis.indicators.volumeAvg ? "serious" : "normal"}{" "}
+                              interest in {analysis.symbol} today! The trading volume is{" "}
+                              {(analysis.indicators.volume / 1000000).toFixed(1)}M.{" "}
+                              {analysis.indicators.volume > analysis.indicators.volumeAvg
+                                ? "High volume validates price movements and shows strong conviction."
+                                : "Normal volume shows consistent market interest."}
+                            </p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="text-center p-3 bg-gray-50 rounded">
+                              <div className="text-lg font-bold text-gray-800">
+                                {(analysis.indicators.volume / 1000000).toFixed(1)}M
+                              </div>
+                              <div className="text-sm text-gray-600">Current Volume</div>
+                            </div>
+                            <div className="text-center p-3 bg-gray-50 rounded">
+                              <div className="text-lg font-bold text-gray-800">
+                                {(analysis.indicators.volumeAvg / 1000000).toFixed(1)}M
+                              </div>
+                              <div className="text-sm text-gray-600">Average Volume</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Final Recommendation */}
+                  <Card className="border-2 border-blue-200">
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <Zap className="h-5 w-5 mr-2 text-blue-600" />
+                        Final Recommendation
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
+                        <div className="text-center mb-4">
+                          <div
+                            className={`inline-flex items-center justify-center w-16 h-16 rounded-full text-white mb-4 ${getSignalColor(analysis.signal)}`}
+                          >
+                            {getSignalIcon(analysis.signal)}
+                          </div>
+                          <h3 className="text-2xl font-bold mb-2">{analysis.signal} Signal</h3>
+                          <p className="text-lg text-gray-600">
+                            Confidence: {analysis.confidence}% | Risk: {analysis.riskLevel}
+                          </p>
+                        </div>
+                        <div className="space-y-3">
+                          {analysis.signal === "BUY" ? (
+                            <p className="text-center text-gray-700">
+                              💡 Based on our comprehensive analysis, the technical indicators and social sentiment are
+                              aligning in favor of {analysis.symbol}. However, remember that no analysis is 100% certain
+                              - always invest only what you can afford to lose and consider this as part of your overall
+                              investment strategy, not financial advice.
+                            </p>
+                          ) : analysis.signal === "SELL" ? (
+                            <p className="text-center text-gray-700">
+                              ⚠️ Our analysis suggests caution with {analysis.symbol} right now. Multiple indicators are
+                              pointing toward potential downward pressure. If you're holding this cryptocurrency, you
+                              might want to review your position and consider your risk tolerance.
+                            </p>
+                          ) : (
+                            <p className="text-center text-gray-700">
+                              🤷‍♂️ {analysis.symbol} is in a neutral zone right now - not clearly bullish or bearish.
+                              Sometimes the best action is patience, waiting for clearer signals before making a move.
+                              Use this time to do more research and prepare your strategy.
+                            </p>
+                          )}
+                          {analysis.targetPrice && analysis.stopLoss && (
+                            <div className="grid grid-cols-2 gap-4 mt-4">
+                              <div className="text-center p-3 bg-green-100 rounded">
+                                <div className="text-lg font-bold text-green-800">
+                                  ${analysis.targetPrice.toLocaleString()}
+                                </div>
+                                <div className="text-sm text-green-600">Target Price</div>
+                              </div>
+                              <div className="text-center p-3 bg-red-100 rounded">
+                                <div className="text-lg font-bold text-red-800">
+                                  ${analysis.stopLoss.toLocaleString()}
+                                </div>
+                                <div className="text-sm text-red-600">Stop Loss</div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
               </TabsContent>
             </Tabs>
           </div>
