@@ -26,6 +26,7 @@ import {
   Repeat,
   CalendarIcon,
   Pickaxe,
+  GraduationCap,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -179,6 +180,12 @@ export function Navigation() {
       name: "Resources",
       icon: <BookOpen className="h-4 w-4" />,
       items: [
+        {
+          name: "Education Center",
+          href: "/education",
+          description: "Learn trading, mining, investing & development",
+          icon: <GraduationCap className="h-5 w-5" />,
+        },
         {
           name: "News",
           href: "/crypto-news",
