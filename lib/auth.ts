@@ -61,4 +61,3 @@ export async function verifyAuth(options: { redirectTo?: string } = {}) {
 
   return user
 }
-</merged_code>
