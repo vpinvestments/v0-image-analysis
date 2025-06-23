@@ -48,7 +48,29 @@ const MOCK_PRICES: Record<string, { price: number; change24h: number; change7d: 
 }
 
 class PortfolioStorageService {
+  private ready: Promise<void>
+
+  constructor() {
+    // Ensure the table exists (runs only once per lambda cold-start)
+    this.ready = (async () => {
+      await sql`
+        CREATE TABLE IF NOT EXISTS portfolio_transactions (
+          id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id      TEXT     NOT NULL,
+          symbol       TEXT     NOT NULL,
+          type         TEXT     NOT NULL CHECK (type IN ('buy','sell')),
+          quantity     NUMERIC  NOT NULL,
+          price        NUMERIC  NOT NULL,
+          total        NUMERIC  NOT NULL,
+          date         DATE     NOT NULL,
+          created_at   TIMESTAMP DEFAULT NOW()
+        );
+      `
+    })()
+  }
+
   async getTransactions(userId: string): Promise<Transaction[]> {
+    await this.ready
     try {
       console.log("Fetching transactions for user:", userId)
 
@@ -87,12 +109,17 @@ class PortfolioStorageService {
   }
 
   async addTransaction(userId: string, transaction: Omit<Transaction, "id">): Promise<Transaction> {
+    await this.ready
     try {
+      console.log("Adding transaction:", { userId, transaction })
+
       const result = await sql`
         INSERT INTO portfolio_transactions (user_id, symbol, type, quantity, price, total, date)
         VALUES (${userId}, ${transaction.symbol}, ${transaction.type}, ${transaction.quantity}, ${transaction.price}, ${transaction.total}, ${transaction.date})
         RETURNING id::text, symbol, type, quantity::float, price::float, total::float, date::text
       `
+
+      console.log("Insert result:", result)
 
       return {
         id: result[0].id,
@@ -104,8 +131,13 @@ class PortfolioStorageService {
         date: result[0].date,
       }
     } catch (error) {
-      console.error("Error adding transaction:", error)
-      throw error
+      console.error("Detailed error adding transaction:", {
+        error: error instanceof Error ? error.message : error,
+        stack: error instanceof Error ? error.stack : undefined,
+        userId,
+        transaction,
+      })
+      throw new Error(`Database error: ${error instanceof Error ? error.message : "Unknown error"}`)
     }
   }
 

@@ -71,7 +71,12 @@ export default function AddTransactionModal({ isOpen, onClose, onTransactionAdde
       })
 
       if (response.ok) {
+        toast({
+          title: "Success",
+          description: "Transaction added successfully",
+        })
         onTransactionAdded()
+        onClose()
         setFormData({
           symbol: "",
           type: "buy",
@@ -80,13 +85,28 @@ export default function AddTransactionModal({ isOpen, onClose, onTransactionAdde
           date: new Date().toISOString().split("T")[0],
         })
       } else {
-        throw new Error("Failed to add transaction")
+        // Figure out what the server sent back (JSON or plain text)
+        let errorMessage = "Failed to add transaction"
+        const contentType = response.headers.get("content-type") ?? ""
+
+        try {
+          if (contentType.includes("application/json")) {
+            const data = await response.json()
+            errorMessage = data?.error ?? errorMessage
+          } else {
+            errorMessage = (await response.text()) || errorMessage
+          }
+        } catch {
+          // Ignore parsing errors; fall back to default
+        }
+
+        throw new Error(errorMessage)
       }
     } catch (error) {
       console.error("Error adding transaction:", error)
       toast({
         title: "Error",
-        description: "Failed to add transaction",
+        description: error instanceof Error ? error.message : "Failed to add transaction",
         variant: "destructive",
       })
     } finally {
