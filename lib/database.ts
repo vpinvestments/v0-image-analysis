@@ -262,7 +262,7 @@ class Database {
             document_type, document_number, document_issue_date, document_expiry_date, document_issuing_country,
             street_address, city, postal_code, country, address_proof_type, address_proof_file,
             employment_status, occupation, employer, annual_income, source_of_funds, source_of_funds_details,
-            investment_purpose, expected_investment_amount, is_pep, pep_details,
+            investment_purpose, expectedInvestmentAmount, is_pep, pep_details,
             is_beneficial_owner, beneficial_owner_details, sanctions_check, terms_accepted,
             privacy_policy_accepted, marketing_consent
           ) VALUES (
@@ -625,6 +625,368 @@ class Database {
     } catch (error) {
       console.error("getAllUsersWithKYC error:", error)
       return []
+    }
+  }
+
+  // Analytics methods
+  async getPlatformAnalytics(days = 30) {
+    try {
+      const result = await sql`
+        SELECT * FROM platform_analytics 
+        WHERE date >= CURRENT_DATE - INTERVAL '${days} days'
+        ORDER BY date DESC
+      `
+      return result
+    } catch (error) {
+      console.error("getPlatformAnalytics error:", error)
+      return []
+    }
+  }
+
+  async getUserGrowthData(days = 30) {
+    try {
+      const result = await sql`
+        SELECT 
+          DATE(created_at) as date,
+          COUNT(*) as new_users
+        FROM users 
+        WHERE created_at >= CURRENT_DATE - INTERVAL '${days} days'
+        GROUP BY DATE(created_at)
+        ORDER BY date DESC
+      `
+      return result
+    } catch (error) {
+      console.error("getUserGrowthData error:", error)
+      return []
+    }
+  }
+
+  async getRevenueData(days = 30) {
+    try {
+      const result = await sql`
+        SELECT 
+          DATE(created_at) as date,
+          SUM(amount) as revenue,
+          COUNT(*) as transactions
+        FROM subscription_revenue 
+        WHERE created_at >= CURRENT_DATE - INTERVAL '${days} days'
+        GROUP BY DATE(created_at)
+        ORDER BY date DESC
+      `
+      return result
+    } catch (error) {
+      console.error("getRevenueData error:", error)
+      return []
+    }
+  }
+
+  async getTradingVolumeData(days = 30) {
+    try {
+      const result = await sql`
+        SELECT 
+          DATE(executed_at) as date,
+          SUM(total_value) as volume,
+          COUNT(*) as trades
+        FROM trading_sessions 
+        WHERE executed_at >= CURRENT_DATE - INTERVAL '${days} days'
+        GROUP BY DATE(executed_at)
+        ORDER BY date DESC
+      `
+      return result
+    } catch (error) {
+      console.error("getTradingVolumeData error:", error)
+      return []
+    }
+  }
+
+  // Trading methods
+  async getTradingSessions(limit = 50, offset = 0) {
+    try {
+      const result = await sql`
+        SELECT 
+          ts.*,
+          u.name as user_name,
+          u.email as user_email
+        FROM trading_sessions ts
+        JOIN users u ON ts.user_id = u.id
+        ORDER BY ts.executed_at DESC
+        LIMIT ${limit} OFFSET ${offset}
+      `
+      return result
+    } catch (error) {
+      console.error("getTradingSessions error:", error)
+      return []
+    }
+  }
+
+  async getTradingStatistics() {
+    try {
+      const result = await sql`
+        SELECT 
+          COUNT(*) as total_trades,
+          SUM(total_value) as total_volume,
+          SUM(fees) as total_fees,
+          AVG(total_value) as avg_trade_size,
+          COUNT(DISTINCT user_id) as active_traders
+        FROM trading_sessions
+        WHERE executed_at >= CURRENT_DATE - INTERVAL '30 days'
+      `
+      return result[0] || {}
+    } catch (error) {
+      console.error("getTradingStatistics error:", error)
+      return {}
+    }
+  }
+
+  // Financial methods
+  async getFinancialOverview() {
+    try {
+      const result = await sql`
+        SELECT 
+          SUM(total_portfolio_value) as total_aum,
+          SUM(total_deposits) as total_deposits,
+          SUM(total_withdrawals) as total_withdrawals,
+          SUM(total_trading_volume) as total_volume,
+          SUM(total_fees_paid) as total_fees,
+          SUM(profit_loss) as total_pnl,
+          COUNT(*) as total_users
+        FROM user_financial_data
+      `
+      return result[0] || {}
+    } catch (error) {
+      console.error("getFinancialOverview error:", error)
+      return {}
+    }
+  }
+
+  async getSubscriptionRevenue() {
+    try {
+      const result = await sql`
+        SELECT 
+          subscription_type,
+          COUNT(*) as subscriber_count,
+          SUM(amount) as total_revenue,
+          AVG(amount) as avg_revenue
+        FROM subscription_revenue
+        WHERE status = 'active'
+        GROUP BY subscription_type
+      `
+      return result
+    } catch (error) {
+      console.error("getSubscriptionRevenue error:", error)
+      return []
+    }
+  }
+
+  async getUserPortfolioData() {
+    try {
+      const result = await sql`
+        SELECT 
+          ufd.*,
+          u.name as user_name,
+          u.email as user_email
+        FROM user_financial_data ufd
+        JOIN users u ON ufd.user_id = u.id
+        ORDER BY ufd.total_portfolio_value DESC
+        LIMIT 100
+      `
+      return result
+    } catch (error) {
+      console.error("getUserPortfolioData error:", error)
+      return []
+    }
+  }
+
+  // Activity logging method
+  async logUserActivity(
+    userId: string | null,
+    action: string,
+    resource?: string,
+    resourceId?: string,
+    metadata?: any,
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
+    try {
+      await sql`
+        INSERT INTO user_activity_logs (user_id, action, resource, resource_id, metadata, ip_address, user_agent)
+        VALUES (${userId}, ${action}, ${resource || null}, ${resourceId || null}, ${metadata ? JSON.stringify(metadata) : null}, ${ipAddress || null}, ${userAgent || null})
+      `
+    } catch (error) {
+      console.error("logUserActivity error:", error)
+    }
+  }
+
+  // Support system methods
+  async createSupportTicket(ticket: {
+    userId?: string
+    email: string
+    name: string
+    subject: string
+    message: string
+    category: string
+    priority?: string
+  }) {
+    try {
+      const result = await sql`
+        INSERT INTO support_tickets (user_id, email, name, subject, message, category, priority)
+        VALUES (${ticket.userId || null}, ${ticket.email}, ${ticket.name}, ${ticket.subject}, ${ticket.message}, ${ticket.category}, ${ticket.priority || "medium"})
+        RETURNING *
+      `
+      return result[0]
+    } catch (error) {
+      console.error("createSupportTicket error:", error)
+      throw error
+    }
+  }
+
+  async getAllSupportTickets(limit = 50, offset = 0, status?: string, priority?: string) {
+    try {
+      let query = sql`
+        SELECT 
+          st.*,
+          u.name as user_name,
+          u.email as user_email,
+          assigned.name as assigned_to_name,
+          (SELECT COUNT(*) FROM support_ticket_messages stm WHERE stm.ticket_id = st.id) as message_count
+        FROM support_tickets st
+        LEFT JOIN users u ON st.user_id = u.id
+        LEFT JOIN users assigned ON st.assigned_to = assigned.id
+      `
+
+      const conditions = []
+      if (status) conditions.push(sql`st.status = ${status}`)
+      if (priority) conditions.push(sql`st.priority = ${priority}`)
+
+      if (conditions.length > 0) {
+        query = sql`${query} WHERE ${sql.join(conditions, sql` AND `)}`
+      }
+
+      query = sql`${query} ORDER BY st.created_at DESC LIMIT ${limit} OFFSET ${offset}`
+
+      return await query
+    } catch (error) {
+      console.error("getAllSupportTickets error:", error)
+      return []
+    }
+  }
+
+  async getSupportTicketById(id: string) {
+    try {
+      const result = await sql`
+        SELECT 
+          st.*,
+          u.name as user_name,
+          u.email as user_email,
+          assigned.name as assigned_to_name
+        FROM support_tickets st
+        LEFT JOIN users u ON st.user_id = u.id
+        LEFT JOIN users assigned ON st.assigned_to = assigned.id
+        WHERE st.id = ${id}
+      `
+      return result[0] || null
+    } catch (error) {
+      console.error("getSupportTicketById error:", error)
+      return null
+    }
+  }
+
+  async updateSupportTicket(
+    id: string,
+    updates: {
+      status?: string
+      priority?: string
+      assignedTo?: string
+    },
+  ) {
+    try {
+      await sql`
+        UPDATE support_tickets SET
+          status = ${updates.status || sql`status`},
+          priority = ${updates.priority || sql`priority`},
+          assigned_to = ${updates.assignedTo || sql`assigned_to`},
+          resolved_at = ${updates.status === "resolved" ? sql`NOW()` : sql`resolved_at`},
+          closed_at = ${updates.status === "closed" ? sql`NOW()` : sql`closed_at`},
+          updated_at = NOW()
+        WHERE id = ${id}
+      `
+      return await this.getSupportTicketById(id)
+    } catch (error) {
+      console.error("updateSupportTicket error:", error)
+      return null
+    }
+  }
+
+  async addSupportTicketMessage(ticketId: string, userId: string | null, message: string, isInternal = false) {
+    try {
+      const result = await sql`
+        INSERT INTO support_ticket_messages (ticket_id, user_id, message, is_internal)
+        VALUES (${ticketId}, ${userId}, ${message}, ${isInternal})
+        RETURNING *
+      `
+
+      // Update ticket's updated_at timestamp
+      await sql`UPDATE support_tickets SET updated_at = NOW() WHERE id = ${ticketId}`
+
+      return result[0]
+    } catch (error) {
+      console.error("addSupportTicketMessage error:", error)
+      throw error
+    }
+  }
+
+  async getSupportTicketMessages(ticketId: string) {
+    try {
+      const result = await sql`
+        SELECT 
+          stm.*,
+          u.name as user_name,
+          u.email as user_email
+        FROM support_ticket_messages stm
+        LEFT JOIN users u ON stm.user_id = u.id
+        WHERE stm.ticket_id = ${ticketId}
+        ORDER BY stm.created_at ASC
+    `
+      return result
+    } catch (error) {
+      console.error("getSupportTicketMessages error:", error)
+      return []
+    }
+  }
+
+  async getSupportCategories() {
+    try {
+      const result = await sql`
+      SELECT * FROM support_categories 
+      WHERE is_active = true 
+      ORDER BY sort_order, name
+    `
+      return result
+    } catch (error) {
+      console.error("getSupportCategories error:", error)
+      return []
+    }
+  }
+
+  async getSupportStatistics() {
+    try {
+      const result = await sql`
+      SELECT 
+        COUNT(*) as total_tickets,
+        COUNT(CASE WHEN status = 'open' THEN 1 END) as open_tickets,
+        COUNT(CASE WHEN status = 'in_progress' THEN 1 END) as in_progress_tickets,
+        COUNT(CASE WHEN status = 'resolved' THEN 1 END) as resolved_tickets,
+        COUNT(CASE WHEN status = 'closed' THEN 1 END) as closed_tickets,
+        COUNT(CASE WHEN priority = 'urgent' THEN 1 END) as urgent_tickets,
+        COUNT(CASE WHEN priority = 'high' THEN 1 END) as high_priority_tickets,
+        AVG(EXTRACT(EPOCH FROM (resolved_at - created_at))/3600) as avg_resolution_time_hours
+      FROM support_tickets
+      WHERE created_at >= CURRENT_DATE - INTERVAL '30 days'
+    `
+      return result[0] || {}
+    } catch (error) {
+      console.error("getSupportStatistics error:", error)
+      return {}
     }
   }
 

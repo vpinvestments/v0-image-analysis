@@ -3,6 +3,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { UserKYCManager } from "@/components/admin/UserKYCManager"
 import { NewsManager } from "@/components/admin/NewsManager"
 import { PageManager } from "@/components/admin/PageManager"
+import { TradingManager } from "@/components/admin/TradingManager"
+import { FinancialManager } from "@/components/admin/FinancialManager"
+import { AnalyticsManager } from "@/components/admin/AnalyticsManager"
+import { SupportManager } from "@/components/admin/SupportManager"
 
 interface AdminDashboardProps {
   user: {
@@ -25,6 +29,10 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           <TabsTrigger value="users">Users & KYC</TabsTrigger>
           <TabsTrigger value="news">News Articles</TabsTrigger>
           <TabsTrigger value="pages">Pages</TabsTrigger>
+          <TabsTrigger value="trading">Trading</TabsTrigger>
+          <TabsTrigger value="financial">Financial</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="support">Support</TabsTrigger>
         </TabsList>
         <TabsContent value="users" className="space-y-4">
           <UserKYCManager />
@@ -35,7 +43,20 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
         <TabsContent value="pages" className="space-y-4">
           <PageManager />
         </TabsContent>
+        <TabsContent value="trading" className="space-y-4">
+          <TradingManager />
+        </TabsContent>
+        <TabsContent value="financial" className="space-y-4">
+          <FinancialManager />
+        </TabsContent>
+        <TabsContent value="analytics" className="space-y-4">
+          <AnalyticsManager />
+        </TabsContent>
+        <TabsContent value="support" className="space-y-4">
+          <SupportManager />
+        </TabsContent>
       </Tabs>
     </div>
   )
 }
+</merged_code>

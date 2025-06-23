@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
+
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { AuthProvider } from "@/lib/auth-context"
@@ -20,20 +21,24 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  readonly children: React.ReactNode
 }) {
   return (
     <html lang="en">
       <body className={inter.className}>
         <AuthProvider>
+          {/* Global navigation */}
           <Navigation />
+
+          {/* Page content */}
           <main>{children}</main>
 
-          {/* Load analytics non-blocking */}
+          {/* Non-blocking Vercel Analytics */}
           <Suspense fallback={null}>
             <Analytics />
           </Suspense>
 
+          {/* Global footer */}
           <Footer />
         </AuthProvider>
       </body>
