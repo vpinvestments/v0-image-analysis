@@ -27,6 +27,7 @@ import {
   CalendarIcon,
   Pickaxe,
   GraduationCap,
+  Scale,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -185,6 +186,12 @@ export function Navigation() {
           href: "/education",
           description: "Learn trading, mining, investing & development",
           icon: <GraduationCap className="h-5 w-5" />,
+        },
+        {
+          name: "Regulatory Tracker",
+          href: "/regulatory-tracker",
+          description: "Track crypto regulations worldwide",
+          icon: <Scale className="h-5 w-5" />,
         },
         {
           name: "News",
