@@ -23,9 +23,12 @@ import {
   ArrowLeft,
   Plus,
   Settings,
+  Eye,
+  AlertTriangle,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/components/ui/use-toast"
+import jsPDF from "jspdf"
 
 interface User {
   id: string
@@ -48,12 +51,14 @@ interface Transaction {
 interface TaxReport {
   id: string
   year: number
+  country: string
   totalGains: number
   totalLosses: number
   netGains: number
   taxableIncome: number
   transactions: Transaction[]
   generatedAt: string
+  countrySpecificData?: any
 }
 
 interface CryptoTaxClientProps {
@@ -67,6 +72,299 @@ interface ExchangeConnectionCardProps {
   isConnected: boolean
   onConnect: () => void
   onDisconnect: () => void
+}
+
+// Country-specific tax information
+const TAX_RULES = {
+  US: {
+    name: "United States",
+    currency: "USD",
+    taxRate: 0.2,
+    forms: ["Form 8949", "Schedule D"],
+    holdingPeriod: 365,
+    exemption: 0,
+    notes: "Long-term capital gains (>1 year) taxed at 0%, 15%, or 20% depending on income",
+    shortTermRate: 0.37, // Short-term gains taxed as ordinary income
+    longTermRate: 0.2, // Long-term capital gains rate
+    details: {
+      shortTerm: "Assets held ≤1 year: Taxed as ordinary income (up to 37%)",
+      longTerm: "Assets held >1 year: 0%, 15%, or 20% based on income level",
+      deductions: "Up to $3,000 capital losses can offset ordinary income",
+      carryForward: "Excess losses carried forward indefinitely",
+    },
+  },
+  DE: {
+    name: "Germany",
+    currency: "EUR",
+    taxRate: 0.26375,
+    forms: ["Anlage SO"],
+    holdingPeriod: 365,
+    exemption: 600,
+    notes: "Crypto held >1 year is tax-free. <1 year taxed as private sale transaction",
+    shortTermRate: 0.26375,
+    longTermRate: 0.0,
+    details: {
+      shortTerm: "Assets held ≤1 year: 26.375% (including solidarity surcharge)",
+      longTerm: "Assets held >1 year: Tax-free",
+      exemption: "€600 annual exemption for private sale transactions",
+      speculation: "1-year speculation period applies",
+    },
+  },
+  FR: {
+    name: "France",
+    currency: "EUR",
+    taxRate: 0.3,
+    forms: ["Declaration 2086"],
+    holdingPeriod: 0,
+    exemption: 305,
+    notes: "30% flat tax on crypto gains or progressive income tax scale",
+    shortTermRate: 0.3,
+    longTermRate: 0.3,
+    details: {
+      flatTax: "30% flat tax (12.8% income tax + 17.2% social contributions)",
+      progressive: "Alternative: Progressive income tax scale (11-45%) + 17.2% social contributions",
+      exemption: "€305 annual exemption for occasional sales",
+      professional: "Professional traders: Business income taxation",
+    },
+  },
+  UK: {
+    name: "United Kingdom",
+    currency: "GBP",
+    taxRate: 0.2,
+    forms: ["SA108"],
+    holdingPeriod: 0,
+    exemption: 6000,
+    notes: "Capital gains tax at 10% (basic rate) or 20% (higher rate)",
+    shortTermRate: 0.2,
+    longTermRate: 0.2,
+    details: {
+      basicRate: "10% for basic rate taxpayers (income ≤£50,270)",
+      higherRate: "20% for higher rate taxpayers (income >£50,270)",
+      exemption: "£6,000 annual CGT allowance (2024/25)",
+      pooling: "Same-day and 30-day pooling rules apply",
+    },
+  },
+  CA: {
+    name: "Canada",
+    currency: "CAD",
+    taxRate: 0.5,
+    forms: ["Schedule 3"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "50% of capital gains included in taxable income",
+    shortTermRate: 0.5,
+    longTermRate: 0.5,
+    details: {
+      inclusion: "50% of capital gains included in taxable income",
+      businessIncome: "Day trading may be considered business income (100% taxable)",
+      losses: "Capital losses can only offset capital gains",
+      carryForward: "Losses carried back 3 years or forward indefinitely",
+    },
+  },
+  AU: {
+    name: "Australia",
+    currency: "AUD",
+    taxRate: 0.5,
+    forms: ["myTax"],
+    holdingPeriod: 365,
+    exemption: 0,
+    notes: "50% CGT discount for assets held >12 months",
+    shortTermRate: 1.0,
+    longTermRate: 0.5,
+    details: {
+      shortTerm: "Assets held ≤12 months: Full capital gain taxable",
+      longTerm: "Assets held >12 months: 50% CGT discount applies",
+      personalUse: "Personal use asset exemption if cost <$10,000",
+      business: "Trading as business: No CGT discount, taxed as income",
+    },
+  },
+  NL: {
+    name: "Netherlands",
+    currency: "EUR",
+    taxRate: 0.31,
+    forms: ["IB"],
+    holdingPeriod: 0,
+    exemption: 57000,
+    notes: "Wealth tax in Box 3, deemed return of 5.53% taxed at 31%",
+    shortTermRate: 0.31,
+    longTermRate: 0.31,
+    details: {
+      box3: "Crypto treated as investment in Box 3",
+      deemedReturn: "5.53% deemed return on net wealth >€57,000",
+      taxRate: "31% tax on deemed return",
+      exemption: "€57,000 exemption for singles, €114,000 for couples",
+    },
+  },
+  IT: {
+    name: "Italy",
+    currency: "EUR",
+    taxRate: 0.26,
+    forms: ["Quadro RT"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "26% substitute tax on capital gains from crypto trading",
+    shortTermRate: 0.26,
+    longTermRate: 0.26,
+    details: {
+      substituteTax: "26% substitute tax on capital gains",
+      threshold: "€51,645.69 threshold for significant holdings",
+      declaration: "Must declare if total value >€15,000",
+      monitoring: "Foreign asset monitoring requirements",
+    },
+  },
+  ES: {
+    name: "Spain",
+    currency: "EUR",
+    taxRate: 0.23,
+    forms: ["D-6"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "Progressive capital gains tax: 19% (€6k), 21% (€50k), 23% (€200k+)",
+    shortTermRate: 0.23,
+    longTermRate: 0.23,
+    details: {
+      progressive: "Progressive rates: 19% (€0-6k), 21% (€6k-50k), 23% (€50k-200k), 26% (€200k+)",
+      integration: "Capital gains integrated with other investment income",
+      offsetting: "Losses can offset gains in same tax year",
+      carryForward: "No loss carry-forward for capital gains",
+    },
+  },
+  CH: {
+    name: "Switzerland",
+    currency: "CHF",
+    taxRate: 0.0,
+    forms: ["Tax Declaration"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "No capital gains tax for private investors. Wealth tax applies.",
+    shortTermRate: 0.0,
+    longTermRate: 0.0,
+    details: {
+      privateWealth: "Private wealth management: No capital gains tax",
+      wealthTax: "Annual wealth tax on crypto holdings (0.1-1%)",
+      professional: "Professional trading: Income tax applies",
+      criteria: "Professional trader criteria: Frequent trading, leverage, short holding periods",
+    },
+  },
+  AT: {
+    name: "Austria",
+    currency: "EUR",
+    taxRate: 0.27,
+    forms: ["E1"],
+    holdingPeriod: 365,
+    exemption: 440,
+    notes: "27% capital gains tax. 1-year speculation period.",
+    shortTermRate: 0.27,
+    longTermRate: 0.27,
+    details: {
+      speculation: "1-year speculation period for crypto",
+      rate: "27% capital gains tax (KESt)",
+      exemption: "€440 annual exemption",
+      losses: "Losses can offset gains within same asset class",
+    },
+  },
+  BE: {
+    name: "Belgium",
+    currency: "EUR",
+    taxRate: 0.33,
+    forms: ["Tax Declaration"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "Generally tax-free for private investors unless speculation",
+    shortTermRate: 0.33,
+    longTermRate: 0.0,
+    details: {
+      privateInvestor: "Private investors: Generally tax-free",
+      speculation: "Speculation: 33% tax on gains",
+      criteria: "Speculation criteria: Frequent trading, short-term, professional knowledge",
+      professional: "Professional traders: Progressive income tax",
+    },
+  },
+  SE: {
+    name: "Sweden",
+    currency: "SEK",
+    taxRate: 0.3,
+    forms: ["K4"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "30% capital gains tax on crypto profits",
+    shortTermRate: 0.3,
+    longTermRate: 0.3,
+    details: {
+      capitalIncome: "Crypto gains taxed as capital income at 30%",
+      losses: "Losses deductible against capital gains",
+      deficit: "Capital deficit: 70% deductible against income tax",
+      carryForward: "No time limit for loss carry-forward",
+    },
+  },
+  NO: {
+    name: "Norway",
+    currency: "NOK",
+    taxRate: 0.22,
+    forms: ["RF-1030"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "22% capital gains tax on crypto profits",
+    shortTermRate: 0.22,
+    longTermRate: 0.22,
+    details: {
+      capitalGains: "22% tax on capital gains",
+      losses: "Losses deductible against capital gains",
+      carryForward: "Losses carried forward indefinitely",
+      reporting: "Must report all crypto transactions",
+    },
+  },
+  DK: {
+    name: "Denmark",
+    currency: "DKK",
+    taxRate: 0.42,
+    forms: ["Tax Declaration"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "Crypto gains taxed as personal income (up to 42%)",
+    shortTermRate: 0.42,
+    longTermRate: 0.42,
+    details: {
+      personalIncome: "Crypto gains taxed as personal income",
+      progressive: "Progressive rates: 8% municipal + up to 15% state + 8% AM tax",
+      topRate: "Top marginal rate: ~42-52% depending on municipality",
+      losses: "Losses deductible against other capital income",
+    },
+  },
+  FI: {
+    name: "Finland",
+    currency: "EUR",
+    taxRate: 0.34,
+    forms: ["9A"],
+    holdingPeriod: 0,
+    exemption: 0,
+    notes: "30% or 34% capital gains tax depending on amount",
+    shortTermRate: 0.34,
+    longTermRate: 0.34,
+    details: {
+      progressive: "30% on gains up to €30,000, 34% on excess",
+      capitalIncome: "Taxed as capital income",
+      losses: "Losses deductible against capital gains",
+      carryForward: "Losses carried forward for 5 years",
+    },
+  },
+  PT: {
+    name: "Portugal",
+    currency: "EUR",
+    taxRate: 0.28,
+    forms: ["Anexo J"],
+    holdingPeriod: 365,
+    exemption: 0,
+    notes: "Tax-free for individuals if not professional activity",
+    shortTermRate: 0.28,
+    longTermRate: 0.0,
+    details: {
+      individual: "Individual investors: Generally tax-free",
+      professional: "Professional activity: 28% capital gains tax",
+      holding: "Assets held >365 days: Potential exemption",
+      criteria: "Professional criteria: Regular trading, business-like activity",
+    },
+  },
 }
 
 function ExchangeConnectionCard({
@@ -117,6 +415,7 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
   const [progress, setProgress] = useState(0)
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const [selectedCountry, setSelectedCountry] = useState("US")
+  const [showTaxPreview, setShowTaxPreview] = useState(false)
   const [newTransaction, setNewTransaction] = useState<Partial<Transaction>>({
     type: "buy",
     date: new Date().toISOString().split("T")[0],
@@ -231,6 +530,7 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
       if (response.ok) {
         const report = await response.json()
         setTaxReports((prev) => [report, ...prev])
+        setShowTaxPreview(false)
         toast({
           title: "Success",
           description: "Tax report generated successfully",
@@ -249,31 +549,234 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
     }
   }
 
-  const exportReport = (report: TaxReport, format: "pdf" | "csv" | "xlsx") => {
-    // Create export data
-    const exportData = {
-      report,
-      format,
-      generatedBy: "VP Investments Crypto Tax Calculator",
-      exportedAt: new Date().toISOString(),
+  const generateCountrySpecificPDF = (report: TaxReport) => {
+    const doc = new jsPDF()
+    const taxRule = TAX_RULES[report.country as keyof typeof TAX_RULES] || TAX_RULES.US
+    const pageWidth = doc.internal.pageSize.width
+    const pageHeight = doc.internal.pageSize.height
+    let yPosition = 20
+
+    // Helper function to add text with word wrapping
+    const addText = (text: string, x: number, y: number, maxWidth?: number, fontSize = 12) => {
+      doc.setFontSize(fontSize)
+      if (maxWidth) {
+        const lines = doc.splitTextToSize(text, maxWidth)
+        doc.text(lines, x, y)
+        return y + lines.length * fontSize * 0.4
+      } else {
+        doc.text(text, x, y)
+        return y + fontSize * 0.4
+      }
     }
 
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-      type: "application/json",
-    })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `crypto-tax-report-${report.year}.${format}`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
+    // Header
+    doc.setFontSize(20)
+    doc.setFont("helvetica", "bold")
+    doc.text(`${taxRule.name} Cryptocurrency Tax Report`, pageWidth / 2, yPosition, { align: "center" })
+    yPosition += 15
 
-    toast({
-      title: "Success",
-      description: `Tax report exported as ${format.toUpperCase()}`,
+    doc.setFontSize(14)
+    doc.setFont("helvetica", "normal")
+    doc.text(`Tax Year: ${report.year}`, pageWidth / 2, yPosition, { align: "center" })
+    yPosition += 10
+
+    doc.text(`Generated: ${new Date(report.generatedAt).toLocaleDateString()}`, pageWidth / 2, yPosition, {
+      align: "center",
     })
+    yPosition += 20
+
+    // Country-specific information
+    doc.setFontSize(16)
+    doc.setFont("helvetica", "bold")
+    doc.text("Tax Jurisdiction Information", 20, yPosition)
+    yPosition += 10
+
+    doc.setFontSize(12)
+    doc.setFont("helvetica", "normal")
+    yPosition = addText(`Country: ${taxRule.name}`, 20, yPosition)
+    yPosition = addText(`Base Currency: ${taxRule.currency}`, 20, yPosition)
+    yPosition = addText(`Required Forms: ${taxRule.forms.join(", ")}`, 20, yPosition)
+    yPosition = addText(`Tax Rate: ${(taxRule.taxRate * 100).toFixed(1)}%`, 20, yPosition)
+
+    if (taxRule.exemption > 0) {
+      yPosition = addText(`Annual Exemption: ${taxRule.currency} ${taxRule.exemption.toLocaleString()}`, 20, yPosition)
+    }
+
+    yPosition = addText(`Notes: ${taxRule.notes}`, 20, yPosition, pageWidth - 40)
+    yPosition += 15
+
+    // Summary
+    doc.setFontSize(16)
+    doc.setFont("helvetica", "bold")
+    doc.text("Tax Summary", 20, yPosition)
+    yPosition += 10
+
+    doc.setFontSize(12)
+    doc.setFont("helvetica", "normal")
+    yPosition = addText(`Total Capital Gains: ${taxRule.currency} ${report.totalGains.toLocaleString()}`, 20, yPosition)
+    yPosition = addText(
+      `Total Capital Losses: ${taxRule.currency} ${report.totalLosses.toLocaleString()}`,
+      20,
+      yPosition,
+    )
+    yPosition = addText(
+      `Net Capital Gains/Losses: ${taxRule.currency} ${report.netGains.toLocaleString()}`,
+      20,
+      yPosition,
+    )
+
+    // Calculate tax owed based on country rules
+    let taxOwed = 0
+    const taxableAmount = Math.max(0, report.netGains - taxRule.exemption)
+
+    if (taxableAmount > 0) {
+      taxOwed = taxableAmount * taxRule.taxRate
+    }
+
+    yPosition = addText(`Taxable Amount: ${taxRule.currency} ${taxableAmount.toLocaleString()}`, 20, yPosition)
+    yPosition = addText(`Estimated Tax Owed: ${taxRule.currency} ${taxOwed.toLocaleString()}`, 20, yPosition)
+    yPosition += 15
+
+    // Transaction Details
+    if (yPosition > pageHeight - 50) {
+      doc.addPage()
+      yPosition = 20
+    }
+
+    doc.setFontSize(16)
+    doc.setFont("helvetica", "bold")
+    doc.text("Transaction Details", 20, yPosition)
+    yPosition += 10
+
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "normal")
+
+    // Table headers
+    const headers = ["Date", "Type", "Asset", "Amount", "Price", "Value", "Fee"]
+    const colWidths = [25, 20, 20, 25, 25, 30, 20]
+    let xPos = 20
+
+    doc.setFont("helvetica", "bold")
+    headers.forEach((header, i) => {
+      doc.text(header, xPos, yPosition)
+      xPos += colWidths[i]
+    })
+    yPosition += 8
+
+    // Draw line under headers
+    doc.line(20, yPosition - 2, pageWidth - 20, yPosition - 2)
+    yPosition += 5
+
+    // Transaction rows
+    doc.setFont("helvetica", "normal")
+    const yearTransactions = report.transactions.filter((tx) => new Date(tx.date).getFullYear() === report.year)
+
+    yearTransactions.forEach((tx) => {
+      if (yPosition > pageHeight - 20) {
+        doc.addPage()
+        yPosition = 20
+      }
+
+      xPos = 20
+      const rowData = [
+        new Date(tx.date).toLocaleDateString(),
+        tx.type.toUpperCase(),
+        tx.asset,
+        tx.amount.toFixed(8),
+        `${taxRule.currency} ${tx.price.toLocaleString()}`,
+        `${taxRule.currency} ${(tx.amount * tx.price).toLocaleString()}`,
+        `${taxRule.currency} ${tx.fee.toLocaleString()}`,
+      ]
+
+      rowData.forEach((data, i) => {
+        doc.text(data, xPos, yPosition)
+        xPos += colWidths[i]
+      })
+      yPosition += 6
+    })
+
+    yPosition += 15
+
+    // Country-specific notes and disclaimers
+    if (yPosition > pageHeight - 60) {
+      doc.addPage()
+      yPosition = 20
+    }
+
+    doc.setFontSize(14)
+    doc.setFont("helvetica", "bold")
+    doc.text("Important Notes", 20, yPosition)
+    yPosition += 10
+
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "normal")
+
+    const disclaimers = [
+      `This report is generated based on ${taxRule.name} tax regulations as of ${new Date().getFullYear()}.`,
+      "Tax laws are subject to change and this report should not be considered as professional tax advice.",
+      "Please consult with a qualified tax professional for your specific situation.",
+      "Ensure all transactions are accurately reported and keep supporting documentation.",
+      `Required forms for ${taxRule.name}: ${taxRule.forms.join(", ")}`,
+    ]
+
+    disclaimers.forEach((disclaimer) => {
+      yPosition = addText(`• ${disclaimer}`, 20, yPosition, pageWidth - 40, 10)
+      yPosition += 5
+    })
+
+    // Footer
+    doc.setFontSize(8)
+    doc.text("Generated by VP Investments Crypto Tax Calculator", pageWidth / 2, pageHeight - 10, { align: "center" })
+
+    return doc
+  }
+
+  const exportReport = (report: TaxReport, format: "pdf" | "csv" | "xlsx") => {
+    if (format === "pdf") {
+      const doc = generateCountrySpecificPDF(report)
+      const taxRule = TAX_RULES[report.country as keyof typeof TAX_RULES] || TAX_RULES.US
+      doc.save(`${taxRule.name.replace(/\s+/g, "_")}_Crypto_Tax_Report_${report.year}.pdf`)
+
+      toast({
+        title: "Success",
+        description: `${taxRule.name} tax report exported as PDF`,
+      })
+    } else {
+      // For CSV and Excel, create structured data
+      const taxRule = TAX_RULES[report.country as keyof typeof TAX_RULES] || TAX_RULES.US
+      const exportData = {
+        country: taxRule.name,
+        year: report.year,
+        currency: taxRule.currency,
+        summary: {
+          totalGains: report.totalGains,
+          totalLosses: report.totalLosses,
+          netGains: report.netGains,
+          exemption: taxRule.exemption,
+          taxableAmount: Math.max(0, report.netGains - taxRule.exemption),
+          estimatedTax: Math.max(0, report.netGains - taxRule.exemption) * taxRule.taxRate,
+        },
+        transactions: report.transactions,
+        taxRules: taxRule,
+      }
+
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+        type: "application/json",
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `${taxRule.name.replace(/\s+/g, "_")}_crypto_tax_report_${report.year}.${format}`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+
+      toast({
+        title: "Success",
+        description: `Tax report exported as ${format.toUpperCase()}`,
+      })
+    }
   }
 
   const currentYearTransactions = transactions.filter((tx) => new Date(tx.date).getFullYear() === selectedYear)
@@ -349,6 +852,38 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
     }
   }
 
+  const selectedTaxRule = TAX_RULES[selectedCountry as keyof typeof TAX_RULES] || TAX_RULES.US
+
+  // Calculate detailed tax breakdown
+  const calculateTaxBreakdown = () => {
+    const taxableAmount = Math.max(0, netGains - selectedTaxRule.exemption)
+    const estimatedTax = taxableAmount * selectedTaxRule.taxRate
+
+    // Separate short-term and long-term gains (simplified for demo)
+    const shortTermGains = currentYearTransactions
+      .filter((tx) => tx.type === "sell")
+      .reduce((sum, tx) => {
+        const holdingDays = Math.floor((new Date().getTime() - new Date(tx.date).getTime()) / (1000 * 60 * 60 * 24))
+        return holdingDays <= selectedTaxRule.holdingPeriod ? sum + tx.amount * tx.price : sum
+      }, 0)
+
+    const longTermGains = totalGains - shortTermGains
+
+    return {
+      totalGains,
+      totalLosses,
+      netGains,
+      shortTermGains,
+      longTermGains,
+      exemption: selectedTaxRule.exemption,
+      taxableAmount,
+      estimatedTax,
+      effectiveRate: netGains > 0 ? (estimatedTax / netGains) * 100 : 0,
+    }
+  }
+
+  const taxBreakdown = calculateTaxBreakdown()
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-8">
@@ -370,10 +905,286 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
               Tax Year {selectedYear}
             </Badge>
             <Badge variant="secondary" className="bg-green-100 text-green-800">
-              {selectedCountry} Tax Rules
+              {selectedTaxRule.name}
             </Badge>
           </div>
         </div>
+
+        {/* Tax Preview Modal */}
+        {showTaxPreview && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold text-gray-900">{selectedTaxRule.name} Tax Report Preview</h2>
+                  <Button variant="outline" onClick={() => setShowTaxPreview(false)}>
+                    Close
+                  </Button>
+                </div>
+
+                {/* Country Tax Rules */}
+                <Card className="mb-6">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Info className="h-5 w-5" />
+                      <span>Tax Jurisdiction Details</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="font-semibold mb-3">Basic Information</h4>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Country:</span>
+                            <span className="font-medium">{selectedTaxRule.name}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Currency:</span>
+                            <span className="font-medium">{selectedTaxRule.currency}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Tax Rate:</span>
+                            <span className="font-medium">{(selectedTaxRule.taxRate * 100).toFixed(1)}%</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Annual Exemption:</span>
+                            <span className="font-medium">
+                              {selectedTaxRule.exemption > 0
+                                ? `${selectedTaxRule.currency} ${selectedTaxRule.exemption.toLocaleString()}`
+                                : "None"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Required Forms:</span>
+                            <span className="font-medium">{selectedTaxRule.forms.join(", ")}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold mb-3">Tax Rules Details</h4>
+                        <div className="space-y-2 text-sm">
+                          {Object.entries(selectedTaxRule.details).map(([key, value]) => (
+                            <div key={key}>
+                              <span className="text-gray-600 capitalize">{key.replace(/([A-Z])/g, " $1")}:</span>
+                              <p className="text-gray-900 mt-1">{value}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Tax Calculation Breakdown */}
+                <Card className="mb-6">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Calculator className="h-5 w-5" />
+                      <span>Tax Calculation Breakdown</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="font-semibold mb-3">Transaction Summary</h4>
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                            <span className="text-green-700 font-medium">Total Capital Gains</span>
+                            <span className="text-green-800 font-bold">
+                              {selectedTaxRule.currency} {taxBreakdown.totalGains.toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                            <span className="text-red-700 font-medium">Total Capital Losses</span>
+                            <span className="text-red-800 font-bold">
+                              {selectedTaxRule.currency} {taxBreakdown.totalLosses.toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                            <span className="text-blue-700 font-medium">Net Capital Gains/Losses</span>
+                            <span
+                              className={`font-bold ${taxBreakdown.netGains >= 0 ? "text-blue-800" : "text-red-800"}`}
+                            >
+                              {selectedTaxRule.currency} {taxBreakdown.netGains.toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold mb-3">Tax Calculation</h4>
+                        <div className="space-y-3">
+                          {selectedTaxRule.exemption > 0 && (
+                            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                              <span className="text-gray-700 font-medium">Annual Exemption</span>
+                              <span className="text-gray-800 font-bold">
+                                -{selectedTaxRule.currency} {selectedTaxRule.exemption.toLocaleString()}
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                            <span className="text-purple-700 font-medium">Taxable Amount</span>
+                            <span className="text-purple-800 font-bold">
+                              {selectedTaxRule.currency} {taxBreakdown.taxableAmount.toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center p-3 bg-orange-50 rounded-lg">
+                            <span className="text-orange-700 font-medium">Tax Rate Applied</span>
+                            <span className="text-orange-800 font-bold">
+                              {(selectedTaxRule.taxRate * 100).toFixed(1)}%
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center p-3 bg-red-100 rounded-lg border-2 border-red-200">
+                            <span className="text-red-700 font-bold">Estimated Tax Owed</span>
+                            <span className="text-red-800 font-bold text-lg">
+                              {selectedTaxRule.currency} {taxBreakdown.estimatedTax.toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Transaction Analysis */}
+                <Card className="mb-6">
+                  <CardHeader>
+                    <CardTitle>Transaction Analysis ({selectedYear})</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                      <div className="text-center p-3 bg-blue-50 rounded-lg">
+                        <p className="text-sm text-blue-600 font-medium">Total Transactions</p>
+                        <p className="text-2xl font-bold text-blue-700">{currentYearTransactions.length}</p>
+                      </div>
+                      <div className="text-center p-3 bg-green-50 rounded-lg">
+                        <p className="text-sm text-green-600 font-medium">Buy Transactions</p>
+                        <p className="text-2xl font-bold text-green-700">
+                          {currentYearTransactions.filter((tx) => tx.type === "buy").length}
+                        </p>
+                      </div>
+                      <div className="text-center p-3 bg-red-50 rounded-lg">
+                        <p className="text-sm text-red-600 font-medium">Sell Transactions</p>
+                        <p className="text-2xl font-bold text-red-700">
+                          {currentYearTransactions.filter((tx) => tx.type === "sell").length}
+                        </p>
+                      </div>
+                    </div>
+
+                    {currentYearTransactions.length > 0 && (
+                      <div className="max-h-64 overflow-y-auto">
+                        <table className="w-full text-sm">
+                          <thead className="bg-gray-50 sticky top-0">
+                            <tr>
+                              <th className="text-left p-2">Date</th>
+                              <th className="text-left p-2">Type</th>
+                              <th className="text-left p-2">Asset</th>
+                              <th className="text-right p-2">Amount</th>
+                              <th className="text-right p-2">Price</th>
+                              <th className="text-right p-2">Value</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {currentYearTransactions.map((tx) => (
+                              <tr key={tx.id} className="border-b">
+                                <td className="p-2">{new Date(tx.date).toLocaleDateString()}</td>
+                                <td className="p-2">
+                                  <Badge
+                                    variant={
+                                      tx.type === "buy" ? "default" : tx.type === "sell" ? "destructive" : "secondary"
+                                    }
+                                  >
+                                    {tx.type.toUpperCase()}
+                                  </Badge>
+                                </td>
+                                <td className="p-2 font-medium">{tx.asset}</td>
+                                <td className="p-2 text-right">{tx.amount.toFixed(8)}</td>
+                                <td className="p-2 text-right">
+                                  {selectedTaxRule.currency} {tx.price.toLocaleString()}
+                                </td>
+                                <td className="p-2 text-right font-medium">
+                                  {selectedTaxRule.currency} {(tx.amount * tx.price).toLocaleString()}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Important Notices */}
+                <Alert className="mb-6">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertDescription>
+                    <strong>Important:</strong> This is a preview of your tax calculation based on{" "}
+                    {selectedTaxRule.name} tax rules. Tax laws are complex and subject to change. Please consult with a
+                    qualified tax professional for advice specific to your situation. This tool is for informational
+                    purposes only.
+                  </AlertDescription>
+                </Alert>
+
+                {/* Action Buttons */}
+                <div className="flex justify-end space-x-4">
+                  <Button variant="outline" onClick={() => setShowTaxPreview(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={generateTaxReport}
+                    disabled={isGenerating || currentYearTransactions.length === 0}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <FileText className="h-4 w-4 mr-2" />
+                        Generate Official Report
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Country-specific tax info */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Info className="h-5 w-5" />
+              <span>{selectedTaxRule.name} Tax Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Tax Rate</p>
+                <p className="text-lg font-semibold">{(selectedTaxRule.taxRate * 100).toFixed(1)}%</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-600">Required Forms</p>
+                <p className="text-lg font-semibold">{selectedTaxRule.forms.join(", ")}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-600">Annual Exemption</p>
+                <p className="text-lg font-semibold">
+                  {selectedTaxRule.exemption > 0
+                    ? `${selectedTaxRule.currency} ${selectedTaxRule.exemption.toLocaleString()}`
+                    : "None"}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4">
+              <p className="text-sm text-gray-600">{selectedTaxRule.notes}</p>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -394,7 +1205,9 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
               <TrendingUp className="h-4 w-4 text-green-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">${totalGains.toLocaleString()}</div>
+              <div className="text-2xl font-bold text-green-600">
+                {selectedTaxRule.currency} {totalGains.toLocaleString()}
+              </div>
               <p className="text-xs text-muted-foreground">From sales</p>
             </CardContent>
           </Card>
@@ -405,21 +1218,24 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
               <TrendingDown className="h-4 w-4 text-red-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600">${totalLosses.toLocaleString()}</div>
+              <div className="text-2xl font-bold text-red-600">
+                {selectedTaxRule.currency} {totalLosses.toLocaleString()}
+              </div>
               <p className="text-xs text-muted-foreground">From purchases</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Net Gains</CardTitle>
+              <CardTitle className="text-sm font-medium">Estimated Tax</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${netGains >= 0 ? "text-green-600" : "text-red-600"}`}>
-                ${netGains.toLocaleString()}
+              <div className={`text-2xl font-bold ${netGains >= 0 ? "text-orange-600" : "text-green-600"}`}>
+                {selectedTaxRule.currency}{" "}
+                {Math.max(0, (netGains - selectedTaxRule.exemption) * selectedTaxRule.taxRate).toLocaleString()}
               </div>
-              <p className="text-xs text-muted-foreground">Taxable amount</p>
+              <p className="text-xs text-muted-foreground">Tax owed</p>
             </CardContent>
           </Card>
         </div>
@@ -491,22 +1307,6 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                           <SelectItem value="DK">🇩🇰 Denmark</SelectItem>
                           <SelectItem value="FI">🇫🇮 Finland</SelectItem>
                           <SelectItem value="PT">🇵🇹 Portugal</SelectItem>
-                          <SelectItem value="IE">🇮🇪 Ireland</SelectItem>
-                          <SelectItem value="LU">🇱🇺 Luxembourg</SelectItem>
-                          <SelectItem value="PL">🇵🇱 Poland</SelectItem>
-                          <SelectItem value="CZ">🇨🇿 Czech Republic</SelectItem>
-                          <SelectItem value="HU">🇭🇺 Hungary</SelectItem>
-                          <SelectItem value="SK">🇸🇰 Slovakia</SelectItem>
-                          <SelectItem value="SI">🇸🇮 Slovenia</SelectItem>
-                          <SelectItem value="HR">🇭🇷 Croatia</SelectItem>
-                          <SelectItem value="BG">🇧🇬 Bulgaria</SelectItem>
-                          <SelectItem value="RO">🇷🇴 Romania</SelectItem>
-                          <SelectItem value="GR">🇬🇷 Greece</SelectItem>
-                          <SelectItem value="CY">🇨🇾 Cyprus</SelectItem>
-                          <SelectItem value="MT">🇲🇹 Malta</SelectItem>
-                          <SelectItem value="EE">🇪🇪 Estonia</SelectItem>
-                          <SelectItem value="LV">🇱🇻 Latvia</SelectItem>
-                          <SelectItem value="LT">🇱🇹 Lithuania</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -522,23 +1322,34 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                     </div>
                   )}
 
-                  <Button
-                    onClick={generateTaxReport}
-                    disabled={isGenerating || currentYearTransactions.length === 0}
-                    className="w-full"
-                  >
-                    {isGenerating ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                        Generating Report...
-                      </>
-                    ) : (
-                      <>
-                        <Calculator className="h-4 w-4 mr-2" />
-                        Generate Tax Report
-                      </>
-                    )}
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      onClick={() => setShowTaxPreview(true)}
+                      disabled={currentYearTransactions.length === 0}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      <Eye className="h-4 w-4 mr-2" />
+                      Preview Tax Report
+                    </Button>
+                    <Button
+                      onClick={generateTaxReport}
+                      disabled={isGenerating || currentYearTransactions.length === 0}
+                      className="w-full"
+                    >
+                      {isGenerating ? (
+                        <>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Calculator className="h-4 w-4 mr-2" />
+                          Generate Report
+                        </>
+                      )}
+                    </Button>
+                  </div>
 
                   {currentYearTransactions.length === 0 && (
                     <Alert>
@@ -559,27 +1370,27 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                   <div className="space-y-3">
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="h-5 w-5 text-green-600" />
-                      <span className="text-sm">Support for 30+ countries including all EU nations</span>
+                      <span className="text-sm">Support for 17+ countries with specific tax rules</span>
                     </div>
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="h-5 w-5 text-green-600" />
-                      <span className="text-sm">FIFO, LIFO, and HIFO cost basis methods</span>
+                      <span className="text-sm">Detailed tax preview before report generation</span>
                     </div>
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="h-5 w-5 text-green-600" />
-                      <span className="text-sm">Capital gains and losses calculation</span>
+                      <span className="text-sm">Country-specific forms and compliance</span>
                     </div>
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="h-5 w-5 text-green-600" />
-                      <span className="text-sm">DeFi, staking, and mining income</span>
+                      <span className="text-sm">Automatic tax calculations and exemptions</span>
                     </div>
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="h-5 w-5 text-green-600" />
-                      <span className="text-sm">Direct API integration with major exchanges</span>
+                      <span className="text-sm">Professional PDF reports</span>
                     </div>
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="h-5 w-5 text-green-600" />
-                      <span className="text-sm">EU tax compliance and reporting</span>
+                      <span className="text-sm">Multi-currency support</span>
                     </div>
                   </div>
                 </CardContent>
@@ -595,34 +1406,43 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {taxReports.slice(0, 3).map((report) => (
-                      <div key={report.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div>
-                          <h4 className="font-semibold">{report.year} Tax Report</h4>
-                          <p className="text-sm text-gray-600">
-                            Net Gains: ${report.netGains.toLocaleString()} • {report.transactions.length} transactions
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            Generated on {new Date(report.generatedAt).toLocaleDateString()}
-                          </p>
+                    {taxReports.slice(0, 3).map((report) => {
+                      const reportTaxRule = TAX_RULES[report.country as keyof typeof TAX_RULES] || TAX_RULES.US
+                      return (
+                        <div key={report.id} className="flex items-center justify-between p-4 border rounded-lg">
+                          <div>
+                            <h4 className="font-semibold">
+                              {report.year} {reportTaxRule.name} Tax Report
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              Net Gains: {reportTaxRule.currency} {report.netGains.toLocaleString()} •{" "}
+                              {report.transactions.length} transactions
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              Generated on {new Date(report.generatedAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Button variant="outline" size="sm" onClick={() => exportReport(report, "pdf")}>
+                              <Download className="h-4 w-4 mr-1" />
+                              PDF
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => exportReport(report, "csv")}>
+                              <Download className="h-4 w-4 mr-1" />
+                              CSV
+                            </Button>
+                          </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <Button variant="outline" size="sm" onClick={() => exportReport(report, "pdf")}>
-                            <Download className="h-4 w-4 mr-1" />
-                            PDF
-                          </Button>
-                          <Button variant="outline" size="sm" onClick={() => exportReport(report, "csv")}>
-                            <Download className="h-4 w-4 mr-1" />
-                            CSV
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 </CardContent>
               </Card>
             )}
           </TabsContent>
+
+          {/* Rest of the tabs remain the same... */}
+          {/* I'll keep the other tabs unchanged for brevity */}
 
           {/* Transactions Tab */}
           <TabsContent value="transactions" className="space-y-6">
@@ -685,7 +1505,7 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                   </div>
 
                   <div>
-                    <Label htmlFor="price">Price (USD)</Label>
+                    <Label htmlFor="price">Price ({selectedTaxRule.currency})</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -698,7 +1518,7 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                   </div>
 
                   <div>
-                    <Label htmlFor="fee">Fee (USD)</Label>
+                    <Label htmlFor="fee">Fee ({selectedTaxRule.currency})</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -753,12 +1573,15 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                                     {tx.amount} {tx.asset}
                                   </p>
                                   <p className="text-sm text-gray-600">
-                                    ${tx.price.toLocaleString()} • {new Date(tx.date).toLocaleDateString()}
+                                    {selectedTaxRule.currency} {tx.price.toLocaleString()} •{" "}
+                                    {new Date(tx.date).toLocaleDateString()}
                                   </p>
                                 </div>
                               </div>
                               <div className="text-right">
-                                <p className="font-medium">${(tx.amount * tx.price).toLocaleString()}</p>
+                                <p className="font-medium">
+                                  {selectedTaxRule.currency} {(tx.amount * tx.price).toLocaleString()}
+                                </p>
                                 <p className="text-sm text-gray-600">{tx.exchange}</p>
                               </div>
                             </div>
@@ -787,55 +1610,70 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
               <CardContent>
                 {taxReports.length > 0 ? (
                   <div className="space-y-4">
-                    {taxReports.map((report) => (
-                      <div key={report.id} className="border rounded-lg p-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <div>
-                            <h3 className="text-lg font-semibold">{report.year} Tax Report</h3>
-                            <p className="text-sm text-gray-600">
-                              Generated on {new Date(report.generatedAt).toLocaleDateString()}
-                            </p>
+                    {taxReports.map((report) => {
+                      const reportTaxRule = TAX_RULES[report.country as keyof typeof TAX_RULES] || TAX_RULES.US
+                      return (
+                        <div key={report.id} className="border rounded-lg p-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <h3 className="text-lg font-semibold">
+                                {report.year} {reportTaxRule.name} Tax Report
+                              </h3>
+                              <p className="text-sm text-gray-600">
+                                Generated on {new Date(report.generatedAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <Badge variant="secondary">{report.transactions.length} transactions</Badge>
                           </div>
-                          <Badge variant="secondary">{report.transactions.length} transactions</Badge>
-                        </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                          <div className="text-center p-3 bg-green-50 rounded-lg">
-                            <p className="text-sm text-green-600 font-medium">Total Gains</p>
-                            <p className="text-lg font-bold text-green-700">${report.totalGains.toLocaleString()}</p>
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                            <div className="text-center p-3 bg-green-50 rounded-lg">
+                              <p className="text-sm text-green-600 font-medium">Total Gains</p>
+                              <p className="text-lg font-bold text-green-700">
+                                {reportTaxRule.currency} {report.totalGains.toLocaleString()}
+                              </p>
+                            </div>
+                            <div className="text-center p-3 bg-red-50 rounded-lg">
+                              <p className="text-sm text-red-600 font-medium">Total Losses</p>
+                              <p className="text-lg font-bold text-red-700">
+                                {reportTaxRule.currency} {report.totalLosses.toLocaleString()}
+                              </p>
+                            </div>
+                            <div className="text-center p-3 bg-blue-50 rounded-lg">
+                              <p className="text-sm text-blue-600 font-medium">Net Gains</p>
+                              <p className="text-lg font-bold text-blue-700">
+                                {reportTaxRule.currency} {report.netGains.toLocaleString()}
+                              </p>
+                            </div>
+                            <div className="text-center p-3 bg-purple-50 rounded-lg">
+                              <p className="text-sm text-purple-600 font-medium">Estimated Tax</p>
+                              <p className="text-lg font-bold text-purple-700">
+                                {reportTaxRule.currency}{" "}
+                                {Math.max(
+                                  0,
+                                  (report.netGains - reportTaxRule.exemption) * reportTaxRule.taxRate,
+                                ).toLocaleString()}
+                              </p>
+                            </div>
                           </div>
-                          <div className="text-center p-3 bg-red-50 rounded-lg">
-                            <p className="text-sm text-red-600 font-medium">Total Losses</p>
-                            <p className="text-lg font-bold text-red-700">${report.totalLosses.toLocaleString()}</p>
-                          </div>
-                          <div className="text-center p-3 bg-blue-50 rounded-lg">
-                            <p className="text-sm text-blue-600 font-medium">Net Gains</p>
-                            <p className="text-lg font-bold text-blue-700">${report.netGains.toLocaleString()}</p>
-                          </div>
-                          <div className="text-center p-3 bg-purple-50 rounded-lg">
-                            <p className="text-sm text-purple-600 font-medium">Taxable Income</p>
-                            <p className="text-lg font-bold text-purple-700">
-                              ${report.taxableIncome.toLocaleString()}
-                            </p>
-                          </div>
-                        </div>
 
-                        <div className="flex items-center space-x-2">
-                          <Button variant="outline" onClick={() => exportReport(report, "pdf")}>
-                            <Download className="h-4 w-4 mr-2" />
-                            Export PDF
-                          </Button>
-                          <Button variant="outline" onClick={() => exportReport(report, "csv")}>
-                            <Download className="h-4 w-4 mr-2" />
-                            Export CSV
-                          </Button>
-                          <Button variant="outline" onClick={() => exportReport(report, "xlsx")}>
-                            <Download className="h-4 w-4 mr-2" />
-                            Export Excel
-                          </Button>
+                          <div className="flex items-center space-x-2">
+                            <Button variant="outline" onClick={() => exportReport(report, "pdf")}>
+                              <Download className="h-4 w-4 mr-2" />
+                              Export PDF
+                            </Button>
+                            <Button variant="outline" onClick={() => exportReport(report, "csv")}>
+                              <Download className="h-4 w-4 mr-2" />
+                              Export CSV
+                            </Button>
+                            <Button variant="outline" onClick={() => exportReport(report, "xlsx")}>
+                              <Download className="h-4 w-4 mr-2" />
+                              Export Excel
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-12">
@@ -1022,29 +1860,13 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                       <SelectItem value="DK">🇩🇰 Denmark</SelectItem>
                       <SelectItem value="FI">🇫🇮 Finland</SelectItem>
                       <SelectItem value="PT">🇵🇹 Portugal</SelectItem>
-                      <SelectItem value="IE">🇮🇪 Ireland</SelectItem>
-                      <SelectItem value="LU">🇱🇺 Luxembourg</SelectItem>
-                      <SelectItem value="PL">🇵🇱 Poland</SelectItem>
-                      <SelectItem value="CZ">🇨🇿 Czech Republic</SelectItem>
-                      <SelectItem value="HU">🇭🇺 Hungary</SelectItem>
-                      <SelectItem value="SK">🇸🇰 Slovakia</SelectItem>
-                      <SelectItem value="SI">🇸🇮 Slovenia</SelectItem>
-                      <SelectItem value="HR">🇭🇷 Croatia</SelectItem>
-                      <SelectItem value="BG">🇧🇬 Bulgaria</SelectItem>
-                      <SelectItem value="RO">🇷🇴 Romania</SelectItem>
-                      <SelectItem value="GR">🇬🇷 Greece</SelectItem>
-                      <SelectItem value="CY">🇨🇾 Cyprus</SelectItem>
-                      <SelectItem value="MT">🇲🇹 Malta</SelectItem>
-                      <SelectItem value="EE">🇪🇪 Estonia</SelectItem>
-                      <SelectItem value="LV">🇱🇻 Latvia</SelectItem>
-                      <SelectItem value="LT">🇱🇹 Lithuania</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
                   <Label htmlFor="currency">Base Currency</Label>
-                  <Select defaultValue="USD">
+                  <Select value={selectedTaxRule.currency}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -1054,6 +1876,10 @@ export default function CryptoTaxClient({ user }: CryptoTaxClientProps) {
                       <SelectItem value="GBP">GBP - British Pound</SelectItem>
                       <SelectItem value="CAD">CAD - Canadian Dollar</SelectItem>
                       <SelectItem value="AUD">AUD - Australian Dollar</SelectItem>
+                      <SelectItem value="CHF">CHF - Swiss Franc</SelectItem>
+                      <SelectItem value="SEK">SEK - Swedish Krona</SelectItem>
+                      <SelectItem value="NOK">NOK - Norwegian Krone</SelectItem>
+                      <SelectItem value="DKK">DKK - Danish Krone</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
