@@ -24,6 +24,7 @@ import {
   Crown,
   LineChart,
   Calculator,
+  MessageSquare,
 } from "lucide-react"
 import KYCForm from "@/components/KYCForm"
 import WalletCreationModal from "@/components/wallet/WalletCreationModal"
@@ -369,12 +370,13 @@ function DashboardClient() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className={`grid w-full ${isAdmin ? "grid-cols-7" : "grid-cols-6"}`}>
+          <TabsList className={`grid w-full ${isAdmin ? "grid-cols-8" : "grid-cols-7"}`}>
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="wallets">Wallets</TabsTrigger>
             <TabsTrigger value="trading">Trading</TabsTrigger>
             <TabsTrigger value="analysis">Technical Analysis</TabsTrigger>
+            <TabsTrigger value="support">Support</TabsTrigger>
             <TabsTrigger value="kyc">KYC</TabsTrigger>
             {isAdmin && <TabsTrigger value="admin">Admin</TabsTrigger>}
           </TabsList>
@@ -986,6 +988,36 @@ function DashboardClient() {
                       </p>
                     </div>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Support Tab */}
+          <TabsContent value="support" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span className="flex items-center space-x-2">
+                    <MessageSquare className="h-5 w-5" />
+                    <span>Support Center</span>
+                  </span>
+                  <Button onClick={() => router.push("/dashboard/support")}>
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    Open Support Center
+                  </Button>
+                </CardTitle>
+                <CardDescription>Get help and manage your support tickets</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Need Help?</h3>
+                  <p className="text-gray-600 mb-4">Access our comprehensive support center for assistance</p>
+                  <Button onClick={() => router.push("/dashboard/support")}>
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    Go to Support Center
+                  </Button>
                 </div>
               </CardContent>
             </Card>
