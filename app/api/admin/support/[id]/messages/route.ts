@@ -1,26 +1,29 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/database"
-import { verifyAuth } from "@/lib/auth"
+import { Database } from "@/lib/database"
+import { getUserFromSession } from "@/lib/auth"
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = await verifyAuth(request)
-    if (!user?.isAdmin) {
+    const user = await getUserFromSession()
+    if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const body = await request.json()
-    const { message, isInternal } = body
+    const { message, isInternal = false } = body
 
-    if (!message) {
-      return NextResponse.json({ error: "Message is required" }, { status: 400 })
-    }
+    const db = Database.getInstance()
 
-    const newMessage = await db.addSupportTicketMessage(params.id, user.id, message, isInternal || false)
+    const result = await db.query(
+      `INSERT INTO support_ticket_messages (ticket_id, user_id, message, is_internal)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [params.id, user.id, message, isInternal],
+    )
 
-    return NextResponse.json({ message: newMessage })
+    return NextResponse.json({ message: result[0] })
   } catch (error) {
-    console.error("Add support message error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    console.error("Error adding message:", error)
+    return NextResponse.json({ error: "Failed to add message" }, { status: 500 })
   }
 }

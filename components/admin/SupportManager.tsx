@@ -51,13 +51,6 @@ interface SupportStatistics {
   avg_resolution_time_hours: number
 }
 
-interface SupportCategory {
-  id: string
-  name: string
-  description: string
-  color: string
-}
-
 export function SupportManager() {
   const [tickets, setTickets] = useState<SupportTicket[]>([])
   const [statistics, setStatistics] = useState<SupportStatistics>({
@@ -70,12 +63,11 @@ export function SupportManager() {
     high_priority_tickets: 0,
     avg_resolution_time_hours: 0,
   })
-  const [categories, setCategories] = useState<SupportCategory[]>([])
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null)
   const [ticketMessages, setTicketMessages] = useState<SupportMessage[]>([])
   const [loading, setLoading] = useState(true)
-  const [statusFilter, setStatusFilter] = useState<string>("")
-  const [priorityFilter, setPriorityFilter] = useState<string>("")
+  const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [priorityFilter, setPriorityFilter] = useState<string>("all")
   const [newMessage, setNewMessage] = useState("")
   const [isInternal, setIsInternal] = useState(false)
   const [showTicketDialog, setShowTicketDialog] = useState(false)
@@ -91,9 +83,10 @@ export function SupportManager() {
       const response = await fetch(`/api/admin/support?${params}`)
       if (response.ok) {
         const data = await response.json()
-        setTickets(data.tickets)
-        setStatistics(data.statistics)
-        setCategories(data.categories)
+        setTickets(data.tickets || [])
+        setStatistics(data.statistics || statistics)
+      } else {
+        console.error("Failed to fetch support data")
       }
     } catch (error) {
       console.error("Error fetching support data:", error)
@@ -113,7 +106,7 @@ export function SupportManager() {
       if (response.ok) {
         const data = await response.json()
         setSelectedTicket(data.ticket)
-        setTicketMessages(data.messages)
+        setTicketMessages(data.messages || [])
         setShowTicketDialog(true)
       }
     } catch (error) {
@@ -309,7 +302,11 @@ export function SupportManager() {
         </CardHeader>
         <CardContent>
           {tickets.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">No support tickets found</div>
+            <div className="text-center py-8 text-muted-foreground">
+              <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <p>No support tickets found</p>
+              <p className="text-sm">Support tickets will appear here when customers submit requests</p>
+            </div>
           ) : (
             <Table>
               <TableHeader>

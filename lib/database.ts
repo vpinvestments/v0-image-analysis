@@ -126,8 +126,16 @@ type DBUser = {
   is_admin?: boolean
 }
 
-class Database {
+export class Database {
+  // Singleton helper  ↓
+  private static _instance: Database
+
+  /** Return the singleton instance created at the bottom of this file */
+  static getInstance() {
+    return Database._instance ?? (Database._instance = new Database())
+  }
   constructor() {
+    Database._instance = this // ← add this line
     this.initializeDatabase()
   }
 
