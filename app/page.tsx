@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 import { FluidContainer } from "@/components/fluid-container"
 import TradingViewChart from "@/components/TradingViewChart"
+import { MobileHomePage } from "@/components/mobile/MobileHomePage"
 
 interface CryptoData {
   id: string
@@ -66,6 +67,17 @@ export default function Home() {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc")
   const [showOriginalLayout, setShowOriginalLayout] = useState(true)
   const [chartInterval, setChartInterval] = useState("1H")
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024)
+    }
+
+    checkMobile()
+    window.addEventListener("resize", checkMobile)
+    return () => window.removeEventListener("resize", checkMobile)
+  }, [])
 
   useEffect(() => {
     const fetchMarketData = async () => {
@@ -336,6 +348,10 @@ export default function Home() {
         </div>
       </div>
     )
+  }
+
+  if (isMobile) {
+    return <MobileHomePage />
   }
 
   if (showOriginalLayout) {
