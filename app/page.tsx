@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import {
   BarChart3,
   Calculator,
@@ -23,12 +22,7 @@ import {
   Target,
   Clock,
   TrendingDown,
-  Search,
-  Star,
-  DollarSign,
   Activity,
-  Filter,
-  ArrowUpDown,
   ExternalLink,
   BookOpen,
   Crown,
@@ -607,6 +601,7 @@ export default function Home() {
   }
 
   // CoinMarketCap-style layout
+  // TradingView Market Analysis Layout
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Top Banner */}
@@ -614,12 +609,12 @@ export default function Home() {
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center">
             <Zap className="h-4 w-4 mr-2" />
-            <span>🚀 VP Launch: Professional Trading Signals Available Now!</span>
+            <span>📈 Live Market Analysis: Real-time TradingView Charts</span>
           </div>
           <div className="flex items-center space-x-4">
             <Button size="sm" variant="secondary" className="text-xs" asChild>
               <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                Join Now
+                Get Signals
               </a>
             </Button>
             <Button
@@ -628,7 +623,7 @@ export default function Home() {
               className="text-xs text-white border-white hover:bg-white hover:text-blue-600"
               onClick={() => setShowOriginalLayout(true)}
             >
-              View Original Layout
+              View Services
             </Button>
           </div>
         </div>
@@ -675,246 +670,247 @@ export default function Home() {
       )}
 
       <FluidContainer className="py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Main Content */}
-          <div className="lg:col-span-3">
-            {/* Search and Filters */}
-            <div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
-              <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-                <div className="relative flex-1 max-w-md">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Input
-                    placeholder="Search cryptocurrencies..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Button size="sm" variant="outline" className="flex items-center">
-                    <Filter className="h-4 w-4 mr-1" />
-                    Filters
-                  </Button>
-                  <Button size="sm" variant="outline" className="flex items-center">
-                    <BarChart3 className="h-4 w-4 mr-1" />
-                    Columns
-                  </Button>
-                </div>
+        {/* Chart Controls */}
+        <div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
+          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <h2 className="text-xl font-bold text-gray-900">Live Market Analysis</h2>
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-sm text-gray-600">Live Data</span>
               </div>
             </div>
-
-            {/* Cryptocurrency Table */}
-            <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1000px]">
-                  <thead className="bg-gray-50 border-b">
-                    <tr>
-                      <th className="px-4 py-3 text-left">
-                        <button className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700">
-                          #
-                        </button>
-                      </th>
-                      <th className="px-4 py-3 text-left">
-                        <button className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700">
-                          Name
-                        </button>
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => handleSort("price")}
-                          className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700 ml-auto"
-                        >
-                          Price
-                          <ArrowUpDown className="h-3 w-3 ml-1" />
-                        </button>
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => handleSort("change_24h")}
-                          className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700 ml-auto"
-                        >
-                          24h %
-                          <ArrowUpDown className="h-3 w-3 ml-1" />
-                        </button>
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        <button className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700 ml-auto">
-                          7d %
-                        </button>
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => handleSort("market_cap")}
-                          className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700 ml-auto"
-                        >
-                          Market Cap
-                          <ArrowUpDown className="h-3 w-3 ml-1" />
-                        </button>
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => handleSort("volume")}
-                          className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700 ml-auto"
-                        >
-                          Volume(24h)
-                          <ArrowUpDown className="h-3 w-3 ml-1" />
-                        </button>
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        <button className="flex items-center text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-700 ml-auto">
-                          Last 7 Days
-                        </button>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    {filteredAndSortedData.slice(0, 50).map((crypto) => (
-                      <tr key={crypto.id} className="hover:bg-gray-50 group">
-                        <td className="px-4 py-4">
-                          <div className="flex items-center">
-                            <Star className="h-4 w-4 text-gray-300 hover:text-yellow-400 cursor-pointer mr-2" />
-                            <span className="text-sm font-medium text-gray-900">{crypto.market_cap_rank}</span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <div className="flex items-center">
-                            <img
-                              className="h-8 w-8 rounded-full mr-3"
-                              src={crypto.image || `/placeholder.svg?height=32&width=32&query=${crypto.symbol}`}
-                              alt={crypto.name}
-                              onError={(e) => {
-                                e.currentTarget.src = `/placeholder.svg?height=32&width=32&query=${crypto.symbol}`
-                              }}
-                            />
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{crypto.name}</div>
-                              <div className="text-sm text-gray-500 uppercase">{crypto.symbol}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          <span className="text-sm font-medium text-gray-900">{formatPrice(crypto.current_price)}</span>
-                        </td>
-                        <td className="px-4 py-4 text-right">{formatPercentage(crypto.price_change_percentage_24h)}</td>
-                        <td className="px-4 py-4 text-right">{formatPercentage(crypto.price_change_percentage_7d)}</td>
-                        <td className="px-4 py-4 text-right">
-                          <span className="text-sm text-gray-900">{formatMarketCap(crypto.market_cap)}</span>
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          <span className="text-sm text-gray-900">{formatMarketCap(crypto.total_volume)}</span>
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          <div className="w-20 h-8 bg-gray-100 rounded flex items-center justify-center">
-                            <Activity className="h-4 w-4 text-gray-400" />
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <div className="flex items-center space-x-2">
+              <Button size="sm" variant="outline" className="flex items-center">
+                <BarChart3 className="h-4 w-4 mr-1" />
+                1D
+              </Button>
+              <Button size="sm" variant="outline" className="flex items-center">
+                <LineChart className="h-4 w-4 mr-1" />
+                1W
+              </Button>
+              <Button size="sm" variant="outline" className="flex items-center">
+                <TrendingUp className="h-4 w-4 mr-1" />
+                1M
+              </Button>
+              <Button size="sm" variant="outline" className="flex items-center">
+                <Activity className="h-4 w-4 mr-1" />
+                Indicators
+              </Button>
             </div>
           </div>
+        </div>
 
-          {/* Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Main Charts Area */}
+          <div className="lg:col-span-3 space-y-6">
+            {/* Top 10 Crypto Charts Grid */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              {filteredAndSortedData.slice(0, 10).map((crypto, index) => (
+                <Card key={crypto.id} className="overflow-hidden">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <img
+                          className="h-8 w-8 rounded-full"
+                          src={crypto.image || `/placeholder.svg?height=32&width=32&query=${crypto.symbol}`}
+                          alt={crypto.name}
+                          onError={(e) => {
+                            e.currentTarget.src = `/placeholder.svg?height=32&width=32&query=${crypto.symbol}`
+                          }}
+                        />
+                        <div>
+                          <CardTitle className="text-lg">{crypto.name}</CardTitle>
+                          <CardDescription className="uppercase">{crypto.symbol}</CardDescription>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold">{formatPrice(crypto.current_price)}</div>
+                        <div className="text-sm">{formatPercentage(crypto.price_change_percentage_24h)}</div>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <div id={`tradingview-chart-${crypto.symbol.toLowerCase()}`} className="h-80 w-full" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Market Overview Table */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <BarChart3 className="h-5 w-5 mr-2" />
+                  Top 50 Cryptocurrencies
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[800px]">
+                    <thead className="bg-gray-50 border-b">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Price</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">24h %</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">7d %</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Market Cap</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Volume</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {filteredAndSortedData.slice(0, 50).map((crypto) => (
+                        <tr key={crypto.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{crypto.market_cap_rank}</td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center">
+                              <img
+                                className="h-6 w-6 rounded-full mr-3"
+                                src={crypto.image || `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`}
+                                alt={crypto.name}
+                                onError={(e) => {
+                                  e.currentTarget.src = `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`
+                                }}
+                              />
+                              <div>
+                                <div className="text-sm font-medium text-gray-900">{crypto.name}</div>
+                                <div className="text-xs text-gray-500 uppercase">{crypto.symbol}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right text-sm font-medium">
+                            {formatPrice(crypto.current_price)}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {formatPercentage(crypto.price_change_percentage_24h)}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {formatPercentage(crypto.price_change_percentage_7d)}
+                          </td>
+                          <td className="px-4 py-3 text-right text-sm">{formatMarketCap(crypto.market_cap)}</td>
+                          <td className="px-4 py-3 text-right text-sm">{formatMarketCap(crypto.total_volume)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Analysis Sidebar */}
           <div className="space-y-6">
-            {/* Trending Coins */}
+            {/* Market Sentiment */}
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center">
                   <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
-                  Trending Coins
+                  Market Sentiment
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600">Fear & Greed Index</span>
+                  <span className="text-lg font-bold text-orange-600">65</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="bg-orange-500 h-2 rounded-full" style={{ width: "65%" }}></div>
+                </div>
+                <div className="text-xs text-gray-500">Greed - Market showing optimism</div>
+              </CardContent>
+            </Card>
+
+            {/* Top Gainers */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center">
+                  <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
+                  Top Gainers (24h)
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {trendingCoins.map((crypto, index) => (
-                  <div key={crypto.id} className="flex items-center justify-between py-2">
-                    <div className="flex items-center space-x-3">
-                      <span className="text-sm font-medium text-gray-500">{index + 1}</span>
-                      <img
-                        className="h-6 w-6 rounded-full"
-                        src={crypto.image || `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`}
-                        alt={crypto.name}
-                        onError={(e) => {
-                          e.currentTarget.src = `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`
-                        }}
-                      />
-                      <div>
-                        <div className="text-sm font-medium">{crypto.name}</div>
-                        <div className="text-xs text-gray-500 uppercase">{crypto.symbol}</div>
+                {filteredAndSortedData
+                  .filter((crypto) => crypto.price_change_percentage_24h > 0)
+                  .sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h)
+                  .slice(0, 5)
+                  .map((crypto) => (
+                    <div key={crypto.id} className="flex items-center justify-between py-2">
+                      <div className="flex items-center space-x-3">
+                        <img
+                          className="h-6 w-6 rounded-full"
+                          src={crypto.image || `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`}
+                          alt={crypto.name}
+                          onError={(e) => {
+                            e.currentTarget.src = `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`
+                          }}
+                        />
+                        <div>
+                          <div className="text-sm font-medium">{crypto.name}</div>
+                          <div className="text-xs text-gray-500 uppercase">{crypto.symbol}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-medium">{formatPrice(crypto.current_price)}</div>
+                        <div className="text-xs text-green-600">+{crypto.price_change_percentage_24h.toFixed(2)}%</div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm font-medium">{formatPrice(crypto.current_price)}</div>
-                      <div className="text-xs">{formatPercentage(crypto.price_change_percentage_24h)}</div>
-                    </div>
-                  </div>
-                ))}
+                  ))}
               </CardContent>
             </Card>
 
-            {/* Market Cap Widget */}
+            {/* Top Losers */}
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center">
-                  <DollarSign className="h-5 w-5 mr-2 text-blue-600" />
-                  Market Cap
+                  <TrendingDown className="h-5 w-5 mr-2 text-red-600" />
+                  Top Losers (24h)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                {globalData && (
-                  <div className="space-y-4">
-                    <div>
-                      <div className="text-2xl font-bold">{formatMarketCap(globalData.total_market_cap)}</div>
-                      <div className="flex items-center">
-                        {formatPercentage(globalData.market_cap_change_percentage_24h)}
+              <CardContent className="space-y-3">
+                {filteredAndSortedData
+                  .filter((crypto) => crypto.price_change_percentage_24h < 0)
+                  .sort((a, b) => a.price_change_percentage_24h - b.price_change_percentage_24h)
+                  .slice(0, 5)
+                  .map((crypto) => (
+                    <div key={crypto.id} className="flex items-center justify-between py-2">
+                      <div className="flex items-center space-x-3">
+                        <img
+                          className="h-6 w-6 rounded-full"
+                          src={crypto.image || `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`}
+                          alt={crypto.name}
+                          onError={(e) => {
+                            e.currentTarget.src = `/placeholder.svg?height=24&width=24&query=${crypto.symbol}`
+                          }}
+                        />
+                        <div>
+                          <div className="text-sm font-medium">{crypto.name}</div>
+                          <div className="text-xs text-gray-500 uppercase">{crypto.symbol}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-medium">{formatPrice(crypto.current_price)}</div>
+                        <div className="text-xs text-red-600">{crypto.price_change_percentage_24h.toFixed(2)}%</div>
                       </div>
                     </div>
-                    <div className="h-20 bg-gray-100 rounded flex items-center justify-center">
-                      <BarChart3 className="h-8 w-8 text-gray-400" />
-                    </div>
-                  </div>
-                )}
+                  ))}
               </CardContent>
             </Card>
 
-            {/* VP100 Index */}
+            {/* Market Analysis Tools */}
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center">
-                  <Globe className="h-5 w-5 mr-2 text-purple-600" />
-                  VP100
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div>
-                    <div className="text-2xl font-bold">$197.53</div>
-                    <div className="flex items-center">
-                      <span className="text-red-600 flex items-center">
-                        <TrendingDown className="h-3 w-3 mr-1" />
-                        2.41%
-                      </span>
-                    </div>
-                  </div>
-                  <div className="h-20 bg-gray-100 rounded flex items-center justify-center">
-                    <Activity className="h-8 w-8 text-gray-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Quick Actions */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Quick Actions</CardTitle>
+                <CardTitle className="text-lg">Analysis Tools</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <Button className="w-full" size="sm" asChild>
+                  <Link href="/market-analysis">Technical Analysis</Link>
+                </Button>
+                <Button className="w-full" variant="outline" size="sm" asChild>
                   <Link href="/portfolio-calculator">Portfolio Calculator</Link>
                 </Button>
                 <Button className="w-full" variant="outline" size="sm" asChild>
-                  <Link href="/market-analysis">Market Analysis</Link>
+                  <Link href="/risk-assessment">Risk Assessment</Link>
                 </Button>
                 <Button className="w-full" variant="outline" size="sm" asChild>
                   <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
@@ -927,6 +923,60 @@ export default function Home() {
           </div>
         </div>
       </FluidContainer>
+
+      {/* TradingView Script */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+          if (typeof TradingView === 'undefined') {
+            const script = document.createElement('script');
+            script.src = 'https://s3.tradingview.com/tv.js';
+            script.async = true;
+            script.onload = function() {
+              initTradingViewCharts();
+            };
+            document.head.appendChild(script);
+          } else {
+            initTradingViewCharts();
+          }
+
+          function initTradingViewCharts() {
+            const cryptos = ${JSON.stringify(filteredAndSortedData.slice(0, 10))};
+            
+            cryptos.forEach((crypto, index) => {
+              const containerId = 'tradingview-chart-' + crypto.symbol.toLowerCase();
+              const container = document.getElementById(containerId);
+              
+              if (container && !container.hasChildNodes()) {
+                new TradingView.widget({
+                  "width": "100%",
+                  "height": 320,
+                  "symbol": "BINANCE:" + crypto.symbol.toUpperCase() + "USDT",
+                  "interval": "1H",
+                  "timezone": "Etc/UTC",
+                  "theme": "light",
+                  "style": "1",
+                  "locale": "en",
+                  "toolbar_bg": "#f1f3f6",
+                  "enable_publishing": false,
+                  "hide_top_toolbar": false,
+                  "hide_legend": false,
+                  "save_image": false,
+                  "container_id": containerId,
+                  "studies": [
+                    "RSI@tv-basicstudies",
+                    "MACD@tv-basicstudies"
+                  ]
+                });
+              }
+            });
+          }
+
+          // Initialize charts after a short delay to ensure DOM is ready
+          setTimeout(initTradingViewCharts, 1000);
+        `,
+        }}
+      />
     </div>
   )
 }
