@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless"
+import "server-only"
 
 // Initialize Neon SQL client
 const sql = neon(process.env.DATABASE_URL!)
@@ -112,6 +113,19 @@ export type AdminNewsArticle = {
   author: string
 }
 
+type DBUser = {
+  id: string
+  email: string
+  name: string
+  password: string
+  avatar_url?: string
+  investment_experience: "beginner" | "intermediate" | "advanced"
+  risk_tolerance: "low" | "medium" | "high"
+  created_at: Date
+  kyc_status?: "not_started" | "pending" | "approved" | "rejected"
+  is_admin?: boolean
+}
+
 class Database {
   constructor() {
     this.initializeDatabase()
@@ -167,21 +181,14 @@ class Database {
     }
   }
 
-  async getUserByEmail(email: string): Promise<User | null> {
-    try {
-      const result = await sql`
-        SELECT u.*, k.* FROM users u
-        LEFT JOIN kyc_data k ON u.id = k.user_id
-        WHERE u.email = ${email}
-      `
-
-      if (result.length === 0) return null
-
-      return this.mapDbUserToUser(result[0])
-    } catch (error) {
-      console.error("getUserByEmail error:", error)
-      return null
-    }
+  async getUserByEmail(email: string): Promise<DBUser | null> {
+    const rows = await sql<DBUser[]>`
+      SELECT *
+      FROM   users
+      WHERE  email = ${email}
+      LIMIT  1;
+    `
+    return rows[0] ?? null
   }
 
   async getUserById(id: string): Promise<User | null> {
@@ -355,6 +362,19 @@ class Database {
       console.error("updateUserProfile error:", error)
       return null
     }
+  }
+
+  async insertUser(user: {
+    email: string
+    name: string
+    password: string
+  }): Promise<DBUser> {
+    const rows = await sql<DBUser[]>`
+      INSERT INTO users (email, name, password)
+      VALUES (${user.email}, ${user.name}, ${user.password})
+      RETURNING *;
+    `
+    return rows[0]
   }
 
   // File storage methods
@@ -568,11 +588,6 @@ class Database {
       console.error("getPublishedNewsArticles error:", error)
       return []
     }
-  }
-
-  getAllUsers() {
-    // This method needs to be async now
-    return this.getAllUsersAsync()
   }
 
   async getAllUsersAsync() {

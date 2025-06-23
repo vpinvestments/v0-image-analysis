@@ -7,14 +7,30 @@ import { randomUUID } from "crypto"
 
 const SECRET = "demo-secret"
 
+/* ------------------------------------------------------------------ */
+/*  Safer base64-URL helpers                                           */
+/*  (no reliance on the “base64url” codec that isn’t present on all   */
+/*   Node versions used by Vercel functions)                          */
+/* ------------------------------------------------------------------ */
+
 /**
- * Very naive base64url helpers (works in Edge / Vercel functions).
+ * Convert a UTF-8 string to base64-URL (RFC 4648 §5).
+ *  - Replaces   + → -   and   / → _
+ *  - Strips off any = padding
  */
-function b64urlEncode(str: string): string {
-  return Buffer.from(str, "utf8").toString("base64url")
+function b64urlEncode(input: string): string {
+  return Buffer.from(input, "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")
 }
-function b64urlDecode(str: string): string {
-  return Buffer.from(str, "base64url").toString("utf8")
+
+/**
+ * Convert a base64-URL string back to UTF-8.
+ *  - Restores   - → +   and   _ → /
+ *  - Adds padding = as needed
+ */
+function b64urlDecode(input: string): string {
+  let base64 = input.replace(/-/g, "+").replace(/_/g, "/")
+  while (base64.length % 4) base64 += "=" // pad
+  return Buffer.from(base64, "base64").toString("utf8")
 }
 
 /**

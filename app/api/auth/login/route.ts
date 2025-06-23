@@ -6,40 +6,26 @@ export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json()
 
-    console.log("Login attempt for:", email)
-
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 })
     }
 
     const user = await db.getUserByEmail(email)
-
-    console.log("User found:", !!user)
-    console.log("Password match:", user ? user.password === password : false)
-
     if (!user || user.password !== password) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
 
-    // Create JWT token
     const token = createToken({
       userId: user.id,
       email: user.email,
-      isAdmin: user.isAdmin || false,
-      exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
+      isAdmin: !!user.is_admin,
     })
 
-    const { password: _, ...userWithoutPassword } = user
+    const { password: _pw, ...userSafe } = user
 
-    console.log("Login successful for:", user.email)
-
-    return NextResponse.json({
-      success: true,
-      token,
-      user: userWithoutPassword,
-    })
-  } catch (error) {
-    console.error("Login error:", error)
-    return NextResponse.json({ error: "Login failed" }, { status: 500 })
+    return NextResponse.json({ success: true, token, user: userSafe })
+  } catch (err) {
+    console.error("LOGIN API ERROR:", err)
+    return NextResponse.json({ error: "Internal error" }, { status: 500 })
   }
 }
