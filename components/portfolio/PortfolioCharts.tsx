@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts"
 
 interface Asset {
   symbol: string
@@ -32,6 +33,64 @@ interface PortfolioData {
 
 interface PortfolioChartsProps {
   portfolioData: PortfolioData | null
+}
+
+// Add this function after the interface definitions
+function generatePortfolioHistory(portfolioData: PortfolioData | null, timeframe: string) {
+  if (!portfolioData || portfolioData.totalValue === 0) {
+    return []
+  }
+
+  const currentValue = portfolioData.totalValue
+  const currentDate = new Date()
+  const data = []
+
+  // Generate mock historical data based on timeframe
+  let points = 0
+  let interval = 0
+
+  switch (timeframe) {
+    case "24h":
+      points = 24
+      interval = 60 * 60 * 1000 // 1 hour
+      break
+    case "7d":
+      points = 7
+      interval = 24 * 60 * 60 * 1000 // 1 day
+      break
+    case "30d":
+      points = 30
+      interval = 24 * 60 * 60 * 1000 // 1 day
+      break
+    case "90d":
+      points = 90
+      interval = 24 * 60 * 60 * 1000 // 1 day
+      break
+    case "all":
+      points = 365
+      interval = 24 * 60 * 60 * 1000 // 1 day
+      break
+    default:
+      points = 7
+      interval = 24 * 60 * 60 * 1000
+  }
+
+  // Generate historical points with some realistic variation
+  for (let i = points - 1; i >= 0; i--) {
+    const date = new Date(currentDate.getTime() - i * interval)
+
+    // Create realistic price movement (random walk with slight upward trend)
+    const randomFactor = 0.95 + Math.random() * 0.1 // ±5% variation
+    const trendFactor = 1 + i * 0.001 // Slight downward trend going back in time
+    const historicalValue = currentValue * randomFactor * trendFactor
+
+    data.push({
+      date: date.toISOString(),
+      value: Math.round(historicalValue * 100) / 100,
+    })
+  }
+
+  return data
 }
 
 export default function PortfolioCharts({ portfolioData }: PortfolioChartsProps) {
@@ -95,12 +154,50 @@ export default function PortfolioCharts({ portfolioData }: PortfolioChartsProps)
           </div>
         </CardHeader>
         <CardContent>
-          <div className="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
-            <div className="text-center">
-              <p className="text-gray-500 mb-2">Portfolio History Chart</p>
-              <p className="text-sm text-gray-400">Chart visualization would be implemented here</p>
-              <p className="text-sm text-gray-400">Current value: ${portfolioData.totalValue.toLocaleString()}</p>
-            </div>
+          {/* Replace the placeholder div with this real chart implementation */}
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={generatePortfolioHistory(portfolioData, selectedTimeframe)}>
+                <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fontSize: 12 }}
+                  tickFormatter={(value) => {
+                    const date = new Date(value)
+                    return selectedTimeframe === "24h"
+                      ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                      : date.toLocaleDateString([], { month: "short", day: "numeric" })
+                  }}
+                />
+                <YAxis tick={{ fontSize: 12 }} tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} />
+                <Tooltip
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      const date = new Date(label)
+                      return (
+                        <div className="bg-white p-3 border rounded-lg shadow-lg">
+                          <p className="text-sm text-gray-600 mb-1">
+                            {selectedTimeframe === "24h" ? date.toLocaleString() : date.toLocaleDateString()}
+                          </p>
+                          <p className="font-semibold text-blue-600">
+                            Portfolio Value: ${payload[0].value?.toLocaleString()}
+                          </p>
+                        </div>
+                      )
+                    }
+                    return null
+                  }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#2563eb"
+                  strokeWidth={2}
+                  dot={false}
+                  activeDot={{ r: 4, fill: "#2563eb" }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>

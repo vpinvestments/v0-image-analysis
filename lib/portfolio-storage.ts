@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless"
+import { cryptoDataAPI } from "./crypto-data-apis"
 
 const sql = neon(process.env.DATABASE_URL!)
 
@@ -35,16 +36,6 @@ interface PortfolioData {
   dayChangePercent: number
   assets: Asset[]
   transactions: Transaction[]
-}
-
-// Mock crypto prices for demo purposes
-const MOCK_PRICES: Record<string, { price: number; change24h: number; change7d: number; name: string }> = {
-  BTC: { price: 43500, change24h: 2.5, change7d: 8.2, name: "Bitcoin" },
-  ETH: { price: 2650, change24h: 1.8, change7d: 5.4, name: "Ethereum" },
-  ADA: { price: 0.45, change24h: -1.2, change7d: 3.1, name: "Cardano" },
-  SOL: { price: 98.5, change24h: 4.2, change7d: 12.8, name: "Solana" },
-  DOT: { price: 7.2, change24h: -0.8, change7d: 2.3, name: "Polkadot" },
-  MATIC: { price: 0.85, change24h: 3.1, change7d: 7.9, name: "Polygon" },
 }
 
 class PortfolioStorageService {
@@ -182,6 +173,14 @@ class PortfolioStorageService {
 
       console.log("Calculated holdings:", holdings)
 
+      // Get unique symbols for price fetching
+      const symbols = Object.keys(holdings).filter((symbol) => holdings[symbol].quantity > 0)
+      console.log("Fetching real prices for symbols:", symbols)
+
+      // Fetch real cryptocurrency prices
+      const realPrices = await cryptoDataAPI.getCryptoPrices(symbols)
+      console.log("Fetched real prices:", realPrices)
+
       // Create assets array
       const assets: Asset[] = []
       let totalValue = 0
@@ -189,23 +188,42 @@ class PortfolioStorageService {
 
       for (const [symbol, holding] of Object.entries(holdings)) {
         if (holding.quantity > 0) {
-          const priceData = MOCK_PRICES[symbol] || { price: 100, change24h: 0, change7d: 0, name: symbol }
+          const priceData = realPrices[symbol]
+
+          if (!priceData) {
+            console.warn(`No price data found for ${symbol}, skipping`)
+            continue
+          }
+
           const avgBuyPrice = holding.totalCost / holding.quantity
           const currentValue = holding.quantity * priceData.price
           const profitLoss = currentValue - holding.totalCost
           const profitLossPercent = (profitLoss / holding.totalCost) * 100
 
+          // Calculate 7-day change from historical data
+          let change7d = 0
+          try {
+            const historicalData = await cryptoDataAPI.getHistoricalData(symbol, 7)
+            if (historicalData.length >= 2) {
+              const weekAgoPrice = historicalData[0]
+              const currentPrice = priceData.price
+              change7d = ((currentPrice - weekAgoPrice) / weekAgoPrice) * 100
+            }
+          } catch (error) {
+            console.warn(`Could not fetch 7-day data for ${symbol}:`, error)
+          }
+
           assets.push({
             symbol,
-            name: priceData.name,
+            name: this.getCoinName(symbol),
             holdings: holding.quantity,
             avgBuyPrice,
             currentPrice: priceData.price,
             value: currentValue,
             profitLoss,
             profitLossPercent,
-            change24h: priceData.change24h,
-            change7d: priceData.change7d,
+            change24h: priceData.changePercent24h,
+            change7d,
             allocation: 0, // Will be calculated after we have total value
           })
 
@@ -222,9 +240,20 @@ class PortfolioStorageService {
       const totalProfitLoss = totalValue - totalCost
       const totalProfitLossPercent = totalCost > 0 ? (totalProfitLoss / totalCost) * 100 : 0
 
-      // Mock day change (in a real app, you'd calculate this from historical data)
-      const dayChange = totalValue * 0.02 // 2% mock change
-      const dayChangePercent = 2.0
+      // Calculate day change based on real 24h changes
+      let dayChange = 0
+      let dayChangePercent = 0
+
+      if (assets.length > 0) {
+        // Weighted average of 24h changes
+        const totalWeightedChange = assets.reduce((sum, asset) => {
+          const weight = asset.value / totalValue
+          return sum + asset.change24h * weight
+        }, 0)
+
+        dayChangePercent = totalWeightedChange
+        dayChange = (totalValue * dayChangePercent) / 100
+      }
 
       const portfolioData = {
         totalValue,
@@ -237,7 +266,7 @@ class PortfolioStorageService {
         transactions,
       }
 
-      console.log("Final portfolio data:", {
+      console.log("Final portfolio data with real prices:", {
         totalValue: portfolioData.totalValue,
         totalCost: portfolioData.totalCost,
         assetsCount: portfolioData.assets.length,
@@ -249,6 +278,32 @@ class PortfolioStorageService {
       console.error("Error calculating portfolio:", error)
       throw error
     }
+  }
+
+  private getCoinName(symbol: string): string {
+    const names: Record<string, string> = {
+      BTC: "Bitcoin",
+      ETH: "Ethereum",
+      BNB: "Binance Coin",
+      SOL: "Solana",
+      ADA: "Cardano",
+      XRP: "Ripple",
+      DOT: "Polkadot",
+      DOGE: "Dogecoin",
+      AVAX: "Avalanche",
+      MATIC: "Polygon",
+      LINK: "Chainlink",
+      UNI: "Uniswap",
+      LTC: "Litecoin",
+      BCH: "Bitcoin Cash",
+      ATOM: "Cosmos",
+      FTM: "Fantom",
+      ALGO: "Algorand",
+      VET: "VeChain",
+      ICP: "Internet Computer",
+      NEAR: "NEAR Protocol",
+    }
+    return names[symbol] || symbol
   }
 }
 
