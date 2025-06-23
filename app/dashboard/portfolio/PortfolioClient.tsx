@@ -72,12 +72,17 @@ export default function PortfolioClient() {
     const loadPortfolioData = async () => {
       try {
         setLoading(true)
+        console.log("Loading portfolio for user:", user.id)
+
         const response = await fetch(`/api/portfolio?userId=${user.id}`)
+        const data = await response.json()
+
         if (response.ok) {
-          const data = await response.json()
+          console.log("Portfolio loaded successfully:", data)
           setPortfolioData(data)
         } else {
-          // Initialize empty portfolio
+          console.error("Portfolio API error:", data)
+          // Initialize empty portfolio on error
           setPortfolioData({
             totalValue: 0,
             totalCost: 0,
@@ -88,12 +93,28 @@ export default function PortfolioClient() {
             assets: [],
             transactions: [],
           })
+          toast({
+            title: "Portfolio Loading Error",
+            description: data.error || "Failed to load portfolio data",
+            variant: "destructive",
+          })
         }
       } catch (error) {
         console.error("Error loading portfolio:", error)
+        // Initialize empty portfolio on error
+        setPortfolioData({
+          totalValue: 0,
+          totalCost: 0,
+          totalProfitLoss: 0,
+          totalProfitLossPercent: 0,
+          dayChange: 0,
+          dayChangePercent: 0,
+          assets: [],
+          transactions: [],
+        })
         toast({
-          title: "Error",
-          description: "Failed to load portfolio data",
+          title: "Connection Error",
+          description: "Failed to connect to portfolio service",
           variant: "destructive",
         })
       } finally {

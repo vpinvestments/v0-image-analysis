@@ -10,10 +10,25 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "User ID is required" }, { status: 400 })
     }
 
+    console.log("Fetching portfolio for user:", userId)
+
     const portfolioData = await portfolioStorageService.calculatePortfolio(userId)
+
+    console.log("Portfolio data calculated:", {
+      totalValue: portfolioData.totalValue,
+      assetsCount: portfolioData.assets.length,
+      transactionsCount: portfolioData.transactions.length,
+    })
+
     return NextResponse.json(portfolioData)
   } catch (error) {
     console.error("Error fetching portfolio:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json(
+      {
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }

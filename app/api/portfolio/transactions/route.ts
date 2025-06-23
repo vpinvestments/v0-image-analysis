@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    const transaction = portfolioStorageService.addTransaction({
+    const transaction = await portfolioStorageService.addTransaction({
       userId,
       symbol: symbol.toUpperCase(),
       type,
@@ -23,7 +23,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ transaction })
   } catch (error) {
     console.error("Error adding transaction:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json(
+      {
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
 
@@ -36,10 +42,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "User ID is required" }, { status: 400 })
     }
 
-    const transactions = portfolioStorageService.getTransactions(userId)
+    const transactions = await portfolioStorageService.getTransactions(userId)
     return NextResponse.json({ transactions })
   } catch (error) {
     console.error("Error fetching transactions:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json(
+      {
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
