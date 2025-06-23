@@ -44,62 +44,74 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const initAuth = async () => {
       try {
-        // Check if we're in the browser
+        // Only run in browser
         if (typeof window === "undefined") {
           setLoading(false)
           return
         }
 
+        console.log("Auth init - starting...")
+
         const storedToken = localStorage.getItem("auth_token")
         const storedUser = localStorage.getItem("auth_user")
 
-        console.log("Auth init - stored token:", storedToken ? "Present" : "Missing")
-        console.log("Auth init - stored user:", storedUser ? "Present" : "Missing")
+        console.log("Auth init - stored data:", {
+          hasToken: !!storedToken,
+          hasUser: !!storedUser,
+        })
 
         if (storedToken && storedUser) {
           try {
             const userData = JSON.parse(storedUser)
+            console.log("Auth init - parsed user data:", userData.email)
 
-            // Verify token is still valid
+            // Verify token with GET request
             const response = await fetch("/api/auth/verify", {
+              method: "GET",
               headers: {
                 Authorization: `Bearer ${storedToken}`,
               },
             })
 
-            console.log("Token verification response:", response.status)
+            console.log("Auth init - verification response:", response.status)
 
             if (response.ok) {
               const verificationData = await response.json()
-              console.log("Token verification data:", verificationData)
+              console.log("Auth init - verification success:", verificationData.success)
 
-              setToken(storedToken)
-              setUser(userData)
-              console.log("Auth restored for user:", userData.email)
+              if (verificationData.success && verificationData.user) {
+                setToken(storedToken)
+                setUser(verificationData.user)
+                console.log("Auth init - restored session for:", verificationData.user.email)
+              } else {
+                throw new Error("Invalid verification response")
+              }
             } else {
-              // Token invalid, clear storage
-              console.log("Token invalid, clearing storage")
-              localStorage.removeItem("auth_token")
-              localStorage.removeItem("auth_user")
-              setToken(null)
-              setUser(null)
+              throw new Error(`Verification failed: ${response.status}`)
             }
-          } catch (parseError) {
-            console.error("Error parsing stored user data:", parseError)
+          } catch (error) {
+            console.log("Auth init - verification failed:", error)
+            // Clear invalid session
             localStorage.removeItem("auth_token")
             localStorage.removeItem("auth_user")
             setToken(null)
             setUser(null)
           }
+        } else {
+          console.log("Auth init - no stored session")
         }
       } catch (error) {
-        console.error("Auth initialization error:", error)
-        localStorage.removeItem("auth_token")
-        localStorage.removeItem("auth_user")
+        console.error("Auth init - error:", error)
+        // Clear any corrupted data
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("auth_token")
+          localStorage.removeItem("auth_user")
+        }
         setToken(null)
         setUser(null)
       } finally {
         setLoading(false)
+        console.log("Auth init - completed")
       }
     }
 
@@ -108,7 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
-      console.log("Attempting login for:", email)
+      console.log("Login attempt for:", email)
 
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -119,7 +131,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const data = await response.json()
-      console.log("Login response:", { status: response.status, hasToken: !!data.token, hasUser: !!data.user })
+      console.log("Login response:", {
+        status: response.status,
+        hasToken: !!data.token,
+        hasUser: !!data.user,
+      })
 
       if (response.ok && data.token && data.user) {
         setToken(data.token)
@@ -148,7 +164,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     riskTolerance?: string,
   ): Promise<boolean> => {
     try {
-      console.log("Attempting registration for:", email)
+      console.log("Registration attempt for:", email)
 
       const response = await fetch("/api/auth/register", {
         method: "POST",
@@ -165,7 +181,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const data = await response.json()
-      console.log("Registration response:", { status: response.status, hasToken: !!data.token, hasUser: !!data.user })
+      console.log("Registration response:", {
+        status: response.status,
+        hasToken: !!data.token,
+        hasUser: !!data.user,
+      })
 
       if (response.ok && data.token && data.user) {
         setToken(data.token)
@@ -187,7 +207,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const logout = () => {
-    console.log("Logging out user:", user?.email)
+    console.log("Logout for user:", user?.email)
 
     setUser(null)
     setToken(null)
