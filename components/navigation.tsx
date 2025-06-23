@@ -10,7 +10,6 @@ import {
   BookOpen,
   TrendingUp,
   GlobeIcon,
-  Coins,
   LineChart,
   Calculator,
   Shield,
@@ -95,12 +94,6 @@ export function Navigation() {
           href: "/market-overview",
           description: "Global market metrics",
           icon: <GlobeIcon className="h-5 w-5" />,
-        },
-        {
-          name: "Crypto Rankings",
-          href: "/crypto-rankings",
-          description: "Top cryptocurrencies",
-          icon: <Coins className="h-5 w-5" />,
         },
         {
           name: "Market Analysis",

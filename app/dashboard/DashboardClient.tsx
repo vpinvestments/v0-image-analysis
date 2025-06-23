@@ -23,6 +23,7 @@ import {
   Settings,
   Crown,
   LineChart,
+  Calculator,
 } from "lucide-react"
 import KYCForm from "@/components/KYCForm"
 import WalletCreationModal from "@/components/wallet/WalletCreationModal"
@@ -548,6 +549,43 @@ function DashboardClient() {
                 </CardContent>
               </Card>
 
+              {/* Crypto Tax Calculator */}
+              <Card
+                className="hover:shadow-lg transition-shadow cursor-pointer h-80 flex flex-col"
+                onClick={() => router.push("/dashboard/crypto-tax")}
+              >
+                <CardHeader className="flex-shrink-0">
+                  <CardTitle className="flex items-center space-x-2">
+                    <div className="p-2 bg-emerald-500 rounded-lg">
+                      <Calculator className="h-5 w-5 text-white" />
+                    </div>
+                    <span>Crypto Tax Calculator</span>
+                  </CardTitle>
+                  <CardDescription className="text-sm">
+                    Generate professional tax reports for cryptocurrency transactions in under 20 minutes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex-1 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span>Supported Countries:</span>
+                      <span className="font-semibold">20+</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Report Types:</span>
+                      <span className="font-semibold">Form 8949, Schedule D</span>
+                    </div>
+                    <Badge variant="secondary" className="w-full justify-center">
+                      Professional Tax Reports
+                    </Badge>
+                  </div>
+                  <Button className="w-full mt-4">
+                    <Calculator className="h-4 w-4 mr-2" />
+                    Calculate Taxes
+                  </Button>
+                </CardContent>
+              </Card>
+
               {/* Crypto Wallets */}
               <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer h-80 flex flex-col"
@@ -718,6 +756,14 @@ function DashboardClient() {
                   <Button variant="outline" onClick={() => router.push("/market-overview")} className="h-16 flex-col">
                     <PieChart className="h-5 w-5 mb-1" />
                     <span className="text-xs">Market Data</span>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => router.push("/dashboard/crypto-tax")}
+                    className="h-16 flex-col"
+                  >
+                    <Calculator className="h-5 w-5 mb-1" />
+                    <span className="text-xs">Tax Calculator</span>
                   </Button>
                 </div>
               </CardContent>

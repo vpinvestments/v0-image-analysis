@@ -10,7 +10,6 @@ import {
   Shield,
   TrendingUp,
   Globe,
-  Coins,
   LineChart,
   Vault,
   Zap,
@@ -402,15 +401,6 @@ export default function Home() {
                       <TrendingUp className="h-4 w-4 text-blue-600" />
                       <span className="text-sm font-medium text-gray-700 group-hover/item:text-blue-700">
                         Today's Gem Analysis
-                      </span>
-                    </Link>
-                    <Link
-                      href="/crypto-rankings"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 transition-colors group/item"
-                    >
-                      <Coins className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-blue-700">
-                        Top 50 Crypto Rankings
                       </span>
                     </Link>
                     <Link
