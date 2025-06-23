@@ -44,6 +44,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const initAuth = async () => {
       try {
+        // Check if we're in the browser
+        if (typeof window === "undefined") {
+          setLoading(false)
+          return
+        }
+
         const storedToken = localStorage.getItem("auth_token")
         const storedUser = localStorage.getItem("auth_user")
 
@@ -61,26 +67,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               },
             })
 
+            console.log("Token verification response:", response.status)
+
             if (response.ok) {
+              const verificationData = await response.json()
+              console.log("Token verification data:", verificationData)
+
               setToken(storedToken)
               setUser(userData)
               console.log("Auth restored for user:", userData.email)
             } else {
               // Token invalid, clear storage
+              console.log("Token invalid, clearing storage")
               localStorage.removeItem("auth_token")
               localStorage.removeItem("auth_user")
-              console.log("Token invalid, cleared storage")
+              setToken(null)
+              setUser(null)
             }
           } catch (parseError) {
             console.error("Error parsing stored user data:", parseError)
             localStorage.removeItem("auth_token")
             localStorage.removeItem("auth_user")
+            setToken(null)
+            setUser(null)
           }
         }
       } catch (error) {
         console.error("Auth initialization error:", error)
         localStorage.removeItem("auth_token")
         localStorage.removeItem("auth_user")
+        setToken(null)
+        setUser(null)
       } finally {
         setLoading(false)
       }
@@ -102,7 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const data = await response.json()
-      console.log("Login response:", data)
+      console.log("Login response:", { status: response.status, hasToken: !!data.token, hasUser: !!data.user })
 
       if (response.ok && data.token && data.user) {
         setToken(data.token)
@@ -148,7 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const data = await response.json()
-      console.log("Registration response:", data)
+      console.log("Registration response:", { status: response.status, hasToken: !!data.token, hasUser: !!data.user })
 
       if (response.ok && data.token && data.user) {
         setToken(data.token)
@@ -175,8 +192,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
     setToken(null)
 
-    localStorage.removeItem("auth_token")
-    localStorage.removeItem("auth_user")
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("auth_token")
+      localStorage.removeItem("auth_user")
+    }
 
     router.push("/")
   }

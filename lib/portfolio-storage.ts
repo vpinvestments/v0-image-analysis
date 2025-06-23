@@ -4,14 +4,12 @@ const sql = neon(process.env.DATABASE_URL!)
 
 interface Transaction {
   id: string
-  userId: string
   symbol: string
   type: "buy" | "sell"
   quantity: number
   price: number
-  date: string
   total: number
-  createdAt: string
+  date: string
 }
 
 interface Asset {
@@ -39,66 +37,87 @@ interface PortfolioData {
   transactions: Transaction[]
 }
 
-export const portfolioStorageService = {
-  // Get all transactions for a user
-  getTransactions: async (userId: string): Promise<Transaction[]> => {
+// Mock crypto prices for demo purposes
+const MOCK_PRICES: Record<string, { price: number; change24h: number; change7d: number; name: string }> = {
+  BTC: { price: 43500, change24h: 2.5, change7d: 8.2, name: "Bitcoin" },
+  ETH: { price: 2650, change24h: 1.8, change7d: 5.4, name: "Ethereum" },
+  ADA: { price: 0.45, change24h: -1.2, change7d: 3.1, name: "Cardano" },
+  SOL: { price: 98.5, change24h: 4.2, change7d: 12.8, name: "Solana" },
+  DOT: { price: 7.2, change24h: -0.8, change7d: 2.3, name: "Polkadot" },
+  MATIC: { price: 0.85, change24h: 3.1, change7d: 7.9, name: "Polygon" },
+}
+
+class PortfolioStorageService {
+  async getTransactions(userId: string): Promise<Transaction[]> {
     try {
+      console.log("Fetching transactions for user:", userId)
+
       const result = await sql`
-        SELECT * FROM portfolio_transactions 
-        WHERE user_id = ${userId} 
+        SELECT 
+          id::text,
+          symbol,
+          type,
+          quantity::float,
+          price::float,
+          total::float,
+          date::text
+        FROM portfolio_transactions 
+        WHERE user_id = ${userId}
         ORDER BY date DESC
       `
 
-      return result.map((row: any) => ({
+      console.log("Raw transactions from DB:", result)
+
+      const transactions = result.map((row: any) => ({
         id: row.id,
-        userId: row.user_id,
         symbol: row.symbol,
         type: row.type,
-        quantity: Number.parseFloat(row.quantity),
-        price: Number.parseFloat(row.price),
-        total: Number.parseFloat(row.total),
+        quantity: Number(row.quantity),
+        price: Number(row.price),
+        total: Number(row.total),
         date: row.date,
-        createdAt: row.created_at,
       }))
+
+      console.log("Processed transactions:", transactions)
+      return transactions
     } catch (error) {
       console.error("Error fetching transactions:", error)
       return []
     }
-  },
+  }
 
-  // Add a transaction
-  addTransaction: async (transaction: Omit<Transaction, "id" | "createdAt">): Promise<Transaction> => {
+  async addTransaction(userId: string, transaction: Omit<Transaction, "id">): Promise<Transaction> {
     try {
       const result = await sql`
         INSERT INTO portfolio_transactions (user_id, symbol, type, quantity, price, total, date)
-        VALUES (${transaction.userId}, ${transaction.symbol}, ${transaction.type}, ${transaction.quantity}, ${transaction.price}, ${transaction.total}, ${transaction.date})
-        RETURNING *
+        VALUES (${userId}, ${transaction.symbol}, ${transaction.type}, ${transaction.quantity}, ${transaction.price}, ${transaction.total}, ${transaction.date})
+        RETURNING id::text, symbol, type, quantity::float, price::float, total::float, date::text
       `
 
-      const row = result[0]
       return {
-        id: row.id,
-        userId: row.user_id,
-        symbol: row.symbol,
-        type: row.type,
-        quantity: Number.parseFloat(row.quantity),
-        price: Number.parseFloat(row.price),
-        total: Number.parseFloat(row.total),
-        date: row.date,
-        createdAt: row.created_at,
+        id: result[0].id,
+        symbol: result[0].symbol,
+        type: result[0].type,
+        quantity: Number(result[0].quantity),
+        price: Number(result[0].price),
+        total: Number(result[0].total),
+        date: result[0].date,
       }
     } catch (error) {
       console.error("Error adding transaction:", error)
       throw error
     }
-  },
+  }
 
-  // Calculate portfolio data from transactions
-  calculatePortfolio: async (userId: string): Promise<PortfolioData> => {
+  async calculatePortfolio(userId: string): Promise<PortfolioData> {
     try {
-      const transactions = await portfolioStorageService.getTransactions(userId)
+      console.log("Calculating portfolio for user:", userId)
+
+      const transactions = await this.getTransactions(userId)
+      console.log("Got transactions:", transactions.length)
 
       if (transactions.length === 0) {
+        console.log("No transactions found, returning empty portfolio")
         return {
           totalValue: 0,
           totalCost: 0,
@@ -111,71 +130,57 @@ export const portfolioStorageService = {
         }
       }
 
-      // Group transactions by symbol
-      const assetMap = new Map<string, { holdings: number; totalCost: number; transactions: Transaction[] }>()
+      // Calculate holdings for each symbol
+      const holdings: Record<string, { quantity: number; totalCost: number; transactions: number }> = {}
 
-      transactions.forEach((tx) => {
-        const existing = assetMap.get(tx.symbol) || { holdings: 0, totalCost: 0, transactions: [] }
-
-        if (tx.type === "buy") {
-          existing.holdings += tx.quantity
-          existing.totalCost += tx.total
-        } else {
-          // For sell transactions, reduce holdings and proportionally reduce cost basis
-          const avgCostPerUnit = existing.holdings > 0 ? existing.totalCost / existing.holdings : 0
-          existing.holdings -= tx.quantity
-          existing.totalCost -= avgCostPerUnit * tx.quantity
+      for (const transaction of transactions) {
+        if (!holdings[transaction.symbol]) {
+          holdings[transaction.symbol] = { quantity: 0, totalCost: 0, transactions: 0 }
         }
 
-        existing.transactions.push(tx)
-        assetMap.set(tx.symbol, existing)
-      })
-
-      // Get current prices (mock data for demo - in production, you'd fetch from a real API)
-      const mockPrices: Record<string, { price: number; change24h: number; change7d: number; name: string }> = {
-        BTC: { price: 43250, change24h: 2.5, change7d: -1.2, name: "Bitcoin" },
-        ETH: { price: 2650, change24h: 1.8, change7d: 3.4, name: "Ethereum" },
-        XRP: { price: 0.62, change24h: -0.5, change7d: 8.2, name: "XRP" },
-        ADA: { price: 0.48, change24h: 3.2, change7d: -2.1, name: "Cardano" },
-        SOL: { price: 98.5, change24h: 4.1, change7d: 12.3, name: "Solana" },
-        DOT: { price: 7.2, change24h: -1.8, change7d: 5.6, name: "Polkadot" },
-        LINK: { price: 15.8, change24h: 2.9, change7d: -3.4, name: "Chainlink" },
-        MATIC: { price: 0.85, change24h: 1.2, change7d: 7.8, name: "Polygon" },
-        UNI: { price: 6.4, change24h: -2.1, change7d: 4.5, name: "Uniswap" },
-        LTC: { price: 72.5, change24h: 0.8, change7d: -1.9, name: "Litecoin" },
+        if (transaction.type === "buy") {
+          holdings[transaction.symbol].quantity += transaction.quantity
+          holdings[transaction.symbol].totalCost += transaction.total
+        } else {
+          holdings[transaction.symbol].quantity -= transaction.quantity
+          holdings[transaction.symbol].totalCost -= transaction.total
+        }
+        holdings[transaction.symbol].transactions++
       }
 
-      // Calculate assets
+      console.log("Calculated holdings:", holdings)
+
+      // Create assets array
       const assets: Asset[] = []
       let totalValue = 0
       let totalCost = 0
 
-      assetMap.forEach((data, symbol) => {
-        if (data.holdings <= 0) return // Skip assets with zero or negative holdings
+      for (const [symbol, holding] of Object.entries(holdings)) {
+        if (holding.quantity > 0) {
+          const priceData = MOCK_PRICES[symbol] || { price: 100, change24h: 0, change7d: 0, name: symbol }
+          const avgBuyPrice = holding.totalCost / holding.quantity
+          const currentValue = holding.quantity * priceData.price
+          const profitLoss = currentValue - holding.totalCost
+          const profitLossPercent = (profitLoss / holding.totalCost) * 100
 
-        const priceData = mockPrices[symbol] || { price: 100, change24h: 0, change7d: 0, name: symbol }
-        const avgBuyPrice = data.totalCost / data.holdings
-        const currentValue = data.holdings * priceData.price
-        const profitLoss = currentValue - data.totalCost
-        const profitLossPercent = data.totalCost > 0 ? (profitLoss / data.totalCost) * 100 : 0
+          assets.push({
+            symbol,
+            name: priceData.name,
+            holdings: holding.quantity,
+            avgBuyPrice,
+            currentPrice: priceData.price,
+            value: currentValue,
+            profitLoss,
+            profitLossPercent,
+            change24h: priceData.change24h,
+            change7d: priceData.change7d,
+            allocation: 0, // Will be calculated after we have total value
+          })
 
-        assets.push({
-          symbol,
-          name: priceData.name,
-          holdings: data.holdings,
-          avgBuyPrice,
-          currentPrice: priceData.price,
-          value: currentValue,
-          profitLoss,
-          profitLossPercent,
-          change24h: priceData.change24h,
-          change7d: priceData.change7d,
-          allocation: 0, // Will be calculated after totalValue
-        })
-
-        totalValue += currentValue
-        totalCost += data.totalCost
-      })
+          totalValue += currentValue
+          totalCost += holding.totalCost
+        }
+      }
 
       // Calculate allocations
       assets.forEach((asset) => {
@@ -185,32 +190,34 @@ export const portfolioStorageService = {
       const totalProfitLoss = totalValue - totalCost
       const totalProfitLossPercent = totalCost > 0 ? (totalProfitLoss / totalCost) * 100 : 0
 
-      // Mock day change (would be calculated from historical data)
-      const dayChange = totalValue * 0.025 // 2.5% mock change
-      const dayChangePercent = 2.5
+      // Mock day change (in a real app, you'd calculate this from historical data)
+      const dayChange = totalValue * 0.02 // 2% mock change
+      const dayChangePercent = 2.0
 
-      return {
+      const portfolioData = {
         totalValue,
         totalCost,
         totalProfitLoss,
         totalProfitLossPercent,
         dayChange,
         dayChangePercent,
-        assets: assets.sort((a, b) => b.value - a.value), // Sort by value descending
-        transactions: transactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+        assets,
+        transactions,
       }
+
+      console.log("Final portfolio data:", {
+        totalValue: portfolioData.totalValue,
+        totalCost: portfolioData.totalCost,
+        assetsCount: portfolioData.assets.length,
+        transactionsCount: portfolioData.transactions.length,
+      })
+
+      return portfolioData
     } catch (error) {
       console.error("Error calculating portfolio:", error)
-      return {
-        totalValue: 0,
-        totalCost: 0,
-        totalProfitLoss: 0,
-        totalProfitLossPercent: 0,
-        dayChange: 0,
-        dayChangePercent: 0,
-        assets: [],
-        transactions: [],
-      }
+      throw error
     }
-  },
+  }
 }
+
+export const portfolioStorageService = new PortfolioStorageService()

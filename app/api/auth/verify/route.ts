@@ -1,31 +1,44 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import { verifyToken } from "@/lib/jwt"
 import { db } from "@/lib/database"
 
-export async function POST(request: NextRequest) {
+export async function GET(request: Request) {
   try {
-    const { token } = await request.json()
+    const authHeader = request.headers.get("authorization")
 
-    if (!token) {
-      return NextResponse.json({ error: "Token required" }, { status: 400 })
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return NextResponse.json({ error: "No token provided" }, { status: 401 })
     }
 
-    const payload = verifyToken(token)
-    if (!payload) {
+    const token = authHeader.substring(7)
+
+    try {
+      const decoded = verifyToken(token)
+      console.log("Token verification - decoded:", { userId: decoded.userId, email: decoded.email })
+
+      // Verify user still exists in database
+      const user = await db.getUserById(decoded.userId)
+      if (!user) {
+        console.log("Token verification - user not found in database")
+        return NextResponse.json({ error: "User not found" }, { status: 401 })
+      }
+
+      console.log("Token verification successful for user:", user.email)
+      return NextResponse.json({
+        valid: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          isAdmin: user.isAdmin,
+        },
+      })
+    } catch (jwtError) {
+      console.log("Token verification - JWT error:", jwtError)
       return NextResponse.json({ error: "Invalid token" }, { status: 401 })
     }
-
-    const user = await db.getUserById(payload.userId)
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
-    }
-
-    const { password: _, ...userWithoutPassword } = user
-    return NextResponse.json({
-      success: true,
-      user: userWithoutPassword,
-    })
   } catch (error) {
-    return NextResponse.json({ error: "Verification failed" }, { status: 500 })
+    console.error("Token verification error:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
