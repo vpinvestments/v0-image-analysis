@@ -4,6 +4,7 @@ export type User = {
   email: string
   name: string
   password: string
+  avatarUrl?: string
   investmentExperience: "beginner" | "intermediate" | "advanced"
   riskTolerance: "low" | "medium" | "high"
   createdAt: Date
@@ -268,6 +269,32 @@ class Database {
     }
 
     this.users[userIndex].kycStatus = status
+    this.saveToStorage()
+    return this.users[userIndex]
+  }
+
+  async updateUserAvatar(userId: string, avatarUrl: string | null): Promise<User | null> {
+    const userIndex = this.users.findIndex((user) => user.id === userId)
+    if (userIndex === -1) return null
+
+    this.users[userIndex] = {
+      ...this.users[userIndex],
+      avatarUrl,
+    }
+
+    this.saveToStorage()
+    return this.users[userIndex]
+  }
+
+  async updateUserProfile(userId: string, updates: { name?: string; email?: string }): Promise<User | null> {
+    const userIndex = this.users.findIndex((user) => user.id === userId)
+    if (userIndex === -1) return null
+
+    this.users[userIndex] = {
+      ...this.users[userIndex],
+      ...updates,
+    }
+
     this.saveToStorage()
     return this.users[userIndex]
   }

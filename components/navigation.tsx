@@ -348,16 +348,17 @@ export function Navigation() {
                 </Link>
               </Button>
             )}
-            {user ? (
+            {!user && (
               <Button
-                variant="outline"
-                className="border-red-600 text-red-600 hover:bg-red-50 hover:text-red-700"
-                onClick={logout}
+                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
+                asChild
               >
-                <LogIn className="h-4 w-4 mr-1" />
-                Sign Out
+                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
+                  Get Signals
+                </a>
               </Button>
-            ) : (
+            )}
+            {!user && (
               <Button
                 variant="outline"
                 className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
@@ -369,30 +370,48 @@ export function Navigation() {
                 </Link>
               </Button>
             )}
-            <Button
-              variant="outline"
-              className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
-              asChild
-            >
-              <Link href="/portfolio-calculator">Portfolio Calculator</Link>
-            </Button>
-            <Button
-              className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
-              asChild
-            >
-              <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                Get Signals
-              </a>
-            </Button>
-            <Button
-              className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
-              asChild
-            >
-              <Link href="/register">
-                <UserPlus className="h-4 w-4 mr-1" />
-                Register
-              </Link>
-            </Button>
+            {!user && (
+              <Button
+                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
+                asChild
+              >
+                <Link href="/register">
+                  <UserPlus className="h-4 w-4 mr-1" />
+                  Register
+                </Link>
+              </Button>
+            )}
+            {user && (
+              <div className="flex items-center space-x-3">
+                <Link
+                  href="/dashboard/profile"
+                  className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
+                >
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl || "/placeholder.svg"}
+                      alt="Profile"
+                      className="w-8 h-8 rounded-full object-cover border-2 border-gray-200"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center">
+                      <span className="text-white font-semibold text-sm">
+                        {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                      </span>
+                    </div>
+                  )}
+                  <span className="text-sm font-medium text-gray-700">{user.name || user.email}</span>
+                </Link>
+                <Button
+                  variant="outline"
+                  className="border-red-600 text-red-600 hover:bg-red-50 hover:text-red-700"
+                  onClick={logout}
+                >
+                  <LogIn className="h-4 w-4 mr-1" />
+                  Sign Out
+                </Button>
+              </div>
+            )}
           </div>
 
           <button className="md:hidden" onClick={toggleMenu}>
@@ -493,19 +512,19 @@ export function Navigation() {
                   </Link>
                 </Button>
               )}
-              {user ? (
-                <Button
-                  variant="outline"
-                  className="w-full border-red-600 text-red-600"
-                  onClick={() => {
-                    logout()
-                    handleNavigation()
-                  }}
-                >
-                  <LogIn className="h-4 w-4 mr-1" />
-                  Sign Out
+              {!user && (
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
+                  <a
+                    href="https://cryptosignals.ro/register"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleNavigation}
+                  >
+                    Get Signals
+                  </a>
                 </Button>
-              ) : (
+              )}
+              {!user && (
                 <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
                   <Link href="/login" onClick={handleNavigation}>
                     <LogIn className="h-4 w-4 mr-1" />
@@ -513,27 +532,47 @@ export function Navigation() {
                   </Link>
                 </Button>
               )}
-              <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
-                <Link href="/portfolio-calculator" onClick={handleNavigation}>
-                  Portfolio Calculator
-                </Link>
-              </Button>
-              <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
-                <a
-                  href="https://cryptosignals.ro/register"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleNavigation}
-                >
-                  Get Signals
-                </a>
-              </Button>
-              <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
-                <Link href="/register" onClick={handleNavigation}>
-                  <UserPlus className="h-4 w-4 mr-1" />
-                  Register
-                </Link>
-              </Button>
+              {!user && (
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
+                  <Link href="/register" onClick={handleNavigation}>
+                    <UserPlus className="h-4 w-4 mr-1" />
+                    Register
+                  </Link>
+                </Button>
+              )}
+              {user && (
+                <div className="space-y-2">
+                  <Link href="/dashboard/profile" onClick={handleNavigation}>
+                    <div className="flex items-center space-x-3 px-3 py-2 bg-gray-50 rounded-md hover:bg-gray-100 transition-colors">
+                      {user.avatarUrl ? (
+                        <img
+                          src={user.avatarUrl || "/placeholder.svg"}
+                          alt="Profile"
+                          className="w-8 h-8 rounded-full object-cover border-2 border-gray-200"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center">
+                          <span className="text-white font-semibold text-sm">
+                            {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                      )}
+                      <span className="text-sm font-medium text-gray-700">{user.name || user.email}</span>
+                    </div>
+                  </Link>
+                  <Button
+                    variant="outline"
+                    className="w-full border-red-600 text-red-600"
+                    onClick={() => {
+                      logout()
+                      handleNavigation()
+                    }}
+                  >
+                    <LogIn className="h-4 w-4 mr-1" />
+                    Sign Out
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>
