@@ -128,6 +128,12 @@ export function Navigation() {
           description: "Blockchain metrics & network analysis",
           icon: <Activity className="h-5 w-5" />,
         },
+        {
+          name: "Derivatives/Futures",
+          href: "/derivatives-futures",
+          description: "Futures, options & derivatives analytics",
+          icon: <TrendingUp className="h-5 w-5" />,
+        },
       ],
     },
     {
