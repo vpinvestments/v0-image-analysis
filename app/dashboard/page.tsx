@@ -1,26 +1,32 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { MobileDashboard } from "@/components/mobile/MobileDashboard"
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useAuth } from "@/lib/auth-context"
+import DashboardClient from "./DashboardClient"
 
-const DashboardPage = () => {
-  const [isMobile, setIsMobile] = useState(false)
+export default function DashboardPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024)
+    if (!loading && !user) {
+      console.log("No user found, redirecting to login")
+      router.push("/login?redirect=/dashboard")
     }
+  }, [user, loading, router])
 
-    checkMobile()
-    window.addEventListener("resize", checkMobile)
-    return () => window.removeEventListener("resize", checkMobile)
-  }, [])
-
-  if (isMobile) {
-    return <MobileDashboard />
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+      </div>
+    )
   }
 
-  return <div>{/* Existing dashboard content goes here */}</div>
-}
+  if (!user) {
+    return null
+  }
 
-export default DashboardPage
+  return <DashboardClient user={user} />
+}

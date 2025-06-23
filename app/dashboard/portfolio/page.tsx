@@ -1,26 +1,11 @@
-"use client"
+import type { Metadata } from "next"
+import PortfolioClient from "./PortfolioClient"
 
-import { useEffect, useState } from "react"
-import { MobilePortfolio } from "@/components/mobile/MobilePortfolio"
-
-const PortfolioPage = () => {
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024)
-    }
-
-    checkMobile()
-    window.addEventListener("resize", checkMobile)
-    return () => window.removeEventListener("resize", checkMobile)
-  }, [])
-
-  if (isMobile) {
-    return <MobilePortfolio />
-  }
-
-  return <div>{/* Existing portfolio content goes here */}</div>
+export const metadata: Metadata = {
+  title: "Portfolio Tracker | VP Investments",
+  description: "Track your cryptocurrency portfolio performance with real-time data and analytics",
 }
 
-export default PortfolioPage
+export default function PortfolioPage() {
+  return <PortfolioClient />
+}

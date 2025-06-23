@@ -8,7 +8,6 @@ import { Footer } from "@/components/footer"
 import { AuthProvider } from "@/lib/auth-context"
 import { Analytics } from "@vercel/analytics/react"
 import { Suspense } from "react"
-import { MobileWrapper } from "@/components/mobile/MobileWrapper"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -32,9 +31,7 @@ export default function RootLayout({
           <Navigation />
 
           {/* Page content */}
-          <main>
-            <MobileWrapper>{children}</MobileWrapper>
-          </main>
+          <main>{children}</main>
 
           {/* Non-blocking Vercel Analytics */}
           <Suspense fallback={null}>
