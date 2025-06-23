@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Shield,
@@ -381,79 +380,299 @@ function DashboardClient() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <PieChart className="h-5 w-5" />
-                    <span>Portfolio Breakdown</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>VP Vault Subscriptions</span>
-                      <span>${portfolioStats.totalSubscriptionValue.toLocaleString()}</span>
+            {/* Quick Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-blue-500 rounded-lg">
+                      <DollarSign className="h-5 w-5 text-white" />
                     </div>
-                    <Progress
-                      value={
-                        portfolioStats.totalPortfolioValue > 0
-                          ? (portfolioStats.totalSubscriptionValue / portfolioStats.totalPortfolioValue) * 100
-                          : 0
-                      }
-                      className="h-2"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Crypto Wallets</span>
-                      <span>${portfolioStats.totalWalletValue.toLocaleString()}</span>
+                    <div>
+                      <p className="text-sm text-blue-600 font-medium">Total Portfolio</p>
+                      <p className="text-xl font-bold text-blue-900">
+                        ${portfolioStats.totalPortfolioValue.toLocaleString()}
+                      </p>
                     </div>
-                    <Progress
-                      value={
-                        portfolioStats.totalPortfolioValue > 0
-                          ? (portfolioStats.totalWalletValue / portfolioStats.totalPortfolioValue) * 100
-                          : 0
-                      }
-                      className="h-2"
-                    />
                   </div>
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Quick Actions</CardTitle>
-                  <CardDescription>Manage your investments and portfolio</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Button onClick={handleNavigateToPortfolio} className="w-full justify-start" variant="outline">
-                    <BarChart3 className="h-4 w-4 mr-2" />
-                    View Portfolio Tracker
-                  </Button>
-                  <Button onClick={handleOpenWalletModal} className="w-full justify-start" variant="outline">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create New Wallet
-                  </Button>
-                  <Button onClick={handleNavigateToTradingAPIs} className="w-full justify-start" variant="outline">
-                    <TrendingUp className="h-4 w-4 mr-2" />
-                    Connect Trading APIs
-                  </Button>
-                  <Button onClick={handleNavigateToSubscription} className="w-full justify-start" variant="outline">
-                    <CreditCard className="h-4 w-4 mr-2" />
-                    Start VP Vault Subscription
-                  </Button>
-                  <Button
-                    onClick={handleNavigateToTechnicalAnalysis}
-                    className="w-full justify-start"
-                    variant="outline"
-                  >
-                    <LineChart className="h-4 w-4 mr-2" />
-                    AI Technical Analysis
-                  </Button>
+              <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-green-500 rounded-lg">
+                      <TrendingUp className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-green-600 font-medium">Monthly Growth</p>
+                      <p className="text-xl font-bold text-green-900">+{portfolioStats.monthlyGrowth}%</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-purple-500 rounded-lg">
+                      <Wallet className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-purple-600 font-medium">Active Wallets</p>
+                      <p className="text-xl font-bold text-purple-900">{portfolioStats.totalWallets}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-r from-orange-50 to-orange-100 border-orange-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-orange-500 rounded-lg">
+                      <CreditCard className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-orange-600 font-medium">Subscriptions</p>
+                      <p className="text-xl font-bold text-orange-900">{portfolioStats.activeSubscriptions}</p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
+
+            {/* Main Feature Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* Portfolio Management */}
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={handleNavigateToPortfolio}>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <div className="p-2 bg-blue-500 rounded-lg">
+                      <BarChart3 className="h-5 w-5 text-white" />
+                    </div>
+                    <span>Portfolio Tracker</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Track your cryptocurrency investments with real-time data and professional analytics
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span>Total Value:</span>
+                      <span className="font-semibold">${portfolioStats.totalPortfolioValue.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>24h Change:</span>
+                      <span className="font-semibold text-green-600">+{portfolioStats.monthlyGrowth}%</span>
+                    </div>
+                    <Button className="w-full mt-4">
+                      <BarChart3 className="h-4 w-4 mr-2" />
+                      Open Portfolio
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Trading Signals */}
+              <Card
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => router.push("/dashboard/trading-signals")}
+              >
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <div className="p-2 bg-green-500 rounded-lg">
+                      <LineChart className="h-5 w-5 text-white" />
+                    </div>
+                    <span>VP-PRO Trading Signals</span>
+                  </CardTitle>
+                  <CardDescription>
+                    AI-powered BUY/SELL signals with 85% accuracy rate and real-time market analysis
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span>Success Rate:</span>
+                      <span className="font-semibold text-green-600">85%</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Active Signals:</span>
+                      <span className="font-semibold">12</span>
+                    </div>
+                    <Badge variant="secondary" className="w-full justify-center">
+                      Premium Feature - $299
+                    </Badge>
+                    <Button className="w-full mt-4">
+                      <LineChart className="h-4 w-4 mr-2" />
+                      View Signals
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Technical Analysis */}
+              <Card
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={handleNavigateToTechnicalAnalysis}
+              >
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <div className="p-2 bg-purple-500 rounded-lg">
+                      <TrendingUp className="h-5 w-5 text-white" />
+                    </div>
+                    <span>AI Technical Analysis</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Advanced technical indicators combined with social sentiment analysis
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span>Indicators:</span>
+                      <span className="font-semibold">RSI, MACD, BB</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Sentiment:</span>
+                      <span className="font-semibold text-blue-600">Bullish</span>
+                    </div>
+                    <Button className="w-full mt-4">
+                      <TrendingUp className="h-4 w-4 mr-2" />
+                      Open Analysis
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Crypto Wallets */}
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={handleOpenWalletModal}>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <div className="p-2 bg-indigo-500 rounded-lg">
+                      <Wallet className="h-5 w-5 text-white" />
+                    </div>
+                    <span>Crypto Wallets</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Secure multi-signature wallets with Safe integration for DeFi and trading
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span>Active Wallets:</span>
+                      <span className="font-semibold">{portfolioStats.totalWallets}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Total Balance:</span>
+                      <span className="font-semibold">${portfolioStats.totalWalletValue.toLocaleString()}</span>
+                    </div>
+                    <Button className="w-full mt-4">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Wallet
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Trading APIs */}
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={handleNavigateToTradingAPIs}>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <div className="p-2 bg-red-500 rounded-lg">
+                      <Settings className="h-5 w-5 text-white" />
+                    </div>
+                    <span>Trading APIs</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Connect Binance, KuCoin, and OKX for automated Bitcoin and Ethereum futures trading
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span>Connected APIs:</span>
+                      <span className="font-semibold">0</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Supported:</span>
+                      <span className="font-semibold">BTC, ETH Futures</span>
+                    </div>
+                    <Button className="w-full mt-4">
+                      <Settings className="h-4 w-4 mr-2" />
+                      Connect APIs
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* VP Vault Subscription */}
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={handleNavigateToSubscription}>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <div className="p-2 bg-yellow-500 rounded-lg">
+                      <Crown className="h-5 w-5 text-white" />
+                    </div>
+                    <span>VP Vault Premium</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Premium investment strategies and exclusive market insights from VP Investments
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span>Status:</span>
+                      <span className="font-semibold">
+                        {portfolioStats.activeSubscriptions > 0 ? "Active" : "Inactive"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Value:</span>
+                      <span className="font-semibold">${portfolioStats.totalSubscriptionValue.toLocaleString()}</span>
+                    </div>
+                    <Button className="w-full mt-4">
+                      <Crown className="h-4 w-4 mr-2" />
+                      {portfolioStats.activeSubscriptions > 0 ? "Manage" : "Subscribe"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Market Overview Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <div className="p-2 bg-gray-500 rounded-lg">
+                    <PieChart className="h-5 w-5 text-white" />
+                  </div>
+                  <span>Market Overview</span>
+                </CardTitle>
+                <CardDescription>Quick access to market analysis and cryptocurrency data</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <Button variant="outline" onClick={() => router.push("/market-analysis")} className="h-16 flex-col">
+                    <LineChart className="h-5 w-5 mb-1" />
+                    <span className="text-xs">Market Analysis</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => router.push("/crypto-rankings")} className="h-16 flex-col">
+                    <BarChart3 className="h-5 w-5 mb-1" />
+                    <span className="text-xs">Crypto Rankings</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => router.push("/crypto-news")} className="h-16 flex-col">
+                    <TrendingUp className="h-5 w-5 mb-1" />
+                    <span className="text-xs">Crypto News</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => router.push("/market-overview")} className="h-16 flex-col">
+                    <PieChart className="h-5 w-5 mb-1" />
+                    <span className="text-xs">Market Data</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Portfolio Tab */}
