@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Get all users (excluding sensitive data)
-    const users = db.getAllUsers()
+    const users = await db.getAllUsersAsync()
 
     return NextResponse.json({ users })
   } catch (error) {

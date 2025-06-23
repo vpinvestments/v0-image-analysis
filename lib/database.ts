@@ -1,4 +1,8 @@
-// Simple in-memory database with localStorage persistence
+import { neon } from "@neondatabase/serverless"
+
+// Initialize Neon SQL client
+const sql = neon(process.env.DATABASE_URL!)
+
 export type User = {
   id: string
   email: string
@@ -109,146 +113,178 @@ export type AdminNewsArticle = {
 }
 
 class Database {
-  private users: User[] = []
-  private files: UploadedFile[] = []
-  private pages: AdminPage[] = []
-  private newsArticles: AdminNewsArticle[] = []
-  private initialized = false
-
   constructor() {
     this.initializeDatabase()
   }
 
-  private initializeDatabase() {
-    // Initialize with default users
-    this.users = [
-      {
-        id: "admin-1",
-        email: "admin@vpinvestments.com",
-        name: "Administrator",
-        password: "password",
-        investmentExperience: "advanced",
-        riskTolerance: "high",
-        createdAt: new Date(),
-        isAdmin: true,
-        kycStatus: "approved",
-      },
-      {
-        id: "test-1",
-        email: "test@example.com",
-        name: "Test User",
-        password: "password",
-        investmentExperience: "beginner",
-        riskTolerance: "medium",
-        createdAt: new Date(),
-        kycStatus: "not_started",
-      },
-    ]
+  private async initializeDatabase() {
+    try {
+      // Check if admin user exists, if not create one
+      const adminExists = await sql`
+        SELECT id FROM users WHERE email = 'admin@vpinvestments.com'
+      `
 
-    // Try to load from localStorage if available
-    this.loadFromStorage()
-    this.initialized = true
-    console.log(
-      "Database initialized with users:",
-      this.users.map((u) => u.email),
-    )
-  }
-
-  // Load data from localStorage if available
-  private loadFromStorage() {
-    if (typeof window !== "undefined") {
-      try {
-        const storedUsers = localStorage.getItem("vp_users")
-        const storedFiles = localStorage.getItem("vp_files")
-        const storedPages = localStorage.getItem("vp_pages")
-        const storedNews = localStorage.getItem("vp_news")
-
-        if (storedUsers) {
-          const parsedUsers = JSON.parse(storedUsers)
-          // Merge with default users, avoiding duplicates
-          parsedUsers.forEach((user: User) => {
-            if (!this.users.find((u) => u.email === user.email)) {
-              this.users.push({
-                ...user,
-                createdAt: new Date(user.createdAt),
-                kycData: user.kycData
-                  ? {
-                      ...user.kycData,
-                      submittedAt: new Date(user.kycData.submittedAt),
-                      reviewedAt: user.kycData.reviewedAt ? new Date(user.kycData.reviewedAt) : undefined,
-                    }
-                  : undefined,
-              })
-            }
-          })
-        }
-
-        if (storedFiles) this.files = JSON.parse(storedFiles)
-        if (storedPages) this.pages = JSON.parse(storedPages)
-        if (storedNews) this.newsArticles = JSON.parse(storedNews)
-
-        console.log("Database loaded from localStorage")
-      } catch (error) {
-        console.error("Error loading from localStorage:", error)
+      if (adminExists.length === 0) {
+        await sql`
+          INSERT INTO users (email, name, password, investment_experience, risk_tolerance, is_admin, kyc_status)
+          VALUES ('admin@vpinvestments.com', 'Administrator', 'password', 'advanced', 'high', true, 'approved')
+        `
       }
-    }
-  }
 
-  // Save data to localStorage
-  private saveToStorage() {
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("vp_users", JSON.stringify(this.users))
-        localStorage.setItem("vp_files", JSON.stringify(this.files))
-        localStorage.setItem("vp_pages", JSON.stringify(this.pages))
-        localStorage.setItem("vp_news", JSON.stringify(this.newsArticles))
-      } catch (error) {
-        console.error("Error saving to localStorage:", error)
+      // Check if test user exists, if not create one
+      const testExists = await sql`
+        SELECT id FROM users WHERE email = 'test@example.com'
+      `
+
+      if (testExists.length === 0) {
+        await sql`
+          INSERT INTO users (email, name, password, investment_experience, risk_tolerance, kyc_status)
+          VALUES ('test@example.com', 'Test User', 'password', 'beginner', 'medium', 'not_started')
+        `
       }
+
+      console.log("Database initialized successfully")
+    } catch (error) {
+      console.error("Database initialization error:", error)
     }
   }
 
   async createUser(user: Omit<User, "id" | "createdAt">): Promise<User> {
-    // Check if user already exists
-    const existingUser = this.users.find((u) => u.email === user.email)
-    if (existingUser) {
-      throw new Error("User with this email already exists")
-    }
+    try {
+      const result = await sql`
+        INSERT INTO users (email, name, password, investment_experience, risk_tolerance, kyc_status, is_admin)
+        VALUES (${user.email}, ${user.name}, ${user.password}, ${user.investmentExperience}, ${user.riskTolerance}, 'not_started', ${user.isAdmin || false})
+        RETURNING *
+      `
 
-    const newUser = {
-      ...user,
-      id: Math.random().toString(36).substring(2, 15),
-      createdAt: new Date(),
-      kycStatus: "not_started" as const,
+      const dbUser = result[0]
+      return this.mapDbUserToUser(dbUser)
+    } catch (error) {
+      if (error.message?.includes("duplicate key")) {
+        throw new Error("User with this email already exists")
+      }
+      throw error
     }
-    this.users.push(newUser)
-    this.saveToStorage()
-    console.log("Created new user:", newUser.email)
-    return newUser
   }
 
   async getUserByEmail(email: string): Promise<User | null> {
-    const user = this.users.find((user) => user.email === email) || null
-    console.log("getUserByEmail:", email, "found:", !!user)
-    return user
+    try {
+      const result = await sql`
+        SELECT u.*, k.* FROM users u
+        LEFT JOIN kyc_data k ON u.id = k.user_id
+        WHERE u.email = ${email}
+      `
+
+      if (result.length === 0) return null
+
+      return this.mapDbUserToUser(result[0])
+    } catch (error) {
+      console.error("getUserByEmail error:", error)
+      return null
+    }
   }
 
   async getUserById(id: string): Promise<User | null> {
-    return this.users.find((user) => user.id === id) || null
+    try {
+      const result = await sql`
+        SELECT u.*, k.* FROM users u
+        LEFT JOIN kyc_data k ON u.id = k.user_id
+        WHERE u.id = ${id}
+      `
+
+      if (result.length === 0) return null
+
+      return this.mapDbUserToUser(result[0])
+    } catch (error) {
+      console.error("getUserById error:", error)
+      return null
+    }
   }
 
   async updateUserKYC(userId: string, kycData: KYCData): Promise<User | null> {
-    const userIndex = this.users.findIndex((user) => user.id === userId)
-    if (userIndex === -1) return null
+    try {
+      // First, check if KYC data already exists
+      const existingKyc = await sql`
+        SELECT id FROM kyc_data WHERE user_id = ${userId}
+      `
 
-    this.users[userIndex] = {
-      ...this.users[userIndex],
-      kycData,
-      kycStatus: "pending",
+      if (existingKyc.length > 0) {
+        // Update existing KYC data
+        await sql`
+          UPDATE kyc_data SET
+            first_name = ${kycData.firstName},
+            last_name = ${kycData.lastName},
+            date_of_birth = ${kycData.dateOfBirth},
+            nationality = ${kycData.nationality},
+            country_of_residence = ${kycData.countryOfResidence},
+            document_type = ${kycData.documentType},
+            document_number = ${kycData.documentNumber},
+            document_issue_date = ${kycData.documentIssueDate},
+            document_expiry_date = ${kycData.documentExpiryDate},
+            document_issuing_country = ${kycData.documentIssuingCountry},
+            street_address = ${kycData.streetAddress},
+            city = ${kycData.city},
+            postal_code = ${kycData.postalCode},
+            country = ${kycData.country},
+            address_proof_type = ${kycData.addressProofType},
+            address_proof_file = ${kycData.addressProofFile || null},
+            employment_status = ${kycData.employmentStatus},
+            occupation = ${kycData.occupation},
+            employer = ${kycData.employer || null},
+            annual_income = ${kycData.annualIncome},
+            source_of_funds = ${kycData.sourceOfFunds},
+            source_of_funds_details = ${kycData.sourceOfFundsDetails || null},
+            investment_purpose = ${kycData.investmentPurpose},
+            expected_investment_amount = ${kycData.expectedInvestmentAmount},
+            is_pep = ${kycData.isPEP},
+            pep_details = ${kycData.pepDetails || null},
+            is_beneficial_owner = ${kycData.isBeneficialOwner},
+            beneficial_owner_details = ${kycData.beneficialOwnerDetails || null},
+            sanctions_check = ${kycData.sanctionsCheck},
+            terms_accepted = ${kycData.termsAccepted},
+            privacy_policy_accepted = ${kycData.privacyPolicyAccepted},
+            marketing_consent = ${kycData.marketingConsent},
+            updated_at = NOW()
+          WHERE user_id = ${userId}
+        `
+      } else {
+        // Insert new KYC data
+        await sql`
+          INSERT INTO kyc_data (
+            user_id, first_name, last_name, date_of_birth, nationality, country_of_residence,
+            document_type, document_number, document_issue_date, document_expiry_date, document_issuing_country,
+            street_address, city, postal_code, country, address_proof_type, address_proof_file,
+            employment_status, occupation, employer, annual_income, source_of_funds, source_of_funds_details,
+            investment_purpose, expected_investment_amount, is_pep, pep_details,
+            is_beneficial_owner, beneficial_owner_details, sanctions_check, terms_accepted,
+            privacy_policy_accepted, marketing_consent
+          ) VALUES (
+            ${userId}, ${kycData.firstName}, ${kycData.lastName}, ${kycData.dateOfBirth}, 
+            ${kycData.nationality}, ${kycData.countryOfResidence}, ${kycData.documentType}, 
+            ${kycData.documentNumber}, ${kycData.documentIssueDate}, ${kycData.documentExpiryDate}, 
+            ${kycData.documentIssuingCountry}, ${kycData.streetAddress}, ${kycData.city}, 
+            ${kycData.postalCode}, ${kycData.country}, ${kycData.addressProofType}, 
+            ${kycData.addressProofFile || null}, ${kycData.employmentStatus}, ${kycData.occupation}, 
+            ${kycData.employer || null}, ${kycData.annualIncome}, ${kycData.sourceOfFunds}, 
+            ${kycData.sourceOfFundsDetails || null}, ${kycData.investmentPurpose}, 
+            ${kycData.expectedInvestmentAmount}, ${kycData.isPEP}, ${kycData.pepDetails || null}, 
+            ${kycData.isBeneficialOwner}, ${kycData.beneficialOwnerDetails || null}, 
+            ${kycData.sanctionsCheck}, ${kycData.termsAccepted}, ${kycData.privacyPolicyAccepted}, 
+            ${kycData.marketingConsent}
+          )
+        `
+      }
+
+      // Update user KYC status
+      await sql`
+        UPDATE users SET kyc_status = 'pending' WHERE id = ${userId}
+      `
+
+      return await this.getUserById(userId)
+    } catch (error) {
+      console.error("updateUserKYC error:", error)
+      return null
     }
-
-    this.saveToStorage()
-    return this.users[userIndex]
   }
 
   async updateKYCStatus(
@@ -257,169 +293,417 @@ class Database {
     reviewedBy: string,
     rejectionReason?: string,
   ): Promise<User | null> {
-    const userIndex = this.users.findIndex((user) => user.id === userId)
-    if (userIndex === -1) return null
+    try {
+      // Update KYC data
+      await sql`
+        UPDATE kyc_data SET
+          reviewed_at = NOW(),
+          reviewed_by = ${reviewedBy},
+          rejection_reason = ${rejectionReason || null}
+        WHERE user_id = ${userId}
+      `
 
-    if (this.users[userIndex].kycData) {
-      this.users[userIndex].kycData.reviewedAt = new Date()
-      this.users[userIndex].kycData.reviewedBy = reviewedBy
-      if (rejectionReason) {
-        this.users[userIndex].kycData.rejectionReason = rejectionReason
-      }
+      // Update user status
+      await sql`
+        UPDATE users SET kyc_status = ${status} WHERE id = ${userId}
+      `
+
+      return await this.getUserById(userId)
+    } catch (error) {
+      console.error("updateKYCStatus error:", error)
+      return null
     }
-
-    this.users[userIndex].kycStatus = status
-    this.saveToStorage()
-    return this.users[userIndex]
   }
 
   async updateUserAvatar(userId: string, avatarUrl: string | null): Promise<User | null> {
-    const userIndex = this.users.findIndex((user) => user.id === userId)
-    if (userIndex === -1) return null
-
-    this.users[userIndex] = {
-      ...this.users[userIndex],
-      avatarUrl,
+    try {
+      await sql`
+        UPDATE users SET avatar_url = ${avatarUrl} WHERE id = ${userId}
+      `
+      return await this.getUserById(userId)
+    } catch (error) {
+      console.error("updateUserAvatar error:", error)
+      return null
     }
-
-    this.saveToStorage()
-    return this.users[userIndex]
   }
 
   async updateUserProfile(userId: string, updates: { name?: string; email?: string }): Promise<User | null> {
-    const userIndex = this.users.findIndex((user) => user.id === userId)
-    if (userIndex === -1) return null
+    try {
+      const setClause = []
+      const values = []
 
-    this.users[userIndex] = {
-      ...this.users[userIndex],
-      ...updates,
+      if (updates.name) {
+        setClause.push("name = $" + (values.length + 1))
+        values.push(updates.name)
+      }
+      if (updates.email) {
+        setClause.push("email = $" + (values.length + 1))
+        values.push(updates.email)
+      }
+
+      if (setClause.length === 0) return await this.getUserById(userId)
+
+      await sql`
+        UPDATE users SET 
+          name = ${updates.name || sql`name`},
+          email = ${updates.email || sql`email`}
+        WHERE id = ${userId}
+      `
+
+      return await this.getUserById(userId)
+    } catch (error) {
+      console.error("updateUserProfile error:", error)
+      return null
     }
-
-    this.saveToStorage()
-    return this.users[userIndex]
   }
 
   // File storage methods
   async storeFile(file: Omit<UploadedFile, "id" | "uploadedAt">): Promise<UploadedFile> {
-    const newFile = {
-      ...file,
-      id: Math.random().toString(36).substring(2, 15),
-      uploadedAt: new Date(),
+    try {
+      const result = await sql`
+        INSERT INTO uploaded_files (user_id, filename, original_name, mime_type, file_size, file_data)
+        VALUES (${file.userId}, ${file.filename}, ${file.originalName}, ${file.mimeType}, ${file.size}, ${file.fileData})
+        RETURNING *
+      `
+
+      const dbFile = result[0]
+      return {
+        id: dbFile.id,
+        userId: dbFile.user_id,
+        filename: dbFile.filename,
+        originalName: dbFile.original_name,
+        mimeType: dbFile.mime_type,
+        size: dbFile.file_size,
+        fileData: dbFile.file_data,
+        uploadedAt: new Date(dbFile.uploaded_at),
+      }
+    } catch (error) {
+      console.error("storeFile error:", error)
+      throw error
     }
-    this.files.push(newFile)
-    this.saveToStorage()
-    return newFile
   }
 
   async getFileById(id: string): Promise<UploadedFile | null> {
-    return this.files.find((file) => file.id === id) || null
+    try {
+      const result = await sql`
+        SELECT * FROM uploaded_files WHERE id = ${id}
+      `
+
+      if (result.length === 0) return null
+
+      const dbFile = result[0]
+      return {
+        id: dbFile.id,
+        userId: dbFile.user_id,
+        filename: dbFile.filename,
+        originalName: dbFile.original_name,
+        mimeType: dbFile.mime_type,
+        size: dbFile.file_size,
+        fileData: dbFile.file_data,
+        uploadedAt: new Date(dbFile.uploaded_at),
+      }
+    } catch (error) {
+      console.error("getFileById error:", error)
+      return null
+    }
   }
 
   // Page management methods
   async createPage(page: Omit<AdminPage, "id" | "createdAt" | "updatedAt">): Promise<AdminPage> {
-    const newPage = {
-      ...page,
-      id: Math.random().toString(36).substring(2, 15),
-      createdAt: new Date(),
-      updatedAt: new Date(),
+    try {
+      const result = await sql`
+        INSERT INTO admin_pages (title, slug, content, meta_description, is_published, created_by)
+        VALUES (${page.title}, ${page.slug}, ${page.content}, ${page.metaDescription || null}, ${page.isPublished}, ${page.createdBy})
+        RETURNING *
+      `
+
+      return this.mapDbPageToPage(result[0])
+    } catch (error) {
+      console.error("createPage error:", error)
+      throw error
     }
-    this.pages.push(newPage)
-    this.saveToStorage()
-    return newPage
   }
 
   async updatePage(id: string, updates: Partial<AdminPage>): Promise<AdminPage | null> {
-    const pageIndex = this.pages.findIndex((page) => page.id === id)
-    if (pageIndex === -1) return null
+    try {
+      await sql`
+        UPDATE admin_pages SET
+          title = ${updates.title || sql`title`},
+          slug = ${updates.slug || sql`slug`},
+          content = ${updates.content || sql`content`},
+          meta_description = ${updates.metaDescription || sql`meta_description`},
+          is_published = ${updates.isPublished !== undefined ? updates.isPublished : sql`is_published`},
+          updated_at = NOW()
+        WHERE id = ${id}
+      `
 
-    this.pages[pageIndex] = {
-      ...this.pages[pageIndex],
-      ...updates,
-      updatedAt: new Date(),
+      const result = await sql`SELECT * FROM admin_pages WHERE id = ${id}`
+      return result.length > 0 ? this.mapDbPageToPage(result[0]) : null
+    } catch (error) {
+      console.error("updatePage error:", error)
+      return null
     }
-    this.saveToStorage()
-    return this.pages[pageIndex]
   }
 
   async deletePage(id: string): Promise<boolean> {
-    const pageIndex = this.pages.findIndex((page) => page.id === id)
-    if (pageIndex === -1) return false
-
-    this.pages.splice(pageIndex, 1)
-    this.saveToStorage()
-    return true
+    try {
+      const result = await sql`DELETE FROM admin_pages WHERE id = ${id}`
+      return result.count > 0
+    } catch (error) {
+      console.error("deletePage error:", error)
+      return false
+    }
   }
 
   async getPageBySlug(slug: string): Promise<AdminPage | null> {
-    return this.pages.find((page) => page.slug === slug && page.isPublished) || null
+    try {
+      const result = await sql`
+        SELECT * FROM admin_pages WHERE slug = ${slug} AND is_published = true
+      `
+      return result.length > 0 ? this.mapDbPageToPage(result[0]) : null
+    } catch (error) {
+      console.error("getPageBySlug error:", error)
+      return null
+    }
   }
 
   async getAllPages(): Promise<AdminPage[]> {
-    return this.pages
+    try {
+      const result = await sql`SELECT * FROM admin_pages ORDER BY created_at DESC`
+      return result.map(this.mapDbPageToPage)
+    } catch (error) {
+      console.error("getAllPages error:", error)
+      return []
+    }
   }
 
   // News article management methods
   async createNewsArticle(
     article: Omit<AdminNewsArticle, "id" | "createdAt" | "updatedAt">,
   ): Promise<AdminNewsArticle> {
-    const newArticle = {
-      ...article,
-      id: Math.random().toString(36).substring(2, 15),
-      createdAt: new Date(),
-      updatedAt: new Date(),
+    try {
+      const result = await sql`
+        INSERT INTO admin_news_articles (
+          title, slug, content, summary, image_url, category, tags, 
+          is_published, published_at, created_by, author
+        ) VALUES (
+          ${article.title}, ${article.slug}, ${article.content}, ${article.summary},
+          ${article.imageUrl || null}, ${article.category}, ${article.tags},
+          ${article.isPublished}, ${article.publishedAt || null}, ${article.createdBy}, ${article.author}
+        ) RETURNING *
+      `
+
+      return this.mapDbNewsToNews(result[0])
+    } catch (error) {
+      console.error("createNewsArticle error:", error)
+      throw error
     }
-    this.newsArticles.push(newArticle)
-    this.saveToStorage()
-    return newArticle
   }
 
   async updateNewsArticle(id: string, updates: Partial<AdminNewsArticle>): Promise<AdminNewsArticle | null> {
-    const articleIndex = this.newsArticles.findIndex((article) => article.id === id)
-    if (articleIndex === -1) return null
+    try {
+      await sql`
+        UPDATE admin_news_articles SET
+          title = ${updates.title || sql`title`},
+          slug = ${updates.slug || sql`slug`},
+          content = ${updates.content || sql`content`},
+          summary = ${updates.summary || sql`summary`},
+          image_url = ${updates.imageUrl || sql`image_url`},
+          category = ${updates.category || sql`category`},
+          tags = ${updates.tags || sql`tags`},
+          is_published = ${updates.isPublished !== undefined ? updates.isPublished : sql`is_published`},
+          published_at = ${updates.publishedAt || sql`published_at`},
+          author = ${updates.author || sql`author`},
+          updated_at = NOW()
+        WHERE id = ${id}
+      `
 
-    this.newsArticles[articleIndex] = {
-      ...this.newsArticles[articleIndex],
-      ...updates,
-      updatedAt: new Date(),
+      const result = await sql`SELECT * FROM admin_news_articles WHERE id = ${id}`
+      return result.length > 0 ? this.mapDbNewsToNews(result[0]) : null
+    } catch (error) {
+      console.error("updateNewsArticle error:", error)
+      return null
     }
-    this.saveToStorage()
-    return this.newsArticles[articleIndex]
   }
 
   async deleteNewsArticle(id: string): Promise<boolean> {
-    const articleIndex = this.newsArticles.findIndex((article) => article.id === id)
-    if (articleIndex === -1) return false
-
-    this.newsArticles.splice(articleIndex, 1)
-    this.saveToStorage()
-    return true
+    try {
+      const result = await sql`DELETE FROM admin_news_articles WHERE id = ${id}`
+      return result.count > 0
+    } catch (error) {
+      console.error("deleteNewsArticle error:", error)
+      return false
+    }
   }
 
   async getNewsArticleById(id: string): Promise<AdminNewsArticle | null> {
-    return this.newsArticles.find((article) => article.id === id) || null
+    try {
+      const result = await sql`SELECT * FROM admin_news_articles WHERE id = ${id}`
+      return result.length > 0 ? this.mapDbNewsToNews(result[0]) : null
+    } catch (error) {
+      console.error("getNewsArticleById error:", error)
+      return null
+    }
   }
 
   async getAllNewsArticles(): Promise<AdminNewsArticle[]> {
-    return this.newsArticles
+    try {
+      const result = await sql`SELECT * FROM admin_news_articles ORDER BY created_at DESC`
+      return result.map(this.mapDbNewsToNews)
+    } catch (error) {
+      console.error("getAllNewsArticles error:", error)
+      return []
+    }
   }
 
   async getPublishedNewsArticles(): Promise<AdminNewsArticle[]> {
-    return this.newsArticles.filter((article) => article.isPublished)
+    try {
+      const result = await sql`
+        SELECT * FROM admin_news_articles 
+        WHERE is_published = true 
+        ORDER BY published_at DESC
+      `
+      return result.map(this.mapDbNewsToNews)
+    } catch (error) {
+      console.error("getPublishedNewsArticles error:", error)
+      return []
+    }
   }
 
   getAllUsers() {
-    return this.users.map((user) => ({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      kycStatus: user.kycStatus,
-      createdAt: user.createdAt,
-      isAdmin: user.isAdmin || false,
-    }))
+    // This method needs to be async now
+    return this.getAllUsersAsync()
   }
 
-  getAllUsersWithKYC() {
-    return this.users.filter((user) => !user.isAdmin)
+  async getAllUsersAsync() {
+    try {
+      const result = await sql`
+        SELECT id, email, name, kyc_status, created_at, is_admin 
+        FROM users 
+        ORDER BY created_at DESC
+      `
+
+      return result.map((user) => ({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        kycStatus: user.kyc_status,
+        createdAt: new Date(user.created_at),
+        isAdmin: user.is_admin || false,
+      }))
+    } catch (error) {
+      console.error("getAllUsers error:", error)
+      return []
+    }
+  }
+
+  async getAllUsersWithKYC() {
+    try {
+      const result = await sql`
+        SELECT u.*, k.* FROM users u
+        LEFT JOIN kyc_data k ON u.id = k.user_id
+        WHERE u.is_admin = false OR u.is_admin IS NULL
+        ORDER BY u.created_at DESC
+      `
+
+      return result.map(this.mapDbUserToUser)
+    } catch (error) {
+      console.error("getAllUsersWithKYC error:", error)
+      return []
+    }
+  }
+
+  // Helper methods to map database results to TypeScript types
+  private mapDbUserToUser(dbUser: any): User {
+    const user: User = {
+      id: dbUser.id,
+      email: dbUser.email,
+      name: dbUser.name,
+      password: dbUser.password,
+      avatarUrl: dbUser.avatar_url,
+      investmentExperience: dbUser.investment_experience,
+      riskTolerance: dbUser.risk_tolerance,
+      createdAt: new Date(dbUser.created_at),
+      kycStatus: dbUser.kyc_status,
+      isAdmin: dbUser.is_admin || false,
+    }
+
+    // Add KYC data if it exists
+    if (dbUser.first_name) {
+      user.kycData = {
+        firstName: dbUser.first_name,
+        lastName: dbUser.last_name,
+        dateOfBirth: dbUser.date_of_birth,
+        nationality: dbUser.nationality,
+        countryOfResidence: dbUser.country_of_residence,
+        documentType: dbUser.document_type,
+        documentNumber: dbUser.document_number,
+        documentIssueDate: dbUser.document_issue_date,
+        documentExpiryDate: dbUser.document_expiry_date,
+        documentIssuingCountry: dbUser.document_issuing_country,
+        streetAddress: dbUser.street_address,
+        city: dbUser.city,
+        postalCode: dbUser.postal_code,
+        country: dbUser.country,
+        addressProofType: dbUser.address_proof_type,
+        addressProofFile: dbUser.address_proof_file,
+        employmentStatus: dbUser.employment_status,
+        occupation: dbUser.occupation,
+        employer: dbUser.employer,
+        annualIncome: dbUser.annual_income,
+        sourceOfFunds: dbUser.source_of_funds,
+        sourceOfFundsDetails: dbUser.source_of_funds_details,
+        investmentPurpose: dbUser.investment_purpose,
+        expectedInvestmentAmount: dbUser.expected_investment_amount,
+        isPEP: dbUser.is_pep,
+        pepDetails: dbUser.pep_details,
+        isBeneficialOwner: dbUser.is_beneficial_owner,
+        beneficialOwnerDetails: dbUser.beneficial_owner_details,
+        sanctionsCheck: dbUser.sanctions_check,
+        termsAccepted: dbUser.terms_accepted,
+        privacyPolicyAccepted: dbUser.privacy_policy_accepted,
+        marketingConsent: dbUser.marketing_consent,
+        submittedAt: new Date(dbUser.submitted_at),
+        reviewedAt: dbUser.reviewed_at ? new Date(dbUser.reviewed_at) : undefined,
+        reviewedBy: dbUser.reviewed_by,
+        rejectionReason: dbUser.rejection_reason,
+      }
+    }
+
+    return user
+  }
+
+  private mapDbPageToPage(dbPage: any): AdminPage {
+    return {
+      id: dbPage.id,
+      title: dbPage.title,
+      slug: dbPage.slug,
+      content: dbPage.content,
+      metaDescription: dbPage.meta_description,
+      isPublished: dbPage.is_published,
+      createdAt: new Date(dbPage.created_at),
+      updatedAt: new Date(dbPage.updated_at),
+      createdBy: dbPage.created_by,
+    }
+  }
+
+  private mapDbNewsToNews(dbNews: any): AdminNewsArticle {
+    return {
+      id: dbNews.id,
+      title: dbNews.title,
+      slug: dbNews.slug,
+      content: dbNews.content,
+      summary: dbNews.summary,
+      imageUrl: dbNews.image_url,
+      category: dbNews.category,
+      tags: dbNews.tags || [],
+      isPublished: dbNews.is_published,
+      publishedAt: dbNews.published_at ? new Date(dbNews.published_at) : undefined,
+      createdAt: new Date(dbNews.created_at),
+      updatedAt: new Date(dbNews.updated_at),
+      createdBy: dbNews.created_by,
+      author: dbNews.author,
+    }
   }
 }
 

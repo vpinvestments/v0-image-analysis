@@ -1,29 +1,53 @@
-// Simple JWT implementation for demo purposes
-// In production, use a proper JWT library like jsonwebtoken
+/**
+ * Tiny, demo-only JWT helpers.
+ * In production use a real library (e.g. jose or jsonwebtoken)
+ * and keep the secret on the server.
+ */
+import { randomUUID } from "crypto"
 
-export function createToken(payload: any): string {
-  const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))
-  const body = btoa(
-    JSON.stringify({
-      ...payload,
-      exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
-    }),
-  )
-  const signature = btoa("demo-signature") // In production, use proper signing
-  return `${header}.${body}.${signature}`
+const SECRET = "demo-secret"
+
+/**
+ * Very naive base64url helpers (works in Edge / Vercel functions).
+ */
+function b64urlEncode(str: string): string {
+  return Buffer.from(str, "utf8").toString("base64url")
+}
+function b64urlDecode(str: string): string {
+  return Buffer.from(str, "base64url").toString("utf8")
 }
 
-export function verifyToken(token: string): any {
+/**
+ * Create a signed token that expires in 24 h.
+ */
+export function createToken(payload: Record<string, unknown>): string {
+  const header = { alg: "HS256", typ: "JWT" }
+  const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 // 24 h
+
+  const body = { ...payload, jti: randomUUID(), exp }
+
+  const unsigned = `${b64urlEncode(JSON.stringify(header))}.${b64urlEncode(JSON.stringify(body))}`
+
+  // 👇  DO NOT use this in real code – just for the demo
+  const signature = b64urlEncode(`${unsigned}.${SECRET}`)
+
+  return `${unsigned}.${signature}`
+}
+
+/**
+ * Verify token and return payload or null.
+ */
+export function verifyToken(token: string): Record<string, unknown> | null {
   try {
-    const parts = token.split(".")
-    if (parts.length !== 3) return null
+    const [headerB64, bodyB64, sig] = token.split(".")
+    if (!headerB64 || !bodyB64 || !sig) return null
 
-    const payload = JSON.parse(atob(parts[1]))
+    const unsigned = `${headerB64}.${bodyB64}`
+    const expectedSig = b64urlEncode(`${unsigned}.${SECRET}`)
+    if (sig !== expectedSig) return null
 
-    // Check expiration
-    if (payload.exp && Date.now() > payload.exp) {
-      return null
-    }
+    const payload = JSON.parse(b64urlDecode(bodyB64))
+    if (payload.exp && Date.now() / 1000 > payload.exp) return null
 
     return payload
   } catch {
@@ -31,13 +55,16 @@ export function verifyToken(token: string): any {
   }
 }
 
-// Add the missing verifyJWT export (alias for verifyToken)
+/**
+ * Convenience alias to stay compatible with old imports.
+ */
 export const verifyJWT = verifyToken
 
-export function verifyAdminToken(token: string): any {
+/**
+ * Admin-only verification.
+ */
+export function verifyAdminToken(token: string): Record<string, unknown> | null {
   const payload = verifyToken(token)
-  if (!payload || !payload.isAdmin) {
-    return null
-  }
+  if (!payload || !payload.isAdmin) return null
   return payload
 }
