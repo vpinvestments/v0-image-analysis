@@ -227,11 +227,13 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
             Rejected
           </Badge>
         )
+      case "not_started":
       default:
         return <Badge variant="outline">Not Started</Badge>
     }
   }
 
+  // Remove the status display for "not_started" - go directly to the form
   if (user.kycStatus === "approved") {
     return (
       <Card className="border-0 shadow-sm">
@@ -282,6 +284,31 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     )
   }
 
+  if (user.kycStatus === "rejected") {
+    return (
+      <Card className="border-0 shadow-sm">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center">
+                <Shield className="h-5 w-5 mr-2" />
+                KYC Verification
+              </CardTitle>
+              <CardDescription>Your submission was rejected</CardDescription>
+            </div>
+            {getKYCStatusBadge()}
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center space-x-2 text-red-600">
+            <AlertCircle className="h-5 w-5" />
+            <span>Your KYC documents were rejected. Please review and resubmit.</span>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
   if (submitSuccess) {
     return (
       <Card className="border-0 shadow-sm">
@@ -298,6 +325,7 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     )
   }
 
+  // For "not_started" or undefined, show the form directly without status display
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader>
