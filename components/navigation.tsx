@@ -28,6 +28,7 @@ import {
   Pickaxe,
   GraduationCap,
   Scale,
+  Activity,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -120,6 +121,12 @@ export function Navigation() {
           href: "/crypto-mining",
           description: "Mining profitability & hardware",
           icon: <Pickaxe className="h-5 w-5" />,
+        },
+        {
+          name: "On-Chain Analytics",
+          href: "/on-chain-analytics",
+          description: "Blockchain metrics & network analysis",
+          icon: <Activity className="h-5 w-5" />,
         },
       ],
     },
