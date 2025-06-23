@@ -29,6 +29,13 @@ import {
   GraduationCap,
   Scale,
   Activity,
+  Users,
+  MessageSquare,
+  Trophy,
+  Calendar,
+  Award,
+  UserPlus2,
+  Target,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -187,6 +194,60 @@ export function Navigation() {
           href: "/retirement-planning",
           description: "Long-term planning",
           icon: <PiggyBank className="h-5 w-5" />,
+        },
+      ],
+    },
+    {
+      name: "Community",
+      icon: <Users className="h-4 w-4" />,
+      items: [
+        {
+          name: "Community Hub",
+          href: "/community",
+          description: "Main community dashboard",
+          icon: <Users className="h-5 w-5" />,
+        },
+        {
+          name: "Trading Forums",
+          href: "/community/forums",
+          description: "Discussion boards & trading talk",
+          icon: <MessageSquare className="h-5 w-5" />,
+        },
+        {
+          name: "Social Trading",
+          href: "/community/social-trading",
+          description: "Copy trades & follow top traders",
+          icon: <TrendingUp className="h-5 w-5" />,
+        },
+        {
+          name: "Competitions",
+          href: "/community/competitions",
+          description: "Trading contests & challenges",
+          icon: <Trophy className="h-5 w-5" />,
+        },
+        {
+          name: "Events & Webinars",
+          href: "/community/events",
+          description: "Live events & educational sessions",
+          icon: <Calendar className="h-5 w-5" />,
+        },
+        {
+          name: "Leaderboards",
+          href: "/community/leaderboards",
+          description: "Top performers & rankings",
+          icon: <Award className="h-5 w-5" />,
+        },
+        {
+          name: "Referral Program",
+          href: "/community/referrals",
+          description: "Earn rewards for referrals",
+          icon: <UserPlus2 className="h-5 w-5" />,
+        },
+        {
+          name: "Challenges",
+          href: "/community/challenges",
+          description: "Community trading challenges",
+          icon: <Target className="h-5 w-5" />,
         },
       ],
     },
