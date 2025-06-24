@@ -205,6 +205,18 @@ export default function MarketOverviewPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Breadcrumb Navigation */}
+      <div className="w-full px-6 sm:px-8 lg:px-12 pt-6 pb-2">
+        <nav className="flex items-center space-x-2 text-sm text-gray-600">
+          <Link href="/" className="hover:text-blue-600 transition-colors">
+            Home
+          </Link>
+          <span>-</span>
+          <span className="text-gray-400">Market Data</span>
+          <span>-</span>
+          <span className="text-gray-900 font-medium">Market Overview</span>
+        </nav>
+      </div>
       <div className="w-full px-6 sm:px-8 lg:px-12 py-8">
         {/* Header */}
         <div className="mb-8">

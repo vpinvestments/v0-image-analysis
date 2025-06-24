@@ -24,6 +24,7 @@ import {
   Globe,
   Calendar,
 } from "lucide-react"
+import Link from "next/link"
 
 interface CryptoData {
   id: string
@@ -279,6 +280,18 @@ export default function TodaysGemClientPage() {
   return (
     <main className="min-h-screen bg-gray-50">
       <FluidContainer className="py-12 md:py-16 pt-8">
+        {/* Breadcrumb Navigation */}
+        <div className="mb-6">
+          <nav className="flex items-center space-x-2 text-sm text-gray-600">
+            <Link href="/" className="hover:text-blue-600 transition-colors">
+              Home
+            </Link>
+            <span>-</span>
+            <span className="text-gray-400">Market Data</span>
+            <span>-</span>
+            <span className="text-gray-900 font-medium">Today's Gem</span>
+          </nav>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main content */}
           <div className="lg:col-span-2 space-y-8">

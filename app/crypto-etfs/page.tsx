@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TrendingUp, TrendingDown, DollarSign, Users, Building2, ExternalLink } from "lucide-react"
 import ETFDetailModal from "@/components/ETFDetailModal"
+import Link from "next/link"
 
 interface ETF {
   name: string
@@ -158,6 +159,18 @@ export default function CryptoETFsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Breadcrumb Navigation */}
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 pt-6 pb-2">
+        <nav className="flex items-center space-x-2 text-sm text-gray-600">
+          <Link href="/" className="hover:text-blue-600 transition-colors">
+            Home
+          </Link>
+          <span>-</span>
+          <span className="text-gray-400">Market Data</span>
+          <span>-</span>
+          <span className="text-gray-900 font-medium">Crypto ETFs</span>
+        </nav>
+      </div>
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-8">
         {/* Simple Page Header */}
         <div className="mb-8">
