@@ -350,6 +350,12 @@ export function Navigation() {
                     if (category.name === "Market Data") {
                       // Navigate to market data page
                       window.location.href = "/market-data"
+                    } else if (category.name === "Tools") {
+                      // Navigate to tools page
+                      window.location.href = "/tools"
+                    } else if (category.name === "Services") {
+                      // Navigate to services page
+                      window.location.href = "/services"
                     } else {
                       handleDropdownToggle(category.name, e)
                     }
@@ -527,9 +533,9 @@ export function Navigation() {
 
             {categories.map((category) => (
               <div key={category.name} className="space-y-1">
-                {category.name === "Market Data" ? (
+                {["Market Data", "Tools", "Services"].includes(category.name) ? (
                   <Link
-                    href="/market-data"
+                    href={`/${category.name.toLowerCase().replace(" ", "-")}`}
                     className={cn(
                       "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
                       openDropdown === `mobile-${category.name}`
