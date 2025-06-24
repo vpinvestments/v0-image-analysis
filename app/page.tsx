@@ -368,8 +368,8 @@ export default function Home() {
 
         {/* Core Services - Clean Category Layout */}
         <section className="py-16 bg-white">
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="max-w-7xl mx-auto">
+          <div className="w-full mx-auto px-6 md:px-12 lg:px-16">
+            <div className="w-full mx-auto">
               <div className="text-center mb-12">
                 <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
                   Complete Cryptocurrency Investment Platform
@@ -596,7 +596,7 @@ export default function Home() {
               </div>
 
               {/* Additional Tools Row */}
-              <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="mt-12 w-full grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
                 <Card className="hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-gray-50 to-white">
                   <CardHeader className="text-center pb-3">
                     <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
@@ -649,7 +649,7 @@ export default function Home() {
         {/* Stats Section */}
         <section className="py-8 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
           <div className="container mx-auto px-4 md:px-6">
-            <div className="max-w-6xl mx-auto">
+            <div className="w-full mx-auto px-8">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div>
                   <div className="text-2xl md:text-3xl font-bold mb-2">50K+</div>
@@ -675,7 +675,7 @@ export default function Home() {
         {/* Final CTA */}
         <section className="py-12 bg-gray-50">
           <div className="container mx-auto px-4 md:px-6">
-            <div className="max-w-4xl mx-auto text-center space-y-4">
+            <div className="w-full max-w-6xl mx-auto text-center space-y-4">
               <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
                 Ready to Start Your Crypto Investment Journey?
               </h2>
@@ -774,7 +774,7 @@ export default function Home() {
         </div>
       )}
 
-      <FluidContainer className="py-6">
+      <FluidContainer className="py-6 max-w-none px-6 md:px-12 lg:px-16">
         {/* Chart Controls */}
         <div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">

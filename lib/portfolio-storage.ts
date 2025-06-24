@@ -1,6 +1,4 @@
 import { neon } from "@neondatabase/serverless"
-import { cryptoDataAPI } from "./crypto-data-apis"
-
 const sql = neon(process.env.DATABASE_URL!)
 
 interface Transaction {
@@ -132,6 +130,50 @@ class PortfolioStorageService {
     }
   }
 
+  /**
+   * Fetches real-time prices from our TradingView proxy.
+   * Returns an empty record if the response is not JSON or the request fails.
+   */
+  private async getTradingViewPrices(
+    symbols: string[],
+  ): Promise<Record<string, { price: number; changePercent24h: number }>> {
+    try {
+      // Build an absolute URL so the request works in both edge/server runtimes
+      const baseUrl =
+        process.env.NEXT_PUBLIC_VERCEL_URL
+          ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
+          : "http://localhost:3000"
+
+      const response = await fetch(`${baseUrl}/api/tradingview/quotes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbols }),
+      })
+
+      if (!response.ok) {
+        console.warn(
+          `TradingView API returned status ${response.status} – falling back to empty quotes.`,
+        )
+        return {}
+      }
+
+      // Ensure we only attempt JSON parsing when the response is actually JSON
+      const contentType = response.headers.get("content-type") ?? ""
+      if (!contentType.includes("application/json")) {
+        console.warn(
+          `TradingView API responded with non-JSON content-type (${contentType}).`,
+        )
+        return {}
+      }
+
+      const data = (await response.json()) as { quotes?: Record<string, any> }
+      return data?.quotes ?? {}
+    } catch (error) {
+      console.error("Error fetching TradingView prices:", error)
+      return {}
+    }
+  }
+
   async calculatePortfolio(userId: string): Promise<PortfolioData> {
     try {
       console.log("Calculating portfolio for user:", userId)
@@ -178,7 +220,7 @@ class PortfolioStorageService {
       console.log("Fetching real prices for symbols:", symbols)
 
       // Fetch real cryptocurrency prices
-      const realPrices = await cryptoDataAPI.getCryptoPrices(symbols)
+      const realPrices = await this.getTradingViewPrices(symbols)
       console.log("Fetched real prices:", realPrices)
 
       // Create assets array
@@ -201,17 +243,17 @@ class PortfolioStorageService {
           const profitLossPercent = (profitLoss / holding.totalCost) * 100
 
           // Calculate 7-day change from historical data
-          let change7d = 0
-          try {
-            const historicalData = await cryptoDataAPI.getHistoricalData(symbol, 7)
-            if (historicalData.length >= 2) {
-              const weekAgoPrice = historicalData[0]
-              const currentPrice = priceData.price
-              change7d = ((currentPrice - weekAgoPrice) / weekAgoPrice) * 100
-            }
-          } catch (error) {
-            console.warn(`Could not fetch 7-day data for ${symbol}:`, error)
-          }
+          const change7d = 0
+          // try {
+          //   const historicalData = await cryptoDataAPI.getHistoricalData(symbol, 7)
+          //   if (historicalData.length >= 2) {
+          //     const weekAgoPrice = historicalData[0]
+          //     const currentPrice = priceData.price
+          //     change7d = ((currentPrice - weekAgoPrice) / weekAgoPrice) * 100
+          //   }
+          // } catch (error) {
+          //   console.warn(`Could not fetch 7-day data for ${symbol}:`, error)
+          // }
 
           assets.push({
             symbol,
