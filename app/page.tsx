@@ -370,15 +370,6 @@ export default function Home() {
         <section className="py-16 bg-white">
           <div className="w-full mx-auto px-6 md:px-12 lg:px-16">
             <div className="w-full mx-auto">
-              <div className="text-center mb-12">
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                  Complete Cryptocurrency Investment Platform
-                </h2>
-                <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                  Everything you need to research, analyze, invest, and manage your cryptocurrency portfolio
-                </p>
-              </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {/* Market Data */}
                 <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 bg-gradient-to-br from-blue-50/50 to-white">
