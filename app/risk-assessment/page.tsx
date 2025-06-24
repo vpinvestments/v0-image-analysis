@@ -59,6 +59,8 @@ export default function RiskAssessmentPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [showResults, setShowResults] = useState(false)
   const [riskProfile, setRiskProfile] = useState<RiskProfile | null>(null)
+  const [isAnimating, setIsAnimating] = useState(false)
+  const [selectedAnswer, setSelectedAnswer] = useState<string>("")
 
   const questions: Question[] = [
     // Financial Capacity Questions
@@ -360,23 +362,47 @@ export default function RiskAssessmentPage() {
   }
 
   const handleAnswer = (questionId: string, value: string) => {
+    setSelectedAnswer(value)
     setAnswers({ ...answers, [questionId]: value })
+    setIsAnimating(true)
+
+    // Auto-advance after a short delay
+    setTimeout(() => {
+      if (currentQuestion < questions.length - 1) {
+        setCurrentQuestion(currentQuestion + 1)
+        setSelectedAnswer("")
+      } else {
+        // Calculate and show results
+        const profile = calculateRiskProfile()
+        setRiskProfile(profile)
+        setShowResults(true)
+      }
+      setIsAnimating(false)
+    }, 800)
   }
 
   const nextQuestion = () => {
-    if (currentQuestion < questions.length - 1) {
-      setCurrentQuestion(currentQuestion + 1)
-    } else {
-      // Calculate and show results
-      const profile = calculateRiskProfile()
-      setRiskProfile(profile)
-      setShowResults(true)
-    }
+    setIsAnimating(true)
+    setTimeout(() => {
+      if (currentQuestion < questions.length - 1) {
+        setCurrentQuestion(currentQuestion + 1)
+      } else {
+        // Calculate and show results
+        const profile = calculateRiskProfile()
+        setRiskProfile(profile)
+        setShowResults(true)
+      }
+      setIsAnimating(false)
+    }, 300)
   }
 
   const previousQuestion = () => {
     if (currentQuestion > 0) {
-      setCurrentQuestion(currentQuestion - 1)
+      setIsAnimating(true)
+      setTimeout(() => {
+        setCurrentQuestion(currentQuestion - 1)
+        setIsAnimating(false)
+      }, 300)
     }
   }
 
@@ -385,6 +411,7 @@ export default function RiskAssessmentPage() {
     setAnswers({})
     setShowResults(false)
     setRiskProfile(null)
+    setSelectedAnswer("")
   }
 
   const progress = ((currentQuestion + 1) / questions.length) * 100
@@ -497,7 +524,7 @@ export default function RiskAssessmentPage() {
                     <div key={category} className="flex items-center flex-1">
                       <div className="flex items-center space-x-3">
                         <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
+                          className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all duration-500 ${
                             isCompleted
                               ? "bg-green-500 text-white"
                               : isActive
@@ -509,7 +536,7 @@ export default function RiskAssessmentPage() {
                         </div>
                         <div className="hidden sm:block">
                           <div
-                            className={`font-medium ${isActive ? "text-blue-600" : isCompleted ? "text-green-600" : "text-gray-500"}`}
+                            className={`font-medium transition-colors duration-300 ${isActive ? "text-blue-600" : isCompleted ? "text-green-600" : "text-gray-500"}`}
                           >
                             {categoryName}
                           </div>
@@ -518,7 +545,9 @@ export default function RiskAssessmentPage() {
                       </div>
                       {index < stepInfo.categories.length - 1 && (
                         <div className="flex-1 mx-4">
-                          <div className={`h-1 rounded-full ${isCompleted ? "bg-green-500" : "bg-gray-200"}`}></div>
+                          <div
+                            className={`h-1 rounded-full transition-all duration-500 ${isCompleted ? "bg-green-500" : "bg-gray-200"}`}
+                          ></div>
                         </div>
                       )}
                     </div>
@@ -542,7 +571,9 @@ export default function RiskAssessmentPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Question */}
               <div className="lg:col-span-2">
-                <Card className="h-full">
+                <Card
+                  className={`h-full transition-all duration-500 ${isAnimating ? "opacity-50 scale-95" : "opacity-100 scale-100"}`}
+                >
                   <CardHeader className="pb-4">
                     <div className="flex items-center space-x-3 mb-4">
                       <div className="bg-blue-100 p-3 rounded-lg">
@@ -556,7 +587,7 @@ export default function RiskAssessmentPage() {
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-6">
                     <RadioGroup
                       value={answers[questions[currentQuestion].id] || ""}
                       onValueChange={(value) => handleAnswer(questions[currentQuestion].id, value)}
@@ -567,7 +598,13 @@ export default function RiskAssessmentPage() {
                             <RadioGroupItem value={option.value} id={option.value} />
                             <Label
                               htmlFor={option.value}
-                              className="flex-1 cursor-pointer p-4 rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-blue-300 transition-all"
+                              className={`flex-1 cursor-pointer p-4 rounded-lg border transition-all duration-300 ${
+                                selectedAnswer === option.value
+                                  ? "border-green-500 bg-green-50 scale-105"
+                                  : answers[questions[currentQuestion].id] === option.value
+                                    ? "border-blue-500 bg-blue-50"
+                                    : "border-gray-200 hover:bg-gray-50 hover:border-blue-300"
+                              }`}
                             >
                               {option.label}
                             </Label>
@@ -575,6 +612,51 @@ export default function RiskAssessmentPage() {
                         ))}
                       </div>
                     </RadioGroup>
+
+                    {/* Navigation Buttons - Moved Higher */}
+                    <div className="flex justify-between items-center pt-6 border-t">
+                      <Button
+                        variant="outline"
+                        onClick={previousQuestion}
+                        disabled={currentQuestion === 0}
+                        className="px-6"
+                      >
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Previous
+                      </Button>
+
+                      <div className="text-sm text-gray-500">
+                        {currentQuestion + 1} / {questions.length}
+                      </div>
+
+                      <Button
+                        onClick={nextQuestion}
+                        disabled={!answers[questions[currentQuestion].id]}
+                        className="bg-blue-600 hover:bg-blue-700 px-6 transition-all duration-300"
+                      >
+                        {currentQuestion === questions.length - 1 ? (
+                          <>
+                            Show Results
+                            <CheckCircle className="ml-2 h-4 w-4" />
+                          </>
+                        ) : (
+                          <>
+                            Next
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </>
+                        )}
+                      </Button>
+                    </div>
+
+                    {/* Auto-advance indicator */}
+                    {selectedAnswer && (
+                      <div className="text-center">
+                        <div className="inline-flex items-center space-x-2 text-green-600 bg-green-50 px-4 py-2 rounded-full animate-pulse">
+                          <CheckCircle className="h-4 w-4" />
+                          <span className="text-sm font-medium">Moving to next question...</span>
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -582,7 +664,7 @@ export default function RiskAssessmentPage() {
               {/* Side Panel */}
               <div className="space-y-6">
                 {/* Current Step Info */}
-                <Card>
+                <Card className="transition-all duration-300">
                   <CardHeader>
                     <CardTitle className="text-lg">Current Step</CardTitle>
                   </CardHeader>
@@ -602,7 +684,7 @@ export default function RiskAssessmentPage() {
                 </Card>
 
                 {/* Encouragement */}
-                <Card className="bg-gradient-to-r from-blue-50 to-green-50 border-blue-200">
+                <Card className="bg-gradient-to-r from-blue-50 to-green-50 border-blue-200 transition-all duration-300">
                   <CardContent className="pt-6">
                     <div className="text-center">
                       <div className="text-2xl mb-2">🎯</div>
@@ -617,7 +699,7 @@ export default function RiskAssessmentPage() {
                 </Card>
 
                 {/* Tips */}
-                <Card>
+                <Card className="transition-all duration-300">
                   <CardHeader>
                     <CardTitle className="text-sm font-medium text-gray-600">💡 Quick Tip</CardTitle>
                   </CardHeader>
@@ -636,43 +718,13 @@ export default function RiskAssessmentPage() {
                 </Card>
               </div>
             </div>
-
-            {/* Navigation */}
-            <div className="flex justify-between items-center">
-              <Button variant="outline" onClick={previousQuestion} disabled={currentQuestion === 0} className="px-6">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Previous
-              </Button>
-
-              <div className="text-sm text-gray-500">
-                {currentQuestion + 1} / {questions.length}
-              </div>
-
-              <Button
-                onClick={nextQuestion}
-                disabled={!answers[questions[currentQuestion].id]}
-                className="bg-blue-600 hover:bg-blue-700 px-6"
-              >
-                {currentQuestion === questions.length - 1 ? (
-                  <>
-                    Show Results
-                    <CheckCircle className="ml-2 h-4 w-4" />
-                  </>
-                ) : (
-                  <>
-                    Next
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </>
-                )}
-              </Button>
-            </div>
           </div>
         ) : (
           /* Results */
-          <div className="space-y-6">
+          <div className="space-y-6 animate-in fade-in duration-1000">
             {/* Congratulations Header */}
             <div className="text-center py-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4 animate-bounce">
                 <CheckCircle className="h-8 w-8 text-green-600" />
               </div>
               <h2 className="text-3xl font-bold text-gray-900 mb-2">Congratulations! 🎉</h2>
@@ -684,7 +736,7 @@ export default function RiskAssessmentPage() {
             {/* Risk Profile Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Overall Risk Score */}
-              <Card className="text-center">
+              <Card className="text-center transform hover:scale-105 transition-all duration-300">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-gray-600">Your Risk Profile</CardTitle>
                 </CardHeader>
@@ -698,8 +750,12 @@ export default function RiskAssessmentPage() {
               </Card>
 
               {/* Category Breakdown Cards */}
-              {Object.entries(riskProfile!.breakdown).map(([category, score]) => (
-                <Card key={category} className="text-center">
+              {Object.entries(riskProfile!.breakdown).map(([category, score], index) => (
+                <Card
+                  key={category}
+                  className="text-center transform hover:scale-105 transition-all duration-300"
+                  style={{ animationDelay: `${index * 100}ms` }}
+                >
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-gray-600 flex items-center justify-center space-x-2">
                       {getCategoryIcon(category)}
@@ -710,7 +766,7 @@ export default function RiskAssessmentPage() {
                     <div className="text-2xl font-bold text-gray-900 mb-2">{score.toFixed(1)}/4</div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
-                        className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+                        className="bg-blue-600 h-2 rounded-full transition-all duration-1000 ease-out"
                         style={{ width: `${(score / 4) * 100}%` }}
                       ></div>
                     </div>
@@ -722,7 +778,7 @@ export default function RiskAssessmentPage() {
             {/* Portfolio Allocation Section */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Allocation Breakdown */}
-              <Card>
+              <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
                     <PieChart className="h-5 w-5 text-blue-600" />
@@ -730,7 +786,7 @@ export default function RiskAssessmentPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {Object.entries(riskProfile!.recommendations.allocation).map(([asset, percentage]) => {
+                  {Object.entries(riskProfile!.recommendations.allocation).map(([asset, percentage], index) => {
                     if (percentage === 0) return null
                     const colors = {
                       bitcoin: "#F7931A",
@@ -739,7 +795,11 @@ export default function RiskAssessmentPage() {
                       stablecoins: "#10B981",
                     }
                     return (
-                      <div key={asset} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div
+                        key={asset}
+                        className="flex items-center justify-between p-3 bg-gray-50 rounded-lg transform hover:scale-105 transition-all duration-300"
+                        style={{ animationDelay: `${index * 200}ms` }}
+                      >
                         <div className="flex items-center space-x-3">
                           <div
                             className="w-4 h-4 rounded-full"
@@ -751,7 +811,7 @@ export default function RiskAssessmentPage() {
                           <span className="text-lg font-bold">{percentage}%</span>
                           <div className="w-16 bg-gray-200 rounded-full h-2">
                             <div
-                              className="h-2 rounded-full transition-all duration-500"
+                              className="h-2 rounded-full transition-all duration-1000 ease-out"
                               style={{
                                 width: `${percentage}%`,
                                 backgroundColor: colors[asset as keyof typeof colors],
@@ -766,7 +826,7 @@ export default function RiskAssessmentPage() {
               </Card>
 
               {/* Visual Chart */}
-              <Card>
+              <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
                   <CardTitle>Portfolio Visualization</CardTitle>
                 </CardHeader>
@@ -797,6 +857,7 @@ export default function RiskAssessmentPage() {
                               fill={colors[asset as keyof typeof colors]}
                               stroke="white"
                               strokeWidth="2"
+                              className="transition-all duration-300 hover:opacity-80"
                             />
                           )
                         })}
@@ -809,7 +870,7 @@ export default function RiskAssessmentPage() {
             {/* Strategies and Warnings Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Investment Strategies */}
-              <Card>
+              <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
                     <TrendingUp className="h-5 w-5 text-green-600" />
@@ -819,7 +880,11 @@ export default function RiskAssessmentPage() {
                 <CardContent>
                   <div className="space-y-3">
                     {riskProfile!.recommendations.strategies.map((strategy, index) => (
-                      <div key={index} className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                      <div
+                        key={index}
+                        className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg transform hover:scale-105 transition-all duration-300"
+                        style={{ animationDelay: `${index * 100}ms` }}
+                      >
                         <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
                         <span className="text-gray-700 text-sm">{strategy}</span>
                       </div>
@@ -830,7 +895,7 @@ export default function RiskAssessmentPage() {
 
               {/* Important Considerations */}
               {riskProfile!.recommendations.warnings.length > 0 && (
-                <Card>
+                <Card className="transform hover:scale-105 transition-all duration-300">
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <AlertTriangle className="h-5 w-5 text-yellow-600" />
@@ -840,7 +905,11 @@ export default function RiskAssessmentPage() {
                   <CardContent>
                     <div className="space-y-3">
                       {riskProfile!.recommendations.warnings.map((warning, index) => (
-                        <div key={index} className="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+                        <div
+                          key={index}
+                          className="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg transform hover:scale-105 transition-all duration-300"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
                           <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5 flex-shrink-0" />
                           <span className="text-gray-700 text-sm">{warning}</span>
                         </div>
@@ -854,7 +923,7 @@ export default function RiskAssessmentPage() {
             {/* Next Steps Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Recommended Actions */}
-              <Card>
+              <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
                     <Target className="h-5 w-5 text-blue-600" />
@@ -863,19 +932,19 @@ export default function RiskAssessmentPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-3">
-                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg transform hover:scale-105 transition-all duration-300">
                       <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
                         1
                       </div>
                       <span className="text-gray-700 text-sm">Use our Portfolio Calculator with your risk profile</span>
                     </div>
-                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg transform hover:scale-105 transition-all duration-300">
                       <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
                         2
                       </div>
                       <span className="text-gray-700 text-sm">Consider VP Vault for professional management</span>
                     </div>
-                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg transform hover:scale-105 transition-all duration-300">
                       <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
                         3
                       </div>
@@ -886,7 +955,7 @@ export default function RiskAssessmentPage() {
               </Card>
 
               {/* Educational Resources */}
-              <Card>
+              <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
                     <Brain className="h-5 w-5 text-purple-600" />
@@ -897,21 +966,21 @@ export default function RiskAssessmentPage() {
                   <div className="space-y-3">
                     <a
                       href="#"
-                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all duration-300 transform hover:scale-105"
                     >
                       <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
                       <span className="text-purple-700 text-sm font-medium">Risk Management Guide</span>
                     </a>
                     <a
                       href="#"
-                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all duration-300 transform hover:scale-105"
                     >
                       <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
                       <span className="text-purple-700 text-sm font-medium">Cryptocurrency Basics Course</span>
                     </a>
                     <a
                       href="#"
-                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all duration-300 transform hover:scale-105"
                     >
                       <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
                       <span className="text-purple-700 text-sm font-medium">Portfolio Diversification Strategies</span>
@@ -922,19 +991,26 @@ export default function RiskAssessmentPage() {
             </div>
 
             {/* Action Buttons */}
-            <Card>
+            <Card className="transform hover:scale-105 transition-all duration-300">
               <CardContent className="pt-6">
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button asChild className="bg-green-600 hover:bg-green-700">
+                  <Button
+                    asChild
+                    className="bg-green-600 hover:bg-green-700 transform hover:scale-105 transition-all duration-300"
+                  >
                     <Link href="/portfolio-calculator">
                       <Calculator className="mr-2 h-4 w-4" />
                       Use Portfolio Calculator
                     </Link>
                   </Button>
-                  <Button variant="outline" onClick={restartAssessment}>
+                  <Button
+                    variant="outline"
+                    onClick={restartAssessment}
+                    className="transform hover:scale-105 transition-all duration-300"
+                  >
                     Retake Assessment
                   </Button>
-                  <Button variant="outline" asChild>
+                  <Button variant="outline" asChild className="transform hover:scale-105 transition-all duration-300">
                     <Link href="/customer-service">Schedule Consultation</Link>
                   </Button>
                 </div>
