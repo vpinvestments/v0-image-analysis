@@ -403,65 +403,9 @@ export default function DCAPlanner() {
     <div className="min-h-screen bg-gray-50">
       {/* Top Navigation Bar */}
       <div className="bg-blue-700 text-white text-sm">
-        <FluidContainer>
-          <div className="flex justify-between items-center py-2">
-            <div className="flex items-center space-x-4">
-              <span className="text-xl font-bold">VP INVESTMENTS</span>
-            </div>
-            <div className="hidden md:flex items-center space-x-6">
-              <Link href="/customer-service" className="hover:underline">
-                CUSTOMER SERVICE
-              </Link>
-              <span>|</span>
-              <a href="#" className="hover:underline">
-                PROFILE
-              </a>
-              <span>|</span>
-              <a href="https://cryptosignals.ro/register" className="hover:underline">
-                Deschide Cont
-              </a>
-              <span>|</span>
-              <a href="#" className="hover:underline">
-                VP ASSISTANT
-              </a>
-              <span>|</span>
-              <a href="#" className="hover:underline">
-                LOG IN
-              </a>
-            </div>
-            <div className="hidden md:flex items-center">
-              <div className="relative">
-                <Input
-                  type="text"
-                  placeholder="Cum te putem ajuta?"
-                  className="w-64 pl-4 pr-10 py-1 rounded-full text-black"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
-              </div>
-            </div>
-          </div>
-        </FluidContainer>
       </div>
 
       {/* Main Navigation */}
-
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-green-600 text-white py-16">
-        <FluidContainer>
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-4">
-              <TrendingUp className="h-12 w-12 mr-4" />
-              <h1 className="text-4xl lg:text-5xl font-bold">DCA Strategy Planner</h1>
-            </div>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-              Plan your dollar-cost averaging strategy for consistent cryptocurrency investments and maximize your
-              long-term returns.
-            </p>
-          </div>
-        </FluidContainer>
-      </div>
 
       {/* Main Content */}
       <div className="py-12">
