@@ -275,7 +275,7 @@ export default function OnChainAnalyticsClient() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
@@ -347,7 +347,7 @@ export default function OnChainAnalyticsClient() {
 
             <TabsContent value="overview" className="space-y-6">
               {/* Global Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Total TVL</CardTitle>
@@ -406,7 +406,7 @@ export default function OnChainAnalyticsClient() {
 
               {/* Network Metrics */}
               {selectedNetwork === "all" && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                   <Card>
                     <CardHeader>
                       <CardTitle>Network Activity (24h)</CardTitle>
@@ -508,7 +508,7 @@ export default function OnChainAnalyticsClient() {
 
             <TabsContent value="defi" className="space-y-6">
               {/* DeFi Overview */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 <Card>
                   <CardHeader>
                     <CardTitle>Top DeFi Protocols by TVL</CardTitle>
@@ -618,7 +618,7 @@ export default function OnChainAnalyticsClient() {
 
             <TabsContent value="whales" className="space-y-6">
               {/* Whale Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Large Transactions (24h)</CardTitle>
@@ -701,7 +701,7 @@ export default function OnChainAnalyticsClient() {
 
             <TabsContent value="network" className="space-y-6">
               {/* Network Health Indicators */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Network Uptime</CardTitle>
@@ -779,7 +779,7 @@ export default function OnChainAnalyticsClient() {
 
             <TabsContent value="sentiment" className="space-y-6">
               {/* Sentiment Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Fear & Greed Index</CardTitle>
@@ -837,7 +837,7 @@ export default function OnChainAnalyticsClient() {
               </div>
 
               {/* Sentiment Breakdown */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 <Card>
                   <CardHeader>
                     <CardTitle>Sentiment Sources</CardTitle>

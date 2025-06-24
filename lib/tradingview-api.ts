@@ -99,6 +99,11 @@ class TradingViewAPI {
         cache: "no-store",
       })
 
+      if (proxyRes.status === 429) {
+        console.warn("⚠️ Proxy rate-limited (429). Falling back to static quotes.")
+        return this.getFallbackQuotes(symbols)
+      }
+
       if (proxyRes.ok) {
         const json = await proxyRes.json()
         const quotes = this.parseQuotesResponse(json, symbols)

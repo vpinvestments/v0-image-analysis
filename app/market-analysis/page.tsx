@@ -561,7 +561,7 @@ export default function MarketAnalysisPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Header Section */}
       <div className="bg-white border-b border-gray-200 py-8">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Real-Time Cryptocurrency Analysis</h1>
@@ -610,7 +610,7 @@ export default function MarketAnalysisPage() {
         </div>
       </div>
 
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
         {/* Current Price Card */}
         <Card className="mb-12 bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-xl">
           <CardContent className="p-8">
@@ -663,9 +663,9 @@ export default function MarketAnalysisPage() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
           {/* Main Analysis */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="xl:col-span-3 space-y-8">
             {/* Market Sentiment */}
             <Card className="shadow-lg">
               <CardHeader className="pb-4">
