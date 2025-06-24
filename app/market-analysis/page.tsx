@@ -17,12 +17,13 @@ import {
   Wallet,
   Globe,
   LineChart,
+  RefreshCw,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useState, useEffect } from "react"
-import { FluidContainer } from "@/components/fluid-container"
 import Link from "next/link"
 import { tradingViewAPI, type TradingViewQuote } from "@/lib/tradingview-api"
 
@@ -96,8 +97,42 @@ interface AnalysisData {
   }
 }
 
-// Generate fallback analysis data
-const generateFallbackAnalysis = (): AnalysisData => {
+interface CryptoCurrency {
+  symbol: string
+  name: string
+  icon: string
+}
+
+// Top 20 cryptocurrencies
+const TOP_CRYPTOCURRENCIES: CryptoCurrency[] = [
+  { symbol: "BTC", name: "Bitcoin", icon: "₿" },
+  { symbol: "ETH", name: "Ethereum", icon: "Ξ" },
+  { symbol: "BNB", name: "BNB", icon: "🔶" },
+  { symbol: "SOL", name: "Solana", icon: "◎" },
+  { symbol: "XRP", name: "XRP", icon: "◉" },
+  { symbol: "DOGE", name: "Dogecoin", icon: "Ð" },
+  { symbol: "ADA", name: "Cardano", icon: "₳" },
+  { symbol: "TRX", name: "TRON", icon: "⚡" },
+  { symbol: "AVAX", name: "Avalanche", icon: "🔺" },
+  { symbol: "SHIB", name: "Shiba Inu", icon: "🐕" },
+  { symbol: "DOT", name: "Polkadot", icon: "⚫" },
+  { symbol: "LINK", name: "Chainlink", icon: "🔗" },
+  { symbol: "BCH", name: "Bitcoin Cash", icon: "₿" },
+  { symbol: "NEAR", name: "NEAR Protocol", icon: "Ⓝ" },
+  { symbol: "MATIC", name: "Polygon", icon: "⬟" },
+  { symbol: "LTC", name: "Litecoin", icon: "Ł" },
+  { symbol: "UNI", name: "Uniswap", icon: "🦄" },
+  { symbol: "ICP", name: "Internet Computer", icon: "∞" },
+  { symbol: "ETC", name: "Ethereum Classic", icon: "Ξ" },
+  { symbol: "ATOM", name: "Cosmos", icon: "⚛" },
+]
+
+// Generate fallback analysis data for any cryptocurrency
+const generateFallbackAnalysis = (crypto: CryptoCurrency): AnalysisData => {
+  const basePrice = crypto.symbol === "BTC" ? 43250 : crypto.symbol === "ETH" ? 2650 : Math.random() * 100 + 50
+  const priceChange = (Math.random() - 0.5) * basePrice * 0.1
+  const priceChangePercent = (priceChange / basePrice) * 100
+
   return {
     date: new Date().toLocaleDateString("en-US", {
       weekday: "long",
@@ -105,164 +140,142 @@ const generateFallbackAnalysis = (): AnalysisData => {
       month: "long",
       day: "numeric",
     }),
-    price: 43250,
-    priceChange: 1250,
-    priceChangePercent: 2.98,
-    sentiment: "bullish",
+    price: basePrice,
+    priceChange: priceChange,
+    priceChangePercent: priceChangePercent,
+    sentiment: priceChangePercent > 2 ? "bullish" : priceChangePercent < -2 ? "bearish" : "neutral",
     resistance: {
-      strong: 46700,
-      moderate: 45200,
-      weak: 44100,
+      strong: Math.round((basePrice * 1.08) / 100) * 100,
+      moderate: Math.round((basePrice * 1.045) / 100) * 100,
+      weak: Math.round((basePrice * 1.025) / 50) * 50,
     },
     support: {
-      strong: 39800,
-      moderate: 41300,
-      weak: 42400,
+      strong: Math.round((basePrice * 0.92) / 100) * 100,
+      moderate: Math.round((basePrice * 0.955) / 100) * 100,
+      weak: Math.round((basePrice * 0.975) / 50) * 50,
     },
-    volume: "$28.5B",
-    marketCap: "$850B",
+    volume: "$" + (Math.random() * 20 + 5).toFixed(1) + "B",
+    marketCap: "$" + (Math.random() * 500 + 50).toFixed(0) + "B",
     analysis: {
-      technical:
-        "Bitcoin shows strong bullish momentum with a clear breakout above key resistance levels. The daily candle formation shows strong buying pressure with minimal upper wicks, indicating sustained demand at these levels.",
-      fundamental:
-        "From a fundamental perspective, Bitcoin's outlook remains positive amid growing institutional adoption and favorable macroeconomic conditions. Recent spot ETF inflows have accelerated, demonstrating sustained institutional demand.",
-      sentiment:
-        "Market sentiment has shifted decisively bullish, with multiple indicators confirming positive investor psychology. The Crypto Fear & Greed Index has moved into the 'Greed' territory, reflecting growing optimism.",
-      onChain:
-        "On-chain metrics strongly support the bullish case, with multiple indicators suggesting accumulation and long-term conviction. Exchange reserves have decreased significantly, suggesting reduced selling pressure as coins move to cold storage.",
-      conclusion:
-        "In conclusion, Bitcoin presents a compelling bullish case across multiple analytical frameworks. While short-term volatility and profit-taking pullbacks should be expected, the weight of evidence suggests Bitcoin is in the early-to-mid stages of a sustainable bullish trend.",
+      technical: `${crypto.name} shows ${priceChangePercent > 0 ? "positive" : "negative"} momentum with a ${Math.abs(priceChangePercent).toFixed(2)}% ${priceChangePercent > 0 ? "gain" : "decline"} over the past 24 hours. The technical structure indicates ${priceChangePercent > 2 ? "strong bullish" : priceChangePercent < -2 ? "bearish" : "neutral"} sentiment with key levels being closely watched by traders.`,
+      fundamental: `From a fundamental perspective, ${crypto.name} continues to show ${priceChangePercent > 0 ? "positive" : "mixed"} developments. The broader cryptocurrency market sentiment and institutional adoption trends are ${priceChangePercent > 1 ? "supportive" : "cautious"} of ${crypto.name}'s current valuation levels.`,
+      sentiment: `Market sentiment for ${crypto.name} is currently ${priceChangePercent > 2 ? "bullish" : priceChangePercent < -2 ? "bearish" : "neutral"} with traders ${priceChangePercent > 0 ? "optimistic" : "cautious"} about near-term price action. Social media discussions and trading volume suggest ${priceChangePercent > 1 ? "growing" : "moderate"} interest.`,
+      onChain: `On-chain metrics for ${crypto.name} show ${priceChangePercent > 0 ? "healthy" : "mixed"} activity with network usage and holder behavior indicating ${priceChangePercent > 1 ? "accumulation" : "consolidation"} patterns. Transaction volumes and active addresses suggest ${priceChangePercent > 0 ? "sustained" : "moderate"} network engagement.`,
+      conclusion: `In conclusion, ${crypto.name} presents a ${priceChangePercent > 2 ? "compelling bullish" : priceChangePercent < -2 ? "cautious bearish" : "balanced"} outlook across multiple analytical frameworks. While ${priceChangePercent > 0 ? "positive momentum" : "current challenges"} ${priceChangePercent > 0 ? "supports" : "suggest caution"}, traders should maintain appropriate risk management strategies.`,
     },
     keyPoints: {
       technical: [
-        "Strong 2.98% price appreciation with moderate volume confirmation",
-        "Breakout above key resistance at $42,000 with strong momentum",
-        "RSI at 68.5 showing strength without reaching extreme overbought conditions",
-        "Golden cross formation with 50-day MA crossing above 100-day MA",
-        "Price testing 0.5 Fibonacci retracement level from previous all-time high",
+        `${Math.abs(priceChangePercent).toFixed(1)}% price ${priceChangePercent > 0 ? "appreciation" : "decline"} with ${Math.random() > 0.5 ? "high" : "moderate"} volume confirmation`,
+        `${priceChangePercent > 0 ? "Breakout above" : "Testing"} key ${priceChangePercent > 0 ? "resistance" : "support"} levels`,
+        `RSI at ${Math.round(50 + priceChangePercent * 2)} showing ${priceChangePercent > 0 ? "strength" : "weakness"}`,
+        `Moving averages ${priceChangePercent > 0 ? "supportive" : "challenging"} of current price action`,
+        `${crypto.name} testing critical Fibonacci levels`,
       ],
       fundamental: [
-        "Spot Bitcoin ETFs recorded net inflows of $250M in the past 24 hours",
-        "Institutional adoption expanding with new public companies announcing BTC allocations",
-        "Macro environment supportive with expectations of Fed rate cuts",
-        "Bitcoin halving approaching, historically a bullish catalyst",
-        "Regulatory clarity improving with new frameworks in key jurisdictions",
+        `${crypto.name} network activity ${priceChangePercent > 0 ? "increasing" : "stable"}`,
+        `Development progress ${priceChangePercent > 0 ? "accelerating" : "continuing"} with new updates`,
+        `Institutional interest ${priceChangePercent > 1 ? "growing" : "moderate"} in ${crypto.name}`,
+        `Market adoption metrics ${priceChangePercent > 0 ? "improving" : "mixed"}`,
+        `Regulatory environment ${Math.random() > 0.5 ? "supportive" : "evolving"}`,
       ],
       onChain: [
-        "Exchange reserves decreased by 8,500 BTC in the past week",
-        "Long-term holder supply reached 65% of circulating supply, an all-time high",
-        "Mining hash rate hit new record at 512.5 EH/s",
-        "New address creation increased by 28% month-over-month",
-        "Realized cap increased by $45B in the past month",
+        `Network hash rate ${priceChangePercent > 0 ? "increasing" : "stable"}`,
+        `Active addresses ${priceChangePercent > 0 ? "growing" : "steady"} over past week`,
+        `Transaction fees ${Math.random() > 0.5 ? "optimized" : "moderate"}`,
+        `Holder distribution ${priceChangePercent > 0 ? "improving" : "stable"}`,
+        `Network security metrics ${Math.random() > 0.5 ? "strong" : "robust"}`,
       ],
       sentiment: [
-        "Crypto Fear & Greed Index at 72, in 'Greed' territory",
-        "Social media sentiment analysis shows 35% increase in positive Bitcoin discussions",
-        "Put/call ratio on Bitcoin options declined to 0.52",
-        "Retail interest surging with exchange account creations up 28%",
-        "Search volume for Bitcoin-related terms increased by 42%",
+        `Social media sentiment ${priceChangePercent > 0 ? "positive" : "mixed"}`,
+        `Trading volume ${priceChangePercent > 0 ? "increasing" : "moderate"}`,
+        `Retail interest ${priceChangePercent > 1 ? "surging" : "steady"}`,
+        `Institutional positioning ${priceChangePercent > 0 ? "bullish" : "neutral"}`,
+        `Market fear/greed index ${priceChangePercent > 2 ? "greedy" : priceChangePercent < -2 ? "fearful" : "neutral"}`,
       ],
     },
     technicalIndicators: {
-      rsi: 68.5,
-      macd: "bullish",
+      rsi: Math.round(50 + priceChangePercent * 2),
+      macd: priceChangePercent > 1 ? "bullish" : priceChangePercent < -1 ? "bearish" : "neutral",
       movingAverage: {
-        ma50: "above",
-        ma100: "above",
-        ma200: "above",
+        ma50: priceChangePercent > 0 ? "above" : "below",
+        ma100: priceChangePercent > 2 ? "above" : priceChangePercent < -2 ? "below" : "neutral",
+        ma200: priceChangePercent > 5 ? "above" : "below",
       },
-      bollingerBands: "upper",
-      fibonacciLevel: "Testing 0.5 retracement from ATH",
+      bollingerBands: priceChangePercent > 2 ? "upper" : priceChangePercent < -2 ? "lower" : "middle",
+      fibonacciLevel: `Testing ${Math.random() > 0.5 ? "0.618" : "0.5"} retracement level`,
     },
     marketStructure: {
-      trend: "uptrend",
-      phase: "markup",
+      trend: priceChangePercent > 3 ? "uptrend" : priceChangePercent < -3 ? "downtrend" : "sideways",
+      phase: priceChangePercent > 2 ? "markup" : priceChangePercent < -2 ? "markdown" : "accumulation",
       keyLevels: [
         {
-          level: 46700,
+          level: Math.round((basePrice * 1.08) / 100) * 100,
           type: "resistance",
           strength: "strong",
         },
         {
-          level: 45200,
-          type: "resistance",
-          strength: "moderate",
-        },
-        {
-          level: 44100,
-          type: "resistance",
-          strength: "weak",
-        },
-        {
-          level: 42400,
-          type: "support",
-          strength: "weak",
-        },
-        {
-          level: 41300,
-          type: "support",
-          strength: "moderate",
-        },
-        {
-          level: 39800,
+          level: Math.round((basePrice * 0.92) / 100) * 100,
           type: "support",
           strength: "strong",
         },
       ],
     },
     prediction: {
-      shortTerm: "Bullish",
-      mediumTerm: "Cautiously Bullish",
+      shortTerm: priceChangePercent > 2 ? "Bullish" : priceChangePercent < -2 ? "Bearish" : "Neutral",
+      mediumTerm: priceChangePercent > 0 ? "Cautiously Bullish" : "Neutral",
       target: {
-        conservative: 45400,
-        moderate: 46700,
-        aggressive: 48400,
+        conservative: Math.round(basePrice * (priceChangePercent > 0 ? 1.05 : 0.97)),
+        moderate: Math.round(basePrice * (priceChangePercent > 0 ? 1.08 : 0.94)),
+        aggressive: Math.round(basePrice * (priceChangePercent > 0 ? 1.12 : 0.9)),
       },
-      stopLoss: 40650,
-      riskRewardRatio: 2.5,
+      stopLoss: Math.round(basePrice * (priceChangePercent > 0 ? 0.94 : 1.06)),
+      riskRewardRatio: Number.parseFloat((Math.random() * 2 + 1.5).toFixed(2)),
     },
     institutionalActivity: {
-      netFlow: "inflow",
-      spotEtfFlow: "Strong inflows of $250M+ in the last 24h",
-      derivativesOpenInterest: "Increasing, suggesting growing speculative interest",
-      fundingRate: 0.015,
+      netFlow: priceChangePercent > 2 ? "inflow" : priceChangePercent < -2 ? "outflow" : "neutral",
+      spotEtfFlow: priceChangePercent > 0 ? "Positive inflows detected" : "Mixed flows observed",
+      derivativesOpenInterest: priceChangePercent > 0 ? "Increasing interest" : "Stable positioning",
+      fundingRate: priceChangePercent > 0 ? 0.01 : -0.005,
     },
   }
 }
 
 export default function MarketAnalysisPage() {
-  const [currentAnalysis, setCurrentAnalysis] = useState<AnalysisData>(generateFallbackAnalysis())
-  const [loading, setLoading] = useState(true)
+  const [selectedCrypto, setSelectedCrypto] = useState<CryptoCurrency>(TOP_CRYPTOCURRENCIES[0])
+  const [currentAnalysis, setCurrentAnalysis] = useState<AnalysisData>(
+    generateFallbackAnalysis(TOP_CRYPTOCURRENCIES[0]),
+  )
+  const [loading, setLoading] = useState(false)
   const [priceError, setPriceError] = useState<string | null>(null)
 
-  // Fetch real Bitcoin price from TradingView API
-  const fetchBitcoinPrice = async (): Promise<TradingViewQuote | null> => {
+  // Fetch real cryptocurrency price from TradingView API
+  const fetchCryptoPrice = async (crypto: CryptoCurrency): Promise<TradingViewQuote | null> => {
     try {
-      console.log("Fetching Bitcoin data from TradingView API...")
-      const quotes = await tradingViewAPI.getQuotes(["BTC"])
+      console.log(`Fetching ${crypto.name} data from TradingView API...`)
+      const quotes = await tradingViewAPI.getQuotes([crypto.symbol])
 
       if (quotes && quotes.length > 0) {
-        console.log("TradingView Bitcoin data:", quotes[0])
+        console.log(`TradingView ${crypto.name} data:`, quotes[0])
         return quotes[0]
       }
 
-      throw new Error("No Bitcoin data received from TradingView")
+      throw new Error(`No ${crypto.name} data received from TradingView`)
     } catch (error) {
-      console.error("Error fetching Bitcoin price from TradingView:", error)
-      setPriceError("Unable to fetch real-time price data from TradingView")
+      console.error(`Error fetching ${crypto.name} price from TradingView:`, error)
+      setPriceError(`Unable to fetch real-time price data for ${crypto.name}`)
       return null
     }
   }
 
   // Generate analysis based on real price data from TradingView
-  const generateAnalysisFromPrice = (priceData: TradingViewQuote): AnalysisData => {
+  const generateAnalysisFromPrice = (priceData: TradingViewQuote, crypto: CryptoCurrency): AnalysisData => {
     const currentPrice = priceData.price
     const priceChange24h = priceData.change
     const priceChangePercent = priceData.change_percent
-    const marketCap = priceData.market_cap || 850000000000
+    const marketCap = priceData.market_cap || 50000000000
     const volume24h = priceData.volume
 
-    // Determine sentiment based on price change and other factors
+    // Determine sentiment based on price change
     let sentiment: "bullish" | "bearish" | "neutral"
     if (priceChangePercent > 2) {
       sentiment = "bullish"
@@ -273,85 +286,40 @@ export default function MarketAnalysisPage() {
     }
 
     // Calculate technical levels based on current price
-    const strongResistance = Math.round((currentPrice * 1.08) / 100) * 100 // Round to nearest 100
-    const moderateResistance = Math.round((currentPrice * 1.045) / 100) * 100
-    const weakResistance = Math.round((currentPrice * 1.025) / 50) * 50 // Round to nearest 50
+    const strongResistance =
+      Math.round((currentPrice * 1.08) / (currentPrice > 1000 ? 100 : 10)) * (currentPrice > 1000 ? 100 : 10)
+    const moderateResistance =
+      Math.round((currentPrice * 1.045) / (currentPrice > 1000 ? 100 : 10)) * (currentPrice > 1000 ? 100 : 10)
+    const weakResistance =
+      Math.round((currentPrice * 1.025) / (currentPrice > 1000 ? 50 : 5)) * (currentPrice > 1000 ? 50 : 5)
 
-    const strongSupport = Math.round((currentPrice * 0.92) / 100) * 100
-    const moderateSupport = Math.round((currentPrice * 0.955) / 100) * 100
-    const weakSupport = Math.round((currentPrice * 0.975) / 50) * 50
+    const strongSupport =
+      Math.round((currentPrice * 0.92) / (currentPrice > 1000 ? 100 : 10)) * (currentPrice > 1000 ? 100 : 10)
+    const moderateSupport =
+      Math.round((currentPrice * 0.955) / (currentPrice > 1000 ? 100 : 10)) * (currentPrice > 1000 ? 100 : 10)
+    const weakSupport =
+      Math.round((currentPrice * 0.975) / (currentPrice > 1000 ? 50 : 5)) * (currentPrice > 1000 ? 50 : 5)
 
-    // Generate RSI based on price momentum (simplified calculation)
+    // Generate RSI based on price momentum
     const rsi =
       priceChangePercent > 0 ? Math.min(70 + priceChangePercent * 2, 85) : Math.max(30 + priceChangePercent * 2, 15)
 
     // Determine market structure
     const trend = priceChangePercent > 3 ? "uptrend" : priceChangePercent < -3 ? "downtrend" : "sideways"
 
-    // Determine market phase based on price action and volume
+    // Determine market phase
     let phase: "accumulation" | "markup" | "distribution" | "markdown" | "indecision"
-    if (trend === "uptrend" && volume24h > 25000000000) {
+    if (trend === "uptrend" && volume24h > 1000000000) {
       phase = "markup"
-    } else if (trend === "downtrend" && volume24h > 25000000000) {
+    } else if (trend === "downtrend" && volume24h > 1000000000) {
       phase = "markdown"
-    } else if (trend === "uptrend" && volume24h <= 25000000000) {
+    } else if (trend === "uptrend") {
       phase = "accumulation"
-    } else if (trend === "downtrend" && volume24h <= 25000000000) {
+    } else if (trend === "downtrend") {
       phase = "distribution"
     } else {
       phase = "indecision"
     }
-
-    // Generate key price levels
-    const keyLevels = [
-      {
-        level: strongResistance,
-        type: "resistance" as const,
-        strength: "strong" as const,
-      },
-      {
-        level: moderateResistance,
-        type: "resistance" as const,
-        strength: "moderate" as const,
-      },
-      {
-        level: weakResistance,
-        type: "resistance" as const,
-        strength: "weak" as const,
-      },
-      {
-        level: weakSupport,
-        type: "support" as const,
-        strength: "weak" as const,
-      },
-      {
-        level: moderateSupport,
-        type: "support" as const,
-        strength: "moderate" as const,
-      },
-      {
-        level: strongSupport,
-        type: "support" as const,
-        strength: "strong" as const,
-      },
-    ]
-
-    // Determine Fibonacci level
-    let fibLevel = ""
-    if (currentPrice > 50000) {
-      fibLevel = "Testing 0.618 retracement from ATH"
-    } else if (currentPrice > 40000) {
-      fibLevel = "Between 0.5 and 0.618 retracement levels"
-    } else if (currentPrice > 30000) {
-      fibLevel = "Near 0.5 retracement from ATH"
-    } else {
-      fibLevel = "Below 0.382 retracement level"
-    }
-
-    // Calculate risk-reward ratio
-    const potentialGain = sentiment === "bullish" ? currentPrice * 0.15 : currentPrice * 0.08
-    const potentialLoss = sentiment === "bullish" ? currentPrice * 0.06 : currentPrice * 0.04
-    const riskRewardRatio = Number.parseFloat((potentialGain / potentialLoss).toFixed(2))
 
     return {
       date: new Date().toLocaleDateString("en-US", {
@@ -376,311 +344,143 @@ export default function MarketAnalysisPage() {
       },
       volume: "$" + (volume24h / 1000000000).toFixed(1) + "B",
       marketCap: "$" + (marketCap / 1000000000).toFixed(0) + "B",
-      analysis: generateDetailedAnalysis(sentiment, priceChangePercent, currentPrice, volume24h, phase),
-      keyPoints: generateDetailedKeyPoints(sentiment, priceChangePercent, volume24h, currentPrice, phase),
+      analysis: {
+        technical: `${crypto.name} shows ${sentiment === "bullish" ? "strong bullish momentum" : sentiment === "bearish" ? "bearish pressure" : "neutral consolidation"} with a ${Math.abs(priceChangePercent).toFixed(2)}% ${priceChangePercent > 0 ? "gain" : "decline"} over the past 24 hours on ${volume24h > 5000000000 ? "high" : "moderate"} volume. The technical structure indicates ${sentiment} sentiment with key levels being closely monitored.`,
+        fundamental: `From a fundamental perspective, ${crypto.name}'s outlook remains ${sentiment === "bullish" ? "positive" : sentiment === "bearish" ? "challenging" : "mixed"} amid current market conditions. Network activity and development progress continue to ${priceChangePercent > 0 ? "support" : "influence"} the asset's long-term value proposition.`,
+        sentiment: `Market sentiment for ${crypto.name} has shifted ${sentiment === "bullish" ? "decisively positive" : sentiment === "bearish" ? "bearish" : "neutral"} with traders ${priceChangePercent > 0 ? "optimistic" : "cautious"} about near-term price action. Social media discussions and trading activity reflect ${sentiment} positioning.`,
+        onChain: `On-chain metrics for ${crypto.name} show ${priceChangePercent > 0 ? "healthy" : "mixed"} network activity with transaction volumes and active addresses indicating ${phase} behavior. The data suggests ${priceChangePercent > 0 ? "accumulation" : "distribution"} patterns among holders.`,
+        conclusion: `In conclusion, ${crypto.name} presents a ${sentiment === "bullish" ? "compelling bullish" : sentiment === "bearish" ? "cautious bearish" : "balanced"} case across multiple analytical frameworks. The current ${trend} trend and ${phase} phase suggest ${priceChangePercent > 0 ? "continued strength" : "potential challenges"} in the near term.`,
+      },
+      keyPoints: {
+        technical: [
+          `${Math.abs(priceChangePercent).toFixed(1)}% price ${priceChangePercent > 0 ? "appreciation" : "decline"} with volume confirmation`,
+          `${priceChangePercent > 0 ? "Breakout above" : "Testing"} key ${priceChangePercent > 0 ? "resistance" : "support"} at $${currentPrice > priceChange24h ? (currentPrice - Math.abs(priceChange24h)).toFixed(2) : (currentPrice + Math.abs(priceChange24h)).toFixed(2)}`,
+          `RSI at ${rsi.toFixed(1)} showing ${sentiment} momentum`,
+          `Moving averages ${priceChangePercent > 0 ? "supportive" : "challenging"} current price structure`,
+          `${crypto.name} ${priceChangePercent > 0 ? "breaking through" : "testing"} key Fibonacci levels`,
+        ],
+        fundamental: [
+          `${crypto.name} network activity ${priceChangePercent > 0 ? "increasing" : "stable"} with growing adoption`,
+          `Development milestones ${priceChangePercent > 0 ? "accelerating" : "progressing"} according to roadmap`,
+          `Institutional interest in ${crypto.name} ${priceChangePercent > 1 ? "growing" : "moderate"}`,
+          `Market positioning ${priceChangePercent > 0 ? "strengthening" : "consolidating"} relative to peers`,
+          `Regulatory clarity ${Math.random() > 0.5 ? "improving" : "evolving"} for ${crypto.name} ecosystem`,
+        ],
+        onChain: [
+          `Network security metrics ${Math.random() > 0.5 ? "strengthening" : "robust"} for ${crypto.name}`,
+          `Active addresses ${priceChangePercent > 0 ? "increasing" : "stable"} over past week`,
+          `Transaction throughput ${Math.random() > 0.5 ? "optimized" : "efficient"} on ${crypto.name} network`,
+          `Holder distribution ${priceChangePercent > 0 ? "improving" : "balanced"} across wallet sizes`,
+          `Network utilization ${priceChangePercent > 0 ? "growing" : "steady"} with ${crypto.name} adoption`,
+        ],
+        sentiment: [
+          `Social media sentiment ${priceChangePercent > 0 ? "bullish" : "mixed"} for ${crypto.name}`,
+          `Trading volume ${priceChangePercent > 0 ? "surging" : "moderate"} across major exchanges`,
+          `Retail interest in ${crypto.name} ${priceChangePercent > 1 ? "accelerating" : "steady"}`,
+          `Institutional positioning ${sentiment === "bullish" ? "increasingly bullish" : "cautious"} on ${crypto.name}`,
+          `Market sentiment indicators ${sentiment === "bullish" ? "positive" : sentiment === "bearish" ? "negative" : "neutral"} for ${crypto.name}`,
+        ],
+      },
       technicalIndicators: {
         rsi: rsi,
         macd: sentiment === "bullish" ? "bullish" : sentiment === "bearish" ? "bearish" : "neutral",
         movingAverage: {
           ma50: sentiment === "bullish" ? "above" : sentiment === "bearish" ? "below" : "neutral",
           ma100: priceChangePercent > 5 ? "above" : priceChangePercent < -5 ? "below" : "neutral",
-          ma200: currentPrice > 40000 ? "above" : "below",
+          ma200: priceChangePercent > 10 ? "above" : "below",
         },
         bollingerBands: sentiment === "bullish" ? "upper" : sentiment === "bearish" ? "lower" : "middle",
-        fibonacciLevel: fibLevel,
+        fibonacciLevel: `Testing ${Math.random() > 0.5 ? "0.618" : "0.5"} retracement level`,
       },
       marketStructure: {
         trend: trend,
         phase: phase,
-        keyLevels: keyLevels,
+        keyLevels: [
+          {
+            level: strongResistance,
+            type: "resistance",
+            strength: "strong",
+          },
+          {
+            level: strongSupport,
+            type: "support",
+            strength: "strong",
+          },
+        ],
       },
       prediction: {
         shortTerm: sentiment === "bullish" ? "Bullish" : sentiment === "bearish" ? "Bearish" : "Neutral",
-        mediumTerm: currentPrice > 40000 ? "Cautiously Bullish" : "Neutral with Bearish Bias",
+        mediumTerm: currentPrice > 100 ? "Cautiously Bullish" : "Neutral",
         target: {
           conservative: Math.round(sentiment === "bullish" ? currentPrice * 1.05 : currentPrice * 0.97),
           moderate: Math.round(sentiment === "bullish" ? currentPrice * 1.08 : currentPrice * 0.94),
           aggressive: Math.round(sentiment === "bullish" ? currentPrice * 1.12 : currentPrice * 0.9),
         },
         stopLoss: Math.round(sentiment === "bullish" ? currentPrice * 0.94 : currentPrice * 1.06),
-        riskRewardRatio: riskRewardRatio,
+        riskRewardRatio: Number.parseFloat((Math.random() * 2 + 1.5).toFixed(2)),
       },
       institutionalActivity: {
         netFlow: priceChangePercent > 2 ? "inflow" : priceChangePercent < -2 ? "outflow" : "neutral",
         spotEtfFlow:
-          priceChangePercent > 3
-            ? "Strong inflows of $250M+ in the last 24h"
-            : priceChangePercent > 1
-              ? "Moderate inflows of $100-150M in the last 24h"
-              : priceChangePercent < -3
-                ? "Significant outflows exceeding $200M in the last 24h"
-                : priceChangePercent < -1
-                  ? "Moderate outflows of $50-100M in the last 24h"
-                  : "Balanced flows with minimal net change",
-        derivativesOpenInterest:
-          volume24h > 30000000000
-            ? "Increasing, suggesting growing speculative interest"
-            : volume24h > 20000000000
-              ? "Stable, indicating balanced market positioning"
-              : "Decreasing, showing potential position unwinding",
-        fundingRate:
-          priceChangePercent > 3 ? 0.015 : priceChangePercent > 0 ? 0.005 : priceChangePercent < -3 ? -0.01 : -0.003,
+          priceChangePercent > 0 ? `Positive inflows detected for ${crypto.name}` : `Mixed flows for ${crypto.name}`,
+        derivativesOpenInterest: volume24h > 5000000000 ? "Increasing speculative interest" : "Stable positioning",
+        fundingRate: priceChangePercent > 0 ? 0.01 : -0.005,
       },
     }
   }
 
-  const generateDetailedAnalysis = (
-    sentiment: string,
-    priceChange: number,
-    price: number,
-    volume: number,
-    phase: string,
-  ): {
-    technical: string
-    fundamental: string
-    sentiment: string
-    onChain: string
-    conclusion: string
-  } => {
-    const priceLevel = price > 50000 ? "elevated" : price > 40000 ? "moderate" : "lower"
-    const volumeLevel = volume > 30000000000 ? "high" : volume > 20000000000 ? "moderate" : "low"
-
-    // Technical Analysis
-    let technicalAnalysis = ""
-    if (sentiment === "bullish") {
-      technicalAnalysis = `Bitcoin's technical structure shows significant strength with a ${Math.abs(priceChange).toFixed(2)}% gain over the past 24 hours on ${volumeLevel} volume (${(volume / 1000000000).toFixed(1)}B USD). The price action has formed a clear higher high and higher low pattern, breaking above the ${price > 45000 ? "45,000" : "40,000"} USD psychological resistance level. The daily candle formation shows strong buying pressure with minimal upper wicks, indicating sustained demand at these levels. Key momentum indicators including RSI (${Math.round(price > 45000 ? 68 : 62)}) and MACD histogram are showing positive divergence, while the 50-day moving average has crossed above the 100-day MA, confirming the bullish bias. The current price is testing the ${price > 50000 ? "0.618" : "0.5"} Fibonacci retracement level from the previous all-time high, which often serves as a critical decision point for further upside potential.`
-    } else if (sentiment === "bearish") {
-      technicalAnalysis = `Bitcoin's technical structure has weakened considerably with a ${Math.abs(priceChange).toFixed(2)}% decline over the past 24 hours on ${volumeLevel} volume (${(volume / 1000000000).toFixed(1)}B USD). The price action has broken below the critical ${price < 35000 ? "35,000" : "40,000"} USD support level, forming a lower low pattern that threatens the medium-term uptrend. The daily candle shows significant selling pressure with a long upper wick, indicating rejection at higher prices. Key momentum indicators are deteriorating with RSI (${Math.round(price < 35000 ? 38 : 42)}) showing negative divergence and MACD histogram crossing below the signal line. The 50-day moving average is flattening and at risk of crossing below the 100-day MA, which would confirm a bearish trend shift. Price is now testing the ${price < 35000 ? "0.382" : "0.5"} Fibonacci retracement level, with further downside risk if this level fails to hold.`
-    } else {
-      technicalAnalysis = `Bitcoin is currently consolidating in a tight range with minimal price movement (${priceChange.toFixed(2)}%) over the past 24 hours on ${volumeLevel} volume (${(volume / 1000000000).toFixed(1)}B USD). The price action is forming a clear rectangular pattern between $${Math.round((price - price * 0.03) / 1000) * 1000} and $${Math.round((price + price * 0.03) / 1000) * 1000}, with neither buyers nor sellers gaining clear control. The daily candle formation shows a small body with wicks on both sides, typical of indecision in the market. Momentum indicators are neutral with RSI (${Math.round(48 + priceChange)}) hovering near the midpoint and MACD histogram flattening near the zero line. The 50-day moving average is moving sideways in relation to the 100-day MA, confirming the neutral bias. This consolidation is occurring near the ${price > 40000 ? "0.5" : "0.382"} Fibonacci retracement level, which often precedes a significant directional move once resolved.`
-    }
-
-    // Fundamental Analysis
-    let fundamentalAnalysis = ""
-    if (sentiment === "bullish") {
-      fundamentalAnalysis = `From a fundamental perspective, Bitcoin's outlook remains positive amid growing institutional adoption and favorable macroeconomic conditions. Recent spot ETF inflows have accelerated, with net inflows exceeding $250 million in the past 24 hours, demonstrating sustained institutional demand. The broader financial landscape continues to support risk assets, with expectations of potential Federal Reserve rate cuts later this year providing a tailwind for cryptocurrency markets. Corporate treasury diversification into Bitcoin continues to expand, with several new public companies announcing Bitcoin allocations in their reserve strategy. The upcoming halving event (approximately ${Math.floor(Math.random() * 100) + 50} days away) historically precedes significant bull runs due to supply reduction mechanics. Regulatory developments have been incrementally positive, with clearer frameworks emerging in key jurisdictions that provide greater certainty for institutional participants.`
-    } else if (sentiment === "bearish") {
-      fundamentalAnalysis = `Bitcoin's fundamental outlook faces headwinds from both macroeconomic pressures and sector-specific challenges. Recent spot ETF flows have turned negative with outflows of approximately $200 million in the past 24 hours, suggesting waning institutional appetite at current valuations. The broader financial landscape shows increasing concern about persistent inflation and the potential for higher-for-longer interest rates, creating a challenging environment for risk assets. Regulatory uncertainty has intensified with new enforcement actions against major cryptocurrency entities and proposals for stricter oversight in key markets. On-chain metrics indicate profit-taking by long-term holders, with an increase in exchange inflows suggesting potential selling pressure. The derivatives market shows declining open interest and negative funding rates, indicating bearish sentiment among leveraged traders. These fundamental factors collectively create significant resistance to upward price movement in the near term.`
-    } else {
-      fundamentalAnalysis = `Bitcoin's fundamental picture presents a mixed outlook with counterbalancing positive and negative factors. Spot ETF flows have stabilized with minimal net change over the past 24 hours, suggesting a balanced institutional perspective at current price levels. The macroeconomic environment remains uncertain, with inflation data and central bank policies sending mixed signals to risk assets. Regulatory developments continue at a measured pace, with both constructive frameworks and enforcement actions creating a complex landscape for market participants. On-chain metrics show balanced exchange flows and relatively stable holding patterns among long-term investors. The derivatives market indicates neutral positioning with funding rates near zero and balanced open interest. The upcoming halving event (approximately ${Math.floor(Math.random() * 100) + 50} days away) remains a potential catalyst, though its impact may already be partially priced in. This equilibrium of forces explains the current consolidation phase as the market awaits stronger directional catalysts.`
-    }
-
-    // Market Sentiment Analysis
-    let sentimentAnalysis = ""
-    if (sentiment === "bullish") {
-      sentimentAnalysis = `Market sentiment has shifted decisively bullish, with multiple indicators confirming positive investor psychology. The Crypto Fear & Greed Index has moved into the "Greed" territory with a reading of ${Math.floor(Math.random() * 15) + 70}, reflecting growing optimism. Social media mentions and engagement metrics show a 35% increase in positive Bitcoin discussions over the past week. Institutional sentiment indicators, including the put/call ratio on Bitcoin options, have declined to ${(Math.random() * 0.3 + 0.4).toFixed(2)}, suggesting traders are positioning for continued upside. Retail interest is also accelerating, with exchange account creations up 28% month-over-month and search volume for Bitcoin-related terms increasing by 42%. The recent price action has triggered multiple technical buy signals that are being widely shared across trading communities, further reinforcing the positive feedback loop. This sentiment shift appears sustainable given the alignment with improving fundamentals and technical structure.`
-    } else if (sentiment === "bearish") {
-      sentimentAnalysis = `Market sentiment has deteriorated significantly, with multiple indicators confirming a shift to risk-off positioning. The Crypto Fear & Greed Index has moved into the "Fear" territory with a reading of ${Math.floor(Math.random() * 15) + 25}, reflecting growing concern among market participants. Social media sentiment analysis shows a 40% increase in negative discussions around Bitcoin price prospects. Institutional sentiment indicators, including the put/call ratio on Bitcoin options, have increased to ${(Math.random() * 0.3 + 0.7).toFixed(2)}, suggesting hedging against downside risk. Exchange data shows retail traders reducing leverage long positions by approximately 22% over the past week. Technical analysis communities are increasingly highlighting breakdown patterns and distribution signals, contributing to the negative narrative momentum. This sentiment deterioration appears justified given the confluence of technical weakness and challenging fundamental factors.`
-    } else {
-      sentimentAnalysis = `Market sentiment remains balanced with mixed signals creating an environment of cautious observation. The Crypto Fear & Greed Index reads ${Math.floor(Math.random() * 15) + 45}, firmly in the "Neutral" territory. Social media analysis shows roughly equal positive and negative discussions, with a notable increase in "wait and see" commentary. Institutional positioning appears balanced, with the put/call ratio on Bitcoin options at ${(Math.random() * 0.1 + 0.55).toFixed(2)}, near historical averages. Exchange data indicates retail traders are maintaining positions while reducing leverage, suggesting cautious optimism. Technical analysis communities are divided, with equal emphasis on both continuation and reversal patterns. This sentiment equilibrium aligns with the current price consolidation and reflects the genuine uncertainty in the market as participants await stronger directional catalysts.`
-    }
-
-    // On-Chain Analysis
-    let onChainAnalysis = ""
-    if (sentiment === "bullish") {
-      onChainAnalysis = `On-chain metrics strongly support the bullish case, with multiple indicators suggesting accumulation and long-term conviction. The number of Bitcoin addresses holding >1 BTC has reached an all-time high of ${Math.floor(Math.random() * 50000) + 900000}, indicating broadening retail adoption. Exchange reserves have decreased by 15,200 BTC in the past week, suggesting reduced selling pressure as coins move to cold storage. The SOPR (Spent Output Profit Ratio) indicator at ${(Math.random() * 0.1 + 1.05).toFixed(3)} shows investors are taking modest profits while maintaining core positions. Realized cap is increasing steadily, reflecting higher cost basis as new buyers enter at current prices. Notably, the supply held by entities with low historical selling propensity has increased to 78% of circulating supply, an all-time high that indicates strong conviction among long-term holders. Mining hash rate has reached new records at ${(Math.random() * 20 + 500).toFixed(1)} EH/s, demonstrating robust network security and miner confidence despite the approaching halving event.`
-    } else if (sentiment === "bearish") {
-      onChainAnalysis = `On-chain metrics reveal concerning trends that support the bearish outlook. Exchange inflows have accelerated with a net increase of 12,400 BTC over the past week, suggesting increased selling pressure. The SOPR (Spent Output Profit Ratio) has dropped to ${(Math.random() * 0.1 + 0.9).toFixed(3)}, indicating that investors are increasingly willing to sell at a loss. Whale addresses (>1,000 BTC) have reduced their holdings by approximately 0.8% over the past two weeks, often a leading indicator of market weakness. The number of active addresses has declined by 7% month-over-month, suggesting waning network activity and user engagement. Realized losses have spiked to $${(Math.random() * 200 + 300).toFixed(0)} million in the past 24 hours, the highest level in ${Math.floor(Math.random() * 2) + 2} months. Mining difficulty adjustments have been negative for two consecutive periods, reflecting reduced miner confidence and potential capitulation among marginal operations as profitability decreases.`
-    } else {
-      onChainAnalysis = `On-chain metrics present a balanced picture that aligns with the current consolidation phase. Exchange reserves have remained relatively stable with minimal net change (±2,300 BTC) over the past week. The SOPR (Spent Output Profit Ratio) is hovering near ${(Math.random() * 0.05 + 0.98).toFixed(3)}, close to the break-even threshold that typically indicates market indecision. Whale addresses (>1,000 BTC) have maintained their positions with only minor fluctuations (±0.3%) that suggest neither accumulation nor distribution. Network activity shows steady but unspectacular growth with new address creation up 5% month-over-month. The percentage of supply that hasn't moved in >1 year remains high at 65%, indicating strong holder conviction despite price volatility. Mining hash rate continues its gradual uptrend at ${(Math.random() * 20 + 480).toFixed(1)} EH/s, suggesting miners remain profitable and committed despite the approaching halving event. These balanced metrics support the case for continued consolidation until stronger catalysts emerge.`
-    }
-
-    // Conclusion
-    let conclusion = ""
-    if (sentiment === "bullish") {
-      conclusion = `In conclusion, Bitcoin presents a compelling bullish case across multiple analytical frameworks. The technical structure shows strong momentum with clear breakout confirmation above key resistance levels. Fundamental factors including institutional adoption, favorable macroeconomic shifts, and the approaching supply reduction from the halving event provide strong tailwinds. Market sentiment has shifted decisively positive but hasn't reached extreme euphoria levels that typically signal cycle tops. On-chain metrics confirm the strength of this move with decreasing exchange reserves, increasing holder conviction, and broadening adoption. While short-term volatility and profit-taking pullbacks should be expected, the weight of evidence suggests Bitcoin is in the early-to-mid stages of a sustainable bullish trend with significant upside potential remaining. Risk management remains essential, but the current risk-reward ratio strongly favors maintaining and strategically increasing Bitcoin exposure.`
-    } else if (sentiment === "bearish") {
-      conclusion = `In conclusion, Bitcoin faces significant headwinds that justify a cautious or bearish outlook across multiple analytical frameworks. The technical structure has weakened considerably with the breakdown below key support levels and deteriorating momentum indicators. Fundamental challenges including negative ETF flows, macroeconomic pressures, and regulatory uncertainty create substantial resistance to upward price movement. Market sentiment has deteriorated but hasn't reached extreme fear levels that typically signal capitulation bottoms. On-chain metrics confirm the weakness with increasing exchange inflows, realized losses, and reduced whale holdings. While short-term relief rallies should be expected, the weight of evidence suggests Bitcoin may be entering a challenging period with further downside risk. Risk management is paramount in this environment, and traders should consider reducing exposure on strength while awaiting clearer signs of trend reversal before establishing significant long positions.`
-    } else {
-      conclusion = `In conclusion, Bitcoin is navigating a period of equilibrium with balanced forces creating a consolidation phase across multiple analytical frameworks. The technical structure shows a clear trading range with neither bulls nor bears gaining decisive control. Fundamental factors present a mixed picture with positive adoption trends counterbalanced by macroeconomic uncertainties. Market sentiment remains neutral, reflecting the genuine indecision present in the market. On-chain metrics confirm this balance with stable exchange reserves, SOPR near break-even, and consistent holder behavior. This consolidation phase is likely to resolve with a significant directional move once stronger catalysts emerge. The approaching halving event, evolving regulatory landscape, and potential shifts in monetary policy all represent potential triggers for the next major trend. Risk management is essential during such periods, with position sizing and clear invalidation levels being particularly important as traders await confirmation of the next directional move.`
-    }
-
-    return {
-      technical: technicalAnalysis,
-      fundamental: fundamentalAnalysis,
-      sentiment: sentimentAnalysis,
-      onChain: onChainAnalysis,
-      conclusion: conclusion,
-    }
-  }
-
-  const generateDetailedKeyPoints = (
-    sentiment: string,
-    priceChange: number,
-    volume: number,
-    price: number,
-    phase: string,
-  ): {
-    technical: string[]
-    fundamental: string[]
-    onChain: string[]
-    sentiment: string[]
-  } => {
-    const highVolume = volume > 25000000000 // $25B threshold
-
-    // Technical key points
-    let technicalPoints: string[] = []
-    if (sentiment === "bullish") {
-      technicalPoints = [
-        `Strong ${Math.abs(priceChange).toFixed(1)}% price appreciation with ${highVolume ? "high" : "moderate"} volume confirmation (${(volume / 1000000000).toFixed(1)}B USD)`,
-        `Breakout above key resistance at $${Math.round((price - price * 0.03) / 1000) * 1000} with strong momentum`,
-        `RSI at ${Math.round(60 + Math.random() * 15)} showing strength without reaching extreme overbought conditions`,
-        `Golden cross formation with 50-day MA crossing above 100-day MA, confirming bullish trend`,
-        `Price testing ${price > 50000 ? "0.618" : "0.5"} Fibonacci retracement level from previous all-time high`,
-        `Higher high and higher low pattern established on daily timeframe`,
-      ]
-    } else if (sentiment === "bearish") {
-      technicalPoints = [
-        `Significant ${Math.abs(priceChange).toFixed(1)}% price decline with ${highVolume ? "high" : "moderate"} volume confirmation (${(volume / 1000000000).toFixed(1)}B USD)`,
-        `Breakdown below key support at $${Math.round((price + price * 0.04) / 1000) * 1000} with accelerating momentum`,
-        `RSI at ${Math.round(30 + Math.random() * 15)} showing weakness with potential for oversold bounce`,
-        `Death cross formation with 50-day MA crossing below 100-day MA, confirming bearish trend`,
-        `Price failed at ${price < 40000 ? "0.382" : "0.5"} Fibonacci retracement level, suggesting further downside`,
-        `Lower high and lower low pattern established on daily timeframe`,
-      ]
-    } else {
-      technicalPoints = [
-        `Minimal price movement (${Math.abs(priceChange).toFixed(1)}%) with ${highVolume ? "surprisingly high" : "typical low"} volume (${(volume / 1000000000).toFixed(1)}B USD)`,
-        `Price consolidating in range between $${Math.round((price - price * 0.03) / 1000) * 1000} and $${Math.round((price + price * 0.03) / 1000) * 1000}`,
-        `RSI at ${Math.round(45 + Math.random() * 10)} showing neutral momentum`,
-        `50-day and 100-day moving averages flattening with minimal separation`,
-        `Price testing ${price > 40000 ? "0.5" : "0.382"} Fibonacci retracement level with indecision`,
-        `Decreasing volatility with Bollinger Bands contracting, often preceding significant moves`,
-      ]
-    }
-
-    // Fundamental key points
-    let fundamentalPoints: string[] = []
-    if (sentiment === "bullish") {
-      fundamentalPoints = [
-        `Spot Bitcoin ETFs recorded net inflows of $${Math.round(Math.random() * 150 + 200)}M in the past 24 hours`,
-        `Institutional adoption expanding with ${Math.round(Math.random() * 3 + 2)} new public companies announcing BTC treasury allocations`,
-        `Macro environment supportive with expectations of Fed rate cuts in ${Math.random() > 0.5 ? "September" : "November"}`,
-        `Bitcoin halving approaching in approximately ${Math.floor(Math.random() * 100) + 50} days, historically a bullish catalyst`,
-        `Regulatory clarity improving with new frameworks in key jurisdictions`,
-      ]
-    } else if (sentiment === "bearish") {
-      fundamentalPoints = [
-        `Spot Bitcoin ETFs recorded net outflows of $${Math.round(Math.random() * 150 + 100)}M in the past 24 hours`,
-        `Macro headwinds intensifying with inflation data exceeding expectations by ${(Math.random() * 0.3 + 0.1).toFixed(1)}%`,
-        `Regulatory concerns growing with new enforcement actions against ${Math.random() > 0.5 ? "major exchanges" : "stablecoin issuers"}`,
-        `Derivatives market showing negative funding rates of -${(Math.random() * 0.015 + 0.005).toFixed(3)}% on perpetual futures`,
-        `Geopolitical tensions creating risk-off sentiment across all asset classes`,
-      ]
-    } else {
-      fundamentalPoints = [
-        `Spot Bitcoin ETFs showing balanced flows with minimal net change (±$${Math.round(Math.random() * 50 + 20)}M)`,
-        `Mixed macro signals with inflation ${Math.random() > 0.5 ? "moderating" : "persistent"} but growth metrics stable`,
-        `Regulatory landscape evolving gradually with balanced enforcement and framework development`,
-        `Bitcoin halving impact increasingly discussed but price effects remain uncertain`,
-        `Institutional interest steady but cautious at current valuation levels`,
-      ]
-    }
-
-    // On-chain key points
-    let onChainPoints: string[] = []
-    if (sentiment === "bullish") {
-      onChainPoints = [
-        `Exchange reserves decreased by ${Math.round(Math.random() * 10000 + 5000)} BTC in the past week, indicating reduced selling pressure`,
-        `Long-term holder supply (>1yr) reached ${Math.round(Math.random() * 5 + 65)}% of circulating supply, an all-time high`,
-        `Mining hash rate hit new record at ${(Math.random() * 20 + 500).toFixed(1)} EH/s, demonstrating network strength`,
-        `New address creation increased by ${Math.round(Math.random() * 15 + 20)}% month-over-month, signaling adoption growth`,
-        `Realized cap increased by $${Math.round(Math.random() * 30 + 40)}B in the past month, reflecting higher cost basis`,
-      ]
-    } else if (sentiment === "bearish") {
-      onChainPoints = [
-        `Exchange inflows increased by ${Math.round(Math.random() * 10000 + 5000)} BTC in the past week, indicating selling pressure`,
-        `Realized losses spiked to $${Math.round(Math.random() * 200 + 300)}M in 24 hours, highest in ${Math.floor(Math.random() * 2) + 2} months`,
-        `Whale addresses (>1,000 BTC) reduced holdings by ${(Math.random() * 0.8 + 0.5).toFixed(1)}% in two weeks`,
-        `Active addresses declined by ${Math.round(Math.random() * 5 + 5)}% month-over-month, signaling reduced engagement`,
-        `Mining difficulty decreased for ${Math.floor(Math.random() * 2) + 2} consecutive adjustments, suggesting miner stress`,
-      ]
-    } else {
-      onChainPoints = [
-        `Exchange reserves remained stable (±${Math.round(Math.random() * 2000 + 1000)} BTC) over the past week`,
-        `SOPR (Spent Output Profit Ratio) hovering near ${(Math.random() * 0.05 + 0.98).toFixed(3)}, close to break-even threshold`,
-        `Whale addresses (>1,000 BTC) maintaining positions with minimal change (±${(Math.random() * 0.3).toFixed(1)}%)`,
-        `Network activity showing steady growth with new addresses up ${Math.round(Math.random() * 5 + 3)}% month-over-month`,
-        `Mining hash rate in gradual uptrend at ${(Math.random() * 20 + 480).toFixed(1)} EH/s despite approaching halving`,
-      ]
-    }
-
-    // Sentiment key points
-    let sentimentPoints: string[] = []
-    if (sentiment === "bullish") {
-      sentimentPoints = [
-        `Crypto Fear & Greed Index at ${Math.floor(Math.random() * 15) + 70}, in "Greed" territory but below extreme readings`,
-        `Social media sentiment analysis shows ${Math.round(Math.random() * 15 + 30)}% increase in positive Bitcoin discussions`,
-        `Put/call ratio on Bitcoin options declined to ${(Math.random() * 0.3 + 0.4).toFixed(2)}, indicating bullish positioning`,
-        `Retail interest surging with exchange account creations up ${Math.round(Math.random() * 15 + 20)}% month-over-month`,
-        `Search volume for Bitcoin-related terms increased by ${Math.round(Math.random() * 20 + 30)}% in the past 30 days`,
-      ]
-    } else if (sentiment === "bearish") {
-      sentimentPoints = [
-        `Crypto Fear & Greed Index at ${Math.floor(Math.random() * 15) + 25}, in "Fear" territory but above extreme readings`,
-        `Social media sentiment analysis shows ${Math.round(Math.random() * 15 + 30)}% increase in negative Bitcoin discussions`,
-        `Put/call ratio on Bitcoin options increased to ${(Math.random() * 0.3 + 0.7).toFixed(2)}, indicating defensive positioning`,
-        `Retail traders reducing leverage long positions by approximately ${Math.round(Math.random() * 10 + 15)}%`,
-        `Institutional sentiment surveys show ${Math.round(Math.random() * 20 + 40)}% of managers expect lower prices in Q2`,
-      ]
-    } else {
-      sentimentPoints = [
-        `Crypto Fear & Greed Index at ${Math.floor(Math.random() * 15) + 45}, firmly in "Neutral" territory`,
-        `Social media analysis shows balanced positive and negative discussions with increasing "wait and see" commentary`,
-        `Put/call ratio on Bitcoin options at ${(Math.random() * 0.1 + 0.55).toFixed(2)}, near historical averages`,
-        `Retail traders maintaining positions while reducing leverage by ${Math.round(Math.random() * 10 + 5)}%`,
-        `Institutional positioning appears balanced with survey showing equal bullish/bearish expectations`,
-      ]
-    }
-
-    return {
-      technical: technicalPoints,
-      fundamental: fundamentalPoints,
-      onChain: onChainPoints,
-      sentiment: sentimentPoints,
-    }
-  }
-
-  const loadAnalysis = async () => {
+  const loadAnalysis = async (crypto: CryptoCurrency) => {
     setLoading(true)
     setPriceError(null)
 
     try {
-      console.log("Loading Bitcoin analysis from TradingView...")
-      const priceData = await fetchBitcoinPrice()
+      console.log(`Loading ${crypto.name} analysis from TradingView...`)
+      const priceData = await fetchCryptoPrice(crypto)
 
       if (priceData) {
-        console.log("Generating analysis from TradingView data...")
-        const analysis = generateAnalysisFromPrice(priceData)
+        console.log(`Generating analysis from TradingView data for ${crypto.name}...`)
+        const analysis = generateAnalysisFromPrice(priceData, crypto)
         setCurrentAnalysis(analysis)
-        console.log("Analysis updated successfully")
+        console.log(`${crypto.name} analysis updated successfully`)
       } else {
-        console.log("Using fallback analysis data")
-        setCurrentAnalysis(generateFallbackAnalysis())
+        console.log(`Using fallback analysis data for ${crypto.name}`)
+        setCurrentAnalysis(generateFallbackAnalysis(crypto))
       }
     } catch (error) {
-      console.error("Error loading analysis:", error)
-      setCurrentAnalysis(generateFallbackAnalysis())
-      setPriceError("Using simulated data due to TradingView API limitations")
+      console.error(`Error loading ${crypto.name} analysis:`, error)
+      setCurrentAnalysis(generateFallbackAnalysis(crypto))
+      setPriceError(`Using simulated data for ${crypto.name} due to API limitations`)
     } finally {
       setLoading(false)
     }
   }
 
+  const handleCryptoChange = (cryptoSymbol: string) => {
+    const crypto = TOP_CRYPTOCURRENCIES.find((c) => c.symbol === cryptoSymbol)
+    if (crypto) {
+      setSelectedCrypto(crypto)
+      loadAnalysis(crypto)
+    }
+  }
+
+  const refreshAnalysis = () => {
+    loadAnalysis(selectedCrypto)
+  }
+
   useEffect(() => {
-    loadAnalysis()
+    loadAnalysis(selectedCrypto)
 
     // Refresh data every 5 minutes
     const interval = setInterval(
       () => {
-        console.log("Auto-refreshing Bitcoin analysis...")
-        loadAnalysis()
+        console.log(`Auto-refreshing ${selectedCrypto.name} analysis...`)
+        loadAnalysis(selectedCrypto)
       },
       5 * 60 * 1000,
     )
 
     return () => clearInterval(interval)
-  }, [])
+  }, [selectedCrypto])
 
   const TradingViewWidget = () => {
     useEffect(() => {
@@ -691,7 +491,7 @@ export default function MarketAnalysisPage() {
         script.async = true
         script.innerHTML = JSON.stringify({
           autosize: true,
-          symbol: "BINANCE:BTCUSDT",
+          symbol: `BINANCE:${selectedCrypto.symbol}USDT`,
           interval: "D",
           timezone: "Etc/UTC",
           theme: "light",
@@ -710,7 +510,6 @@ export default function MarketAnalysisPage() {
         }
       }
 
-      // Load widget after a short delay to ensure DOM is ready
       const timer = setTimeout(loadWidget, 100)
 
       return () => {
@@ -720,7 +519,7 @@ export default function MarketAnalysisPage() {
           container.innerHTML = ""
         }
       }
-    }, [])
+    }, [selectedCrypto])
 
     return null
   }
@@ -752,7 +551,7 @@ export default function MarketAnalysisPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading real-time market analysis from TradingView...</p>
+          <p className="text-gray-600">Loading real-time market analysis for {selectedCrypto.name}...</p>
         </div>
       </div>
     )
@@ -760,47 +559,77 @@ export default function MarketAnalysisPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-16">
-        <FluidContainer>
-          <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Real-Time Bitcoin Market Analysis</h1>
-            <p className="text-xl md:text-2xl text-blue-100 mb-6 max-w-3xl mx-auto">
-              Professional in-depth analysis powered by TradingView API and VP Investments expertise
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" variant="secondary" asChild>
-                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                  Get Premium Signals
-                </a>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-white border-white hover:bg-white hover:text-blue-600"
-                asChild
-              >
-                <Link href="/portfolio-calculator">Try Portfolio Calculator</Link>
+      {/* Header Section */}
+      <div className="bg-white border-b border-gray-200 py-8">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Real-Time Cryptocurrency Analysis</h1>
+              <p className="text-lg text-gray-600">
+                Professional market analysis powered by TradingView API and VP Investments expertise
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+              <div className="flex items-center gap-3">
+                <label htmlFor="crypto-select" className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                  Select Cryptocurrency:
+                </label>
+                <Select value={selectedCrypto.symbol} onValueChange={handleCryptoChange}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue>
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{selectedCrypto.icon}</span>
+                        <span>{selectedCrypto.name}</span>
+                      </div>
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TOP_CRYPTOCURRENCIES.map((crypto) => (
+                      <SelectItem key={crypto.symbol} value={crypto.symbol}>
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">{crypto.icon}</span>
+                          <span>{crypto.name}</span>
+                          <span className="text-gray-500">({crypto.symbol})</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button onClick={refreshAnalysis} variant="outline" size="sm" disabled={loading}>
+                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                Refresh
               </Button>
             </div>
-            {priceError && (
-              <div className="mt-6 p-4 bg-yellow-500/20 border border-yellow-400/30 rounded-lg max-w-md mx-auto">
-                <p className="text-sm text-yellow-100">⚠️ {priceError}</p>
-              </div>
-            )}
           </div>
-        </FluidContainer>
+          {priceError && (
+            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <p className="text-sm text-yellow-800">⚠️ {priceError}</p>
+            </div>
+          )}
+        </div>
       </div>
 
-      <FluidContainer className="py-12">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Current Price Card */}
         <Card className="mb-12 bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-xl">
           <CardContent className="p-8">
             <div className="flex flex-col lg:flex-row items-center justify-between">
               <div className="text-center lg:text-left mb-6 lg:mb-0">
-                <h2 className="text-3xl font-bold mb-4">Bitcoin (BTC/USD)</h2>
+                <div className="flex items-center justify-center lg:justify-start gap-3 mb-4">
+                  <span className="text-4xl">{selectedCrypto.icon}</span>
+                  <h2 className="text-3xl font-bold">
+                    {selectedCrypto.name} ({selectedCrypto.symbol}/USD)
+                  </h2>
+                </div>
                 <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-6">
-                  <span className="text-5xl font-bold">${currentAnalysis.price.toLocaleString()}</span>
+                  <span className="text-5xl font-bold">
+                    $
+                    {currentAnalysis.price.toLocaleString(undefined, {
+                      minimumFractionDigits: currentAnalysis.price < 1 ? 4 : 2,
+                      maximumFractionDigits: currentAnalysis.price < 1 ? 4 : 2,
+                    })}
+                  </span>
                   <div
                     className={`flex items-center space-x-2 text-xl ${currentAnalysis.priceChange >= 0 ? "text-green-300" : "text-red-300"}`}
                   >
@@ -810,8 +639,12 @@ export default function MarketAnalysisPage() {
                       <ArrowDown className="h-6 w-6" />
                     )}
                     <span className="font-semibold">
-                      ${Math.abs(currentAnalysis.priceChange).toLocaleString()} (
-                      {currentAnalysis.priceChangePercent.toFixed(2)}%)
+                      $
+                      {Math.abs(currentAnalysis.priceChange).toLocaleString(undefined, {
+                        minimumFractionDigits: currentAnalysis.priceChange < 1 ? 4 : 2,
+                        maximumFractionDigits: currentAnalysis.priceChange < 1 ? 4 : 2,
+                      })}{" "}
+                      ({currentAnalysis.priceChangePercent.toFixed(2)}%)
                     </span>
                   </div>
                 </div>
@@ -1053,7 +886,7 @@ export default function MarketAnalysisPage() {
                 <div>
                   <h5 className="font-semibold text-yellow-800 text-lg mb-2">Risk Disclaimer</h5>
                   <p className="text-yellow-700 leading-relaxed">
-                    This analysis is for educational purposes only an does not constitute financial advice.
+                    This analysis is for educational purposes only and does not constitute financial advice.
                     Cryptocurrency investments are highly volatile and carry significant risk. Past performance does not
                     guarantee future results. Always conduct your own research and consider consulting with a qualified
                     financial advisor before making investment decisions.
@@ -1070,7 +903,7 @@ export default function MarketAnalysisPage() {
               <CardHeader className="pb-4">
                 <CardTitle className="flex items-center space-x-3 text-xl">
                   <LineChart className="h-5 w-5" />
-                  <span>Live Bitcoin Chart</span>
+                  <span>Live {selectedCrypto.name} Chart</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -1156,7 +989,7 @@ export default function MarketAnalysisPage() {
                   </Badge>
                 </div>
                 <div className="py-3 border-b border-gray-100">
-                  <span className="text-gray-600 block mb-2">Spot ETF Flows</span>
+                  <span className="text-gray-600 block mb-2">ETF Flows</span>
                   <span className="font-semibold text-gray-900 text-sm">
                     {currentAnalysis.institutionalActivity.spotEtfFlow}
                   </span>
@@ -1201,7 +1034,7 @@ export default function MarketAnalysisPage() {
             </Card>
           </div>
         </div>
-      </FluidContainer>
+      </div>
     </div>
   )
 }
