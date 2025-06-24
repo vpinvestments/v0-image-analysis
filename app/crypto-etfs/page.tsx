@@ -158,22 +158,15 @@ export default function CryptoETFsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Page Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Crypto ETFs & Investment Funds</h1>
-          <p className="text-lg text-gray-600 mb-2 max-w-3xl mx-auto">
-            Discover institutional-grade cryptocurrency investment vehicles. Compare ETFs, mutual funds, and hedge funds
-            that provide exposure to digital assets.
-          </p>
-          <p className="text-gray-500 max-w-2xl mx-auto">
-            From Bitcoin ETFs to blockchain technology funds, explore professional investment options in the crypto
-            space. Click any ETF for detailed analysis and real-time data.
-          </p>
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-8">
+        {/* Simple Page Header */}
+        <div className="mb-8">
+          <h1 className="text-2xl font-semibold text-gray-900 mb-2">Crypto ETFs & Investment Funds</h1>
+          <p className="text-gray-600">Professional cryptocurrency investment vehicles and institutional-grade funds</p>
         </div>
 
         {/* Market Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-12">
           <Card className="text-center">
             <CardContent className="pt-6">
               <DollarSign className="h-12 w-12 text-blue-600 mx-auto mb-4" />
@@ -203,7 +196,7 @@ export default function CryptoETFsPage() {
           <p className="text-gray-600 mb-8">
             Click any ETF card to view detailed information, real-time pricing, and comprehensive analysis.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
             {cryptoETFs.map((etf) => (
               <Card
                 key={etf.ticker}
@@ -260,7 +253,7 @@ export default function CryptoETFsPage() {
         {/* Investment Funds Section */}
         <div className="mb-16">
           <h2 className="text-2xl font-bold text-gray-900 mb-8">Crypto Investment Funds</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
             {investmentFunds.map((fund) => (
               <Card key={fund.name} className="hover:shadow-lg transition-shadow">
                 <CardHeader>
