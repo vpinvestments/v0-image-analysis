@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Star,
-  Clock,
   BarChart2,
   TrendingUp,
   AlertTriangle,
@@ -20,8 +19,6 @@ import {
   MessageCircle,
   Heart,
   Share2,
-  ArrowUp,
-  ArrowDown,
   DollarSign,
   Activity,
   Globe,
@@ -280,128 +277,8 @@ export default function TodaysGemClientPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 text-white py-16 md:py-24 relative overflow-hidden">
-        {/* Abstract background elements */}
-        <div className="absolute inset-0 overflow-hidden opacity-20">
-          <div className="absolute top-0 left-0 w-full h-full">
-            <svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="b" gradientTransform="rotate(45 0.5 0.5)">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.7" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M0,1000 C200,800 350,50 500,100 C650,150 700,300 800,400 C900,500 1000,600 1000,1000 Z"
-                fill="url(#b)"
-              />
-            </svg>
-          </div>
-        </div>
-
-        <FluidContainer className="relative z-10">
-          <div className="flex flex-col items-start space-y-6">
-            <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
-              <Clock className="h-4 w-4 mr-2" />
-              Updated every 4 hours • Next: {getNextUpdateTime()}
-            </Badge>
-
-            <div className="flex items-center space-x-4">
-              <div className="bg-white/20 p-3 rounded-2xl backdrop-blur-sm">
-                <Star className="h-8 w-8 text-yellow-300" />
-              </div>
-              <div>
-                <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
-                  Today's Gem
-                </h1>
-                <p className="text-xl md:text-2xl text-blue-100 mt-2">High-potential cryptocurrency pick</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col md:flex-row md:items-center md:space-x-6 space-y-4 md:space-y-0">
-              <div className="flex items-center space-x-4">
-                <div className="relative">
-                  <img
-                    src={gemData.image || "/placeholder.svg"}
-                    alt={gemData.name}
-                    className="h-16 w-16 rounded-full border-4 border-white/30"
-                  />
-                  <div className="absolute -bottom-1 -right-1 bg-green-500 h-6 w-6 rounded-full border-2 border-white flex items-center justify-center">
-                    <span className="text-xs font-bold">#{gemData.market_cap_rank}</span>
-                  </div>
-                </div>
-                <div>
-                  <h2 className="text-3xl md:text-4xl font-bold">{gemData.name}</h2>
-                  <p className="text-lg text-blue-100">{gemData.symbol}</p>
-                </div>
-              </div>
-
-              <div className="h-12 w-px bg-white/20 hidden md:block"></div>
-
-              <div className="flex items-center space-x-4">
-                <div className="text-right">
-                  <p className="text-2xl md:text-3xl font-bold">${gemData.current_price.toFixed(4)}</p>
-                  <div className="flex items-center justify-end space-x-2">
-                    {gemData.price_change_percentage_24h >= 0 ? (
-                      <ArrowUp className="h-4 w-4 text-green-300" />
-                    ) : (
-                      <ArrowDown className="h-4 w-4 text-red-300" />
-                    )}
-                    <span
-                      className={`text-lg font-semibold ${
-                        gemData.price_change_percentage_24h >= 0 ? "text-green-300" : "text-red-300"
-                      }`}
-                    >
-                      {Math.abs(gemData.price_change_percentage_24h).toFixed(2)}%
-                    </span>
-                  </div>
-                </div>
-                <Button
-                  variant="secondary"
-                  onClick={fetchGemData}
-                  className="bg-white/20 hover:bg-white/30 text-white border-white/30"
-                >
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                  Refresh
-                </Button>
-              </div>
-            </div>
-
-            <div className="w-full pt-6">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                  <p className="text-sm text-blue-100 mb-1">Market Cap</p>
-                  <p className="text-lg font-bold">{formatNumber(gemData.market_cap)}</p>
-                </div>
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                  <p className="text-sm text-blue-100 mb-1">24h Volume</p>
-                  <p className="text-lg font-bold">{formatNumber(gemData.total_volume)}</p>
-                </div>
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                  <p className="text-sm text-blue-100 mb-1">7d Change</p>
-                  <p
-                    className={`text-lg font-bold ${
-                      gemData.price_change_percentage_7d >= 0 ? "text-green-300" : "text-red-300"
-                    }`}
-                  >
-                    {gemData.price_change_percentage_7d?.toFixed(2) || "N/A"}%
-                  </p>
-                </div>
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                  <p className="text-sm text-blue-100 mb-1">Last Updated</p>
-                  <p className="text-lg font-bold">
-                    {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </FluidContainer>
-      </div>
-
-      <FluidContainer className="py-12 md:py-16">
+    <main className="min-h-screen bg-gray-50">
+      <FluidContainer className="py-12 md:py-16 pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main content */}
           <div className="lg:col-span-2 space-y-8">
