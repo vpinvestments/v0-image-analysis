@@ -104,15 +104,6 @@ export default function MarketDataPage() {
             <span className="text-gray-900 font-medium">Market Data</span>
           </nav>
 
-          {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Market Data Hub</h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Access comprehensive cryptocurrency market data, analysis tools, and insights to make informed investment
-              decisions
-            </p>
-          </div>
-
           {/* Market Data Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
             {marketDataItems.map((item) => (

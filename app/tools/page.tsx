@@ -75,18 +75,6 @@ export default function ToolsPage() {
             <span className="text-gray-900 font-medium">Tools</span>
           </nav>
 
-          {/* Hero Section */}
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-              Investment{" "}
-              <span className="bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">Tools</span>
-            </h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Professional calculators and planning tools to optimize your investment strategy and make informed
-              financial decisions.
-            </p>
-          </div>
-
           {/* Tools Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
             {tools.map((tool, index) => (

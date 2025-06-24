@@ -67,17 +67,6 @@ export default function ServicesPage() {
           </nav>
 
           {/* Hero Section */}
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-              Premium{" "}
-              <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                Services
-              </span>
-            </h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Advanced trading and portfolio management solutions designed for serious investors and institutions.
-            </p>
-          </div>
 
           {/* Services Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
