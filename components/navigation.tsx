@@ -36,6 +36,7 @@ import {
   Award,
   UserPlus2,
   Target,
+  ArrowRight,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -345,7 +346,14 @@ export function Navigation() {
                       : "text-gray-600 hover:text-blue-600 hover:bg-blue-50",
                   )}
                   onMouseEnter={() => setOpenDropdown(category.name)}
-                  onClick={(e) => handleDropdownToggle(category.name, e)}
+                  onClick={(e) => {
+                    if (category.name === "Market Data") {
+                      // Navigate to market data page
+                      window.location.href = "/market-data"
+                    } else {
+                      handleDropdownToggle(category.name, e)
+                    }
+                  }}
                 >
                   <span className="flex items-center">
                     {category.icon}
@@ -519,28 +527,46 @@ export function Navigation() {
 
             {categories.map((category) => (
               <div key={category.name} className="space-y-1">
-                <button
-                  className={cn(
-                    "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
-                    openDropdown === `mobile-${category.name}`
-                      ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                      : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
-                  )}
-                  onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
-                  type="button"
-                >
-                  <span className="flex items-center">
-                    {category.icon}
-                    <span className="ml-2">{category.name}</span>
-                  </span>
-                  <ChevronDown
+                {category.name === "Market Data" ? (
+                  <Link
+                    href="/market-data"
                     className={cn(
-                      "h-5 w-5 transition-transform duration-200",
-                      openDropdown === `mobile-${category.name}` ? "transform rotate-180" : "",
+                      "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
+                      openDropdown === `mobile-${category.name}`
+                        ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
+                        : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
                     )}
-                  />
-                </button>
-
+                    onClick={handleNavigation}
+                  >
+                    <span className="flex items-center">
+                      {category.icon}
+                      <span className="ml-2">{category.name}</span>
+                    </span>
+                    <ArrowRight className="h-5 w-5" />
+                  </Link>
+                ) : (
+                  <button
+                    className={cn(
+                      "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
+                      openDropdown === `mobile-${category.name}`
+                        ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
+                        : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
+                    )}
+                    onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
+                    type="button"
+                  >
+                    <span className="flex items-center">
+                      {category.icon}
+                      <span className="ml-2">{category.name}</span>
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "h-5 w-5 transition-transform duration-200",
+                        openDropdown === `mobile-${category.name}` ? "transform rotate-180" : "",
+                      )}
+                    />
+                  </button>
+                )}
                 {openDropdown === `mobile-${category.name}` && (
                   <div className="pl-4 space-y-1">
                     {category.items.map((item) => (
