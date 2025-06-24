@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   BarChart3,
   Calculator,
@@ -59,13 +60,10 @@ interface GlobalData {
 export default function Home() {
   const [cryptoData, setCryptoData] = useState<CryptoData[]>([])
   const [globalData, setGlobalData] = useState<GlobalData | null>(null)
-  const [trendingCoins, setTrendingCoins] = useState<CryptoData[]>([])
   const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [sortBy, setSortBy] = useState<"market_cap" | "price" | "change_24h" | "volume">("market_cap")
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc")
   const [showOriginalLayout, setShowOriginalLayout] = useState(true)
   const [chartInterval, setChartInterval] = useState("1H")
+  const [selectedSymbol, setSelectedSymbol] = useState("btc")
 
   useEffect(() => {
     const fetchMarketData = async () => {
@@ -83,7 +81,6 @@ export default function Home() {
         }
 
         setCryptoData(coins)
-        setTrendingCoins(coins.slice(0, 5))
         setGlobalData(parsedGlobal)
       } catch (error) {
         console.error("Error fetching market data:", error)
@@ -159,79 +156,8 @@ export default function Home() {
             max_supply: 45000000000,
             image: "/placeholder.svg?height=32&width=32",
           },
-          {
-            id: "ripple",
-            name: "XRP",
-            symbol: "xrp",
-            current_price: 0.63,
-            market_cap: 34000000000,
-            market_cap_rank: 6,
-            price_change_percentage_24h: 1.85,
-            price_change_percentage_7d: 6.2,
-            total_volume: 1500000000,
-            circulating_supply: 54000000000,
-            max_supply: 100000000000,
-            image: "/placeholder.svg?height=32&width=32",
-          },
-          {
-            id: "dogecoin",
-            name: "Dogecoin",
-            symbol: "doge",
-            current_price: 0.085,
-            market_cap: 12000000000,
-            market_cap_rank: 7,
-            price_change_percentage_24h: 3.2,
-            price_change_percentage_7d: 9.8,
-            total_volume: 800000000,
-            circulating_supply: 141000000000,
-            max_supply: null,
-            image: "/placeholder.svg?height=32&width=32",
-          },
-          {
-            id: "avalanche-2",
-            name: "Avalanche",
-            symbol: "avax",
-            current_price: 38.5,
-            market_cap: 15000000000,
-            market_cap_rank: 8,
-            price_change_percentage_24h: 5.1,
-            price_change_percentage_7d: 11.3,
-            total_volume: 650000000,
-            circulating_supply: 390000000,
-            max_supply: 720000000,
-            image: "/placeholder.svg?height=32&width=32",
-          },
-          {
-            id: "polkadot",
-            name: "Polkadot",
-            symbol: "dot",
-            current_price: 7.2,
-            market_cap: 9500000000,
-            market_cap_rank: 9,
-            price_change_percentage_24h: 2.8,
-            price_change_percentage_7d: 7.4,
-            total_volume: 420000000,
-            circulating_supply: 1320000000,
-            max_supply: null,
-            image: "/placeholder.svg?height=32&width=32",
-          },
-          {
-            id: "chainlink",
-            name: "Chainlink",
-            symbol: "link",
-            current_price: 15.8,
-            market_cap: 9200000000,
-            market_cap_rank: 10,
-            price_change_percentage_24h: 3.5,
-            price_change_percentage_7d: 8.9,
-            total_volume: 580000000,
-            circulating_supply: 583000000,
-            max_supply: 1000000000,
-            image: "/placeholder.svg?height=32&width=32",
-          },
         ]
         setCryptoData(fallbackData)
-        setTrendingCoins(fallbackData.slice(0, 5))
         setGlobalData({
           total_market_cap: 1700000000000,
           total_volume: 85000000000,
@@ -244,7 +170,7 @@ export default function Home() {
     }
 
     fetchMarketData()
-    const interval = setInterval(fetchMarketData, 60000) // Update every minute
+    const interval = setInterval(fetchMarketData, 60000)
     return () => clearInterval(interval)
   }, [])
 
@@ -252,7 +178,6 @@ export default function Home() {
   const getChartableCoins = (coins: CryptoData[]) => {
     return coins.filter((crypto) => {
       const symbol = crypto.symbol.toLowerCase()
-      // Exclude stablecoins, wrapped tokens, and problematic pairs
       const excludedSymbols = ["usdt", "usdc", "busd", "dai", "tusd", "steth", "wbtc", "weth", "usdd", "frax", "lusd"]
       const excludedNames = ["tether", "usd coin", "binance usd", "dai", "trueusd", "lido staked ether"]
 
@@ -263,43 +188,6 @@ export default function Home() {
         crypto.market_cap > 0
       )
     })
-  }
-
-  const filteredAndSortedData = cryptoData
-    .filter(
-      (crypto) =>
-        crypto.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        crypto.symbol.toLowerCase().includes(searchQuery.toLowerCase()),
-    )
-    .sort((a, b) => {
-      let aValue: number, bValue: number
-      switch (sortBy) {
-        case "price":
-          aValue = a.current_price
-          bValue = b.current_price
-          break
-        case "change_24h":
-          aValue = a.price_change_percentage_24h
-          bValue = b.price_change_percentage_24h
-          break
-        case "volume":
-          aValue = a.total_volume
-          bValue = b.total_volume
-          break
-        default:
-          aValue = a.market_cap
-          bValue = b.market_cap
-      }
-      return sortOrder === "asc" ? aValue - bValue : bValue - aValue
-    })
-
-  const handleSort = (newSortBy: typeof sortBy) => {
-    if (sortBy === newSortBy) {
-      setSortOrder(sortOrder === "asc" ? "desc" : "asc")
-    } else {
-      setSortBy(newSortBy)
-      setSortOrder("desc")
-    }
   }
 
   const formatPrice = (price?: number) => {
@@ -697,7 +585,10 @@ export default function Home() {
     )
   }
 
-  // TradingView Market Analysis Layout
+  // Market Data View with Single Chart + Dropdown
+  const chartableCoins = getChartableCoins(cryptoData)
+  const selectedCoin = chartableCoins.find((c) => c.symbol.toLowerCase() === selectedSymbol) || chartableCoins[0]
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Top Banner */}
@@ -705,7 +596,7 @@ export default function Home() {
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center">
             <Zap className="h-4 w-4 mr-2" />
-            <span>📈 Live Market Analysis: Real-time TradingView Charts</span>
+            <span>📈 Live Market Analysis: Real-time TradingView Chart</span>
           </div>
           <div className="flex items-center space-x-4">
             <Button size="sm" variant="secondary" className="text-xs" asChild>
@@ -776,6 +667,24 @@ export default function Home() {
                 <span className="text-sm text-gray-600">Live Data</span>
               </div>
             </div>
+
+            {/* Coin Selector */}
+            <div className="flex items-center space-x-4">
+              <Select value={selectedSymbol} onValueChange={setSelectedSymbol}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Select cryptocurrency" />
+                </SelectTrigger>
+                <SelectContent>
+                  {chartableCoins.slice(0, 50).map((coin) => (
+                    <SelectItem key={coin.symbol} value={coin.symbol.toLowerCase()}>
+                      {coin.name} ({coin.symbol.toUpperCase()})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Time Interval Controls */}
             <div className="flex items-center space-x-2">
               <Button
                 size="sm"
@@ -807,53 +716,68 @@ export default function Home() {
               </Button>
             </div>
           </div>
+
+          {/* Selected Coin Stats */}
+          {selectedCoin && (
+            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+              <div>
+                <span className="text-gray-600">Price: </span>
+                <span className="font-medium">{formatPrice(selectedCoin.current_price)}</span>
+              </div>
+              <div>
+                <span className="text-gray-600">24h Change: </span>
+                {formatPercentage(selectedCoin.price_change_percentage_24h)}
+              </div>
+              <div>
+                <span className="text-gray-600">Market Cap: </span>
+                <span className="font-medium">{formatMarketCap(selectedCoin.market_cap)}</span>
+              </div>
+              <div>
+                <span className="text-gray-600">Volume: </span>
+                <span className="font-medium">{formatMarketCap(selectedCoin.total_volume)}</span>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Main Charts Area */}
-          <div className="lg:col-span-3 space-y-6">
-            {/* Top 10 Crypto Charts Grid - Excluding stablecoins */}
-            <div className="grid grid-cols-1 gap-6">
-              {getChartableCoins(filteredAndSortedData)
-                .slice(0, 15)
-                .map((crypto, index) => (
-                  <Card key={crypto.id} className="overflow-hidden">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <img
-                            className="h-8 w-8 rounded-full"
-                            src={crypto.image || `/placeholder.svg?height=32&width=32&query=${crypto.symbol}`}
-                            alt={crypto.name}
-                            onError={(e) => {
-                              e.currentTarget.src = `/placeholder.svg?height=32&width=32&query=${crypto.symbol}`
-                            }}
-                          />
-                          <div>
-                            <CardTitle className="text-lg">{crypto.name}</CardTitle>
-                            <CardDescription className="uppercase">{crypto.symbol}</CardDescription>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-lg font-bold">{formatPrice(crypto.current_price)}</div>
-                          <div className="text-sm">{formatPercentage(crypto.price_change_percentage_24h)}</div>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                      <TradingViewChart
-                        symbol={crypto.symbol}
-                        containerId={`tradingview-chart-${crypto.symbol.toLowerCase()}`}
-                        height={400}
-                        interval={chartInterval}
-                        studies={[]}
+          {/* Main Chart Area */}
+          <div className="lg:col-span-3">
+            {selectedCoin && (
+              <Card className="overflow-hidden">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <img
+                        className="h-8 w-8 rounded-full"
+                        src={selectedCoin.image || `/placeholder.svg?height=32&width=32&query=${selectedCoin.symbol}`}
+                        alt={selectedCoin.name}
+                        onError={(e) => {
+                          e.currentTarget.src = `/placeholder.svg?height=32&width=32&query=${selectedCoin.symbol}`
+                        }}
                       />
-                    </CardContent>
-                  </Card>
-                ))}
-            </div>
-
-            {/* Market Overview Table */}
+                      <div>
+                        <CardTitle className="text-lg">{selectedCoin.name}</CardTitle>
+                        <CardDescription className="uppercase">{selectedCoin.symbol}</CardDescription>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-bold">{formatPrice(selectedCoin.current_price)}</div>
+                      <div className="text-sm">{formatPercentage(selectedCoin.price_change_percentage_24h)}</div>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <TradingViewChart
+                    symbol={selectedCoin.symbol}
+                    containerId={`tradingview-chart-${selectedCoin.symbol.toLowerCase()}`}
+                    height={600}
+                    interval={chartInterval}
+                    studies={[]}
+                  />
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Analysis Sidebar */}
@@ -887,7 +811,7 @@ export default function Home() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {filteredAndSortedData
+                {cryptoData
                   .filter((crypto) => crypto.price_change_percentage_24h > 0)
                   .sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h)
                   .slice(0, 5)
@@ -925,7 +849,7 @@ export default function Home() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {filteredAndSortedData
+                {cryptoData
                   .filter((crypto) => crypto.price_change_percentage_24h < 0)
                   .sort((a, b) => a.price_change_percentage_24h - b.price_change_percentage_24h)
                   .slice(0, 5)
