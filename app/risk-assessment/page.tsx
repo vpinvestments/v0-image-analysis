@@ -6,13 +6,13 @@ import {
   AlertTriangle,
   TrendingUp,
   PieChart,
-  ArrowRight,
   Target,
   DollarSign,
   Brain,
   Heart,
   Calculator,
-  BarChart3,
+  ArrowRight,
+  ArrowLeft,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -55,8 +55,6 @@ interface RiskProfile {
 }
 
 export default function RiskAssessmentPage() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState("")
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [showResults, setShowResults] = useState(false)
@@ -436,351 +434,514 @@ export default function RiskAssessmentPage() {
     }
   }
 
+  // Group questions by category for step display
+  const getStepInfo = () => {
+    const categories = ["financial", "psychological", "experience", "goals"]
+    const categoryNames = {
+      financial: "Financial",
+      psychological: "Risk Tolerance",
+      experience: "Experience",
+      goals: "Goals",
+    }
+
+    const currentCategory = questions[currentQuestion]?.category
+    const currentStep = categories.indexOf(currentCategory) + 1
+
+    return {
+      currentStep,
+      totalSteps: 4,
+      stepName: categoryNames[currentCategory as keyof typeof categoryNames] || "",
+      categories,
+      categoryNames,
+    }
+  }
+
+  const stepInfo = getStepInfo()
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-green-600 text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-6">
-              <Shield className="h-12 w-12 mr-4" />
-              <h1 className="text-4xl lg:text-5xl font-bold">Risk Assessment Tool</h1>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+      {/* Header */}
+      <div className="bg-white border-b shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="bg-blue-100 p-2 rounded-lg">
+                <Shield className="h-6 w-6 text-blue-600" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Risk Assessment</h1>
+                <p className="text-gray-600">Find your perfect investment style</p>
+              </div>
             </div>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-              Evaluate your risk profile and get personalized cryptocurrency investment recommendations based on your
-              financial situation, experience, and goals.
-            </p>
-            <div className="mt-8">
-              <Link
-                href="/planning-advice"
-                className="inline-flex items-center text-blue-200 hover:text-white transition-colors"
-              >
-                ← Back to Planning & Advice
-              </Link>
-            </div>
+            <Link href="/planning-advice" className="text-blue-600 hover:text-blue-800 font-medium">
+              ← Back to Planning
+            </Link>
           </div>
         </div>
       </div>
 
-      <div className="py-12 bg-gray-50 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {!showResults ? (
-            /* Assessment Questions */
-            <div className="max-w-4xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {!showResults ? (
+          /* Assessment Flow */
+          <div className="space-y-8">
+            {/* Horizontal Steps */}
+            <div className="bg-white rounded-xl shadow-sm border p-6">
+              <div className="flex items-center justify-between mb-6">
+                {stepInfo.categories.map((category, index) => {
+                  const stepNumber = index + 1
+                  const isActive = stepNumber === stepInfo.currentStep
+                  const isCompleted = stepNumber < stepInfo.currentStep
+                  const categoryName = stepInfo.categoryNames[category as keyof typeof stepInfo.categoryNames]
+
+                  return (
+                    <div key={category} className="flex items-center flex-1">
+                      <div className="flex items-center space-x-3">
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
+                            isCompleted
+                              ? "bg-green-500 text-white"
+                              : isActive
+                                ? "bg-blue-500 text-white"
+                                : "bg-gray-200 text-gray-500"
+                          }`}
+                        >
+                          {isCompleted ? <CheckCircle className="h-5 w-5" /> : stepNumber}
+                        </div>
+                        <div className="hidden sm:block">
+                          <div
+                            className={`font-medium ${isActive ? "text-blue-600" : isCompleted ? "text-green-600" : "text-gray-500"}`}
+                          >
+                            {categoryName}
+                          </div>
+                          <div className="text-sm text-gray-400">Step {stepNumber}</div>
+                        </div>
+                      </div>
+                      {index < stepInfo.categories.length - 1 && (
+                        <div className="flex-1 mx-4">
+                          <div className={`h-1 rounded-full ${isCompleted ? "bg-green-500" : "bg-gray-200"}`}></div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+
               {/* Progress Bar */}
-              <div className="mb-8">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium text-gray-700">
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">
                     Question {currentQuestion + 1} of {questions.length}
                   </span>
-                  <span className="text-sm font-medium text-gray-700">{Math.round(progress)}% Complete</span>
+                  <span className="text-blue-600 font-medium">{Math.round(progress)}% Complete</span>
                 </div>
-                <Progress value={progress} className="w-full" />
-              </div>
-
-              {/* Current Question */}
-              <Card className="mb-8">
-                <CardHeader>
-                  <div className="flex items-center space-x-3 mb-4">
-                    <div className="bg-blue-100 p-2 rounded-lg">
-                      {getCategoryIcon(questions[currentQuestion].category)}
-                    </div>
-                    <div>
-                      <Badge variant="outline" className="mb-2">
-                        {getCategoryName(questions[currentQuestion].category)}
-                      </Badge>
-                      <CardTitle className="text-2xl">{questions[currentQuestion].question}</CardTitle>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <RadioGroup
-                    value={answers[questions[currentQuestion].id] || ""}
-                    onValueChange={(value) => handleAnswer(questions[currentQuestion].id, value)}
-                  >
-                    <div className="space-y-4">
-                      {questions[currentQuestion].options.map((option) => (
-                        <div key={option.value} className="flex items-center space-x-3">
-                          <RadioGroupItem value={option.value} id={option.value} />
-                          <Label
-                            htmlFor={option.value}
-                            className="flex-1 cursor-pointer p-4 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
-                          >
-                            {option.label}
-                          </Label>
-                        </div>
-                      ))}
-                    </div>
-                  </RadioGroup>
-                </CardContent>
-              </Card>
-
-              {/* Navigation Buttons */}
-              <div className="flex justify-between">
-                <Button variant="outline" onClick={previousQuestion} disabled={currentQuestion === 0} className="px-8">
-                  Previous
-                </Button>
-                <Button
-                  onClick={nextQuestion}
-                  disabled={!answers[questions[currentQuestion].id]}
-                  className="bg-blue-600 hover:bg-blue-700 px-8"
-                >
-                  {currentQuestion === questions.length - 1 ? "Get Results" : "Next"}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+                <Progress value={progress} className="h-2" />
               </div>
             </div>
-          ) : (
-            /* Results */
-            <div className="max-w-6xl mx-auto space-y-8">
-              {/* Risk Profile Summary */}
+
+            {/* Question Card */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Question */}
+              <div className="lg:col-span-2">
+                <Card className="h-full">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center space-x-3 mb-4">
+                      <div className="bg-blue-100 p-3 rounded-lg">
+                        {getCategoryIcon(questions[currentQuestion].category)}
+                      </div>
+                      <div>
+                        <Badge variant="outline" className="mb-2">
+                          {getCategoryName(questions[currentQuestion].category)}
+                        </Badge>
+                        <CardTitle className="text-xl text-gray-800">{questions[currentQuestion].question}</CardTitle>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <RadioGroup
+                      value={answers[questions[currentQuestion].id] || ""}
+                      onValueChange={(value) => handleAnswer(questions[currentQuestion].id, value)}
+                    >
+                      <div className="space-y-4">
+                        {questions[currentQuestion].options.map((option) => (
+                          <div key={option.value} className="flex items-center space-x-3">
+                            <RadioGroupItem value={option.value} id={option.value} />
+                            <Label
+                              htmlFor={option.value}
+                              className="flex-1 cursor-pointer p-4 rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-blue-300 transition-all"
+                            >
+                              {option.label}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </RadioGroup>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Side Panel */}
+              <div className="space-y-6">
+                {/* Current Step Info */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Current Step</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center">
+                      <div className="bg-blue-100 p-4 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                        {getCategoryIcon(questions[currentQuestion].category)}
+                      </div>
+                      <h3 className="font-semibold text-gray-900 mb-1">
+                        {getCategoryName(questions[currentQuestion].category)}
+                      </h3>
+                      <p className="text-sm text-gray-600">
+                        Step {stepInfo.currentStep} of {stepInfo.totalSteps}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Encouragement */}
+                <Card className="bg-gradient-to-r from-blue-50 to-green-50 border-blue-200">
+                  <CardContent className="pt-6">
+                    <div className="text-center">
+                      <div className="text-2xl mb-2">🎯</div>
+                      <h3 className="font-semibold text-gray-900 mb-2">You're doing great!</h3>
+                      <p className="text-sm text-gray-600">
+                        {currentQuestion < questions.length / 2
+                          ? "Keep going - we're learning about your investment style!"
+                          : "Almost there! Just a few more questions to go."}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Tips */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm font-medium text-gray-600">💡 Quick Tip</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-700">
+                      {questions[currentQuestion].category === "financial" &&
+                        "Be honest about your financial situation - this helps us recommend the safest approach for you."}
+                      {questions[currentQuestion].category === "psychological" &&
+                        "Think about how you've reacted to market changes in the past - your gut feeling is important."}
+                      {questions[currentQuestion].category === "experience" &&
+                        "Your experience level helps us tailor recommendations to your knowledge."}
+                      {questions[currentQuestion].category === "goals" &&
+                        "Clear goals help us suggest the best investment timeline and strategy."}
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            {/* Navigation */}
+            <div className="flex justify-between items-center">
+              <Button variant="outline" onClick={previousQuestion} disabled={currentQuestion === 0} className="px-6">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Previous
+              </Button>
+
+              <div className="text-sm text-gray-500">
+                {currentQuestion + 1} / {questions.length}
+              </div>
+
+              <Button
+                onClick={nextQuestion}
+                disabled={!answers[questions[currentQuestion].id]}
+                className="bg-blue-600 hover:bg-blue-700 px-6"
+              >
+                {currentQuestion === questions.length - 1 ? (
+                  <>
+                    Show Results
+                    <CheckCircle className="ml-2 h-4 w-4" />
+                  </>
+                ) : (
+                  <>
+                    Next
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          /* Results */
+          <div className="space-y-6">
+            {/* Congratulations Header */}
+            <div className="text-center py-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                <CheckCircle className="h-8 w-8 text-green-600" />
+              </div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Congratulations! 🎉</h2>
+              <p className="text-lg text-gray-600">
+                We've analyzed your responses and created your personalized investment profile.
+              </p>
+            </div>
+
+            {/* Risk Profile Summary Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Overall Risk Score */}
+              <Card className="text-center">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-600">Your Risk Profile</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Badge className={`text-lg px-4 py-2 mb-3 ${getRiskColor(riskProfile!.overall)}`}>
+                    {riskProfile!.overall}
+                  </Badge>
+                  <div className="text-2xl font-bold text-gray-900">{riskProfile!.score.toFixed(1)}/4.0</div>
+                  <p className="text-sm text-gray-500 mt-1">Overall Score</p>
+                </CardContent>
+              </Card>
+
+              {/* Category Breakdown Cards */}
+              {Object.entries(riskProfile!.breakdown).map(([category, score]) => (
+                <Card key={category} className="text-center">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-gray-600 flex items-center justify-center space-x-2">
+                      {getCategoryIcon(category)}
+                      <span>{getCategoryName(category)}</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-gray-900 mb-2">{score.toFixed(1)}/4</div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+                        style={{ width: `${(score / 4) * 100}%` }}
+                      ></div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Portfolio Allocation Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Allocation Breakdown */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
-                    <Shield className="h-6 w-6" />
-                    <span>Your Risk Profile</span>
+                    <PieChart className="h-5 w-5 text-blue-600" />
+                    <span>Recommended Portfolio Mix</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="text-center">
-                      <div className="mb-6">
-                        <Badge className={`text-2xl px-6 py-3 ${getRiskColor(riskProfile!.overall)}`}>
-                          {riskProfile!.overall}
-                        </Badge>
-                      </div>
-                      <div className="text-4xl font-bold text-gray-900 mb-2">{riskProfile!.score.toFixed(1)}/4.0</div>
-                      <p className="text-gray-600">Overall Risk Score</p>
-                    </div>
-
-                    <div className="space-y-4">
-                      {Object.entries(riskProfile!.breakdown).map(([category, score]) => (
-                        <div key={category} className="flex items-center justify-between">
-                          <div className="flex items-center space-x-2">
-                            {getCategoryIcon(category)}
-                            <span className="font-medium">{getCategoryName(category)}</span>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <div className="w-24 bg-gray-200 rounded-full h-2">
-                              <div
-                                className="bg-blue-600 h-2 rounded-full"
-                                style={{ width: `${(score / 4) * 100}%` }}
-                              ></div>
-                            </div>
-                            <span className="text-sm font-medium w-12">{score.toFixed(1)}/4</span>
+                <CardContent className="space-y-4">
+                  {Object.entries(riskProfile!.recommendations.allocation).map(([asset, percentage]) => {
+                    if (percentage === 0) return null
+                    const colors = {
+                      bitcoin: "#F7931A",
+                      ethereum: "#627EEA",
+                      altcoins: "#8B5CF6",
+                      stablecoins: "#10B981",
+                    }
+                    return (
+                      <div key={asset} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <div
+                            className="w-4 h-4 rounded-full"
+                            style={{ backgroundColor: colors[asset as keyof typeof colors] }}
+                          ></div>
+                          <span className="font-medium capitalize">{asset}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-lg font-bold">{percentage}%</span>
+                          <div className="w-16 bg-gray-200 rounded-full h-2">
+                            <div
+                              className="h-2 rounded-full transition-all duration-500"
+                              style={{
+                                width: `${percentage}%`,
+                                backgroundColor: colors[asset as keyof typeof colors],
+                              }}
+                            ></div>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                      </div>
+                    )
+                  })}
                 </CardContent>
               </Card>
 
-              {/* Portfolio Allocation */}
+              {/* Visual Chart */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <PieChart className="h-6 w-6" />
-                    <span>Recommended Portfolio Allocation</span>
-                  </CardTitle>
+                  <CardTitle>Portfolio Visualization</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 gap-8">
-                    <div className="space-y-4">
-                      {Object.entries(riskProfile!.recommendations.allocation).map(([asset, percentage]) => {
-                        if (percentage === 0) return null
-                        const colors = {
-                          bitcoin: "#F7931A",
-                          ethereum: "#627EEA",
-                          altcoins: "#8B5CF6",
-                          stablecoins: "#10B981",
-                        }
-                        return (
-                          <div key={asset} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                            <div className="flex items-center space-x-3">
-                              <div
-                                className="w-4 h-4 rounded-full"
-                                style={{ backgroundColor: colors[asset as keyof typeof colors] }}
-                              ></div>
-                              <span className="font-medium capitalize">{asset}</span>
-                            </div>
-                            <span className="text-xl font-bold">{percentage}%</span>
-                          </div>
-                        )
-                      })}
-                    </div>
+                <CardContent className="flex items-center justify-center">
+                  <div className="w-48 h-48">
+                    <svg viewBox="0 0 200 200" className="w-full h-full">
+                      {Object.entries(riskProfile!.recommendations.allocation)
+                        .filter(([, percentage]) => percentage > 0)
+                        .map(([asset, percentage], index, filteredArray) => {
+                          const colors = {
+                            bitcoin: "#F7931A",
+                            ethereum: "#627EEA",
+                            altcoins: "#8B5CF6",
+                            stablecoins: "#10B981",
+                          }
+                          const startAngle = filteredArray.slice(0, index).reduce((sum, [, p]) => sum + p * 3.6, 0)
+                          const endAngle = startAngle + percentage * 3.6
+                          const x1 = 100 + 80 * Math.cos(((startAngle - 90) * Math.PI) / 180)
+                          const y1 = 100 + 80 * Math.sin(((startAngle - 90) * Math.PI) / 180)
+                          const x2 = 100 + 80 * Math.cos(((endAngle - 90) * Math.PI) / 180)
+                          const y2 = 100 + 80 * Math.sin(((endAngle - 90) * Math.PI) / 180)
+                          const largeArc = percentage > 50 ? 1 : 0
 
-                    <div className="flex items-center justify-center">
-                      <div className="w-48 h-48">
-                        <svg viewBox="0 0 200 200" className="w-full h-full">
-                          {Object.entries(riskProfile!.recommendations.allocation)
-                            .filter(([, percentage]) => percentage > 0)
-                            .map(([asset, percentage], index, filteredArray) => {
-                              const colors = {
-                                bitcoin: "#F7931A",
-                                ethereum: "#627EEA",
-                                altcoins: "#8B5CF6",
-                                stablecoins: "#10B981",
-                              }
-                              const startAngle = filteredArray.slice(0, index).reduce((sum, [, p]) => sum + p * 3.6, 0)
-                              const endAngle = startAngle + percentage * 3.6
-                              const x1 = 100 + 80 * Math.cos(((startAngle - 90) * Math.PI) / 180)
-                              const y1 = 100 + 80 * Math.sin(((startAngle - 90) * Math.PI) / 180)
-                              const x2 = 100 + 80 * Math.cos(((endAngle - 90) * Math.PI) / 180)
-                              const y2 = 100 + 80 * Math.sin(((endAngle - 90) * Math.PI) / 180)
-                              const largeArc = percentage > 50 ? 1 : 0
-
-                              return (
-                                <path
-                                  key={asset}
-                                  d={`M 100 100 L ${x1} ${y1} A 80 80 0 ${largeArc} 1 ${x2} ${y2} Z`}
-                                  fill={colors[asset as keyof typeof colors]}
-                                  stroke="white"
-                                  strokeWidth="2"
-                                />
-                              )
-                            })}
-                        </svg>
-                      </div>
-                    </div>
+                          return (
+                            <path
+                              key={asset}
+                              d={`M 100 100 L ${x1} ${y1} A 80 80 0 ${largeArc} 1 ${x2} ${y2} Z`}
+                              fill={colors[asset as keyof typeof colors]}
+                              stroke="white"
+                              strokeWidth="2"
+                            />
+                          )
+                        })}
+                    </svg>
                   </div>
                 </CardContent>
               </Card>
+            </div>
 
+            {/* Strategies and Warnings Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Investment Strategies */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
-                    <TrendingUp className="h-6 w-6" />
-                    <span>Recommended Investment Strategies</span>
+                    <TrendingUp className="h-5 w-5 text-green-600" />
+                    <span>Your Investment Strategies</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ul className="space-y-3">
+                  <div className="space-y-3">
                     {riskProfile!.recommendations.strategies.map((strategy, index) => (
-                      <li key={index} className="flex items-start space-x-3">
+                      <div key={index} className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
                         <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                        <span className="text-gray-700">{strategy}</span>
-                      </li>
+                        <span className="text-gray-700 text-sm">{strategy}</span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </CardContent>
               </Card>
 
-              {/* Risk Warnings */}
+              {/* Important Considerations */}
               {riskProfile!.recommendations.warnings.length > 0 && (
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
-                      <AlertTriangle className="h-6 w-6 text-yellow-600" />
+                      <AlertTriangle className="h-5 w-5 text-yellow-600" />
                       <span>Important Considerations</span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <ul className="space-y-3">
+                    <div className="space-y-3">
                       {riskProfile!.recommendations.warnings.map((warning, index) => (
-                        <li key={index} className="flex items-start space-x-3">
+                        <div key={index} className="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
                           <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5 flex-shrink-0" />
-                          <span className="text-gray-700">{warning}</span>
-                        </li>
+                          <span className="text-gray-700 text-sm">{warning}</span>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                   </CardContent>
                 </Card>
               )}
+            </div>
 
-              {/* Scenario Analysis */}
+            {/* Next Steps Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Recommended Actions */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl">
-                    <BarChart3 className="h-5 w-5 mr-3 text-purple-600" />
-                    Scenario Analysis
+                  <CardTitle className="flex items-center space-x-2">
+                    <Target className="h-5 w-5 text-blue-600" />
+                    <span>Recommended Next Steps</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {/* Next Steps */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Next Steps</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div className="space-y-4">
-                            <h4 className="font-semibold text-gray-900">Recommended Actions:</h4>
-                            <div className="space-y-3">
-                              <div className="flex items-center space-x-3">
-                                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
-                                  1
-                                </div>
-                                <span className="text-gray-700">
-                                  Use our Portfolio Calculator with your risk profile
-                                </span>
-                              </div>
-                              <div className="flex items-center space-x-3">
-                                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
-                                  2
-                                </div>
-                                <span className="text-gray-700">Consider VP Vault for professional management</span>
-                              </div>
-                              <div className="flex items-center space-x-3">
-                                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
-                                  3
-                                </div>
-                                <span className="text-gray-700">Schedule a consultation with our experts</span>
-                              </div>
-                            </div>
-                          </div>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                      <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
+                        1
+                      </div>
+                      <span className="text-gray-700 text-sm">Use our Portfolio Calculator with your risk profile</span>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                      <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
+                        2
+                      </div>
+                      <span className="text-gray-700 text-sm">Consider VP Vault for professional management</span>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                      <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
+                        3
+                      </div>
+                      <span className="text-gray-700 text-sm">Schedule a consultation with our experts</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
-                          <div className="space-y-4">
-                            <h4 className="font-semibold text-gray-900">Educational Resources:</h4>
-                            <div className="space-y-2">
-                              <a href="#" className="block text-blue-600 hover:underline text-sm">
-                                → Risk Management Guide
-                              </a>
-                              <a href="#" className="block text-blue-600 hover:underline text-sm">
-                                → Cryptocurrency Basics Course
-                              </a>
-                              <a href="#" className="block text-blue-600 hover:underline text-sm">
-                                → Portfolio Diversification Strategies
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t">
-                          <Button asChild className="bg-green-600 hover:bg-green-700">
-                            <Link href="/portfolio-calculator">
-                              Use Portfolio Calculator
-                              <Calculator className="ml-2 h-4 w-4" />
-                            </Link>
-                          </Button>
-                          <Button variant="outline" onClick={restartAssessment}>
-                            Retake Assessment
-                          </Button>
-                          <Button variant="outline" asChild>
-                            <Link href="/customer-service">Schedule Consultation</Link>
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
+              {/* Educational Resources */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Brain className="h-5 w-5 text-purple-600" />
+                    <span>Educational Resources</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <a
+                      href="#"
+                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                    >
+                      <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                      <span className="text-purple-700 text-sm font-medium">Risk Management Guide</span>
+                    </a>
+                    <a
+                      href="#"
+                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                    >
+                      <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                      <span className="text-purple-700 text-sm font-medium">Cryptocurrency Basics Course</span>
+                    </a>
+                    <a
+                      href="#"
+                      className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                    >
+                      <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                      <span className="text-purple-700 text-sm font-medium">Portfolio Diversification Strategies</span>
+                    </a>
                   </div>
                 </CardContent>
               </Card>
             </div>
-          )}
-        </div>
-      </div>
 
-      <div className="bg-white border-t py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Link
-            href="/planning-advice"
-            className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium"
-          >
-            ← Return to Planning & Advice Tools
-          </Link>
-        </div>
+            {/* Action Buttons */}
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Button asChild className="bg-green-600 hover:bg-green-700">
+                    <Link href="/portfolio-calculator">
+                      <Calculator className="mr-2 h-4 w-4" />
+                      Use Portfolio Calculator
+                    </Link>
+                  </Button>
+                  <Button variant="outline" onClick={restartAssessment}>
+                    Retake Assessment
+                  </Button>
+                  <Button variant="outline" asChild>
+                    <Link href="/customer-service">Schedule Consultation</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   )
