@@ -114,11 +114,11 @@ export default function MarketDataPage() {
           </div>
 
           {/* Market Data Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
             {marketDataItems.map((item) => (
               <Card
                 key={item.name}
-                className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border-0 shadow-md bg-white/80 backdrop-blur-sm"
+                className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border-0 shadow-md bg-white/80 backdrop-blur-sm h-full flex flex-col"
               >
                 <CardHeader className="pb-4">
                   <div
@@ -131,18 +131,18 @@ export default function MarketDataPage() {
                   </CardTitle>
                   <CardDescription className="text-gray-600 leading-relaxed">{item.description}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-2 mb-6">
+                <CardContent className="pt-0 flex-1 flex flex-col">
+                  <div className="space-y-2 mb-6 flex-1">
                     {item.features.map((feature, index) => (
                       <div key={index} className="flex items-center text-sm text-gray-600">
-                        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mr-2" />
-                        {feature}
+                        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mr-2 flex-shrink-0" />
+                        <span className="text-sm">{feature}</span>
                       </div>
                     ))}
                   </div>
                   <Button
                     asChild
-                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white group-hover:shadow-lg transition-all duration-300"
+                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white group-hover:shadow-lg transition-all duration-300 mt-auto"
                   >
                     <Link href={item.href} className="flex items-center justify-center">
                       Explore

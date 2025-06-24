@@ -25,8 +25,6 @@ const services = [
       "Cold storage solutions",
       "Insurance coverage up to $100M",
       "24/7 monitoring & alerts",
-      "Institutional-grade custody",
-      "Regulatory compliance",
     ],
   },
   {
@@ -36,14 +34,7 @@ const services = [
     icon: <Zap className="h-8 w-8" />,
     gradient: "from-green-500 to-teal-500",
     badge: "Pro Traders",
-    features: [
-      "Advanced charting tools",
-      "Algorithmic trading bots",
-      "Real-time market data",
-      "Portfolio management",
-      "Risk management tools",
-      "API integration",
-    ],
+    features: ["Advanced charting tools", "Algorithmic trading bots", "Real-time market data", "Portfolio management"],
   },
   {
     name: "Retirement Planning",
@@ -57,8 +48,6 @@ const services = [
       "Tax-advantaged strategies",
       "Long-term projections",
       "Asset allocation guidance",
-      "Estate planning support",
-      "Regular portfolio reviews",
     ],
   },
 ]
@@ -95,7 +84,7 @@ export default function ServicesPage() {
             {services.map((service, index) => (
               <Card
                 key={service.name}
-                className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg overflow-hidden relative"
+                className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg overflow-hidden relative h-full flex flex-col"
               >
                 {service.badge && (
                   <div className="absolute top-4 right-4 z-10">
@@ -119,8 +108,8 @@ export default function ServicesPage() {
                   </div>
                   <CardDescription className="text-gray-600 text-lg">{service.description}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-3 mb-6">
+                <CardContent className="pt-0 flex-1 flex flex-col">
+                  <div className="space-y-3 mb-6 flex-1">
                     {service.features.map((feature, featureIndex) => (
                       <div key={featureIndex} className="flex items-center text-gray-700">
                         <CheckCircle className="h-4 w-4 text-green-500 mr-3 flex-shrink-0" />
@@ -130,7 +119,7 @@ export default function ServicesPage() {
                   </div>
                   <Button
                     asChild
-                    className={`w-full bg-gradient-to-r ${service.gradient} hover:opacity-90 text-white border-0 group-hover:scale-105 transition-all duration-300`}
+                    className={`w-full bg-gradient-to-r ${service.gradient} hover:opacity-90 text-white border-0 group-hover:scale-105 transition-all duration-300 mt-auto`}
                   >
                     <Link href={service.href} className="flex items-center justify-center">
                       Learn More

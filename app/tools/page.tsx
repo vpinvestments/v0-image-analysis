@@ -23,7 +23,6 @@ const tools = [
       "Risk-return analysis",
       "Rebalancing recommendations",
       "Performance tracking",
-      "Tax-loss harvesting",
     ],
   },
   {
@@ -36,7 +35,6 @@ const tools = [
       "Personal risk tolerance quiz",
       "Portfolio risk metrics",
       "Volatility analysis",
-      "Stress testing scenarios",
       "Risk mitigation strategies",
     ],
   },
@@ -51,7 +49,6 @@ const tools = [
       "Historical DCA performance",
       "Cost basis tracking",
       "Automated scheduling",
-      "Market timing analysis",
     ],
   },
   {
@@ -60,13 +57,7 @@ const tools = [
     description: "Real-time cryptocurrency and fiat currency conversion",
     icon: <Repeat className="h-8 w-8" />,
     gradient: "from-orange-500 to-red-500",
-    features: [
-      "Real-time exchange rates",
-      "1000+ cryptocurrencies",
-      "Historical price data",
-      "Conversion history",
-      "Multi-currency support",
-    ],
+    features: ["Real-time exchange rates", "1000+ cryptocurrencies", "Historical price data", "Multi-currency support"],
   },
 ]
 
@@ -101,7 +92,7 @@ export default function ToolsPage() {
             {tools.map((tool, index) => (
               <Card
                 key={tool.name}
-                className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg overflow-hidden"
+                className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg overflow-hidden h-full flex flex-col"
               >
                 <CardHeader className="pb-4">
                   <div className="flex items-center mb-4">
@@ -118,8 +109,8 @@ export default function ToolsPage() {
                   </div>
                   <CardDescription className="text-gray-600 text-lg">{tool.description}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-3 mb-6">
+                <CardContent className="pt-0 flex-1 flex flex-col">
+                  <div className="space-y-3 mb-6 flex-1">
                     {tool.features.map((feature, featureIndex) => (
                       <div key={featureIndex} className="flex items-center text-gray-700">
                         <CheckCircle className="h-4 w-4 text-green-500 mr-3 flex-shrink-0" />
@@ -129,7 +120,7 @@ export default function ToolsPage() {
                   </div>
                   <Button
                     asChild
-                    className={`w-full bg-gradient-to-r ${tool.gradient} hover:opacity-90 text-white border-0 group-hover:scale-105 transition-all duration-300`}
+                    className={`w-full bg-gradient-to-r ${tool.gradient} hover:opacity-90 text-white border-0 group-hover:scale-105 transition-all duration-300 mt-auto`}
                   >
                     <Link href={tool.href} className="flex items-center justify-center">
                       Use Tool
