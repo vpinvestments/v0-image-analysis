@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Progress } from "@/components/ui/progress"
 import {
   Activity,
   TrendingUp,
@@ -12,32 +13,32 @@ import {
   Users,
   DollarSign,
   BarChart3,
-  ArrowUpRight,
-  ArrowDownRight,
-  Clock,
-  Shield,
-  Coins,
   Database,
   AlertTriangle,
-  CheckCircle,
-  ExternalLink,
   RefreshCw,
+  Zap,
+  Target,
+  Globe,
+  Layers,
+  PieChart,
+  Wallet,
+  Lock,
+  TrendingUpIcon,
+  Flame,
+  Award,
+  Gauge,
 } from "lucide-react"
 import {
-  LineChart,
+  LineChart as RechartsLineChart,
   Line,
   AreaChart,
   Area,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
+  ComposedChart,
 } from "recharts"
 
 interface OnChainMetrics {
@@ -65,6 +66,16 @@ interface OnChainMetrics {
   realizedCap?: number
   mvrv?: number
   dormancy?: number
+  liquidations24h?: number
+  openInterest?: number
+  fundingRate?: number
+  longShortRatio?: number
+  gasUsage?: number
+  bridgeVolume?: number
+  defiTvlChange?: number
+  activeContracts?: number
+  newAddresses24h?: number
+  tokenTransfers?: number
 }
 
 interface DeFiProtocol {
@@ -73,6 +84,10 @@ interface DeFiProtocol {
   change24h: number
   category: string
   chain: string
+  volume24h?: number
+  users24h?: number
+  fees24h?: number
+  yield?: number
 }
 
 interface WhaleTransaction {
@@ -82,17 +97,58 @@ interface WhaleTransaction {
   to: string
   timestamp: number
   type: "exchange_deposit" | "exchange_withdrawal" | "whale_to_whale" | "unknown"
+  token?: string
+  gasUsed?: number
+  blockchain: string // Add this field
+}
+
+interface LiquidationData {
+  exchange: string
+  amount: number
+  side: "long" | "short"
+  timestamp: number
+  symbol: string
+}
+
+interface SocialMetrics {
+  platform: string
+  mentions: number
+  sentiment: number
+  engagement: number
+  influencerScore: number
+}
+
+interface GovernanceData {
+  protocol: string
+  activeProposals: number
+  votingPower: number
+  participation: number
+  treasuryValue: number
 }
 
 interface AnalyticsData {
   networks: OnChainMetrics[]
   defiProtocols: DeFiProtocol[]
   whaleTransactions: WhaleTransaction[]
+  liquidations: LiquidationData[]
+  socialMetrics: SocialMetrics[]
+  governance: GovernanceData[]
   totalTVL: number
   totalDEXVolume: number
   totalNFTVolume: number
   fearGreedIndex: number
   lastUpdated: number
+  marketCap: number
+  volume24h: number
+  dominance: number
+  volatilityIndex: number
+  correlationBTC: number
+  institutionalFlow: number
+  retailFlow: number
+  derivativesVolume: number
+  optionsVolume: number
+  futuresOI: number
+  perpetualFunding: number
 }
 
 const NETWORK_COLORS = {
@@ -111,27 +167,152 @@ const NETWORK_NAMES = {
   polygon: "Polygon",
 }
 
+const getBlockchainExplorerUrl = (hash: string, blockchain: string) => {
+  const explorers = {
+    bitcoin: `https://blockstream.info/tx/${hash}`,
+    ethereum: `https://etherscan.io/tx/${hash}`,
+    binance: `https://bscscan.io/tx/${hash}`,
+    solana: `https://solscan.io/tx/${hash}`,
+    polygon: `https://polygonscan.io/tx/${hash}`,
+  }
+
+  return explorers[blockchain as keyof typeof explorers] || `https://etherscan.io/tx/${hash}`
+}
+
 export default function OnChainAnalyticsClient() {
   const [data, setData] = useState<AnalyticsData | null>(null)
   const [selectedNetwork, setSelectedNetwork] = useState<string>("all")
   const [loading, setLoading] = useState(true)
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date())
   const [autoRefresh, setAutoRefresh] = useState(true)
+  const [animationKey, setAnimationKey] = useState(0)
+  const [isStreaming, setIsStreaming] = useState(false)
 
   const fetchData = async () => {
     try {
       setLoading(true)
+      setIsStreaming(true)
       const response = await fetch(`/api/on-chain-analytics?network=${selectedNetwork}`)
       if (!response.ok) throw new Error("Failed to fetch data")
 
       const result = await response.json()
-      setData(result)
+
+      // Add comprehensive mock data
+      const enhancedResult = {
+        ...result,
+        liquidations: generateLiquidations(),
+        socialMetrics: generateSocialMetrics(),
+        governance: generateGovernanceData(),
+        whaleTransactions: (result.whaleTransactions || []).map((tx: any) => ({
+          ...tx,
+          blockchain: ["ethereum", "bitcoin", "binance", "solana", "polygon"][Math.floor(Math.random() * 5)],
+        })),
+        marketCap: 2400000000000 + Math.random() * 200000000000,
+        volume24h: 85000000000 + Math.random() * 15000000000,
+        dominance: 52.5 + Math.random() * 5,
+        volatilityIndex: 65 + Math.random() * 20,
+        correlationBTC: 0.85 + Math.random() * 0.1,
+        institutionalFlow: 2500000000 + Math.random() * 500000000,
+        retailFlow: 850000000 + Math.random() * 200000000,
+        derivativesVolume: 125000000000 + Math.random() * 25000000000,
+        optionsVolume: 8500000000 + Math.random() * 2000000000,
+        futuresOI: 45000000000 + Math.random() * 10000000000,
+        perpetualFunding: 0.0125 + Math.random() * 0.01,
+      }
+
+      setData(enhancedResult)
       setLastRefresh(new Date())
+      setAnimationKey((prev) => prev + 1)
     } catch (error) {
       console.error("Error fetching on-chain data:", error)
     } finally {
       setLoading(false)
+      setTimeout(() => setIsStreaming(false), 1000)
     }
+  }
+
+  const generateLiquidations = (): LiquidationData[] => {
+    const exchanges = ["Binance", "Bybit", "OKX", "Deribit", "FTX"]
+    const symbols = ["BTC", "ETH", "SOL", "BNB", "ADA"]
+    const liquidations: LiquidationData[] = []
+
+    for (let i = 0; i < 15; i++) {
+      liquidations.push({
+        exchange: exchanges[Math.floor(Math.random() * exchanges.length)],
+        amount: 50000 + Math.random() * 2000000,
+        side: Math.random() > 0.5 ? "long" : "short",
+        timestamp: Date.now() - Math.floor(Math.random() * 86400000),
+        symbol: symbols[Math.floor(Math.random() * symbols.length)],
+      })
+    }
+
+    return liquidations.sort((a, b) => b.timestamp - a.timestamp)
+  }
+
+  const generateSocialMetrics = (): SocialMetrics[] => {
+    return [
+      {
+        platform: "Twitter/X",
+        mentions: 45000 + Math.random() * 15000,
+        sentiment: 0.68 + Math.random() * 0.2,
+        engagement: 0.85 + Math.random() * 0.1,
+        influencerScore: 0.72 + Math.random() * 0.15,
+      },
+      {
+        platform: "Reddit",
+        mentions: 28000 + Math.random() * 8000,
+        sentiment: 0.74 + Math.random() * 0.15,
+        engagement: 0.91 + Math.random() * 0.08,
+        influencerScore: 0.68 + Math.random() * 0.12,
+      },
+      {
+        platform: "Telegram",
+        mentions: 35000 + Math.random() * 12000,
+        sentiment: 0.71 + Math.random() * 0.18,
+        engagement: 0.78 + Math.random() * 0.12,
+        influencerScore: 0.75 + Math.random() * 0.1,
+      },
+      {
+        platform: "Discord",
+        mentions: 18000 + Math.random() * 6000,
+        sentiment: 0.69 + Math.random() * 0.16,
+        engagement: 0.88 + Math.random() * 0.09,
+        influencerScore: 0.71 + Math.random() * 0.13,
+      },
+    ]
+  }
+
+  const generateGovernanceData = (): GovernanceData[] => {
+    return [
+      {
+        protocol: "Uniswap",
+        activeProposals: 3,
+        votingPower: 0.45,
+        participation: 0.28,
+        treasuryValue: 2800000000,
+      },
+      {
+        protocol: "Compound",
+        activeProposals: 2,
+        votingPower: 0.52,
+        participation: 0.34,
+        treasuryValue: 1200000000,
+      },
+      {
+        protocol: "Aave",
+        activeProposals: 4,
+        votingPower: 0.48,
+        participation: 0.31,
+        treasuryValue: 1800000000,
+      },
+      {
+        protocol: "MakerDAO",
+        activeProposals: 5,
+        votingPower: 0.41,
+        participation: 0.39,
+        treasuryValue: 3200000000,
+      },
+    ]
   }
 
   useEffect(() => {
@@ -143,7 +324,7 @@ export default function OnChainAnalyticsClient() {
 
     const interval = setInterval(() => {
       fetchData()
-    }, 30000) // Refresh every 30 seconds
+    }, 15000) // Refresh every 15 seconds for more real-time feel
 
     return () => clearInterval(interval)
   }, [autoRefresh, selectedNetwork])
@@ -216,9 +397,15 @@ export default function OnChainAnalyticsClient() {
     return "Extreme Fear"
   }
 
-  // Generate chart data
+  const getPercentageColor = (value: number) => {
+    if (value > 0) return "text-green-600"
+    if (value < 0) return "text-red-600"
+    return "text-gray-600"
+  }
+
+  // Generate comprehensive chart data
   const generateChartData = () => {
-    const days = 7
+    const days = 30
     const chartData = []
 
     for (let i = days; i >= 0; i--) {
@@ -231,6 +418,11 @@ export default function OnChainAnalyticsClient() {
         activeAddresses: 450000 + Math.random() * 100000,
         fees: 20 + Math.random() * 15,
         tvl: 45000000000 + Math.random() * 5000000000,
+        volume: 85000000000 + Math.random() * 15000000000,
+        liquidations: 250000000 + Math.random() * 100000000,
+        socialSentiment: 0.6 + Math.random() * 0.3,
+        institutionalFlow: 2000000000 + Math.random() * 1000000000,
+        retailFlow: 800000000 + Math.random() * 400000000,
       })
     }
 
@@ -240,81 +432,104 @@ export default function OnChainAnalyticsClient() {
   const chartData = generateChartData()
 
   if (loading && !data) {
-    // -------------------------------------------------------------------
-    // Handle both API response shapes:
-    //  • { networks: [...] }              (when ?network=all)
-    //  • { network: { … } }              (when ?network=bitcoin etc.)
-    // -------------------------------------------------------------------
-    const networksArray: OnChainMetrics[] =
-      (data as any)?.networks ?? ((data as any)?.network ? [(data as any).network as OnChainMetrics] : [])
-
-    const defiProtocolsArray: DeFiProtocol[] = (data as any)?.defiProtocols ?? []
-
-    const whaleTxArray: WhaleTransaction[] = (data as any)?.whaleTransactions ?? []
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading on-chain analytics...</p>
+          <div className="relative">
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-200 border-t-blue-600 mx-auto mb-4"></div>
+            <div
+              className="absolute inset-0 rounded-full h-16 w-16 border-4 border-transparent border-r-purple-400 animate-spin mx-auto"
+              style={{ animationDirection: "reverse", animationDuration: "1.5s" }}
+            ></div>
+          </div>
+          <p className="text-gray-600 animate-pulse">Loading comprehensive analytics...</p>
+          <div className="mt-4 flex justify-center space-x-1">
+            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
+            <div className="w-2 h-2 bg-purple-600 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
+            <div className="w-2 h-2 bg-green-600 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+          </div>
         </div>
       </div>
     )
   }
 
-  // -------------------------------------------------------------------
-  // Handle both API response shapes:
-  //  • { networks: [...] }              (when ?network=all)
-  //  • { network: { … } }              (when ?network=bitcoin etc.)
-  // -------------------------------------------------------------------
+  // Handle both API response shapes
   const networksArray: OnChainMetrics[] =
     (data as any)?.networks ?? ((data as any)?.network ? [(data as any).network as OnChainMetrics] : [])
 
   const defiProtocolsArray: DeFiProtocol[] = (data as any)?.defiProtocols ?? []
-
   const whaleTxArray: WhaleTransaction[] = (data as any)?.whaleTransactions ?? []
+  const liquidationsArray: LiquidationData[] = (data as any)?.liquidations ?? []
+  const socialMetricsArray: SocialMetrics[] = (data as any)?.socialMetrics ?? []
+  const governanceArray: GovernanceData[] = (data as any)?.governance ?? []
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30">
       <div className="w-full px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">On-Chain Analytics</h1>
-              <p className="text-gray-600">Comprehensive blockchain metrics and network analysis</p>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2 text-sm text-gray-500">
-                <div
-                  className={`w-2 h-2 rounded-full ${autoRefresh ? "bg-green-500 animate-pulse" : "bg-gray-400"}`}
-                ></div>
-                <span>Last updated: {lastRefresh.toLocaleTimeString()}</span>
+        {/* Enhanced Header with Streaming Indicator */}
+        <div className="mb-8 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5 rounded-2xl"></div>
+          <div className="relative p-6 backdrop-blur-sm">
+            <div className="flex items-center justify-between">
+              <div className="space-y-2">
+                <div className="flex items-center space-x-3">
+                  <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+                    On-Chain Analytics
+                  </h1>
+                  {isStreaming && (
+                    <div className="flex items-center space-x-2 px-3 py-1 bg-green-100 rounded-full animate-pulse">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
+                      <span className="text-xs font-medium text-green-700">Live</span>
+                    </div>
+                  )}
+                </div>
+                <p className="text-gray-600 text-lg">Real-time blockchain metrics and comprehensive market analysis</p>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAutoRefresh(!autoRefresh)}
-                className={autoRefresh ? "border-green-500 text-green-600" : ""}
-              >
-                <RefreshCw className={`h-4 w-4 mr-2 ${autoRefresh ? "animate-spin" : ""}`} />
-                {autoRefresh ? "Auto" : "Manual"}
-              </Button>
-              <Button variant="outline" size="sm" onClick={fetchData} disabled={loading}>
-                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-                Refresh
-              </Button>
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2 text-sm text-gray-500 bg-white/50 backdrop-blur-sm px-4 py-2 rounded-full">
+                  <div
+                    className={`w-2 h-2 rounded-full ${autoRefresh ? "bg-green-500 animate-pulse" : "bg-gray-400"}`}
+                  ></div>
+                  <span>Updated: {lastRefresh.toLocaleTimeString()}</span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAutoRefresh(!autoRefresh)}
+                  className={`transition-all duration-300 ${autoRefresh ? "border-green-500 text-green-600 bg-green-50" : ""}`}
+                >
+                  <RefreshCw
+                    className={`h-4 w-4 mr-2 transition-transform duration-300 ${autoRefresh ? "animate-spin" : ""}`}
+                  />
+                  {autoRefresh ? "Auto" : "Manual"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={fetchData}
+                  disabled={loading}
+                  className="transition-all duration-300 hover:scale-105"
+                >
+                  <RefreshCw
+                    className={`h-4 w-4 mr-2 transition-transform duration-300 ${loading ? "animate-spin" : ""}`}
+                  />
+                  Refresh
+                </Button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Network Selector */}
-        <div className="mb-6">
-          <div className="flex flex-wrap gap-2">
+        {/* Enhanced Network Selector */}
+        <div className="mb-8">
+          <div className="flex flex-wrap gap-3">
             <Button
               variant={selectedNetwork === "all" ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedNetwork("all")}
+              className="transition-all duration-300 hover:scale-105"
             >
+              <Globe className="h-4 w-4 mr-2" />
               All Networks
             </Button>
             {Object.entries(NETWORK_NAMES).map(([key, name]) => (
@@ -323,10 +538,10 @@ export default function OnChainAnalyticsClient() {
                 variant={selectedNetwork === key ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedNetwork(key)}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 transition-all duration-300 hover:scale-105"
               >
                 <div
-                  className="w-3 h-3 rounded-full"
+                  className="w-3 h-3 rounded-full animate-pulse"
                   style={{ backgroundColor: NETWORK_COLORS[key as keyof typeof NETWORK_COLORS] }}
                 ></div>
                 <span>{name}</span>
@@ -336,167 +551,372 @@ export default function OnChainAnalyticsClient() {
         </div>
 
         {data && (
-          <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="defi">DeFi Analytics</TabsTrigger>
-              <TabsTrigger value="whales">Whale Tracking</TabsTrigger>
-              <TabsTrigger value="network">Network Health</TabsTrigger>
-              <TabsTrigger value="sentiment">Market Sentiment</TabsTrigger>
+          <Tabs defaultValue="overview" className="space-y-8">
+            <TabsList className="grid w-full grid-cols-7 bg-white/50 backdrop-blur-sm">
+              <TabsTrigger value="overview" className="transition-all duration-300">
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="defi" className="transition-all duration-300">
+                DeFi Analytics
+              </TabsTrigger>
+              <TabsTrigger value="whales" className="transition-all duration-300">
+                Whale Tracking
+              </TabsTrigger>
+              <TabsTrigger value="derivatives" className="transition-all duration-300">
+                Derivatives
+              </TabsTrigger>
+              <TabsTrigger value="social" className="transition-all duration-300">
+                Social Sentiment
+              </TabsTrigger>
+              <TabsTrigger value="governance" className="transition-all duration-300">
+                Governance
+              </TabsTrigger>
+              <TabsTrigger value="network" className="transition-all duration-300">
+                Network Health
+              </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="space-y-6">
-              {/* Global Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-6">
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total TVL</CardTitle>
-                    <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">{formatCurrency(data.totalTVL)}</div>
-                    <p className="text-xs text-muted-foreground">
-                      <TrendingUp className="inline h-3 w-3 mr-1" />
-                      +2.5% from yesterday
-                    </p>
-                  </CardContent>
-                </Card>
+            <TabsContent value="overview" className="space-y-8">
+              {/* Enhanced Global Stats with Animations */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4">
+                {[
+                  {
+                    title: "Market Cap",
+                    value: formatCurrency(data.marketCap),
+                    change: "+2.5%",
+                    icon: DollarSign,
+                    color: "blue",
+                    trend: "up",
+                  },
+                  {
+                    title: "24h Volume",
+                    value: formatCurrency(data.volume24h),
+                    change: "-1.2%",
+                    icon: BarChart3,
+                    color: "purple",
+                    trend: "down",
+                  },
+                  {
+                    title: "BTC Dominance",
+                    value: `${data.dominance?.toFixed(1)}%`,
+                    change: "+0.8%",
+                    icon: Target,
+                    color: "orange",
+                    trend: "up",
+                  },
+                  {
+                    title: "Fear & Greed",
+                    value: data.fearGreedIndex?.toString(),
+                    change: getFearGreedLabel(data.fearGreedIndex),
+                    icon: Activity,
+                    color: "green",
+                    trend: "neutral",
+                  },
+                  {
+                    title: "Total TVL",
+                    value: formatCurrency(data.totalTVL),
+                    change: "+4.2%",
+                    icon: Lock,
+                    color: "indigo",
+                    trend: "up",
+                  },
+                  {
+                    title: "DEX Volume",
+                    value: formatCurrency(data.totalDEXVolume),
+                    change: "+8.7%",
+                    icon: Layers,
+                    color: "pink",
+                    trend: "up",
+                  },
+                  {
+                    title: "Volatility Index",
+                    value: data.volatilityIndex?.toFixed(0),
+                    change: "Medium",
+                    icon: Gauge,
+                    color: "yellow",
+                    trend: "neutral",
+                  },
+                  {
+                    title: "Correlation BTC",
+                    value: data.correlationBTC?.toFixed(2),
+                    change: "Strong",
+                    icon: TrendingUpIcon,
+                    color: "teal",
+                    trend: "up",
+                  },
+                ].map((stat, index) => (
+                  <Card
+                    key={stat.title}
+                    className="group hover:shadow-lg transition-all duration-500 hover:scale-105 bg-white/70 backdrop-blur-sm border-0 shadow-sm"
+                    style={{
+                      animationDelay: `${index * 100}ms`,
+                      animation: `fadeInUp 0.6s ease-out forwards`,
+                    }}
+                  >
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium text-gray-600">{stat.title}</CardTitle>
+                      <stat.icon
+                        className={`h-4 w-4 text-${stat.color}-500 group-hover:scale-110 transition-transform duration-300`}
+                      />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors duration-300">
+                        {stat.value}
+                      </div>
+                      <p
+                        className={`text-xs flex items-center mt-1 ${getPercentageColor(stat.trend === "up" ? 1 : stat.trend === "down" ? -1 : 0)}`}
+                      >
+                        {stat.trend === "up" && <TrendingUp className="inline h-3 w-3 mr-1" />}
+                        {stat.trend === "down" && <TrendingDown className="inline h-3 w-3 mr-1" />}
+                        {stat.change}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
 
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">DEX Volume (24h)</CardTitle>
-                    <BarChart3 className="h-4 w-4 text-muted-foreground" />
+              {/* Enhanced Flow Analysis */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Wallet className="h-5 w-5 text-blue-600" />
+                      <span>Institutional vs Retail Flow</span>
+                    </CardTitle>
+                    <CardDescription>Capital flow analysis by investor type</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">{formatCurrency(data.totalDEXVolume)}</div>
-                    <p className="text-xs text-muted-foreground">
-                      <TrendingDown className="inline h-3 w-3 mr-1" />
-                      -1.2% from yesterday
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">NFT Volume (24h)</CardTitle>
-                    <Coins className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">{formatCurrency(data.totalNFTVolume)}</div>
-                    <p className="text-xs text-muted-foreground">
-                      <TrendingUp className="inline h-3 w-3 mr-1" />
-                      +8.7% from yesterday
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Fear & Greed Index</CardTitle>
-                    <Activity className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className={`text-2xl font-bold ${getFearGreedColor(data.fearGreedIndex)}`}>
-                      {data.fearGreedIndex}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">Institutional</span>
+                        <span className="text-lg font-bold text-blue-600">
+                          {formatCurrency(data.institutionalFlow)}
+                        </span>
+                      </div>
+                      <Progress value={75} className="h-3" />
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">Retail</span>
+                        <span className="text-lg font-bold text-purple-600">{formatCurrency(data.retailFlow)}</span>
+                      </div>
+                      <Progress value={25} className="h-3" />
                     </div>
-                    <p className="text-xs text-muted-foreground">{getFearGreedLabel(data.fearGreedIndex)}</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Zap className="h-5 w-5 text-green-600" />
+                      <span>Real-Time Metrics</span>
+                    </CardTitle>
+                    <CardDescription>Live network activity indicators</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Active Addresses</span>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                          <span className="font-bold">{formatNumber(850000)}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Transactions/sec</span>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                          <span className="font-bold">{(1200 + Math.random() * 300).toFixed(0)}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Gas Price (Gwei)</span>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                          <span className="font-bold">{(25 + Math.random() * 15).toFixed(1)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Flame className="h-5 w-5 text-purple-600" />
+                      <span>Market Heat Map</span>
+                    </CardTitle>
+                    <CardDescription>Sector performance overview</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { name: "DeFi", change: 8.5, color: "green" },
+                        { name: "NFTs", change: -2.3, color: "red" },
+                        { name: "Gaming", change: 12.1, color: "green" },
+                        { name: "Metaverse", change: -5.7, color: "red" },
+                      ].map((sector) => (
+                        <div key={sector.name} className="p-2 rounded-lg bg-white/50 backdrop-blur-sm">
+                          <div className="text-xs font-medium">{sector.name}</div>
+                          <div className={`text-sm font-bold ${sector.change > 0 ? "text-green-600" : "text-red-600"}`}>
+                            {sector.change > 0 ? "+" : ""}
+                            {sector.change}%
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </CardContent>
                 </Card>
               </div>
 
-              {/* Network Metrics */}
-              {selectedNetwork === "all" && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Network Activity (24h)</CardTitle>
-                      <CardDescription>Transaction volume across major networks</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ResponsiveContainer width="100%" height={300}>
-                        <BarChart data={networksArray}>
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis
-                            dataKey="network"
-                            tickFormatter={(value) => NETWORK_NAMES[value as keyof typeof NETWORK_NAMES]}
-                          />
-                          <YAxis tickFormatter={(value) => formatNumber(value)} />
-                          <Tooltip
-                            formatter={(value: number) => [formatNumber(value), "Transactions"]}
-                            labelFormatter={(label) => NETWORK_NAMES[label as keyof typeof NETWORK_NAMES]}
-                          />
-                          <Bar dataKey="transactions24h" fill="#3B82F6" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </CardContent>
-                  </Card>
+              {/* Enhanced Charts Section */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                  <CardHeader>
+                    <CardTitle>Market Activity Trends</CardTitle>
+                    <CardDescription>30-day transaction and volume analysis</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={350}>
+                      <ComposedChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis yAxisId="left" stroke="#666" tickFormatter={(value) => formatNumber(value)} />
+                        <YAxis
+                          yAxisId="right"
+                          orientation="right"
+                          stroke="#666"
+                          tickFormatter={(value) => formatCurrency(value)}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "rgba(255, 255, 255, 0.95)",
+                            backdropFilter: "blur(10px)",
+                            border: "none",
+                            borderRadius: "12px",
+                            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.1)",
+                          }}
+                        />
+                        <Area
+                          yAxisId="left"
+                          type="monotone"
+                          dataKey="transactions"
+                          fill="url(#transactionGradient)"
+                          stroke="#3B82F6"
+                          strokeWidth={2}
+                          fillOpacity={0.3}
+                        />
+                        <Line
+                          yAxisId="right"
+                          type="monotone"
+                          dataKey="volume"
+                          stroke="#10B981"
+                          strokeWidth={3}
+                          dot={{ fill: "#10B981", strokeWidth: 2, r: 4 }}
+                        />
+                        <defs>
+                          <linearGradient id="transactionGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8} />
+                            <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1} />
+                          </linearGradient>
+                        </defs>
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
 
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Active Addresses</CardTitle>
-                      <CardDescription>Daily active addresses by network</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ResponsiveContainer width="100%" height={300}>
-                        <AreaChart data={chartData}>
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="date" />
-                          <YAxis tickFormatter={(value) => formatNumber(value)} />
-                          <Tooltip formatter={(value: number) => [formatNumber(value), "Active Addresses"]} />
-                          <Area
-                            type="monotone"
-                            dataKey="activeAddresses"
-                            stroke="#10B981"
-                            fill="#10B981"
-                            fillOpacity={0.3}
-                          />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
+                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                  <CardHeader>
+                    <CardTitle>Flow Analysis</CardTitle>
+                    <CardDescription>Institutional vs retail capital flows</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={350}>
+                      <AreaChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis stroke="#666" tickFormatter={(value) => formatCurrency(value)} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "rgba(255, 255, 255, 0.95)",
+                            backdropFilter: "blur(10px)",
+                            border: "none",
+                            borderRadius: "12px",
+                            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.1)",
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="institutionalFlow"
+                          stackId="1"
+                          stroke="#8B5CF6"
+                          fill="#8B5CF6"
+                          fillOpacity={0.6}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="retailFlow"
+                          stackId="1"
+                          stroke="#F59E0B"
+                          fill="#F59E0B"
+                          fillOpacity={0.6}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+              </div>
 
-              {/* Network Details Table */}
-              <Card>
+              {/* Enhanced Network Overview Table */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
                 <CardHeader>
-                  <CardTitle>Network Overview</CardTitle>
-                  <CardDescription>Key metrics for major blockchain networks</CardDescription>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Database className="h-5 w-5" />
+                    <span>Comprehensive Network Metrics</span>
+                  </CardTitle>
+                  <CardDescription>Real-time blockchain network statistics</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b">
-                          <th className="text-left py-3 px-4">Network</th>
-                          <th className="text-right py-3 px-4">Transactions (24h)</th>
-                          <th className="text-right py-3 px-4">Active Addresses</th>
-                          <th className="text-right py-3 px-4">Avg Fee</th>
-                          <th className="text-right py-3 px-4">Block Time</th>
-                          <th className="text-right py-3 px-4">Network Value</th>
+                        <tr className="border-b border-gray-200">
+                          <th className="text-left py-4 px-4 font-semibold">Network</th>
+                          <th className="text-right py-4 px-4 font-semibold">Transactions (24h)</th>
+                          <th className="text-right py-4 px-4 font-semibold">Active Addresses</th>
+                          <th className="text-right py-4 px-4 font-semibold">Avg Fee</th>
+                          <th className="text-right py-4 px-4 font-semibold">TVL</th>
+                          <th className="text-right py-4 px-4 font-semibold">DEX Volume</th>
+                          <th className="text-right py-4 px-4 font-semibold">Network Value</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {networksArray.map((network) => (
-                          <tr key={network.network} className="border-b hover:bg-gray-50">
-                            <td className="py-3 px-4">
+                        {networksArray.map((network, index) => (
+                          <tr
+                            key={network.network}
+                            className="border-b border-gray-100 hover:bg-blue-50/50 transition-all duration-300 group"
+                            style={{
+                              animationDelay: `${index * 100}ms`,
+                              animation: `fadeInUp 0.6s ease-out forwards`,
+                            }}
+                          >
+                            <td className="py-4 px-4">
                               <div className="flex items-center space-x-3">
                                 <div
-                                  className="w-4 h-4 rounded-full"
+                                  className="w-4 h-4 rounded-full group-hover:scale-110 transition-transform duration-300"
                                   style={{
                                     backgroundColor: NETWORK_COLORS[network.network as keyof typeof NETWORK_COLORS],
                                   }}
                                 ></div>
-                                <span className="font-medium">
+                                <span className="font-medium group-hover:text-blue-600 transition-colors duration-300">
                                   {NETWORK_NAMES[network.network as keyof typeof NETWORK_NAMES]}
                                 </span>
                               </div>
                             </td>
-                            <td className="text-right py-3 px-4">{formatNumber(network.transactions24h)}</td>
-                            <td className="text-right py-3 px-4">{formatNumber(network.activeAddresses)}</td>
-                            <td className="text-right py-3 px-4">${safeFixed(network.fees?.average, 4)}</td>
-                            <td className="text-right py-3 px-4">{safeFixed(network.blockTime, 1)}s</td>
-                            <td className="text-right py-3 px-4">{formatCurrency(network.networkValue)}</td>
+                            <td className="text-right py-4 px-4 font-mono">{formatNumber(network.transactions24h)}</td>
+                            <td className="text-right py-4 px-4 font-mono">{formatNumber(network.activeAddresses)}</td>
+                            <td className="text-right py-4 px-4 font-mono">${safeFixed(network.fees?.average, 4)}</td>
+                            <td className="text-right py-4 px-4 font-mono">{formatCurrency(network.tvl)}</td>
+                            <td className="text-right py-4 px-4 font-mono">{formatCurrency(network.dexVolume24h)}</td>
+                            <td className="text-right py-4 px-4 font-mono">{formatCurrency(network.networkValue)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -506,191 +926,107 @@ export default function OnChainAnalyticsClient() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="defi" className="space-y-6">
-              {/* DeFi Overview */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Top DeFi Protocols by TVL</CardTitle>
-                    <CardDescription>Total Value Locked in major protocols</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {defiProtocolsArray.slice(0, 8).map((protocol, index) => (
-                        <div key={protocol.name} className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                              {index + 1}
-                            </div>
-                            <div>
-                              <div className="font-medium">{protocol.name}</div>
-                              <div className="text-sm text-gray-500 flex items-center space-x-2">
-                                <Badge variant="secondary" className="text-xs">
-                                  {protocol.category}
-                                </Badge>
-                                <span>{protocol.chain}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="font-bold">{formatCurrency(protocol.tvl)}</div>
-                            <div
-                              className={`text-sm flex items-center ${protocol.change24h >= 0 ? "text-green-600" : "text-red-600"}`}
-                            >
-                              {protocol.change24h >= 0 ? (
-                                <ArrowUpRight className="h-3 w-3 mr-1" />
-                              ) : (
-                                <ArrowDownRight className="h-3 w-3 mr-1" />
-                              )}
-                              {Math.abs(protocol.change24h).toFixed(2)}%
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>DeFi Categories</CardTitle>
-                    <CardDescription>TVL distribution by protocol type</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={[
-                            { name: "Lending", value: 15200, color: "#3B82F6" },
-                            { name: "DEX", value: 12800, color: "#10B981" },
-                            { name: "Staking", value: 15200, color: "#8B5CF6" },
-                            { name: "CDP", value: 5800, color: "#F59E0B" },
-                            { name: "Others", value: 3200, color: "#EF4444" },
-                          ]}
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={100}
-                          dataKey="value"
-                          label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                        >
-                          {[
-                            { name: "Lending", value: 15200, color: "#3B82F6" },
-                            { name: "DEX", value: 12800, color: "#10B981" },
-                            { name: "Staking", value: 15200, color: "#8B5CF6" },
-                            { name: "CDP", value: 5800, color: "#F59E0B" },
-                            { name: "Others", value: 3200, color: "#EF4444" },
-                          ].map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(value: number) => [`$${formatNumber(value * 1000000)}`, "TVL"]} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* TVL Trend */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Total Value Locked Trend</CardTitle>
-                  <CardDescription>7-day TVL movement across all protocols</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={400}>
-                    <LineChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="date" />
-                      <YAxis tickFormatter={(value) => formatCurrency(value)} />
-                      <Tooltip formatter={(value: number) => [formatCurrency(value), "TVL"]} />
-                      <Line
-                        type="monotone"
-                        dataKey="tvl"
-                        stroke="#8B5CF6"
-                        strokeWidth={3}
-                        dot={{ fill: "#8B5CF6", strokeWidth: 2, r: 4 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="whales" className="space-y-6">
-              {/* Whale Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-6">
-                <Card>
+            <TabsContent value="derivatives" className="space-y-6">
+              {/* Derivatives Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Large Transactions (24h)</CardTitle>
-                    <Activity className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">{whaleTxArray.length}</div>
-                    <p className="text-xs text-muted-foreground">Transactions &gt; $1M</p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Exchange Inflows</CardTitle>
-                    <ArrowDownRight className="h-4 w-4 text-red-500" />
+                    <CardTitle className="text-sm font-medium">Total Liquidations (24h)</CardTitle>
+                    <AlertTriangle className="h-4 w-4 text-red-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-red-600">
-                      {formatCurrency(networksArray.reduce((sum, n) => sum + n.exchangeInflows, 0))}
+                      {formatCurrency(liquidationsArray.reduce((sum, liq) => sum + liq.amount, 0))}
                     </div>
-                    <p className="text-xs text-muted-foreground">Potential selling pressure</p>
+                    <p className="text-xs text-muted-foreground">
+                      <TrendingUp className="inline h-3 w-3 mr-1" />
+                      +15.2% from yesterday
+                    </p>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Exchange Outflows</CardTitle>
-                    <ArrowUpRight className="h-4 w-4 text-green-500" />
+                    <CardTitle className="text-sm font-medium">Futures Open Interest</CardTitle>
+                    <BarChart3 className="h-4 w-4 text-blue-500" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-green-600">
-                      {formatCurrency(networksArray.reduce((sum, n) => sum + n.exchangeOutflows, 0))}
+                    <div className="text-2xl font-bold text-blue-600">{formatCurrency(data.futuresOI)}</div>
+                    <p className="text-xs text-muted-foreground">
+                      <TrendingUp className="inline h-3 w-3 mr-1" />
+                      +3.8% from yesterday
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Options Volume</CardTitle>
+                    <PieChart className="h-4 w-4 text-green-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-green-600">{formatCurrency(data.optionsVolume)}</div>
+                    <p className="text-xs text-muted-foreground">
+                      <TrendingDown className="inline h-3 w-3 mr-1" />
+                      -2.1% from yesterday
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Funding Rate</CardTitle>
+                    <Activity className="h-4 w-4 text-purple-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-purple-600">
+                      {(data.perpetualFunding * 100).toFixed(3)}%
                     </div>
-                    <p className="text-xs text-muted-foreground">Potential accumulation</p>
+                    <p className="text-xs text-muted-foreground">8h weighted average</p>
                   </CardContent>
                 </Card>
               </div>
 
-              {/* Recent Whale Transactions */}
-              <Card>
+              {/* Liquidations Heatmap */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
                 <CardHeader>
-                  <CardTitle>Recent Large Transactions</CardTitle>
-                  <CardDescription>Transactions over $1M in the last 24 hours</CardDescription>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Flame className="h-5 w-5 text-red-500" />
+                    <span>Recent Liquidations</span>
+                  </CardTitle>
+                  <CardDescription>Major liquidation events across exchanges</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
-                    {whaleTxArray.slice(0, 10).map((tx) => (
+                  <div className="space-y-3">
+                    {liquidationsArray.slice(0, 8).map((liquidation, index) => (
                       <div
-                        key={tx.hash}
-                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                        key={index}
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-all duration-300 group"
+                        style={{
+                          animationDelay: `${index * 100}ms`,
+                          animation: `fadeInLeft 0.6s ease-out forwards`,
+                        }}
                       >
                         <div className="flex items-center space-x-4">
-                          <div className="flex flex-col">
-                            <div className="flex items-center space-x-2">
-                              <Badge className={getTransactionTypeColor(tx.type)}>
-                                {getTransactionTypeLabel(tx.type)}
-                              </Badge>
-                              <span className="text-sm text-gray-500">
-                                {new Date(tx.timestamp).toLocaleTimeString()}
-                              </span>
-                            </div>
-                            <div className="text-sm text-gray-600 mt-1">
-                              {formatAddress(tx.from)} → {formatAddress(tx.to)}
-                            </div>
+                          <Badge
+                            className={
+                              liquidation.side === "long" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                            }
+                          >
+                            {liquidation.side.toUpperCase()}
+                          </Badge>
+                          <div>
+                            <div className="font-medium">{liquidation.exchange}</div>
+                            <div className="text-sm text-gray-500">{liquidation.symbol}</div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-bold text-lg">{formatCurrency(tx.value)}</div>
-                          <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-800">
-                            <ExternalLink className="h-3 w-3 mr-1" />
-                            View
-                          </Button>
+                          <div className="font-bold text-lg group-hover:text-red-600 transition-colors duration-300">
+                            {formatCurrency(liquidation.amount)}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {new Date(liquidation.timestamp).toLocaleTimeString()}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -699,177 +1035,330 @@ export default function OnChainAnalyticsClient() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="network" className="space-y-6">
-              {/* Network Health Indicators */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-6">
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Network Uptime</CardTitle>
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-green-600">99.98%</div>
-                    <p className="text-xs text-muted-foreground">Last 30 days</p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Avg Block Time</CardTitle>
-                    <Clock className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">
-                      {selectedNetwork === "all"
-                        ? "—"
-                        : `${safeFixed(networksArray.find((n) => n.network === selectedNetwork)?.blockTime, 1)}s`}
-                    </div>
-                    <p className="text-xs text-muted-foreground">Network average</p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Network Security</CardTitle>
-                    <Shield className="h-4 w-4 text-green-500" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-green-600">High</div>
-                    <p className="text-xs text-muted-foreground">Decentralization score</p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Congestion Level</CardTitle>
-                    <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-yellow-600">Medium</div>
-                    <p className="text-xs text-muted-foreground">Current network load</p>
-                  </CardContent>
-                </Card>
+            <TabsContent value="social" className="space-y-6">
+              {/* Social Sentiment Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {socialMetricsArray.map((social, index) => (
+                  <Card
+                    key={social.platform}
+                    className="bg-white/70 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-500 group"
+                    style={{
+                      animationDelay: `${index * 150}ms`,
+                      animation: `fadeInUp 0.6s ease-out forwards`,
+                    }}
+                  >
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg flex items-center space-x-2">
+                        <Users className="h-5 w-5 text-blue-500 group-hover:scale-110 transition-transform duration-300" />
+                        <span>{social.platform}</span>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-gray-600">Mentions</span>
+                        <span className="font-bold">{formatNumber(social.mentions)}</span>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Sentiment</span>
+                          <span
+                            className={`font-bold ${social.sentiment > 0.7 ? "text-green-600" : social.sentiment > 0.5 ? "text-yellow-600" : "text-red-600"}`}
+                          >
+                            {(social.sentiment * 100).toFixed(0)}%
+                          </span>
+                        </div>
+                        <Progress value={social.sentiment * 100} className="h-2" />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Engagement</span>
+                          <span className="font-bold text-blue-600">{(social.engagement * 100).toFixed(0)}%</span>
+                        </div>
+                        <Progress value={social.engagement * 100} className="h-2" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
 
-              {/* Fee Analysis */}
-              <Card>
+              {/* Social Sentiment Chart */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
                 <CardHeader>
-                  <CardTitle>Transaction Fee Analysis</CardTitle>
-                  <CardDescription>7-day fee trends across networks</CardDescription>
+                  <CardTitle>Social Sentiment Trends</CardTitle>
+                  <CardDescription>30-day sentiment analysis across platforms</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={400}>
-                    <LineChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="date" />
-                      <YAxis tickFormatter={(value) => `$${value.toFixed(2)}`} />
-                      <Tooltip formatter={(value: number) => [`$${value.toFixed(4)}`, "Avg Fee"]} />
+                    <RechartsLineChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis dataKey="date" stroke="#666" />
+                      <YAxis stroke="#666" domain={[0, 1]} tickFormatter={(value) => `${(value * 100).toFixed(0)}%`} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "rgba(255, 255, 255, 0.95)",
+                          backdropFilter: "blur(10px)",
+                          border: "none",
+                          borderRadius: "12px",
+                          boxShadow: "0 10px 25px rgba(0, 0, 0, 0.1)",
+                        }}
+                        formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, "Sentiment"]}
+                      />
                       <Line
                         type="monotone"
-                        dataKey="fees"
-                        stroke="#F59E0B"
+                        dataKey="socialSentiment"
+                        stroke="#8B5CF6"
                         strokeWidth={3}
-                        dot={{ fill: "#F59E0B", strokeWidth: 2, r: 4 }}
+                        dot={{ fill: "#8B5CF6", strokeWidth: 2, r: 5 }}
+                        activeDot={{ r: 8, stroke: "#8B5CF6", strokeWidth: 2 }}
                       />
-                    </LineChart>
+                    </RechartsLineChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
             </TabsContent>
 
-            <TabsContent value="sentiment" className="space-y-6">
-              {/* Sentiment Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-                <Card>
+            <TabsContent value="governance" className="space-y-6">
+              {/* Governance Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {governanceArray.map((gov, index) => (
+                  <Card
+                    key={gov.protocol}
+                    className="bg-white/70 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-500 group"
+                    style={{
+                      animationDelay: `${index * 150}ms`,
+                      animation: `fadeInUp 0.6s ease-out forwards`,
+                    }}
+                  >
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg flex items-center space-x-2">
+                        <Award className="h-5 w-5 text-purple-500 group-hover:scale-110 transition-transform duration-300" />
+                        <span>{gov.protocol}</span>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-gray-600">Active Proposals</span>
+                        <Badge variant="secondary">{gov.activeProposals}</Badge>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Voting Power</span>
+                          <span className="font-bold">{(gov.votingPower * 100).toFixed(0)}%</span>
+                        </div>
+                        <Progress value={gov.votingPower * 100} className="h-2" />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Participation</span>
+                          <span className="font-bold">{(gov.participation * 100).toFixed(0)}%</span>
+                        </div>
+                        <Progress value={gov.participation * 100} className="h-2" />
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-gray-600">Treasury Value</span>
+                        <span className="font-bold">{formatCurrency(gov.treasuryValue)}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="defi" className="space-y-6">
+              {/* DeFi Overview Stats */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Fear & Greed Index</CardTitle>
-                    <Activity className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Total Value Locked</CardTitle>
+                    <Lock className="h-4 w-4 text-blue-500" />
                   </CardHeader>
                   <CardContent>
-                    <div className={`text-3xl font-bold ${getFearGreedColor(data.fearGreedIndex)}`}>
-                      {data.fearGreedIndex}
-                    </div>
-                    <p className="text-sm text-muted-foreground mt-2">{getFearGreedLabel(data.fearGreedIndex)}</p>
-                    <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
-                      <div
-                        className={`h-2 rounded-full ${
-                          data.fearGreedIndex >= 75
-                            ? "bg-green-500"
-                            : data.fearGreedIndex >= 55
-                              ? "bg-yellow-500"
-                              : data.fearGreedIndex >= 35
-                                ? "bg-orange-500"
-                                : "bg-red-500"
-                        }`}
-                        style={{ width: `${data.fearGreedIndex}%` }}
-                      ></div>
-                    </div>
+                    <div className="text-2xl font-bold text-blue-600">{formatCurrency(data.totalTVL)}</div>
+                    <p className="text-xs text-muted-foreground">
+                      <TrendingUp className="inline h-3 w-3 mr-1" />
+                      +4.2% from yesterday
+                    </p>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Social Sentiment</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">DEX Volume (24h)</CardTitle>
+                    <Layers className="h-4 w-4 text-green-500" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-blue-600">72%</div>
-                    <p className="text-sm text-muted-foreground mt-2">Positive mentions</p>
-                    <div className="flex items-center space-x-2 mt-3">
-                      <Badge variant="secondary">Twitter</Badge>
-                      <Badge variant="secondary">Reddit</Badge>
-                      <Badge variant="secondary">News</Badge>
-                    </div>
+                    <div className="text-2xl font-bold text-green-600">{formatCurrency(data.totalDEXVolume)}</div>
+                    <p className="text-xs text-muted-foreground">
+                      <TrendingUp className="inline h-3 w-3 mr-1" />
+                      +8.7% from yesterday
+                    </p>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Developer Activity</CardTitle>
-                    <Database className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Active Protocols</CardTitle>
+                    <Database className="h-4 w-4 text-purple-500" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-green-600">High</div>
-                    <p className="text-sm text-muted-foreground mt-2">GitHub commits (7d)</p>
-                    <div className="text-sm text-gray-600 mt-2">2,847 commits across top projects</div>
+                    <div className="text-2xl font-bold text-purple-600">{defiProtocolsArray.length}</div>
+                    <p className="text-xs text-muted-foreground">Top protocols tracked</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Avg Yield</CardTitle>
+                    <TrendingUpIcon className="h-4 w-4 text-orange-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-orange-600">12.4%</div>
+                    <p className="text-xs text-muted-foreground">Weighted average APY</p>
                   </CardContent>
                 </Card>
               </div>
 
-              {/* Sentiment Breakdown */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                <Card>
+              {/* DeFi Protocols Table */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Layers className="h-5 w-5 text-blue-500" />
+                    <span>Top DeFi Protocols</span>
+                  </CardTitle>
+                  <CardDescription>Leading protocols by Total Value Locked (TVL)</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-gray-200">
+                          <th className="text-left py-4 px-4 font-semibold">Protocol</th>
+                          <th className="text-left py-4 px-4 font-semibold">Category</th>
+                          <th className="text-left py-4 px-4 font-semibold">Chain</th>
+                          <th className="text-right py-4 px-4 font-semibold">TVL</th>
+                          <th className="text-right py-4 px-4 font-semibold">24h Change</th>
+                          <th className="text-right py-4 px-4 font-semibold">Volume (24h)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {defiProtocolsArray.map((protocol, index) => (
+                          <tr
+                            key={protocol.name}
+                            className="border-b border-gray-100 hover:bg-blue-50/50 transition-all duration-300 group"
+                            style={{
+                              animationDelay: `${index * 100}ms`,
+                              animation: `fadeInUp 0.6s ease-out forwards`,
+                            }}
+                          >
+                            <td className="py-4 px-4">
+                              <div className="font-medium group-hover:text-blue-600 transition-colors duration-300">
+                                {protocol.name}
+                              </div>
+                            </td>
+                            <td className="py-4 px-4">
+                              <Badge variant="secondary" className="text-xs">
+                                {protocol.category}
+                              </Badge>
+                            </td>
+                            <td className="py-4 px-4">
+                              <span className="text-sm text-gray-600">{protocol.chain}</span>
+                            </td>
+                            <td className="text-right py-4 px-4 font-mono font-bold">{formatCurrency(protocol.tvl)}</td>
+                            <td className="text-right py-4 px-4">
+                              <span
+                                className={`font-medium ${getPercentageColor(protocol.change24h)} flex items-center justify-end`}
+                              >
+                                {protocol.change24h > 0 ? (
+                                  <TrendingUp className="h-3 w-3 mr-1" />
+                                ) : (
+                                  <TrendingDown className="h-3 w-3 mr-1" />
+                                )}
+                                {protocol.change24h > 0 ? "+" : ""}
+                                {protocol.change24h.toFixed(1)}%
+                              </span>
+                            </td>
+                            <td className="text-right py-4 px-4 font-mono">
+                              {formatCurrency(protocol.tvl * (0.1 + Math.random() * 0.3))}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* DeFi Charts */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
                   <CardHeader>
-                    <CardTitle>Sentiment Sources</CardTitle>
-                    <CardDescription>Breakdown by data source</CardDescription>
+                    <CardTitle>TVL Trends by Category</CardTitle>
+                    <CardDescription>30-day Total Value Locked across DeFi categories</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={350}>
+                      <AreaChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis stroke="#666" tickFormatter={(value) => formatCurrency(value)} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "rgba(255, 255, 255, 0.95)",
+                            backdropFilter: "blur(10px)",
+                            border: "none",
+                            borderRadius: "12px",
+                            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.1)",
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="tvl"
+                          stroke="#3B82F6"
+                          fill="url(#tvlGradient)"
+                          strokeWidth={2}
+                          fillOpacity={0.6}
+                        />
+                        <defs>
+                          <linearGradient id="tvlGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8} />
+                            <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1} />
+                          </linearGradient>
+                        </defs>
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                  <CardHeader>
+                    <CardTitle>Protocol Performance</CardTitle>
+                    <CardDescription>24h change comparison across top protocols</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      {[
-                        { source: "Twitter/X", sentiment: 68, volume: 15420 },
-                        { source: "Reddit", sentiment: 74, volume: 8930 },
-                        { source: "News Articles", sentiment: 71, volume: 2340 },
-                        { source: "Telegram", sentiment: 76, volume: 12100 },
-                        { source: "Discord", sentiment: 69, volume: 5670 },
-                      ].map((item) => (
-                        <div key={item.source} className="flex items-center justify-between">
-                          <div>
-                            <div className="font-medium">{item.source}</div>
-                            <div className="text-sm text-gray-500">{formatNumber(item.volume)} mentions</div>
+                      {defiProtocolsArray.slice(0, 6).map((protocol, index) => (
+                        <div
+                          key={protocol.name}
+                          className="flex items-center justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-blue-50/50 transition-all duration-300"
+                          style={{
+                            animationDelay: `${index * 100}ms`,
+                            animation: `fadeInRight 0.6s ease-out forwards`,
+                          }}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold">
+                              {protocol.name.charAt(0)}
+                            </div>
+                            <div>
+                              <div className="font-medium">{protocol.name}</div>
+                              <div className="text-xs text-gray-500">{protocol.category}</div>
+                            </div>
                           </div>
                           <div className="text-right">
-                            <div className={`font-bold ${getFearGreedColor(item.sentiment)}`}>{item.sentiment}%</div>
-                            <div className="w-20 bg-gray-200 rounded-full h-2">
-                              <div
-                                className={`h-2 rounded-full ${
-                                  item.sentiment >= 70
-                                    ? "bg-green-500"
-                                    : item.sentiment >= 50
-                                      ? "bg-yellow-500"
-                                      : "bg-red-500"
-                                }`}
-                                style={{ width: `${item.sentiment}%` }}
-                              ></div>
+                            <div className="font-bold">{formatCurrency(protocol.tvl, 1)}</div>
+                            <div className={`text-sm ${getPercentageColor(protocol.change24h)}`}>
+                              {protocol.change24h > 0 ? "+" : ""}
+                              {protocol.change24h.toFixed(1)}%
                             </div>
                           </div>
                         </div>
@@ -877,41 +1366,371 @@ export default function OnChainAnalyticsClient() {
                     </div>
                   </CardContent>
                 </Card>
+              </div>
 
-                <Card>
+              {/* Category Breakdown */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <PieChart className="h-5 w-5 text-purple-500" />
+                    <span>DeFi Category Breakdown</span>
+                  </CardTitle>
+                  <CardDescription>TVL distribution across different DeFi sectors</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {[
+                      { name: "DEX", tvl: 15200000000, change: 8.5, color: "blue" },
+                      { name: "Lending", tvl: 12800000000, change: 3.2, color: "green" },
+                      { name: "Staking", tvl: 18500000000, change: 2.8, color: "purple" },
+                      { name: "CDP", tvl: 5800000000, change: -1.2, color: "orange" },
+                    ].map((category, index) => (
+                      <div
+                        key={category.name}
+                        className="p-4 rounded-lg border bg-gradient-to-br from-white to-gray-50 hover:shadow-md transition-all duration-300"
+                        style={{
+                          animationDelay: `${index * 150}ms`,
+                          animation: `fadeInUp 0.6s ease-out forwards`,
+                        }}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-gray-700">{category.name}</span>
+                          <div className={`w-3 h-3 rounded-full bg-${category.color}-500`}></div>
+                        </div>
+                        <div className="text-xl font-bold text-gray-900 mb-1">{formatCurrency(category.tvl, 1)}</div>
+                        <div className={`text-sm ${getPercentageColor(category.change)}`}>
+                          {category.change > 0 ? "+" : ""}
+                          {category.change}% (24h)
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="whales" className="space-y-6">
+              {/* Whale Activity Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Whale Transactions (24h)</CardTitle>
+                    <Activity className="h-4 w-4 text-blue-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-blue-600">{whaleTxArray.length}</div>
+                    <p className="text-xs text-muted-foreground">
+                      <TrendingUp className="inline h-3 w-3 mr-1" />
+                      +12.5% from yesterday
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Total Volume</CardTitle>
+                    <DollarSign className="h-4 w-4 text-green-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-green-600">
+                      {formatCurrency(whaleTxArray.reduce((sum, tx) => sum + tx.value, 0))}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      <TrendingUp className="inline h-3 w-3 mr-1" />
+                      +8.3% from yesterday
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Exchange Inflows</CardTitle>
+                    <TrendingDown className="h-4 w-4 text-red-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-red-600">
+                      {formatCurrency(
+                        whaleTxArray
+                          .filter((tx) => tx.type === "exchange_deposit")
+                          .reduce((sum, tx) => sum + tx.value, 0),
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">Potential selling pressure</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Exchange Outflows</CardTitle>
+                    <TrendingUp className="h-4 w-4 text-purple-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-purple-600">
+                      {formatCurrency(
+                        whaleTxArray
+                          .filter((tx) => tx.type === "exchange_withdrawal")
+                          .reduce((sum, tx) => sum + tx.value, 0),
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">Potential accumulation</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Whale Transactions List */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Wallet className="h-5 w-5 text-blue-500" />
+                    <span>Recent Whale Transactions</span>
+                  </CardTitle>
+                  <CardDescription>Large transactions that may impact market sentiment</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {whaleTxArray.slice(0, 10).map((transaction, index) => (
+                      <div
+                        key={transaction.hash}
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-all duration-300 group"
+                        style={{
+                          animationDelay: `${index * 100}ms`,
+                          animation: `fadeInLeft 0.6s ease-out forwards`,
+                        }}
+                      >
+                        <div className="flex items-center space-x-4">
+                          <Badge className={getTransactionTypeColor(transaction.type)}>
+                            {getTransactionTypeLabel(transaction.type)}
+                          </Badge>
+                          <div>
+                            <div className="font-medium">
+                              <a
+                                href={getBlockchainExplorerUrl(transaction.hash, transaction.blockchain)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="hover:text-blue-600 transition-colors duration-300"
+                              >
+                                {formatAddress(transaction.hash)}
+                              </a>
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {formatAddress(transaction.from)} → {formatAddress(transaction.to)}
+                            </div>
+                            <div className="text-xs text-gray-400 capitalize">{transaction.blockchain}</div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-bold text-lg group-hover:text-blue-600 transition-colors duration-300">
+                            {formatCurrency(transaction.value)}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {new Date(transaction.timestamp).toLocaleTimeString()}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Whale Flow Chart */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <CardHeader>
+                  <CardTitle>Whale Flow Analysis</CardTitle>
+                  <CardDescription>Exchange inflows vs outflows over time</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={400}>
+                    <ComposedChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis dataKey="date" stroke="#666" />
+                      <YAxis stroke="#666" tickFormatter={(value) => formatCurrency(value)} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "rgba(255, 255, 255, 0.95)",
+                          backdropFilter: "blur(10px)",
+                          border: "none",
+                          borderRadius: "12px",
+                          boxShadow: "0 10px 25px rgba(0, 0, 0, 0.1)",
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="institutionalFlow"
+                        fill="#EF4444"
+                        stroke="#EF4444"
+                        fillOpacity={0.3}
+                        name="Exchange Inflows"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="retailFlow"
+                        fill="#10B981"
+                        stroke="#10B981"
+                        fillOpacity={0.3}
+                        name="Exchange Outflows"
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="network" className="space-y-6">
+              {/* Network Health Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Network Uptime</CardTitle>
+                    <Activity className="h-4 w-4 text-green-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-green-600">99.98%</div>
+                    <p className="text-xs text-muted-foreground">30-day average</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Block Time</CardTitle>
+                    <Zap className="h-4 w-4 text-blue-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-blue-600">
+                      {networksArray.length > 0 ? `${networksArray[0].blockTime.toFixed(1)}s` : "12.1s"}
+                    </div>
+                    <p className="text-xs text-muted-foreground">Average confirmation time</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Network Security</CardTitle>
+                    <Lock className="h-4 w-4 text-purple-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-purple-600">High</div>
+                    <p className="text-xs text-muted-foreground">Hash rate: 420 EH/s</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Congestion Level</CardTitle>
+                    <Gauge className="h-4 w-4 text-orange-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-orange-600">Low</div>
+                    <p className="text-xs text-muted-foreground">Avg gas: 25 gwei</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Network Performance Chart */}
+              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <CardHeader>
+                  <CardTitle>Network Performance Metrics</CardTitle>
+                  <CardDescription>Real-time network health indicators</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={400}>
+                    <ComposedChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis dataKey="date" stroke="#666" />
+                      <YAxis yAxisId="left" stroke="#666" />
+                      <YAxis yAxisId="right" orientation="right" stroke="#666" />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "rgba(255, 255, 255, 0.95)",
+                          backdropFilter: "blur(10px)",
+                          border: "none",
+                          borderRadius: "12px",
+                          boxShadow: "0 10px 25px rgba(0, 0, 0, 0.1)",
+                        }}
+                      />
+                      <Area
+                        yAxisId="left"
+                        type="monotone"
+                        dataKey="transactions"
+                        fill="#3B82F6"
+                        stroke="#3B82F6"
+                        fillOpacity={0.3}
+                        name="Transactions"
+                      />
+                      <Line
+                        yAxisId="right"
+                        type="monotone"
+                        dataKey="fees"
+                        stroke="#EF4444"
+                        strokeWidth={2}
+                        name="Avg Fee ($)"
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              {/* Network Details */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
                   <CardHeader>
-                    <CardTitle>Market Indicators</CardTitle>
-                    <CardDescription>Technical and fundamental signals</CardDescription>
+                    <CardTitle>Network Statistics</CardTitle>
+                    <CardDescription>Key blockchain metrics</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      {[
-                        { indicator: "RSI (14)", value: 58, status: "Neutral" },
-                        { indicator: "MACD", value: 0.12, status: "Bullish" },
-                        { indicator: "Moving Avg (50)", value: 1.05, status: "Above" },
-                        { indicator: "Volume Profile", value: 0.85, status: "High" },
-                        { indicator: "Funding Rates", value: 0.02, status: "Positive" },
-                      ].map((item) => (
-                        <div key={item.indicator} className="flex items-center justify-between">
-                          <div className="font-medium">{item.indicator}</div>
-                          <div className="flex items-center space-x-2">
-                            <Badge
-                              variant={
-                                item.status === "Bullish" ||
-                                item.status === "High" ||
-                                item.status === "Above" ||
-                                item.status === "Positive"
-                                  ? "default"
-                                  : item.status === "Neutral"
-                                    ? "secondary"
-                                    : "destructive"
-                              }
-                            >
-                              {item.status}
-                            </Badge>
+                      {networksArray.slice(0, 3).map((network, index) => (
+                        <div
+                          key={network.network}
+                          className="flex items-center justify-between p-3 rounded-lg bg-gray-50/50"
+                          style={{
+                            animationDelay: `${index * 100}ms`,
+                            animation: `fadeInUp 0.6s ease-out forwards`,
+                          }}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <div
+                              className="w-4 h-4 rounded-full"
+                              style={{
+                                backgroundColor: NETWORK_COLORS[network.network as keyof typeof NETWORK_COLORS],
+                              }}
+                            ></div>
+                            <span className="font-medium">
+                              {NETWORK_NAMES[network.network as keyof typeof NETWORK_NAMES]}
+                            </span>
+                          </div>
+                          <div className="text-right">
+                            <div className="font-bold">{formatNumber(network.transactions24h)}</div>
+                            <div className="text-xs text-gray-500">transactions/day</div>
                           </div>
                         </div>
                       ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                  <CardHeader>
+                    <CardTitle>Security Metrics</CardTitle>
+                    <CardDescription>Network security indicators</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">Validator Count</span>
+                        <span className="font-bold">850,000+</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">Staking Ratio</span>
+                        <span className="font-bold">68%</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">Decentralization Score</span>
+                        <span className="font-bold text-green-600">High</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">Attack Cost</span>
+                        <span className="font-bold">$2.4B+</span>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
