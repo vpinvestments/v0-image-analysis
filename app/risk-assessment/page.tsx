@@ -489,7 +489,7 @@ export default function RiskAssessmentPage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
       {/* Header */}
       <div className="bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="bg-blue-100 p-2 rounded-lg">
@@ -507,7 +507,7 @@ export default function RiskAssessmentPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {!showResults ? (
           /* Assessment Flow */
           <div className="space-y-8">
@@ -568,9 +568,9 @@ export default function RiskAssessmentPage() {
             </div>
 
             {/* Question Card */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
               {/* Question */}
-              <div className="lg:col-span-2">
+              <div className="xl:col-span-3">
                 <Card
                   className={`h-full transition-all duration-500 ${isAnimating ? "opacity-50 scale-95" : "opacity-100 scale-100"}`}
                 >
@@ -734,7 +734,7 @@ export default function RiskAssessmentPage() {
             </div>
 
             {/* Risk Profile Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-6">
               {/* Overall Risk Score */}
               <Card className="text-center transform hover:scale-105 transition-all duration-300">
                 <CardHeader className="pb-2">
@@ -776,7 +776,7 @@ export default function RiskAssessmentPage() {
             </div>
 
             {/* Portfolio Allocation Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
               {/* Allocation Breakdown */}
               <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
@@ -868,7 +868,7 @@ export default function RiskAssessmentPage() {
             </div>
 
             {/* Strategies and Warnings Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
               {/* Investment Strategies */}
               <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
@@ -921,7 +921,7 @@ export default function RiskAssessmentPage() {
             </div>
 
             {/* Next Steps Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {/* Recommended Actions */}
               <Card className="transform hover:scale-105 transition-all duration-300">
                 <CardHeader>
