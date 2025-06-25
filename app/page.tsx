@@ -208,7 +208,9 @@ export default function Home() {
     const percentage = value ?? 0
     const isPositive = percentage >= 0
     return (
-      <span className={`flex items-center ${isPositive ? "text-green-600" : "text-red-600"}`}>
+      <span
+        className={`flex items-center ${isPositive ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+      >
         {isPositive ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
         {Math.abs(percentage).toFixed(2)}%
       </span>
@@ -217,10 +219,10 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading market data...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-300">Loading market data...</p>
         </div>
       </div>
     )
@@ -255,57 +257,57 @@ export default function Home() {
         </div>
 
         {/* Core Services - Clean Category Layout */}
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white dark:bg-gray-900">
           <div className="w-full mx-auto px-6 md:px-12 lg:px-16">
             <div className="w-full mx-auto">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {/* Market Data */}
-                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 bg-gradient-to-br from-blue-50/50 to-white">
+                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 glass-card glow-effect">
                   <CardHeader className="pb-4">
                     <div className="flex items-center space-x-3 mb-3">
-                      <div className="p-2 bg-blue-100 rounded-lg">
-                        <BarChart3 className="h-6 w-6 text-blue-600" />
+                      <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                        <BarChart3 className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                       </div>
-                      <CardTitle className="text-xl font-bold text-gray-900">Market Data</CardTitle>
+                      <CardTitle className="text-xl font-bold text-gray-900 dark:text-white">Market Data</CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
                       Real-time cryptocurrency market information and analysis
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Link
                       href="/todays-gem"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors group/item"
                     >
-                      <TrendingUp className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-blue-700">
+                      <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-blue-700 dark:group-hover/item:text-blue-300">
                         Today's Gem Analysis
                       </span>
                     </Link>
                     <Link
                       href="/market-analysis"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors group/item"
                     >
-                      <LineChart className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-blue-700">
+                      <LineChart className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-blue-700 dark:group-hover/item:text-blue-300">
                         Technical Analysis
                       </span>
                     </Link>
                     <Link
                       href="/crypto-etfs"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors group/item"
                     >
-                      <Globe className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-blue-700">
+                      <Globe className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-blue-700 dark:group-hover/item:text-blue-300">
                         Crypto ETFs & Funds
                       </span>
                     </Link>
                     <Link
                       href="/market-overview"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors group/item"
                     >
-                      <Activity className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-blue-700">
+                      <Activity className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-blue-700 dark:group-hover/item:text-blue-300">
                         Market Overview
                       </span>
                     </Link>
@@ -313,52 +315,54 @@ export default function Home() {
                 </Card>
 
                 {/* Investment Tools */}
-                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-green-500 bg-gradient-to-br from-green-50/50 to-white">
+                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-green-500 glass-card glow-effect">
                   <CardHeader className="pb-4">
                     <div className="flex items-center space-x-3 mb-3">
-                      <div className="p-2 bg-green-100 rounded-lg">
-                        <Calculator className="h-6 w-6 text-green-600" />
+                      <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                        <Calculator className="h-6 w-6 text-green-600 dark:text-green-400" />
                       </div>
-                      <CardTitle className="text-xl font-bold text-gray-900">Investment Tools</CardTitle>
+                      <CardTitle className="text-xl font-bold text-gray-900 dark:text-white">
+                        Investment Tools
+                      </CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
                       Professional calculators and planning tools
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Link
                       href="/portfolio-calculator"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors group/item"
                     >
-                      <Calculator className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-green-700">
+                      <Calculator className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-green-700 dark:group-hover/item:text-green-300">
                         Portfolio Calculator
                       </span>
                     </Link>
                     <Link
                       href="/risk-assessment"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors group/item"
                     >
-                      <Shield className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-green-700">
+                      <Shield className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-green-700 dark:group-hover/item:text-green-300">
                         Risk Assessment
                       </span>
                     </Link>
                     <Link
                       href="/dca-planner"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors group/item"
                     >
-                      <Target className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-green-700">
+                      <Target className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-green-700 dark:group-hover/item:text-green-300">
                         DCA Strategy Planner
                       </span>
                     </Link>
                     <Link
                       href="/retirement-planning"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors group/item"
                     >
-                      <Clock className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-green-700">
+                      <Clock className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-green-700 dark:group-hover/item:text-green-300">
                         Retirement Planning
                       </span>
                     </Link>
@@ -366,43 +370,45 @@ export default function Home() {
                 </Card>
 
                 {/* Premium Services */}
-                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-purple-500 bg-gradient-to-br from-purple-50/50 to-white">
+                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-purple-500 glass-card glow-effect">
                   <CardHeader className="pb-4">
                     <div className="flex items-center space-x-3 mb-3">
-                      <div className="p-2 bg-purple-100 rounded-lg">
-                        <Crown className="h-6 w-6 text-purple-600" />
+                      <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
+                        <Crown className="h-6 w-6 text-purple-600 dark:text-purple-400" />
                       </div>
-                      <CardTitle className="text-xl font-bold text-gray-900">Premium Services</CardTitle>
+                      <CardTitle className="text-xl font-bold text-gray-900 dark:text-white">
+                        Premium Services
+                      </CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
                       Advanced trading and portfolio management solutions
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Link
                       href="/vp-vault"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors group/item"
                     >
-                      <Vault className="h-4 w-4 text-purple-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-purple-700">
+                      <Vault className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-purple-700 dark:group-hover/item:text-purple-300">
                         VP Vault Storage
                       </span>
                     </Link>
                     <Link
                       href="/vp-crypto-control"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors group/item"
                     >
-                      <Zap className="h-4 w-4 text-purple-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-purple-700">
+                      <Zap className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-purple-700 dark:group-hover/item:text-purple-300">
                         VP Crypto Control
                       </span>
                     </Link>
                     <Link
                       href="/exchanges"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors group/item"
                     >
-                      <Building2 className="h-4 w-4 text-purple-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-purple-700">
+                      <Building2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-purple-700 dark:group-hover/item:text-purple-300">
                         Exchange Comparison
                       </span>
                     </Link>
@@ -410,10 +416,10 @@ export default function Home() {
                       href="https://cryptosignals.ro/register"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors group/item"
                     >
-                      <Award className="h-4 w-4 text-purple-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-purple-700">
+                      <Award className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-purple-700 dark:group-hover/item:text-purple-300">
                         Trading Signals
                       </span>
                     </a>
@@ -421,52 +427,52 @@ export default function Home() {
                 </Card>
 
                 {/* Resources */}
-                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-orange-500 bg-gradient-to-br from-orange-50/50 to-white">
+                <Card className="group hover:shadow-xl transition-all duration-300 border-l-4 border-l-orange-500 glass-card glow-effect">
                   <CardHeader className="pb-4">
                     <div className="flex items-center space-x-3 mb-3">
-                      <div className="p-2 bg-orange-100 rounded-lg">
-                        <BookOpen className="h-6 w-6 text-orange-600" />
+                      <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
+                        <BookOpen className="h-6 w-6 text-orange-600 dark:text-orange-400" />
                       </div>
-                      <CardTitle className="text-xl font-bold text-gray-900">Resources</CardTitle>
+                      <CardTitle className="text-xl font-bold text-gray-900 dark:text-white">Resources</CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
                       Educational content and practical resources
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Link
                       href="/crypto-news"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors group/item"
                     >
-                      <Newspaper className="h-4 w-4 text-orange-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-orange-700">
+                      <Newspaper className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-orange-700 dark:group-hover/item:text-orange-300">
                         Latest Crypto News
                       </span>
                     </Link>
                     <Link
                       href="/crypto-cards"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors group/item"
                     >
-                      <CreditCard className="h-4 w-4 text-orange-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-orange-700">
+                      <CreditCard className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-orange-700 dark:group-hover/item:text-orange-300">
                         Crypto Cards Guide
                       </span>
                     </Link>
                     <Link
                       href="/planning-advice"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors group/item"
                     >
-                      <HelpCircle className="h-4 w-4 text-orange-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-orange-700">
+                      <HelpCircle className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-orange-700 dark:group-hover/item:text-orange-300">
                         Investment Guidance
                       </span>
                     </Link>
                     <Link
                       href="/customer-service"
-                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 transition-colors group/item"
+                      className="flex items-center space-x-3 p-2 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors group/item"
                     >
-                      <HelpCircle className="h-4 w-4 text-orange-600" />
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-orange-700">
+                      <HelpCircle className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover/item:text-orange-700 dark:group-hover/item:text-orange-300">
                         Expert Support
                       </span>
                     </Link>
@@ -476,46 +482,52 @@ export default function Home() {
 
               {/* Additional Tools Row */}
               <div className="mt-12 w-full grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
-                <Card className="hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-gray-50 to-white">
+                <Card className="hover:shadow-lg transition-all duration-300 glass-card glow-effect">
                   <CardHeader className="text-center pb-3">
-                    <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
-                      <Repeat className="h-6 w-6 text-blue-600" />
+                    <div className="mx-auto w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-3">
+                      <Repeat className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                     </div>
-                    <CardTitle className="text-lg">Crypto Converter</CardTitle>
-                    <CardDescription>Convert between cryptocurrencies and fiat currencies</CardDescription>
+                    <CardTitle className="text-lg text-gray-900 dark:text-white">Crypto Converter</CardTitle>
+                    <CardDescription className="text-gray-600 dark:text-gray-300">
+                      Convert between cryptocurrencies and fiat currencies
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="text-center">
-                    <Button asChild className="w-full">
+                    <Button asChild className="w-full glass-button glow-effect">
                       <Link href="/crypto-converter">Use Converter</Link>
                     </Button>
                   </CardContent>
                 </Card>
 
-                <Card className="hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-gray-50 to-white">
+                <Card className="hover:shadow-lg transition-all duration-300 glass-card glow-effect">
                   <CardHeader className="text-center pb-3">
-                    <div className="mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-3">
-                      <CalendarIcon className="h-6 w-6 text-green-600" />
+                    <div className="mx-auto w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mb-3">
+                      <CalendarIcon className="h-6 w-6 text-green-600 dark:text-green-400" />
                     </div>
-                    <CardTitle className="text-lg">Crypto Events</CardTitle>
-                    <CardDescription>Stay updated with important cryptocurrency events</CardDescription>
+                    <CardTitle className="text-lg text-gray-900 dark:text-white">Crypto Events</CardTitle>
+                    <CardDescription className="text-gray-600 dark:text-gray-300">
+                      Stay updated with important cryptocurrency events
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="text-center">
-                    <Button asChild className="w-full">
+                    <Button asChild className="w-full glass-button glow-effect">
                       <Link href="/crypto-events">View Events</Link>
                     </Button>
                   </CardContent>
                 </Card>
 
-                <Card className="hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-gray-50 to-white">
+                <Card className="hover:shadow-lg transition-all duration-300 glass-card glow-effect">
                   <CardHeader className="text-center pb-3">
-                    <div className="mx-auto w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-3">
-                      <Globe className="h-6 w-6 text-purple-600" />
+                    <div className="mx-auto w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mb-3">
+                      <Globe className="h-6 w-6 text-purple-600 dark:text-purple-400" />
                     </div>
-                    <CardTitle className="text-lg">All Pages</CardTitle>
-                    <CardDescription>Explore all available tools and resources</CardDescription>
+                    <CardTitle className="text-lg text-gray-900 dark:text-white">All Pages</CardTitle>
+                    <CardDescription className="text-gray-600 dark:text-gray-300">
+                      Explore all available tools and resources
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="text-center">
-                    <Button asChild className="w-full" variant="outline">
+                    <Button asChild className="w-full glass-button" variant="outline">
                       <Link href="/pages-overview">Browse All</Link>
                     </Button>
                   </CardContent>
@@ -531,19 +543,19 @@ export default function Home() {
             <div className="w-full mx-auto px-8">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div>
-                  <div className="text-2xl md:text-3xl font-bold mb-2">50K+</div>
+                  <div className="text-2xl md:text-3xl font-bold mb-2 text-glow">50K+</div>
                   <div className="text-blue-100">Active Users</div>
                 </div>
                 <div>
-                  <div className="text-2xl md:text-3xl font-bold mb-2">€2.5B+</div>
+                  <div className="text-2xl md:text-3xl font-bold mb-2 text-glow">€2.5B+</div>
                   <div className="text-blue-100">Assets Managed</div>
                 </div>
                 <div>
-                  <div className="text-2xl md:text-3xl font-bold mb-2">25+</div>
+                  <div className="text-2xl md:text-3xl font-bold mb-2 text-glow">25+</div>
                   <div className="text-blue-100">Countries</div>
                 </div>
                 <div>
-                  <div className="text-2xl md:text-3xl font-bold mb-2">99.9%</div>
+                  <div className="text-2xl md:text-3xl font-bold mb-2 text-glow">99.9%</div>
                   <div className="text-blue-100">Uptime</div>
                 </div>
               </div>
@@ -552,19 +564,19 @@ export default function Home() {
         </section>
 
         {/* Final CTA */}
-        <section className="py-12 bg-gray-50">
+        <section className="py-12 bg-gray-50 dark:bg-gray-900">
           <div className="container mx-auto px-4 md:px-6">
             <div className="w-full max-w-6xl mx-auto text-center space-y-4">
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
                 Ready to Start Your Crypto Investment Journey?
               </h2>
-              <p className="text-lg text-gray-600">
+              <p className="text-lg text-gray-600 dark:text-gray-300">
                 Join thousands of investors who trust VP Investments for their cryptocurrency portfolio management.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button
                   size="lg"
-                  className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white px-8 py-4 text-lg"
+                  className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white px-8 py-4 text-lg glow-effect"
                   asChild
                 >
                   <Link href="/register">Create Free Account</Link>
@@ -572,7 +584,7 @@ export default function Home() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-8 py-4 text-lg"
+                  className="glass-button border-2 border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 px-8 py-4 text-lg"
                   asChild
                 >
                   <Link href="/dashboard">View Dashboard</Link>
@@ -590,7 +602,7 @@ export default function Home() {
   const selectedCoin = chartableCoins.find((c) => c.symbol.toLowerCase() === selectedSymbol) || chartableCoins[0]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Top Banner */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 px-4">
         <div className="flex items-center justify-between text-sm">
@@ -618,20 +630,26 @@ export default function Home() {
 
       {/* Market Stats Bar */}
       {globalData && (
-        <div className="bg-white border-b py-3">
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 py-3">
           <FluidContainer>
             <div className="flex flex-wrap items-center justify-between text-sm">
               <div className="flex items-center space-x-6">
                 <div className="flex items-center">
-                  <span className="text-gray-600 mr-2">Cryptos:</span>
-                  <span className="font-semibold">{globalData.active_cryptocurrencies.toLocaleString()}</span>
+                  <span className="text-gray-600 dark:text-gray-400 mr-2">Cryptos:</span>
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {globalData.active_cryptocurrencies.toLocaleString()}
+                  </span>
                 </div>
                 <div className="flex items-center">
-                  <span className="text-gray-600 mr-2">Market Cap:</span>
-                  <span className="font-semibold">{formatMarketCap(globalData.total_market_cap)}</span>
+                  <span className="text-gray-600 dark:text-gray-400 mr-2">Market Cap:</span>
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {formatMarketCap(globalData.total_market_cap)}
+                  </span>
                   <span
                     className={`ml-2 ${
-                      (globalData.market_cap_change_percentage_24h ?? 0) >= 0 ? "text-green-600" : "text-red-600"
+                      (globalData.market_cap_change_percentage_24h ?? 0) >= 0
+                        ? "text-green-600 dark:text-green-400"
+                        : "text-red-600 dark:text-red-400"
                     }`}
                   >
                     {(globalData.market_cap_change_percentage_24h ?? 0) >= 0 ? "+" : ""}
@@ -639,15 +657,17 @@ export default function Home() {
                   </span>
                 </div>
                 <div className="flex items-center">
-                  <span className="text-gray-600 mr-2">24h Vol:</span>
-                  <span className="font-semibold">{formatMarketCap(globalData.total_volume)}</span>
+                  <span className="text-gray-600 dark:text-gray-400 mr-2">24h Vol:</span>
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {formatMarketCap(globalData.total_volume)}
+                  </span>
                 </div>
               </div>
               <div className="flex items-center space-x-4">
-                <Button size="sm" variant="outline" asChild>
+                <Button size="sm" variant="outline" className="glass-button" asChild>
                   <Link href="/portfolio-calculator">Portfolio</Link>
                 </Button>
-                <Button size="sm" variant="outline" asChild>
+                <Button size="sm" variant="outline" className="glass-button" asChild>
                   <Link href="/dashboard">Dashboard</Link>
                 </Button>
               </div>
@@ -658,23 +678,23 @@ export default function Home() {
 
       <FluidContainer className="py-6 max-w-none px-6 md:px-12 lg:px-16">
         {/* Chart Controls */}
-        <div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
+        <div className="glass-card rounded-lg shadow-sm border p-4 mb-6">
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
             <div className="flex items-center space-x-4">
-              <h2 className="text-xl font-bold text-gray-900">Live Market Analysis</h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">Live Market Analysis</h2>
               <div className="flex items-center space-x-2">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-sm text-gray-600">Live Data</span>
+                <span className="text-sm text-gray-600 dark:text-gray-400">Live Data</span>
               </div>
             </div>
 
             {/* Coin Selector */}
             <div className="flex items-center space-x-4">
               <Select value={selectedSymbol} onValueChange={setSelectedSymbol}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-48 glass-input">
                   <SelectValue placeholder="Select cryptocurrency" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="glass-card">
                   {chartableCoins.slice(0, 50).map((coin) => (
                     <SelectItem key={coin.symbol} value={coin.symbol.toLowerCase()}>
                       {coin.name} ({coin.symbol.toUpperCase()})
@@ -689,6 +709,7 @@ export default function Home() {
               <Button
                 size="sm"
                 variant={chartInterval === "15" ? "default" : "outline"}
+                className={chartInterval === "15" ? "glow-effect" : "glass-button"}
                 onClick={() => setChartInterval("15")}
               >
                 15m
@@ -696,6 +717,7 @@ export default function Home() {
               <Button
                 size="sm"
                 variant={chartInterval === "1H" ? "default" : "outline"}
+                className={chartInterval === "1H" ? "glow-effect" : "glass-button"}
                 onClick={() => setChartInterval("1H")}
               >
                 1H
@@ -703,6 +725,7 @@ export default function Home() {
               <Button
                 size="sm"
                 variant={chartInterval === "4H" ? "default" : "outline"}
+                className={chartInterval === "4H" ? "glow-effect" : "glass-button"}
                 onClick={() => setChartInterval("4H")}
               >
                 4H
@@ -710,6 +733,7 @@ export default function Home() {
               <Button
                 size="sm"
                 variant={chartInterval === "1D" ? "default" : "outline"}
+                className={chartInterval === "1D" ? "glow-effect" : "glass-button"}
                 onClick={() => setChartInterval("1D")}
               >
                 1D
@@ -721,20 +745,26 @@ export default function Home() {
           {selectedCoin && (
             <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
-                <span className="text-gray-600">Price: </span>
-                <span className="font-medium">{formatPrice(selectedCoin.current_price)}</span>
+                <span className="text-gray-600 dark:text-gray-400">Price: </span>
+                <span className="font-medium text-gray-900 dark:text-white">
+                  {formatPrice(selectedCoin.current_price)}
+                </span>
               </div>
               <div>
-                <span className="text-gray-600">24h Change: </span>
+                <span className="text-gray-600 dark:text-gray-400">24h Change: </span>
                 {formatPercentage(selectedCoin.price_change_percentage_24h)}
               </div>
               <div>
-                <span className="text-gray-600">Market Cap: </span>
-                <span className="font-medium">{formatMarketCap(selectedCoin.market_cap)}</span>
+                <span className="text-gray-600 dark:text-gray-400">Market Cap: </span>
+                <span className="font-medium text-gray-900 dark:text-white">
+                  {formatMarketCap(selectedCoin.market_cap)}
+                </span>
               </div>
               <div>
-                <span className="text-gray-600">Volume: </span>
-                <span className="font-medium">{formatMarketCap(selectedCoin.total_volume)}</span>
+                <span className="text-gray-600 dark:text-gray-400">Volume: </span>
+                <span className="font-medium text-gray-900 dark:text-white">
+                  {formatMarketCap(selectedCoin.total_volume)}
+                </span>
               </div>
             </div>
           )}
@@ -744,7 +774,7 @@ export default function Home() {
           {/* Main Chart Area */}
           <div className="lg:col-span-3">
             {selectedCoin && (
-              <Card className="overflow-hidden">
+              <Card className="overflow-hidden glass-card glow-effect">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
@@ -757,12 +787,16 @@ export default function Home() {
                         }}
                       />
                       <div>
-                        <CardTitle className="text-lg">{selectedCoin.name}</CardTitle>
-                        <CardDescription className="uppercase">{selectedCoin.symbol}</CardDescription>
+                        <CardTitle className="text-lg text-gray-900 dark:text-white">{selectedCoin.name}</CardTitle>
+                        <CardDescription className="uppercase text-gray-600 dark:text-gray-400">
+                          {selectedCoin.symbol}
+                        </CardDescription>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-lg font-bold">{formatPrice(selectedCoin.current_price)}</div>
+                      <div className="text-lg font-bold text-gray-900 dark:text-white">
+                        {formatPrice(selectedCoin.current_price)}
+                      </div>
                       <div className="text-sm">{formatPercentage(selectedCoin.price_change_percentage_24h)}</div>
                     </div>
                   </div>
@@ -783,30 +817,30 @@ export default function Home() {
           {/* Analysis Sidebar */}
           <div className="space-y-6">
             {/* Market Sentiment */}
-            <Card>
+            <Card className="glass-card glow-effect">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center">
-                  <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
+                <CardTitle className="text-lg flex items-center text-gray-900 dark:text-white">
+                  <TrendingUp className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
                   Market Sentiment
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Fear & Greed Index</span>
-                  <span className="text-lg font-bold text-orange-600">65</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Fear & Greed Index</span>
+                  <span className="text-lg font-bold text-orange-600 dark:text-orange-400">65</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                   <div className="bg-orange-500 h-2 rounded-full" style={{ width: "65%" }}></div>
                 </div>
-                <div className="text-xs text-gray-500">Greed - Market showing optimism</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">Greed - Market showing optimism</div>
               </CardContent>
             </Card>
 
             {/* Top Gainers */}
-            <Card>
+            <Card className="glass-card glow-effect">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center">
-                  <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
+                <CardTitle className="text-lg flex items-center text-gray-900 dark:text-white">
+                  <TrendingUp className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
                   Top Gainers (24h)
                 </CardTitle>
               </CardHeader>
@@ -827,13 +861,17 @@ export default function Home() {
                           }}
                         />
                         <div>
-                          <div className="text-sm font-medium">{crypto.name}</div>
-                          <div className="text-xs text-gray-500 uppercase">{crypto.symbol}</div>
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">{crypto.name}</div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400 uppercase">{crypto.symbol}</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-sm font-medium">{formatPrice(crypto.current_price)}</div>
-                        <div className="text-xs text-green-600">+{crypto.price_change_percentage_24h.toFixed(2)}%</div>
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">
+                          {formatPrice(crypto.current_price)}
+                        </div>
+                        <div className="text-xs text-green-600 dark:text-green-400">
+                          +{crypto.price_change_percentage_24h.toFixed(2)}%
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -841,10 +879,10 @@ export default function Home() {
             </Card>
 
             {/* Top Losers */}
-            <Card>
+            <Card className="glass-card glow-effect">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center">
-                  <TrendingDown className="h-5 w-5 mr-2 text-red-600" />
+                <CardTitle className="text-lg flex items-center text-gray-900 dark:text-white">
+                  <TrendingDown className="h-5 w-5 mr-2 text-red-600 dark:text-red-400" />
                   Top Losers (24h)
                 </CardTitle>
               </CardHeader>
@@ -865,13 +903,17 @@ export default function Home() {
                           }}
                         />
                         <div>
-                          <div className="text-sm font-medium">{crypto.name}</div>
-                          <div className="text-xs text-gray-500 uppercase">{crypto.symbol}</div>
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">{crypto.name}</div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400 uppercase">{crypto.symbol}</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-sm font-medium">{formatPrice(crypto.current_price)}</div>
-                        <div className="text-xs text-red-600">{crypto.price_change_percentage_24h.toFixed(2)}%</div>
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">
+                          {formatPrice(crypto.current_price)}
+                        </div>
+                        <div className="text-xs text-red-600 dark:text-red-400">
+                          {crypto.price_change_percentage_24h.toFixed(2)}%
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -879,21 +921,21 @@ export default function Home() {
             </Card>
 
             {/* Market Analysis Tools */}
-            <Card>
+            <Card className="glass-card glow-effect">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Analysis Tools</CardTitle>
+                <CardTitle className="text-lg text-gray-900 dark:text-white">Analysis Tools</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button className="w-full" size="sm" asChild>
+                <Button className="w-full glow-effect" size="sm" asChild>
                   <Link href="/market-analysis">Technical Analysis</Link>
                 </Button>
-                <Button className="w-full" variant="outline" size="sm" asChild>
+                <Button className="w-full glass-button" variant="outline" size="sm" asChild>
                   <Link href="/portfolio-calculator">Portfolio Calculator</Link>
                 </Button>
-                <Button className="w-full" variant="outline" size="sm" asChild>
+                <Button className="w-full glass-button" variant="outline" size="sm" asChild>
                   <Link href="/risk-assessment">Risk Assessment</Link>
                 </Button>
-                <Button className="w-full" variant="outline" size="sm" asChild>
+                <Button className="w-full glass-button" variant="outline" size="sm" asChild>
                   <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-4 w-4 mr-2" />
                     Trading Signals

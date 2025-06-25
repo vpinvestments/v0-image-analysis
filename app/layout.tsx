@@ -6,6 +6,7 @@ import "./globals.css"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { AuthProvider } from "@/lib/auth-context"
+import { ThemeProvider } from "@/lib/theme-context"
 import { Analytics } from "@vercel/analytics/react"
 import { Suspense } from "react"
 
@@ -24,23 +25,25 @@ export default function RootLayout({
   readonly children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <AuthProvider>
-          {/* Global navigation */}
-          <Navigation />
+        <ThemeProvider>
+          <AuthProvider>
+            {/* Global navigation */}
+            <Navigation />
 
-          {/* Page content */}
-          <main>{children}</main>
+            {/* Page content */}
+            <main className="liquid-gradient min-h-screen">{children}</main>
 
-          {/* Non-blocking Vercel Analytics */}
-          <Suspense fallback={null}>
-            <Analytics />
-          </Suspense>
+            {/* Non-blocking Vercel Analytics */}
+            <Suspense fallback={null}>
+              <Analytics />
+            </Suspense>
 
-          {/* Global footer */}
-          <Footer />
-        </AuthProvider>
+            {/* Global footer */}
+            <Footer />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

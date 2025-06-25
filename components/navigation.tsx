@@ -44,6 +44,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { FluidContainer } from "./fluid-container"
 import { Menu, X, ChevronDown, LogIn, UserPlus, Crown } from "lucide-react"
+import { ThemeToggle } from "./theme-toggle"
 
 type DropdownItem = {
   name: string
@@ -310,14 +311,14 @@ export function Navigation() {
   }
 
   return (
-    <header className="bg-white shadow-md border-b sticky top-0 z-50">
+    <header className="glass-nav sticky top-0 z-50 border-b">
       <FluidContainer>
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">VP</span>
+            <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center glow-effect">
+              <span className="text-white font-bold text-sm text-glow">VP</span>
             </div>
-            <span className="font-bold text-xl text-gray-900">VP Investments</span>
+            <span className="font-bold text-xl text-gray-900 dark:text-white">VP Investments</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -330,7 +331,9 @@ export function Navigation() {
               href="/"
               className={cn(
                 "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                isActive("/") ? "text-blue-600" : "text-gray-600 hover:text-blue-600 hover:bg-blue-50",
+                isActive("/")
+                  ? "text-blue-600 dark:text-blue-400"
+                  : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20",
               )}
             >
               Home
@@ -340,21 +343,18 @@ export function Navigation() {
               <div key={category.name} className="relative group">
                 <button
                   className={cn(
-                    "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors",
+                    "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors glass-button",
                     openDropdown === category.name
-                      ? "text-blue-600 bg-blue-50"
-                      : "text-gray-600 hover:text-blue-600 hover:bg-blue-50",
+                      ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20"
+                      : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20",
                   )}
                   onMouseEnter={() => setOpenDropdown(category.name)}
                   onClick={(e) => {
                     if (category.name === "Market Data") {
-                      // Navigate to market data page
                       window.location.href = "/market-data"
                     } else if (category.name === "Tools") {
-                      // Navigate to tools page
                       window.location.href = "/tools"
                     } else if (category.name === "Services") {
-                      // Navigate to services page
                       window.location.href = "/services"
                     } else {
                       handleDropdownToggle(category.name, e)
@@ -376,30 +376,32 @@ export function Navigation() {
                 {/* Desktop Dropdown */}
                 <div
                   className={cn(
-                    "absolute left-0 mt-2 w-72 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 transition-all duration-200 ease-in-out transform origin-top-left z-50",
+                    "absolute left-0 mt-2 w-72 rounded-md glass-card shadow-xl transition-all duration-200 ease-in-out transform origin-top-left z-50",
                     openDropdown === category.name ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible",
                   )}
                   onMouseEnter={() => setOpenDropdown(category.name)}
                   onMouseLeave={() => setOpenDropdown(null)}
                 >
-                  <div className="py-2 divide-y divide-gray-100">
+                  <div className="py-2 divide-y divide-white/10 dark:divide-white/5">
                     {category.items.map((item) => (
                       <Link
                         key={item.name}
                         href={item.href}
                         className={cn(
-                          "flex items-center px-6 py-4 text-sm transition-colors hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50",
+                          "flex items-center px-6 py-4 text-sm transition-colors hover:bg-white/10 dark:hover:bg-white/5",
                           isActive(item.href)
-                            ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                            : "text-gray-700",
+                            ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
+                            : "text-gray-700 dark:text-gray-200",
                         )}
                         onClick={() => setOpenDropdown(null)}
                       >
                         <div className="flex items-center space-x-4 w-full">
-                          <div className="flex-shrink-0 text-blue-600">{item.icon}</div>
+                          <div className="flex-shrink-0 text-blue-600 dark:text-blue-400">{item.icon}</div>
                           <div className="flex-1">
                             <div className="font-medium text-base">{item.name}</div>
-                            {item.description && <p className="text-sm text-gray-500 mt-1">{item.description}</p>}
+                            {item.description && (
+                              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{item.description}</p>
+                            )}
                           </div>
                         </div>
                       </Link>
@@ -409,12 +411,13 @@ export function Navigation() {
               </div>
             ))}
 
-            {/* Pages Overview Link */}
             <Link
               href="/pages-overview"
               className={cn(
                 "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                isActive("/pages-overview") ? "text-blue-600" : "text-gray-600 hover:text-blue-600 hover:bg-blue-50",
+                isActive("/pages-overview")
+                  ? "text-blue-600 dark:text-blue-400"
+                  : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20",
               )}
             >
               All Pages
@@ -422,10 +425,11 @@ export function Navigation() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
+            <ThemeToggle />
             {user && (
               <Button
                 variant="outline"
-                className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                 asChild
               >
                 <Link href="/dashboard">Dashboard</Link>
@@ -434,7 +438,7 @@ export function Navigation() {
             {isAdmin && (
               <Button
                 variant="outline"
-                className="border-purple-600 text-purple-600 hover:bg-purple-50 hover:text-purple-700"
+                className="glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20"
                 asChild
               >
                 <Link href="/admin">
@@ -445,7 +449,7 @@ export function Navigation() {
             )}
             {!user && (
               <Button
-                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
+                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect"
                 asChild
               >
                 <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
@@ -456,7 +460,7 @@ export function Navigation() {
             {!user && (
               <Button
                 variant="outline"
-                className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                 asChild
               >
                 <Link href="/login">
@@ -467,7 +471,7 @@ export function Navigation() {
             )}
             {!user && (
               <Button
-                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
+                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect"
                 asChild
               >
                 <Link href="/register">
@@ -486,20 +490,22 @@ export function Navigation() {
                     <img
                       src={user.avatarUrl || "/placeholder.svg"}
                       alt="Profile"
-                      className="w-8 h-8 rounded-full object-cover border-2 border-gray-200"
+                      className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
                     />
                   ) : (
-                    <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center">
+                    <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
                       <span className="text-white font-semibold text-sm">
                         {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
                       </span>
                     </div>
                   )}
-                  <span className="text-sm font-medium text-gray-700">{user.name || user.email}</span>
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    {user.name || user.email}
+                  </span>
                 </Link>
                 <Button
                   variant="outline"
-                  className="border-red-600 text-red-600 hover:bg-red-50 hover:text-red-700"
+                  className="glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
                   onClick={logout}
                 >
                   <LogIn className="h-4 w-4 mr-1" />
@@ -509,22 +515,25 @@ export function Navigation() {
             )}
           </div>
 
-          <button className="md:hidden" onClick={toggleMenu}>
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+          <div className="md:hidden flex items-center space-x-2">
+            <ThemeToggle />
+            <button className="glass-button p-2 rounded-md" onClick={toggleMenu}>
+              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
       </FluidContainer>
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-t">
+        <div className="md:hidden glass-card border-t border-white/20 dark:border-white/10">
           <div className="px-2 pt-2 pb-3 space-y-1">
             <Link
               href="/"
               className={`block px-3 py-2 rounded-md text-base font-medium ${
                 isActive("/")
-                  ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600"
+                  ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
+                  : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400"
               }`}
               onClick={handleNavigation}
             >
@@ -539,8 +548,8 @@ export function Navigation() {
                     className={cn(
                       "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
                       openDropdown === `mobile-${category.name}`
-                        ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                        : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
+                        ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
+                        : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400",
                     )}
                     onClick={handleNavigation}
                   >
@@ -555,8 +564,8 @@ export function Navigation() {
                     className={cn(
                       "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
                       openDropdown === `mobile-${category.name}`
-                        ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                        : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
+                        ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
+                        : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400",
                     )}
                     onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
                     type="button"
@@ -582,8 +591,8 @@ export function Navigation() {
                         className={cn(
                           "block px-3 py-2 rounded-md text-sm font-medium border-l-2",
                           isActive(item.href)
-                            ? "border-blue-500 bg-blue-50 text-blue-700"
-                            : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-blue-600 hover:border-blue-300",
+                            ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                            : "border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-500",
                         )}
                         onClick={handleNavigation}
                       >
@@ -595,14 +604,13 @@ export function Navigation() {
               </div>
             ))}
 
-            {/* Mobile Pages Overview Link */}
             <Link
               href="/pages-overview"
               className={cn(
                 "block px-3 py-2 rounded-md text-base font-medium",
                 isActive("/pages-overview")
-                  ? "bg-gradient-to-r from-blue-50 to-green-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 hover:text-blue-600",
+                  ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
+                  : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400",
               )}
               onClick={handleNavigation}
             >
@@ -611,14 +619,22 @@ export function Navigation() {
 
             <div className="pt-4 space-y-2">
               {user && (
-                <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
+                <Button
+                  variant="outline"
+                  className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400"
+                  asChild
+                >
                   <Link href="/dashboard" onClick={handleNavigation}>
                     Dashboard
                   </Link>
                 </Button>
               )}
               {isAdmin && (
-                <Button variant="outline" className="w-full border-purple-600 text-purple-600" asChild>
+                <Button
+                  variant="outline"
+                  className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400"
+                  asChild
+                >
                   <Link href="/admin" onClick={handleNavigation}>
                     <Crown className="h-4 w-4 mr-1" />
                     Admin Dashboard
@@ -626,7 +642,7 @@ export function Navigation() {
                 </Button>
               )}
               {!user && (
-                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect" asChild>
                   <a
                     href="https://cryptosignals.ro/register"
                     target="_blank"
@@ -638,7 +654,11 @@ export function Navigation() {
                 </Button>
               )}
               {!user && (
-                <Button variant="outline" className="w-full border-blue-600 text-blue-600" asChild>
+                <Button
+                  variant="outline"
+                  className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400"
+                  asChild
+                >
                   <Link href="/login" onClick={handleNavigation}>
                     <LogIn className="h-4 w-4 mr-1" />
                     Sign In
@@ -646,7 +666,7 @@ export function Navigation() {
                 </Button>
               )}
               {!user && (
-                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white" asChild>
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect" asChild>
                   <Link href="/register" onClick={handleNavigation}>
                     <UserPlus className="h-4 w-4 mr-1" />
                     Register
@@ -656,26 +676,28 @@ export function Navigation() {
               {user && (
                 <div className="space-y-2">
                   <Link href="/dashboard/profile" onClick={handleNavigation}>
-                    <div className="flex items-center space-x-3 px-3 py-2 bg-gray-50 rounded-md hover:bg-gray-100 transition-colors">
+                    <div className="flex items-center space-x-3 px-3 py-2 glass-card rounded-md hover:bg-white/10 dark:hover:bg-white/5 transition-colors">
                       {user.avatarUrl ? (
                         <img
                           src={user.avatarUrl || "/placeholder.svg"}
                           alt="Profile"
-                          className="w-8 h-8 rounded-full object-cover border-2 border-gray-200"
+                          className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
                         />
                       ) : (
-                        <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center">
+                        <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
                           <span className="text-white font-semibold text-sm">
                             {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
                           </span>
                         </div>
                       )}
-                      <span className="text-sm font-medium text-gray-700">{user.name || user.email}</span>
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                        {user.name || user.email}
+                      </span>
                     </div>
                   </Link>
                   <Button
                     variant="outline"
-                    className="w-full border-red-600 text-red-600"
+                    className="w-full glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400"
                     onClick={() => {
                       logout()
                       handleNavigation()
@@ -739,5 +761,4 @@ export const dashboardConfig: DashboardConfig = {
   ],
 }
 
-// Export default for people importing without braces
 export default Navigation
