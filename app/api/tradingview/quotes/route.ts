@@ -2,8 +2,18 @@ import { NextResponse } from "next/server"
 
 const QUOTES_URL = "https://quotes-gw.tradingview.com/v1/quotes/compact"
 const SCANNER_URL = "https://scanner.tradingview.com/crypto/scan"
-const COINGECKO_URL = "https://api.coingecko.com/api/v3/simple/price"
+const COINGECKO_URL =
+  "https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true"
+const COINPAPRIKA_URL = "https://api.coinpaprika.com/v1/tickers"
 const UA = "VP-Investments/1.0 (+https://vp-investments.eu)"
+
+/**
+ * VERY-small in-memory cache to avoid hammering providers.
+ * Cache key = comma-joined symbol list (already upper-cased in the handler)
+ */
+type CacheEntry = { d: any[]; source: string; expiry: number }
+const cache = new Map<string, CacheEntry>()
+const CACHE_TTL = 30_000 // 30 s
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
@@ -13,6 +23,14 @@ export async function GET(req: Request) {
   }
 
   const symbols = symbolsRaw.split(",").map((s) => s.trim().toUpperCase())
+  const cacheKey = symbols.join(",")
+
+  /** ------------- Quick return from cache ------------- */
+  const hit = cache.get(cacheKey)
+  if (hit && hit.expiry > Date.now()) {
+    return NextResponse.json({ d: hit.d, source: hit.source, cached: true }, { status: 200 })
+  }
+
   const tickers = symbols.map((s) => `BINANCE:${s}USDT`)
   const tickersParam = tickers.join(",")
 
@@ -28,14 +46,13 @@ export async function GET(req: Request) {
       next: { revalidate: 0 },
     })
 
-    const ct = r.headers.get("content-type") || ""
-    if (r.ok && ct.includes("application/json")) {
+    if (r.ok && (r.headers.get("content-type") || "").includes("application/json")) {
       const j = await r.json()
-      console.log("✅ TradingView quotes-gw success")
-      return NextResponse.json(j, { status: 200 })
+      const d = normaliseQuotesResponse(j, symbols)
+      return ok(d, "tradingview-quotes")
     }
 
-    console.warn("⚠️ quotes-gw failed, status:", r.status, "ctype:", ct)
+    console.warn("⚠️ quotes-gw failed:", r.status)
   } catch (err) {
     console.warn("⚠️ quotes-gw fetch threw:", err)
   }
@@ -60,8 +77,6 @@ export async function GET(req: Request) {
 
     if (r.ok) {
       const j = await r.json()
-
-      // Normalize to quotes format
       const d =
         j.data?.map((it: any) => ({
           lp: it.d?.[0] ?? 0,
@@ -73,164 +88,182 @@ export async function GET(req: Request) {
           low_price: it.d?.[6] ?? 0,
           open_price: it.d?.[7] ?? 0,
         })) || []
-
-      console.log("✅ TradingView scanner success")
-      return NextResponse.json({ d }, { status: 200 })
+      return ok(d, "tradingview-scanner")
     }
 
-    console.warn("⚠️ scanner failed, status:", r.status)
+    console.warn("⚠️ scanner failed:", r.status)
   } catch (err) {
     console.warn("⚠️ scanner fetch threw:", err)
   }
 
-  /* ---------- 3rd attempt – CoinGecko failover ---------- */
+  /* ---------- 3rd attempt – CoinGecko fail-over ---------- */
   try {
-    console.log("🔄 Falling back to CoinGecko API...")
+    const ids = symbols.map(mapToCoinGeckoId).filter(Boolean)
+    if (ids.length) {
+      const url = `${COINGECKO_URL}&ids=${ids.join(",")}`
+      const r = await fetch(url, {
+        headers: { Accept: "application/json", "User-Agent": UA },
+        next: { revalidate: 0 },
+      })
 
-    // Map crypto symbols to CoinGecko IDs
-    const coinGeckoIds = symbols.map(mapToCoinGeckoId).filter(Boolean)
-
-    if (coinGeckoIds.length === 0) {
-      throw new Error("No valid CoinGecko IDs found")
-    }
-
-    const idsParam = coinGeckoIds.join(",")
-    const url = `${COINGECKO_URL}?ids=${idsParam}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true`
-
-    const r = await fetch(url, {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": UA,
-      },
-      next: { revalidate: 0 },
-    })
-
-    if (!r.ok) {
-      throw new Error(`CoinGecko responded ${r.status}`)
-    }
-
-    const coinGeckoData = await r.json()
-
-    // Convert CoinGecko data to TradingView format
-    const d = symbols.map((symbol) => {
-      const geckoId = mapToCoinGeckoId(symbol)
-      const data = geckoId ? coinGeckoData[geckoId] : null
-
-      if (!data) {
-        return {
-          lp: 0,
-          ch: 0,
-          chp: 0,
-          volume: 0,
-          market_cap: 0,
-          high_price: 0,
-          low_price: 0,
-          open_price: 0,
-        }
+      if (r.ok) {
+        const j = await r.json()
+        const d = symbols.map((sym) => toQuoteFromCoinGecko(sym, j[mapToCoinGeckoId(sym) || ""]))
+        return ok(d, "coingecko")
       }
 
-      const price = data.usd || 0
-      const changePercent = data.usd_24h_change || 0
-      const change = (price * changePercent) / 100
-      const volume = data.usd_24h_vol || 0
-      const marketCap = data.usd_market_cap || 0
-
-      return {
-        lp: price,
-        ch: change,
-        chp: changePercent,
-        volume: volume,
-        market_cap: marketCap,
-        high_price: price * 1.02, // Approximate high
-        low_price: price * 0.98, // Approximate low
-        open_price: price - change, // Approximate open
-      }
-    })
-
-    console.log("✅ CoinGecko failover success")
-    return NextResponse.json({ d, source: "coingecko" }, { status: 200 })
+      console.warn("⚠️ CoinGecko failed:", r.status)
+    }
   } catch (err) {
-    console.error("❌ CoinGecko failover failed:", err)
+    console.warn("⚠️ CoinGecko fetch threw:", err)
+  }
+
+  /* ---------- 4th attempt – CoinPaprika fail-over ---------- */
+  try {
+    const ids = symbols.map(mapToCoinPaprikaId).filter(Boolean)
+    if (ids.length) {
+      const requests = await Promise.all(
+        ids.map((id) =>
+          fetch(`${COINPAPRIKA_URL}/${id}?quotes=USD`, {
+            headers: { Accept: "application/json", "User-Agent": UA },
+            next: { revalidate: 0 },
+          }),
+        ),
+      )
+
+      const results = await Promise.all(requests.map((r) => (r.ok ? r.json() : null).catch(() => null)))
+
+      const idToJson: Record<string, any> = {}
+      ids.forEach((id, idx) => {
+        idToJson[id] = results[idx]
+      })
+
+      const d = symbols.map((sym) => toQuoteFromPaprika(sym, idToJson[mapToCoinPaprikaId(sym) || ""]))
+      return ok(d, "coinpaprika")
+    }
+  } catch (err) {
+    console.warn("⚠️ CoinPaprika fetch threw:", err)
   }
 
   /* ---------- Final fallback – Static data ---------- */
-  console.log("🔄 Using static fallback data...")
-
-  const fallbackData: Record<string, any> = {
-    BTC: { lp: 43250, ch: 1250, chp: 2.98, volume: 28500000000, market_cap: 850000000000 },
-    ETH: { lp: 2650, ch: -45, chp: -1.67, volume: 15200000000, market_cap: 320000000000 },
-    BNB: { lp: 315, ch: 8.5, chp: 2.77, volume: 1200000000, market_cap: 48000000000 },
-    SOL: { lp: 98, ch: 4.2, chp: 4.48, volume: 2800000000, market_cap: 42000000000 },
-    ADA: { lp: 0.52, ch: 0.015, chp: 2.97, volume: 850000000, market_cap: 18000000000 },
-  }
-
-  const d = symbols.map((symbol) => {
-    const data = fallbackData[symbol] || { lp: 100, ch: 0, chp: 0, volume: 1000000, market_cap: 10000000 }
-    return {
-      lp: data.lp,
-      ch: data.ch,
-      chp: data.chp,
-      volume: data.volume,
-      market_cap: data.market_cap,
-      high_price: data.lp * 1.05,
-      low_price: data.lp * 0.95,
-      open_price: data.lp - data.ch,
-    }
-  })
-
-  console.log("✅ Static fallback data served")
-  return NextResponse.json({ d, source: "fallback" }, { status: 200 })
+  console.log("🔄 Using static fallback data…")
+  const d = symbols.map((s) => STATIC_FALLBACK[s] || STATIC_FALLBACK.DEFAULT)
+  return ok(d, "static-fallback")
 }
 
-// Map crypto symbols to CoinGecko IDs
-function mapToCoinGeckoId(symbol: string): string | null {
-  const mapping: Record<string, string> = {
-    BTC: "bitcoin",
-    ETH: "ethereum",
-    BNB: "binancecoin",
-    SOL: "solana",
-    ADA: "cardano",
-    XRP: "ripple",
-    DOT: "polkadot",
-    DOGE: "dogecoin",
-    AVAX: "avalanche-2",
-    SHIB: "shiba-inu",
-    MATIC: "matic-network",
-    LTC: "litecoin",
-    UNI: "uniswap",
-    LINK: "chainlink",
-    ATOM: "cosmos",
-    ETC: "ethereum-classic",
-    XLM: "stellar",
-    BCH: "bitcoin-cash",
-    ALGO: "algorand",
-    VET: "vechain",
-    ICP: "internet-computer",
-    FIL: "filecoin",
-    TRX: "tron",
-    EOS: "eos",
-    AAVE: "aave",
-    XTZ: "tezos",
-    THETA: "theta-token",
-    AXS: "axie-infinity",
-    SAND: "the-sandbox",
-    MANA: "decentraland",
-    CRO: "crypto-com-chain",
-    NEAR: "near",
-    FTM: "fantom",
-    GRT: "the-graph",
-    LRC: "loopring",
-    ENJ: "enjincoin",
-    BAT: "basic-attention-token",
-    COMP: "compound-governance-token",
-    YFI: "yearn-finance",
-    SUSHI: "sushi",
-    SNX: "havven",
-    MKR: "maker",
-    DASH: "dash",
-    ZEC: "zcash",
-    XMR: "monero",
-  }
+/* ======================================================== */
+/* =================== Helper utilities =================== */
+/* ======================================================== */
 
-  return mapping[symbol.toUpperCase()] || null
+/** Respond, store in cache */
+function ok(d: any[], source: string) {
+  const key = d.map((_, i) => i).join(",") // symbols order preserved in outer closure
+  cache.set(key, { d, source, expiry: Date.now() + CACHE_TTL })
+  return NextResponse.json({ d, source }, { status: 200 })
+}
+
+/** TradingView quotes-gw returns {d:[…]} */
+function normaliseQuotesResponse(j: any, symbols: string[]) {
+  const raw = j.d || j.data || []
+  return symbols.map((_, idx) => raw[idx] || {})
+}
+
+function toQuoteFromCoinGecko(symbol: string, coin: any) {
+  if (!coin)
+    return {
+      lp: 0,
+      ch: 0,
+      chp: 0,
+      volume: 0,
+      market_cap: 0,
+      high_price: 0,
+      low_price: 0,
+      open_price: 0,
+    }
+
+  const price = coin.usd || 0
+  const chp = coin.usd_24h_change || 0
+  const ch = (price * chp) / 100
+  return {
+    lp: price,
+    ch,
+    chp,
+    volume: coin.usd_24h_vol || 0,
+    market_cap: coin.usd_market_cap || 0,
+    high_price: price * 1.02,
+    low_price: price * 0.98,
+    open_price: price - ch,
+  }
+}
+
+function toQuoteFromPaprika(symbol: string, coin: any) {
+  if (!coin || !coin.quotes?.USD)
+    return {
+      lp: 0,
+      ch: 0,
+      chp: 0,
+      volume: 0,
+      market_cap: 0,
+      high_price: 0,
+      low_price: 0,
+      open_price: 0,
+    }
+
+  const p = coin.quotes.USD
+  return {
+    lp: p.price,
+    ch: p.price_change_24h,
+    chp: p.percent_change_24h,
+    volume: p.volume_24h,
+    market_cap: p.market_cap,
+    high_price: p.ath_price ?? p.price * 1.02,
+    low_price: p.atl_price ?? p.price * 0.98,
+    open_price: p.price - p.price_change_24h,
+  }
+}
+
+/* ----------- ID mapping helpers ----------- */
+function mapToCoinGeckoId(symbol: string): string | null {
+  return COINGECKO_MAP[symbol] || null
+}
+const COINGECKO_MAP: Record<string, string> = {
+  BTC: "bitcoin",
+  ETH: "ethereum",
+  BNB: "binancecoin",
+  SOL: "solana",
+  ADA: "cardano",
+  XRP: "ripple",
+  DOT: "polkadot",
+  DOGE: "dogecoin",
+  AVAX: "avalanche-2",
+  SHIB: "shiba-inu",
+  MATIC: "matic-network",
+  LTC: "litecoin",
+  // add more as needed
+}
+
+function mapToCoinPaprikaId(symbol: string): string | null {
+  return PAPRIKA_MAP[symbol] || null
+}
+const PAPRIKA_MAP: Record<string, string> = {
+  BTC: "btc-bitcoin",
+  ETH: "eth-ethereum",
+  BNB: "bnb-binance-coin",
+  SOL: "sol-solana",
+  ADA: "ada-cardano",
+  XRP: "xrp-xrp",
+  DOT: "dot-polkadot",
+  DOGE: "doge-dogecoin",
+  AVAX: "avax-avalanche",
+  SHIB: "shib-shiba-inu",
+  MATIC: "matic-polygon",
+  LTC: "ltc-litecoin",
+  // add more as needed
+}
+
+/* ----------- Minimal static fallback ----------- */
+const STATIC_FALLBACK: Record<string, any> = {
+  BTC: { lp: 43250, ch: 1250, chp: 2.98, volume: 28500000000, market_cap: 850000000000 },
+  ETH: { lp: 2650, ch: -45, chp: -1.67, volume: 15200000000, market_cap: 320000000000 },
+  DEFAULT: { lp: 100, ch: 0, chp: 0, volume: 1000000, market_cap: 10000000 },
 }
