@@ -5,45 +5,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Shield, Lock, CheckCircle, Key, Users, Server, AlertTriangle } from "lucide-react"
-import { FluidContainer } from "@/components/fluid-container"
 import Link from "next/link"
 
 export default function VPVaultPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-green-600 text-white py-20">
-        <FluidContainer>
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-6">
-              <Shield className="h-12 w-12 mr-4" />
-              <h1 className="text-4xl md:text-5xl font-bold">VP Vault</h1>
-            </div>
-            <p className="text-xl md:text-2xl text-blue-100 mb-8 max-w-3xl mx-auto">
-              Institutional-grade cryptocurrency security with multi-signature protection and professional management
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" variant="secondary" asChild>
-                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                  Get Started
-                </a>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-white border-white hover:bg-white hover:text-blue-600"
-                asChild
-              >
-                <Link href="/customer-service">Schedule Consultation</Link>
-              </Button>
-            </div>
-          </div>
-        </FluidContainer>
-      </div>
-
-      <FluidContainer className="py-16">
+    <div className="min-h-screen bg-gray-50 w-full">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8">
         {/* Overview Section */}
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
@@ -56,7 +25,7 @@ export default function VPVaultPage() {
         </div>
 
         {/* Key Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-3 gap-8 mb-16">
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
@@ -142,10 +111,139 @@ export default function VPVaultPage() {
           </Card>
         </div>
 
+        {/* Advanced Security Architecture */}
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8">
+          <div className="bg-gradient-to-br from-slate-50 to-blue-50 rounded-2xl p-8 mb-12">
+            <h2 className="text-3xl font-bold text-center mb-8">Advanced Security Architecture</h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div>
+                <h3 className="text-xl font-semibold mb-4 flex items-center">
+                  <Shield className="h-6 w-6 mr-2 text-blue-600" />
+                  Hardware Security Modules (HSM)
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  Our infrastructure utilizes FIPS 140-2 Level 3 certified Hardware Security Modules, providing
+                  tamper-evident and tamper-resistant cryptographic processing.
+                </p>
+                <ul className="space-y-2">
+                  <li className="flex items-center text-sm">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    FIPS 140-2 Level 3 certification
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Tamper-evident security boundaries
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Cryptographic key generation and storage
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold mb-4 flex items-center">
+                  <Lock className="h-6 w-6 mr-2 text-green-600" />
+                  Zero-Knowledge Architecture
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  VP Vault employs zero-knowledge security principles, ensuring that even our administrators cannot
+                  access your private keys or transaction data.
+                </p>
+                <ul className="space-y-2">
+                  <li className="flex items-center text-sm">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Client-side key generation
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    End-to-end encryption
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    No plaintext data storage
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Supported Assets */}
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8">
+          <h2 className="text-3xl font-bold text-center mb-8">Supported Digital Assets</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 mb-12">
+            {[
+              { name: "Bitcoin", symbol: "BTC", color: "bg-orange-100 text-orange-600" },
+              { name: "Ethereum", symbol: "ETH", color: "bg-blue-100 text-blue-600" },
+              { name: "Cardano", symbol: "ADA", color: "bg-blue-100 text-blue-600" },
+              { name: "Solana", symbol: "SOL", color: "bg-purple-100 text-purple-600" },
+              { name: "Polygon", symbol: "MATIC", color: "bg-purple-100 text-purple-600" },
+              { name: "Chainlink", symbol: "LINK", color: "bg-blue-100 text-blue-600" },
+              { name: "Polkadot", symbol: "DOT", color: "bg-pink-100 text-pink-600" },
+              { name: "Avalanche", symbol: "AVAX", color: "bg-red-100 text-red-600" },
+              { name: "Cosmos", symbol: "ATOM", color: "bg-indigo-100 text-indigo-600" },
+              { name: "Algorand", symbol: "ALGO", color: "bg-gray-100 text-gray-600" },
+              { name: "Tezos", symbol: "XTZ", color: "bg-blue-100 text-blue-600" },
+              { name: "NEAR", symbol: "NEAR", color: "bg-green-100 text-green-600" },
+            ].map((asset) => (
+              <Card key={asset.symbol} className="text-center p-4 hover:shadow-md transition-shadow">
+                <div className={`w-12 h-12 rounded-full ${asset.color} flex items-center justify-center mx-auto mb-2`}>
+                  <span className="font-bold text-sm">{asset.symbol}</span>
+                </div>
+                <p className="font-medium text-sm">{asset.name}</p>
+                <p className="text-xs text-gray-500">{asset.symbol}</p>
+              </Card>
+            ))}
+          </div>
+          <div className="text-center">
+            <p className="text-gray-600 mb-4">Supporting 50+ cryptocurrencies and growing</p>
+            <Button variant="outline" asChild>
+              <Link href="/customer-service">Request New Asset Support</Link>
+            </Button>
+          </div>
+        </div>
+
+        {/* Compliance & Regulations */}
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8">
+          <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
+            <h2 className="text-3xl font-bold text-center mb-8">Regulatory Compliance</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Shield className="h-8 w-8 text-blue-600" />
+                </div>
+                <h3 className="font-semibold mb-2">SOC 2 Type II</h3>
+                <p className="text-sm text-gray-600">Audited security controls and procedures</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle className="h-8 w-8 text-green-600" />
+                </div>
+                <h3 className="font-semibold mb-2">ISO 27001</h3>
+                <p className="text-sm text-gray-600">Information security management certification</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Lock className="h-8 w-8 text-purple-600" />
+                </div>
+                <h3 className="font-semibold mb-2">GDPR Compliant</h3>
+                <p className="text-sm text-gray-600">European data protection standards</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Users className="h-8 w-8 text-orange-600" />
+                </div>
+                <h3 className="font-semibold mb-2">KYC/AML</h3>
+                <p className="text-sm text-gray-600">Know Your Customer and Anti-Money Laundering</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* How It Works */}
-        <div className="bg-white rounded-lg shadow-lg p-8 mb-16">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 bg-white rounded-lg shadow-lg p-8 mb-16">
           <h2 className="text-3xl font-bold text-center mb-8">How VP Vault Works</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="text-center">
               <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-blue-600 font-bold text-xl">1</span>
@@ -186,9 +284,9 @@ export default function VPVaultPage() {
         </div>
 
         {/* Security Features */}
-        <div className="mb-16">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 mb-16">
           <h2 className="text-3xl font-bold text-center mb-8">Enterprise-Grade Security</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center">
@@ -272,9 +370,9 @@ export default function VPVaultPage() {
         </div>
 
         {/* Pricing Plans */}
-        <div className="mb-16">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 mb-16">
           <h2 className="text-3xl font-bold text-center mb-8">Pricing Plans</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <Badge className="mb-2 self-start">Standard</Badge>
@@ -407,7 +505,7 @@ export default function VPVaultPage() {
         </div>
 
         {/* Risk Disclaimer */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-16">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-16">
           <div className="flex items-start space-x-4">
             <AlertTriangle className="h-6 w-6 text-yellow-600 mt-1" />
             <div>
@@ -423,7 +521,7 @@ export default function VPVaultPage() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-r from-blue-600 to-green-600 text-white rounded-lg p-8 text-center">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 bg-gradient-to-r from-blue-600 to-green-600 text-white rounded-lg p-8 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Secure Your Digital Assets?</h2>
           <p className="text-xl text-blue-100 mb-6">
             Join thousands of investors who trust VP Vault for institutional-grade cryptocurrency security and
@@ -445,11 +543,11 @@ export default function VPVaultPage() {
             </Button>
           </div>
         </div>
-      </FluidContainer>
+      </div>
 
       {/* Footer */}
       <footer className="bg-gray-900 text-white py-16">
-        <FluidContainer>
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
@@ -550,7 +648,7 @@ export default function VPVaultPage() {
           <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
             <p>&copy; 2024 VP Investments. All rights reserved. | Privacy Policy | Terms of Service</p>
           </div>
-        </FluidContainer>
+        </div>
       </footer>
     </div>
   )

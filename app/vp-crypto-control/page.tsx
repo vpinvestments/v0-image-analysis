@@ -3,9 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { BarChart3, TrendingUp, Shield, DollarSign, CheckCircle, AlertTriangle, Lock, Target } from "lucide-react"
-import { FluidContainer } from "@/components/fluid-container"
 import Link from "next/link"
 
 export default function VPCryptoControlPage() {
@@ -13,40 +11,9 @@ export default function VPCryptoControlPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white py-20">
-        <FluidContainer>
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-6">
-              <BarChart3 className="h-12 w-12 mr-4" />
-              <h1 className="text-4xl md:text-5xl font-bold">VP Crypto Control</h1>
-            </div>
-            <p className="text-xl md:text-2xl text-purple-100 mb-8 max-w-3xl mx-auto">
-              Professional automated trading with your funds staying in your own account. Benefit from our expertise
-              while maintaining full control of your assets.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" variant="secondary" asChild>
-                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                  Get Started
-                </a>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-white border-white hover:bg-white hover:text-purple-600"
-                asChild
-              >
-                <Link href="/customer-service">Schedule Consultation</Link>
-              </Button>
-            </div>
-          </div>
-        </FluidContainer>
-      </div>
-
-      <FluidContainer className="py-16">
-        {/* Overview Section */}
-        <div className="text-center mb-16">
+      {/* Overview Section */}
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8">
+        <div className="text-center mb-8">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Your Funds, Our Expertise</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             VP Crypto Control allows you to benefit from our professional trading expertise while keeping your funds
@@ -55,7 +22,7 @@ export default function VPCryptoControlPage() {
         </div>
 
         {/* How It Works */}
-        <div className="bg-white rounded-lg shadow-lg p-8 mb-16">
+        <div className="bg-white rounded-lg shadow-lg p-8 mb-8">
           <h2 className="text-3xl font-bold text-center mb-8">How VP Crypto Control Works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="text-center">
@@ -97,8 +64,98 @@ export default function VPCryptoControlPage() {
           </div>
         </div>
 
+        {/* Trading Strategies */}
+        <div className="mb-12">
+          <h2 className="text-3xl font-bold text-center mb-8">Advanced Trading Strategies</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                  <TrendingUp className="h-6 w-6 text-blue-600" />
+                </div>
+                <CardTitle>Momentum Trading</CardTitle>
+                <CardDescription>
+                  Capitalize on strong price movements and market trends using advanced momentum indicators.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    RSI and MACD analysis
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Volume confirmation
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Breakout detection
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                </div>
+                <CardTitle>Arbitrage Trading</CardTitle>
+                <CardDescription>
+                  Exploit price differences across multiple exchanges for risk-free profits.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Cross-exchange monitoring
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Automated execution
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Low-risk opportunities
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                  <Target className="h-6 w-6 text-green-600" />
+                </div>
+                <CardTitle>Mean Reversion</CardTitle>
+                <CardDescription>
+                  Identify oversold/overbought conditions and trade the return to average prices.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Bollinger Bands analysis
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Statistical modeling
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                    Risk-adjusted entries
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
         {/* Key Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
@@ -185,7 +242,7 @@ export default function VPCryptoControlPage() {
         </div>
 
         {/* Security & Trust */}
-        <div className="mb-16">
+        <div className="mb-8">
           <h2 className="text-3xl font-bold text-center mb-8">Security & Trust</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Card>
@@ -270,175 +327,141 @@ export default function VPCryptoControlPage() {
           </div>
         </div>
 
-        {/* Pricing Plans */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold text-center mb-8">Service Plans</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <Badge className="mb-2 self-start">Starter</Badge>
-                <CardTitle className="text-2xl">Basic</CardTitle>
-                <div className="mt-4">
-                  <span className="text-3xl font-bold">$1,000</span>
-                  <span className="text-gray-600"> setup fee</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>$5,000 - $25,000 capital</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Standard trading strategies</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Quarterly performance reports</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Email support</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>25% profit sharing</span>
-                  </li>
-                </ul>
-                <Button className="w-full" asChild>
-                  <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                    Get Started
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <Badge className="mb-2 self-start">Standard</Badge>
-                <CardTitle className="text-2xl">Advanced</CardTitle>
-                <div className="mt-4">
-                  <span className="text-3xl font-bold">$1,750</span>
-                  <span className="text-gray-600"> setup fee</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>$25,000 - $75,000 capital</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Advanced trading algorithms</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Monthly performance reports</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Priority support</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>22% profit sharing</span>
-                  </li>
-                </ul>
-                <Button className="w-full" asChild>
-                  <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                    Get Started
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-lg transition-shadow border-2 border-purple-500 relative">
-              <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <Badge className="bg-purple-500 text-white px-4 py-1">Most Popular</Badge>
+        {/* Performance Metrics */}
+        <div className="mb-12">
+          <h2 className="text-3xl font-bold text-center mb-8">Track Record & Performance</h2>
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-green-600 mb-2">87.3%</div>
+                <p className="text-gray-600">Win Rate</p>
+                <p className="text-sm text-gray-500 mt-1">Last 12 months</p>
               </div>
-              <CardHeader>
-                <Badge className="mb-2 self-start">Premium</Badge>
-                <CardTitle className="text-2xl">Professional</CardTitle>
-                <div className="mt-4">
-                  <span className="text-3xl font-bold">$2,500</span>
-                  <span className="text-gray-600"> setup fee</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>$75,000 - $125,000 capital</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Premium trading strategies</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Weekly performance reports</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>24/7 priority support</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>20% profit sharing</span>
-                  </li>
-                </ul>
-                <Button className="w-full bg-purple-600 hover:bg-purple-700" asChild>
-                  <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                    Get Started
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-blue-600 mb-2">+142%</div>
+                <p className="text-gray-600">Average Annual Return</p>
+                <p className="text-sm text-gray-500 mt-1">Since inception</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-purple-600 mb-2">0.23</div>
+                <p className="text-gray-600">Sharpe Ratio</p>
+                <p className="text-sm text-gray-500 mt-1">Risk-adjusted returns</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600 mb-2">-8.4%</div>
+                <p className="text-gray-600">Max Drawdown</p>
+                <p className="text-sm text-gray-500 mt-1">Worst period</p>
+              </div>
+            </div>
+            <div className="border-t pt-6">
+              <h3 className="text-xl font-semibold mb-4">Monthly Performance Breakdown</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {[
+                  { month: "Jan 2024", return: "+12.3%", positive: true },
+                  { month: "Feb 2024", return: "+8.7%", positive: true },
+                  { month: "Mar 2024", return: "-2.1%", positive: false },
+                  { month: "Apr 2024", return: "+15.2%", positive: true },
+                  { month: "May 2024", return: "+9.8%", positive: true },
+                  { month: "Jun 2024", return: "+6.4%", positive: true },
+                ].map((data, index) => (
+                  <div key={index} className="text-center p-3 bg-gray-50 rounded-lg">
+                    <p className="text-sm font-medium text-gray-700">{data.month}</p>
+                    <p className={`text-lg font-bold ${data.positive ? "text-green-600" : "text-red-600"}`}>
+                      {data.return}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
 
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <Badge className="mb-2 self-start">Enterprise</Badge>
-                <CardTitle className="text-2xl">Elite</CardTitle>
-                <div className="mt-4">
-                  <span className="text-3xl font-bold">$5,000</span>
-                  <span className="text-gray-600"> setup fee</span>
+        {/* API Integration Guide */}
+        <div className="mb-12">
+          <h2 className="text-3xl font-bold text-center mb-8">API Integration Process</h2>
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div>
+                <h3 className="text-xl font-semibold mb-4">Step-by-Step Setup</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-600 font-bold text-sm">1</span>
+                    </div>
+                    <div>
+                      <h4 className="font-medium">Create Exchange Account</h4>
+                      <p className="text-gray-600 text-sm">
+                        Register with supported exchange and complete verification
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-600 font-bold text-sm">2</span>
+                    </div>
+                    <div>
+                      <h4 className="font-medium">Generate API Keys</h4>
+                      <p className="text-gray-600 text-sm">Create trading-only API keys with proper permissions</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-600 font-bold text-sm">3</span>
+                    </div>
+                    <div>
+                      <h4 className="font-medium">Configure Security</h4>
+                      <p className="text-gray-600 text-sm">Set IP whitelisting and enable 2FA protection</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-600 font-bold text-sm">4</span>
+                    </div>
+                    <div>
+                      <h4 className="font-medium">Submit to VP Team</h4>
+                      <p className="text-gray-600 text-sm">Securely share credentials through encrypted portal</p>
+                    </div>
+                  </div>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>$125,000+ capital</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Custom trading strategies</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Daily performance reports</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>Dedicated account manager</span>
-                  </li>
-                  <li className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span>18% profit sharing</span>
-                  </li>
-                </ul>
-                <Button variant="outline" className="w-full" asChild>
-                  <Link href="/customer-service">Contact Sales</Link>
-                </Button>
-              </CardContent>
-            </Card>
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold mb-4">Required Permissions</h3>
+                <div className="bg-gray-50 rounded-lg p-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Spot Trading</span>
+                      <CheckCircle className="h-5 w-5 text-green-500" />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Futures Trading</span>
+                      <CheckCircle className="h-5 w-5 text-green-500" />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Read Account Info</span>
+                      <CheckCircle className="h-5 w-5 text-green-500" />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Read Trading History</span>
+                      <CheckCircle className="h-5 w-5 text-green-500" />
+                    </div>
+                    <hr className="my-3" />
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-red-600">Withdraw Funds</span>
+                      <span className="text-red-500 font-bold">✗</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-red-600">Deposit Funds</span>
+                      <span className="text-red-500 font-bold">✗</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Supported Exchanges */}
-        <div className="mb-16">
+        <div className="mb-8">
           <h2 className="text-3xl font-bold text-center mb-8">Supported Exchanges</h2>
           <div className="bg-white rounded-lg shadow-lg p-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
@@ -476,7 +499,7 @@ export default function VPCryptoControlPage() {
         </div>
 
         {/* Risk Disclaimer */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-16">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-8">
           <div className="flex items-start space-x-4">
             <AlertTriangle className="h-6 w-6 text-yellow-600 mt-1" />
             <div>
@@ -519,11 +542,11 @@ export default function VPCryptoControlPage() {
             </Button>
           </div>
         </div>
-      </FluidContainer>
+      </div>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-16">
-        <FluidContainer>
+      <footer className="bg-gray-900 text-white py-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
@@ -624,7 +647,7 @@ export default function VPCryptoControlPage() {
           <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
             <p>&copy; 2024 VP Investments. All rights reserved. | Privacy Policy | Terms of Service</p>
           </div>
-        </FluidContainer>
+        </div>
       </footer>
     </div>
   )
