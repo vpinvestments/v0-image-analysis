@@ -69,22 +69,76 @@
   }
 }
 
-/* Dark Mode Glass Morphism Styles */
+/* Enhanced Dark Mode Glass Morphism Styles */
 @layer components {
   .glass-card {
-    @apply backdrop-blur-xl bg-white/10 dark:bg-black/20 border border-white/20 dark:border-white/10 shadow-xl;
+    @apply backdrop-blur-2xl bg-white/20 dark:bg-black/40 border border-white/30 dark:border-white/20 shadow-2xl;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   .glass-nav {
-    @apply backdrop-blur-md bg-white/80 dark:bg-black/40 border-b border-white/20 dark:border-white/10;
+    @apply backdrop-blur-xl bg-white/90 dark:bg-black/60 border-b border-white/30 dark:border-white/20;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .glass-dropdown {
+    @apply backdrop-blur-2xl bg-white/95 dark:bg-black/80 border border-white/40 dark:border-white/30 shadow-2xl;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
   }
 
   .glass-button {
-    @apply backdrop-blur-sm bg-white/20 dark:bg-white/10 hover:bg-white/30 dark:hover:bg-white/20 border border-white/30 dark:border-white/20 transition-all duration-300;
+    @apply backdrop-blur-sm bg-white/30 dark:bg-white/15 hover:bg-white/40 dark:hover:bg-white/25 border border-white/40 dark:border-white/30 transition-all duration-300;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .glass-input {
-    @apply backdrop-blur-sm bg-white/10 dark:bg-black/20 border border-white/20 dark:border-white/10 placeholder:text-gray-500 dark:placeholder:text-gray-400;
+    @apply backdrop-blur-sm bg-white/20 dark:bg-black/30 border border-white/30 dark:border-white/20 placeholder:text-gray-600 dark:placeholder:text-gray-300;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .glass-mobile-menu {
+    @apply backdrop-blur-xl bg-white/95 dark:bg-black/85 border-t border-white/30 dark:border-white/20;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  /* Page blur overlay for menu focus */
+  .page-blur-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 40;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .dark .page-blur-overlay {
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .page-blur-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Alternative method - blur main content directly */
+  .main-content {
+    transition: filter 0.3s ease;
+  }
+
+  .main-content.blurred {
+    filter: blur(4px);
   }
 
   .liquid-gradient {
@@ -120,6 +174,72 @@
   .dark .text-glow {
     text-shadow: 0 0 20px rgba(147, 197, 253, 0.8);
   }
+
+  /* Enhanced text readability */
+  .nav-text {
+    @apply text-gray-800 dark:text-gray-100 font-medium;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .dark .nav-text {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  .dropdown-text {
+    @apply text-gray-900 dark:text-gray-50 font-medium;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .dark .dropdown-text {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  }
+
+  .dropdown-description {
+    @apply text-gray-700 dark:text-gray-200;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+  }
+
+  .dark .dropdown-description {
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Override any white backgrounds in dark mode */
+  .dark .bg-white {
+    @apply bg-transparent;
+  }
+
+  .dark .bg-gray-50 {
+    @apply bg-transparent;
+  }
+
+  .dark .bg-gray-100 {
+    @apply bg-transparent;
+  }
+
+  /* Ensure page containers respect theme */
+  .page-container {
+    @apply bg-transparent min-h-screen;
+  }
+
+  /* Form styling for dark mode */
+  .dark input,
+  .dark textarea,
+  .dark select {
+    @apply glass-input text-foreground;
+  }
+
+  /* Table styling for dark mode */
+  .dark table {
+    @apply bg-transparent;
+  }
+
+  .dark th {
+    @apply bg-black/20 text-foreground;
+  }
+
+  .dark td {
+    @apply bg-black/10 text-foreground border-white/10;
+  }
 }
 
 /* Smooth transitions for theme switching */
@@ -150,4 +270,13 @@
     radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
   background-attachment: fixed;
+}
+
+/* Ensure all pages inherit the dark background */
+.dark main {
+  background: inherit;
+}
+
+.dark .container {
+  background: transparent;
 }

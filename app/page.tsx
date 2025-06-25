@@ -61,7 +61,7 @@ export default function Home() {
   const [cryptoData, setCryptoData] = useState<CryptoData[]>([])
   const [globalData, setGlobalData] = useState<GlobalData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [showOriginalLayout, setShowOriginalLayout] = useState(true)
+  const [showOriginalLayout, setShowOriginalLayout] = useState(false)
   const [chartInterval, setChartInterval] = useState("1H")
   const [selectedSymbol, setSelectedSymbol] = useState("btc")
 

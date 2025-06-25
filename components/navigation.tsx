@@ -68,7 +68,15 @@ export function Navigation() {
 
   const isActive = (path: string) => pathname === path
 
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen)
+    // Toggle blur effect for mobile menu
+    if (!isMenuOpen) {
+      document.body.classList.add("menu-open")
+    } else {
+      document.body.classList.remove("menu-open")
+    }
+  }
 
   const handleDropdownToggle = (dropdown: string, e?: React.MouseEvent) => {
     if (e) {
@@ -87,6 +95,29 @@ export function Navigation() {
     }
     document.addEventListener("mousedown", handleClickOutside)
     return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
+
+  // Add/remove blur effect when dropdown opens/closes
+  useEffect(() => {
+    const mainContent = document.getElementById("main-content")
+    if (mainContent) {
+      if (openDropdown || isMenuOpen) {
+        mainContent.classList.add("blurred")
+      } else {
+        mainContent.classList.remove("blurred")
+      }
+    }
+  }, [openDropdown, isMenuOpen])
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      document.body.classList.remove("menu-open")
+      const mainContent = document.getElementById("main-content")
+      if (mainContent) {
+        mainContent.classList.remove("blurred")
+      }
+    }
   }, [])
 
   /* ---------- category definitions ---------- */
@@ -308,347 +339,160 @@ export function Navigation() {
   const handleNavigation = () => {
     setIsMenuOpen(false)
     setOpenDropdown(null)
+    document.body.classList.remove("menu-open")
+    const mainContent = document.getElementById("main-content")
+    if (mainContent) {
+      mainContent.classList.remove("blurred")
+    }
   }
 
   return (
-    <header className="glass-nav sticky top-0 z-50 border-b">
-      <FluidContainer>
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center glow-effect">
-              <span className="text-white font-bold text-sm text-glow">VP</span>
-            </div>
-            <span className="font-bold text-xl text-gray-900 dark:text-white">VP Investments</span>
-          </Link>
+    <>
+      {/* Blur Overlay */}
+      <div className={cn("page-blur-overlay", (openDropdown || isMenuOpen) && "active")} />
 
-          {/* Desktop Navigation */}
-          <div
-            className="hidden md:flex items-center space-x-1"
-            ref={dropdownRef}
-            onMouseLeave={() => setOpenDropdown(null)}
-          >
-            <Link
-              href="/"
-              className={cn(
-                "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                isActive("/")
-                  ? "text-blue-600 dark:text-blue-400"
-                  : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20",
-              )}
-            >
-              Home
-            </Link>
-
-            {categories.map((category) => (
-              <div key={category.name} className="relative group">
-                <button
-                  className={cn(
-                    "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors glass-button",
-                    openDropdown === category.name
-                      ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20"
-                      : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20",
-                  )}
-                  onMouseEnter={() => setOpenDropdown(category.name)}
-                  onClick={(e) => {
-                    if (category.name === "Market Data") {
-                      window.location.href = "/market-data"
-                    } else if (category.name === "Tools") {
-                      window.location.href = "/tools"
-                    } else if (category.name === "Services") {
-                      window.location.href = "/services"
-                    } else {
-                      handleDropdownToggle(category.name, e)
-                    }
-                  }}
-                >
-                  <span className="flex items-center">
-                    {category.icon}
-                    <span className="ml-1">{category.name}</span>
-                  </span>
-                  <ChevronDown
-                    className={cn(
-                      "ml-1 h-4 w-4 transition-transform duration-200",
-                      openDropdown === category.name ? "transform rotate-180" : "",
-                    )}
-                  />
-                </button>
-
-                {/* Desktop Dropdown */}
-                <div
-                  className={cn(
-                    "absolute left-0 mt-2 w-72 rounded-md glass-card shadow-xl transition-all duration-200 ease-in-out transform origin-top-left z-50",
-                    openDropdown === category.name ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible",
-                  )}
-                  onMouseEnter={() => setOpenDropdown(category.name)}
-                  onMouseLeave={() => setOpenDropdown(null)}
-                >
-                  <div className="py-2 divide-y divide-white/10 dark:divide-white/5">
-                    {category.items.map((item) => (
-                      <Link
-                        key={item.name}
-                        href={item.href}
-                        className={cn(
-                          "flex items-center px-6 py-4 text-sm transition-colors hover:bg-white/10 dark:hover:bg-white/5",
-                          isActive(item.href)
-                            ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
-                            : "text-gray-700 dark:text-gray-200",
-                        )}
-                        onClick={() => setOpenDropdown(null)}
-                      >
-                        <div className="flex items-center space-x-4 w-full">
-                          <div className="flex-shrink-0 text-blue-600 dark:text-blue-400">{item.icon}</div>
-                          <div className="flex-1">
-                            <div className="font-medium text-base">{item.name}</div>
-                            {item.description && (
-                              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{item.description}</p>
-                            )}
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
+      <header className="glass-nav sticky top-0 z-50 border-b">
+        <FluidContainer>
+          <div className="flex items-center justify-between h-16">
+            <Link href="/" className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center glow-effect">
+                <span className="text-white font-bold text-sm text-glow">VP</span>
               </div>
-            ))}
-
-            <Link
-              href="/pages-overview"
-              className={cn(
-                "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                isActive("/pages-overview")
-                  ? "text-blue-600 dark:text-blue-400"
-                  : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20",
-              )}
-            >
-              All Pages
-            </Link>
-          </div>
-
-          <div className="hidden md:flex items-center space-x-4">
-            <ThemeToggle />
-            {user && (
-              <Button
-                variant="outline"
-                className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
-                asChild
-              >
-                <Link href="/dashboard">Dashboard</Link>
-              </Button>
-            )}
-            {isAdmin && (
-              <Button
-                variant="outline"
-                className="glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20"
-                asChild
-              >
-                <Link href="/admin">
-                  <Crown className="h-4 w-4 mr-1" />
-                  Admin
-                </Link>
-              </Button>
-            )}
-            {!user && (
-              <Button
-                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect"
-                asChild
-              >
-                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                  Get Signals
-                </a>
-              </Button>
-            )}
-            {!user && (
-              <Button
-                variant="outline"
-                className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
-                asChild
-              >
-                <Link href="/login">
-                  <LogIn className="h-4 w-4 mr-1" />
-                  Sign In
-                </Link>
-              </Button>
-            )}
-            {!user && (
-              <Button
-                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect"
-                asChild
-              >
-                <Link href="/register">
-                  <UserPlus className="h-4 w-4 mr-1" />
-                  Register
-                </Link>
-              </Button>
-            )}
-            {user && (
-              <div className="flex items-center space-x-3">
-                <Link
-                  href="/dashboard/profile"
-                  className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
-                >
-                  {user.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl || "/placeholder.svg"}
-                      alt="Profile"
-                      className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
-                      <span className="text-white font-semibold text-sm">
-                        {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                    {user.name || user.email}
-                  </span>
-                </Link>
-                <Button
-                  variant="outline"
-                  className="glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-                  onClick={logout}
-                >
-                  <LogIn className="h-4 w-4 mr-1" />
-                  Sign Out
-                </Button>
-              </div>
-            )}
-          </div>
-
-          <div className="md:hidden flex items-center space-x-2">
-            <ThemeToggle />
-            <button className="glass-button p-2 rounded-md" onClick={toggleMenu}>
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-        </div>
-      </FluidContainer>
-
-      {/* Mobile Navigation */}
-      {isMenuOpen && (
-        <div className="md:hidden glass-card border-t border-white/20 dark:border-white/10">
-          <div className="px-2 pt-2 pb-3 space-y-1">
-            <Link
-              href="/"
-              className={`block px-3 py-2 rounded-md text-base font-medium ${
-                isActive("/")
-                  ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
-                  : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400"
-              }`}
-              onClick={handleNavigation}
-            >
-              Home
+              <span className="font-bold text-xl nav-text">VP Investments</span>
             </Link>
 
-            {categories.map((category) => (
-              <div key={category.name} className="space-y-1">
-                {["Market Data", "Tools", "Services"].includes(category.name) ? (
-                  <Link
-                    href={`/${category.name.toLowerCase().replace(" ", "-")}`}
-                    className={cn(
-                      "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
-                      openDropdown === `mobile-${category.name}`
-                        ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
-                        : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400",
-                    )}
-                    onClick={handleNavigation}
-                  >
-                    <span className="flex items-center">
-                      {category.icon}
-                      <span className="ml-2">{category.name}</span>
-                    </span>
-                    <ArrowRight className="h-5 w-5" />
-                  </Link>
-                ) : (
+            {/* Desktop Navigation */}
+            <div
+              className="hidden md:flex items-center space-x-1"
+              ref={dropdownRef}
+              onMouseLeave={() => setOpenDropdown(null)}
+            >
+              <Link
+                href="/"
+                className={cn(
+                  "px-3 py-2 rounded-md text-sm font-medium transition-colors nav-text",
+                  isActive("/")
+                    ? "text-blue-600 dark:text-blue-400 bg-white/20 dark:bg-white/10"
+                    : "hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/10 dark:hover:bg-white/5",
+                )}
+              >
+                Home
+              </Link>
+
+              {categories.map((category) => (
+                <div key={category.name} className="relative group">
                   <button
                     className={cn(
-                      "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium",
-                      openDropdown === `mobile-${category.name}`
-                        ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
-                        : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400",
+                      "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors glass-button nav-text",
+                      openDropdown === category.name
+                        ? "text-blue-600 dark:text-blue-400 bg-white/30 dark:bg-white/15"
+                        : "hover:text-blue-600 dark:hover:text-blue-400",
                     )}
-                    onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
-                    type="button"
+                    onMouseEnter={() => setOpenDropdown(category.name)}
+                    onClick={(e) => {
+                      if (category.name === "Market Data") {
+                        window.location.href = "/market-data"
+                      } else if (category.name === "Tools") {
+                        window.location.href = "/tools"
+                      } else if (category.name === "Services") {
+                        window.location.href = "/services"
+                      } else {
+                        handleDropdownToggle(category.name, e)
+                      }
+                    }}
                   >
                     <span className="flex items-center">
                       {category.icon}
-                      <span className="ml-2">{category.name}</span>
+                      <span className="ml-1">{category.name}</span>
                     </span>
                     <ChevronDown
                       className={cn(
-                        "h-5 w-5 transition-transform duration-200",
-                        openDropdown === `mobile-${category.name}` ? "transform rotate-180" : "",
+                        "ml-1 h-4 w-4 transition-transform duration-200",
+                        openDropdown === category.name ? "transform rotate-180" : "",
                       )}
                     />
                   </button>
-                )}
-                {openDropdown === `mobile-${category.name}` && (
-                  <div className="pl-4 space-y-1">
-                    {category.items.map((item) => (
-                      <Link
-                        key={item.name}
-                        href={item.href}
-                        className={cn(
-                          "block px-3 py-2 rounded-md text-sm font-medium border-l-2",
-                          isActive(item.href)
-                            ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
-                            : "border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-500",
-                        )}
-                        onClick={handleNavigation}
-                      >
-                        {item.name}
-                      </Link>
-                    ))}
+
+                  {/* Desktop Dropdown */}
+                  <div
+                    className={cn(
+                      "absolute left-0 mt-2 w-80 rounded-xl glass-dropdown shadow-2xl transition-all duration-200 ease-in-out transform origin-top-left z-50",
+                      openDropdown === category.name ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible",
+                    )}
+                    onMouseEnter={() => setOpenDropdown(category.name)}
+                    onMouseLeave={() => setOpenDropdown(null)}
+                  >
+                    <div className="py-3 divide-y divide-white/20 dark:divide-white/10">
+                      {category.items.map((item) => (
+                        <Link
+                          key={item.name}
+                          href={item.href}
+                          className={cn(
+                            "flex items-center px-6 py-4 text-sm transition-colors hover:bg-white/20 dark:hover:bg-white/10 rounded-lg mx-2",
+                            isActive(item.href) ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300" : "",
+                          )}
+                          onClick={() => setOpenDropdown(null)}
+                        >
+                          <div className="flex items-center space-x-4 w-full">
+                            <div className="flex-shrink-0 text-blue-600 dark:text-blue-400 p-2 rounded-lg bg-blue-100/50 dark:bg-blue-900/30">
+                              {item.icon}
+                            </div>
+                            <div className="flex-1">
+                              <div className="font-semibold text-base dropdown-text">{item.name}</div>
+                              {item.description && (
+                                <p className="text-sm dropdown-description mt-1">{item.description}</p>
+                              )}
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
+                </div>
+              ))}
+
+              <Link
+                href="/pages-overview"
+                className={cn(
+                  "px-3 py-2 rounded-md text-sm font-medium transition-colors nav-text",
+                  isActive("/pages-overview")
+                    ? "text-blue-600 dark:text-blue-400 bg-white/20 dark:bg-white/10"
+                    : "hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/10 dark:hover:bg-white/5",
                 )}
-              </div>
-            ))}
+              >
+                All Pages
+              </Link>
+            </div>
 
-            <Link
-              href="/pages-overview"
-              className={cn(
-                "block px-3 py-2 rounded-md text-base font-medium",
-                isActive("/pages-overview")
-                  ? "bg-white/20 dark:bg-white/10 text-blue-700 dark:text-blue-300"
-                  : "text-gray-600 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-blue-400",
-              )}
-              onClick={handleNavigation}
-            >
-              All Pages
-            </Link>
-
-            <div className="pt-4 space-y-2">
+            <div className="hidden md:flex items-center space-x-4">
+              <ThemeToggle />
               {user && (
                 <Button
                   variant="outline"
-                  className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400"
+                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text"
                   asChild
                 >
-                  <Link href="/dashboard" onClick={handleNavigation}>
-                    Dashboard
-                  </Link>
+                  <Link href="/dashboard">Dashboard</Link>
                 </Button>
               )}
               {isAdmin && (
                 <Button
                   variant="outline"
-                  className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400"
+                  className="glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 nav-text"
                   asChild
                 >
-                  <Link href="/admin" onClick={handleNavigation}>
+                  <Link href="/admin">
                     <Crown className="h-4 w-4 mr-1" />
-                    Admin Dashboard
+                    Admin
                   </Link>
                 </Button>
               )}
               {!user && (
-                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect" asChild>
-                  <a
-                    href="https://cryptosignals.ro/register"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleNavigation}
-                  >
+                <Button
+                  className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect font-semibold"
+                  asChild
+                >
+                  <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
                     Get Signals
                   </a>
                 </Button>
@@ -656,52 +500,51 @@ export function Navigation() {
               {!user && (
                 <Button
                   variant="outline"
-                  className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400"
+                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text"
                   asChild
                 >
-                  <Link href="/login" onClick={handleNavigation}>
+                  <Link href="/login">
                     <LogIn className="h-4 w-4 mr-1" />
                     Sign In
                   </Link>
                 </Button>
               )}
               {!user && (
-                <Button className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect" asChild>
-                  <Link href="/register" onClick={handleNavigation}>
+                <Button
+                  className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect font-semibold"
+                  asChild
+                >
+                  <Link href="/register">
                     <UserPlus className="h-4 w-4 mr-1" />
                     Register
                   </Link>
                 </Button>
               )}
               {user && (
-                <div className="space-y-2">
-                  <Link href="/dashboard/profile" onClick={handleNavigation}>
-                    <div className="flex items-center space-x-3 px-3 py-2 glass-card rounded-md hover:bg-white/10 dark:hover:bg-white/5 transition-colors">
-                      {user.avatarUrl ? (
-                        <img
-                          src={user.avatarUrl || "/placeholder.svg"}
-                          alt="Profile"
-                          className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
-                        />
-                      ) : (
-                        <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
-                          <span className="text-white font-semibold text-sm">
-                            {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
-                          </span>
-                        </div>
-                      )}
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                        {user.name || user.email}
-                      </span>
-                    </div>
+                <div className="flex items-center space-x-3">
+                  <Link
+                    href="/dashboard/profile"
+                    className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
+                  >
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl || "/placeholder.svg"}
+                        alt="Profile"
+                        className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
+                        <span className="text-white font-semibold text-sm">
+                          {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                        </span>
+                      </div>
+                    )}
+                    <span className="text-sm font-medium nav-text">{user.name || user.email}</span>
                   </Link>
                   <Button
                     variant="outline"
-                    className="w-full glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400"
-                    onClick={() => {
-                      logout()
-                      handleNavigation()
-                    }}
+                    className="glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 nav-text"
+                    onClick={logout}
                   >
                     <LogIn className="h-4 w-4 mr-1" />
                     Sign Out
@@ -709,10 +552,210 @@ export function Navigation() {
                 </div>
               )}
             </div>
+
+            <div className="md:hidden flex items-center space-x-2">
+              <ThemeToggle />
+              <button className="glass-button p-2 rounded-md nav-text" onClick={toggleMenu}>
+                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-    </header>
+        </FluidContainer>
+
+        {/* Mobile Navigation */}
+        {isMenuOpen && (
+          <div className="md:hidden glass-mobile-menu border-t border-white/30 dark:border-white/20">
+            <div className="px-2 pt-2 pb-3 space-y-1">
+              <Link
+                href="/"
+                className={`block px-3 py-2 rounded-md text-base font-medium nav-text ${
+                  isActive("/")
+                    ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
+                    : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400"
+                }`}
+                onClick={handleNavigation}
+              >
+                Home
+              </Link>
+
+              {categories.map((category) => (
+                <div key={category.name} className="space-y-1">
+                  {["Market Data", "Tools", "Services"].includes(category.name) ? (
+                    <Link
+                      href={`/${category.name.toLowerCase().replace(" ", "-")}`}
+                      className={cn(
+                        "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium nav-text",
+                        openDropdown === `mobile-${category.name}`
+                          ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
+                          : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
+                      )}
+                      onClick={handleNavigation}
+                    >
+                      <span className="flex items-center">
+                        {category.icon}
+                        <span className="ml-2">{category.name}</span>
+                      </span>
+                      <ArrowRight className="h-5 w-5" />
+                    </Link>
+                  ) : (
+                    <button
+                      className={cn(
+                        "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium nav-text",
+                        openDropdown === `mobile-${category.name}`
+                          ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
+                          : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
+                      )}
+                      onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
+                      type="button"
+                    >
+                      <span className="flex items-center">
+                        {category.icon}
+                        <span className="ml-2">{category.name}</span>
+                      </span>
+                      <ChevronDown
+                        className={cn(
+                          "h-5 w-5 transition-transform duration-200",
+                          openDropdown === `mobile-${category.name}` ? "transform rotate-180" : "",
+                        )}
+                      />
+                    </button>
+                  )}
+                  {openDropdown === `mobile-${category.name}` && (
+                    <div className="pl-4 space-y-1">
+                      {category.items.map((item) => (
+                        <Link
+                          key={item.name}
+                          href={item.href}
+                          className={cn(
+                            "block px-3 py-2 rounded-md text-sm font-medium border-l-2 nav-text",
+                            isActive(item.href)
+                              ? "border-blue-500 dark:border-blue-400 bg-blue-50/50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                              : "border-gray-200/50 dark:border-gray-600/50 hover:bg-gray-50/50 dark:hover:bg-gray-800/50 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-500",
+                          )}
+                          onClick={handleNavigation}
+                        >
+                          {item.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              <Link
+                href="/pages-overview"
+                className={cn(
+                  "block px-3 py-2 rounded-md text-base font-medium nav-text",
+                  isActive("/pages-overview")
+                    ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
+                    : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
+                )}
+                onClick={handleNavigation}
+              >
+                All Pages
+              </Link>
+
+              <div className="pt-4 space-y-2">
+                {user && (
+                  <Button
+                    variant="outline"
+                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text"
+                    asChild
+                  >
+                    <Link href="/dashboard" onClick={handleNavigation}>
+                      Dashboard
+                    </Link>
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button
+                    variant="outline"
+                    className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 nav-text"
+                    asChild
+                  >
+                    <Link href="/admin" onClick={handleNavigation}>
+                      <Crown className="h-4 w-4 mr-1" />
+                      Admin Dashboard
+                    </Link>
+                  </Button>
+                )}
+                {!user && (
+                  <Button
+                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect font-semibold"
+                    asChild
+                  >
+                    <a
+                      href="https://cryptosignals.ro/register"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleNavigation}
+                    >
+                      Get Signals
+                    </a>
+                  </Button>
+                )}
+                {!user && (
+                  <Button
+                    variant="outline"
+                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text"
+                    asChild
+                  >
+                    <Link href="/login" onClick={handleNavigation}>
+                      <LogIn className="h-4 w-4 mr-1" />
+                      Sign In
+                    </Link>
+                  </Button>
+                )}
+                {!user && (
+                  <Button
+                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect font-semibold"
+                    asChild
+                  >
+                    <Link href="/register" onClick={handleNavigation}>
+                      <UserPlus className="h-4 w-4 mr-1" />
+                      Register
+                    </Link>
+                  </Button>
+                )}
+                {user && (
+                  <div className="space-y-2">
+                    <Link href="/dashboard/profile" onClick={handleNavigation}>
+                      <div className="flex items-center space-x-3 px-3 py-2 glass-card rounded-md hover:bg-white/20 dark:hover:bg-white/10 transition-colors">
+                        {user.avatarUrl ? (
+                          <img
+                            src={user.avatarUrl || "/placeholder.svg"}
+                            alt="Profile"
+                            className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
+                            <span className="text-white font-semibold text-sm">
+                              {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                        )}
+                        <span className="text-sm font-medium nav-text">{user.name || user.email}</span>
+                      </div>
+                    </Link>
+                    <Button
+                      variant="outline"
+                      className="w-full glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 nav-text"
+                      onClick={() => {
+                        logout()
+                        handleNavigation()
+                      }}
+                    >
+                      <LogIn className="h-4 w-4 mr-1" />
+                      Sign Out
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+    </>
   )
 }
 

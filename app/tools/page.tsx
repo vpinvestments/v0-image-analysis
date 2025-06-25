@@ -63,52 +63,64 @@ const tools = [
 
 export default function ToolsPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+    <div className="min-h-screen bg-transparent">
       <FluidContainer>
         <div className="py-8">
           {/* Breadcrumb */}
-          <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-8">
-            <Link href="/" className="hover:text-blue-600 transition-colors">
+          <nav className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 mb-8">
+            <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
               Home
             </Link>
             <ChevronRight className="h-4 w-4" />
-            <span className="text-gray-900 font-medium">Tools</span>
+            <span className="text-gray-900 dark:text-gray-100 font-medium">Tools</span>
           </nav>
+
+          {/* Hero Section */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 text-glow">
+              Investment Tools
+            </h1>
+            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+              Professional calculators and planning tools for cryptocurrency and traditional investments
+            </p>
+          </div>
 
           {/* Tools Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
             {tools.map((tool, index) => (
               <Card
                 key={tool.name}
-                className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg overflow-hidden h-full flex flex-col"
+                className="group hover:shadow-2xl dark:hover:shadow-2xl dark:hover:shadow-blue-500/20 transition-all duration-300 border-0 shadow-lg overflow-hidden h-full flex flex-col glass-card glow-effect"
               >
                 <CardHeader className="pb-4">
                   <div className="flex items-center mb-4">
                     <div
-                      className={`p-3 rounded-lg bg-gradient-to-r ${tool.gradient} text-white mr-4 group-hover:scale-110 transition-transform duration-300`}
+                      className={`p-3 rounded-lg bg-gradient-to-r ${tool.gradient} text-white mr-4 group-hover:scale-110 transition-transform duration-300 glow-effect`}
                     >
                       {tool.icon}
                     </div>
                     <div>
-                      <CardTitle className="text-2xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                      <CardTitle className="text-2xl font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors text-glow">
                         {tool.name}
                       </CardTitle>
                     </div>
                   </div>
-                  <CardDescription className="text-gray-600 text-lg">{tool.description}</CardDescription>
+                  <CardDescription className="text-gray-600 dark:text-gray-300 text-lg">
+                    {tool.description}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="pt-0 flex-1 flex flex-col">
                   <div className="space-y-3 mb-6 flex-1">
                     {tool.features.map((feature, featureIndex) => (
-                      <div key={featureIndex} className="flex items-center text-gray-700">
-                        <CheckCircle className="h-4 w-4 text-green-500 mr-3 flex-shrink-0" />
+                      <div key={featureIndex} className="flex items-center text-gray-700 dark:text-gray-300">
+                        <CheckCircle className="h-4 w-4 text-green-500 dark:text-green-400 mr-3 flex-shrink-0" />
                         <span className="text-sm">{feature}</span>
                       </div>
                     ))}
                   </div>
                   <Button
                     asChild
-                    className={`w-full bg-gradient-to-r ${tool.gradient} hover:opacity-90 text-white border-0 group-hover:scale-105 transition-all duration-300 mt-auto`}
+                    className={`w-full bg-gradient-to-r ${tool.gradient} hover:opacity-90 text-white border-0 group-hover:scale-105 transition-all duration-300 mt-auto glass-button glow-effect`}
                   >
                     <Link href={tool.href} className="flex items-center justify-center">
                       Use Tool
@@ -121,38 +133,45 @@ export default function ToolsPage() {
           </div>
 
           {/* Stats Section */}
-          <div className="bg-gradient-to-r from-green-500 to-blue-600 rounded-2xl p-8 text-center text-white mb-8">
+          <div className="glass-card bg-gradient-to-r from-green-500/20 to-blue-600/20 dark:from-green-500/30 dark:to-blue-600/30 rounded-2xl p-8 text-center border border-white/20 dark:border-white/10 glow-effect mb-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div>
-                <div className="text-4xl font-bold mb-2">1M+</div>
-                <div className="text-lg opacity-90">Calculations Performed</div>
+                <div className="text-4xl font-bold mb-2 text-gray-900 dark:text-white text-glow">1M+</div>
+                <div className="text-lg text-gray-700 dark:text-gray-300">Calculations Performed</div>
               </div>
               <div>
-                <div className="text-4xl font-bold mb-2">50K+</div>
-                <div className="text-lg opacity-90">Active Users</div>
+                <div className="text-4xl font-bold mb-2 text-gray-900 dark:text-white text-glow">50K+</div>
+                <div className="text-lg text-gray-700 dark:text-gray-300">Active Users</div>
               </div>
               <div>
-                <div className="text-4xl font-bold mb-2">99.9%</div>
-                <div className="text-lg opacity-90">Accuracy Rate</div>
+                <div className="text-4xl font-bold mb-2 text-gray-900 dark:text-white text-glow">99.9%</div>
+                <div className="text-lg text-gray-700 dark:text-gray-300">Accuracy Rate</div>
               </div>
             </div>
           </div>
 
           {/* CTA Section */}
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Ready to Optimize Your Investment Strategy?</h2>
-            <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 text-glow">
+              Ready to Optimize Your Investment Strategy?
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
               Start using our professional tools today and make data-driven investment decisions.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 size="lg"
-                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
+                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glass-button glow-effect"
                 asChild
               >
                 <Link href="/register">Get Started Free</Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-50" asChild>
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 glass-button"
+                asChild
+              >
                 <Link href="/dashboard">View Dashboard</Link>
               </Button>
             </div>

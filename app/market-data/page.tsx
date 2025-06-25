@@ -91,49 +91,60 @@ const marketDataItems = [
 
 export default function MarketDataPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    <div className="min-h-screen bg-transparent">
       <FluidContainer>
         <div className="py-12">
           {/* Breadcrumb */}
-          <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-8">
-            <Link href="/" className="hover:text-blue-600 transition-colors flex items-center">
+          <nav className="flex items-center space-x-2 text-sm text-muted-foreground mb-8">
+            <Link href="/" className="hover:text-primary transition-colors flex items-center">
               <Home className="h-4 w-4 mr-1" />
               Home
             </Link>
             <span>/</span>
-            <span className="text-gray-900 font-medium">Market Data</span>
+            <span className="text-foreground font-medium">Market Data</span>
           </nav>
+
+          {/* Header */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold text-foreground mb-4 text-glow">Market Data & Analytics</h1>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              Comprehensive cryptocurrency market data, analysis, and insights. Track prices, analyze trends, and stay
+              informed with VP Investments.
+            </p>
+          </div>
 
           {/* Market Data Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
             {marketDataItems.map((item) => (
               <Card
                 key={item.name}
-                className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border-0 shadow-md bg-white/80 backdrop-blur-sm h-full flex flex-col"
+                className="glass-card group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 h-full flex flex-col glow-effect"
               >
                 <CardHeader className="pb-4">
                   <div
-                    className={`w-16 h-16 rounded-xl bg-gradient-to-r ${item.color} flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform duration-300`}
+                    className={`w-16 h-16 rounded-xl bg-gradient-to-r ${item.color} flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg`}
                   >
                     {item.icon}
                   </div>
-                  <CardTitle className="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                  <CardTitle className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
                     {item.name}
                   </CardTitle>
-                  <CardDescription className="text-gray-600 leading-relaxed">{item.description}</CardDescription>
+                  <CardDescription className="text-muted-foreground leading-relaxed">
+                    {item.description}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="pt-0 flex-1 flex flex-col">
                   <div className="space-y-2 mb-6 flex-1">
                     {item.features.map((feature, index) => (
-                      <div key={index} className="flex items-center text-sm text-gray-600">
-                        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mr-2 flex-shrink-0" />
+                      <div key={index} className="flex items-center text-sm text-muted-foreground">
+                        <div className="w-1.5 h-1.5 bg-primary rounded-full mr-2 flex-shrink-0" />
                         <span className="text-sm">{feature}</span>
                       </div>
                     ))}
                   </div>
                   <Button
                     asChild
-                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white group-hover:shadow-lg transition-all duration-300 mt-auto"
+                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white group-hover:shadow-lg transition-all duration-300 mt-auto glow-effect"
                   >
                     <Link href={item.href} className="flex items-center justify-center">
                       Explore
@@ -146,24 +157,24 @@ export default function MarketDataPage() {
           </div>
 
           {/* Quick Stats */}
-          <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-8 border border-white/20 shadow-lg">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Market Data at a Glance</h2>
+          <div className="glass-card rounded-2xl p-8 shadow-lg glow-effect">
+            <h2 className="text-2xl font-bold text-foreground mb-6 text-center text-glow">Market Data at a Glance</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div className="text-center">
-                <div className="text-3xl font-bold text-blue-600 mb-2">8</div>
-                <div className="text-gray-600">Data Sources</div>
+                <div className="text-3xl font-bold text-primary mb-2 text-glow">8</div>
+                <div className="text-muted-foreground">Data Sources</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-green-600 mb-2">24/7</div>
-                <div className="text-gray-600">Real-time Updates</div>
+                <div className="text-3xl font-bold text-green-500 mb-2 text-glow">24/7</div>
+                <div className="text-muted-foreground">Real-time Updates</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-purple-600 mb-2">1000+</div>
-                <div className="text-gray-600">Cryptocurrencies</div>
+                <div className="text-3xl font-bold text-purple-500 mb-2 text-glow">1000+</div>
+                <div className="text-muted-foreground">Cryptocurrencies</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-orange-600 mb-2">50+</div>
-                <div className="text-gray-600">Exchanges</div>
+                <div className="text-3xl font-bold text-orange-500 mb-2 text-glow">50+</div>
+                <div className="text-muted-foreground">Exchanges</div>
               </div>
             </div>
           </div>
