@@ -468,16 +468,6 @@ export function Navigation() {
             <div className="hidden md:flex items-center space-x-4">
               <ThemeToggle />
 
-              {/* Get Signals Button - Always visible */}
-              <Button
-                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect font-semibold"
-                asChild
-              >
-                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                  Get Signals
-                </a>
-              </Button>
-
               {user ? (
                 /* Profile Dropdown for logged in users */
                 <div className="relative" ref={profileRef}>
@@ -689,21 +679,6 @@ export function Navigation() {
               </Link>
 
               <div className="pt-4 space-y-2">
-                {/* Get Signals Button */}
-                <Button
-                  className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect font-semibold"
-                  asChild
-                >
-                  <a
-                    href="https://cryptosignals.ro/register"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleNavigation}
-                  >
-                    Get Signals
-                  </a>
-                </Button>
-
                 {user ? (
                   <div className="space-y-2">
                     {/* User Profile Section */}
