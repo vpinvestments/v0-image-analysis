@@ -278,7 +278,7 @@ export default function TodaysGemClientPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white/10 dark:bg-white/5">
+    <main className="min-h-screen bg-gray-900 dark:bg-gray-900">
       <FluidContainer className="py-12 md:py-16 pt-8">
         {/* Breadcrumb Navigation */}
         <div className="mb-6">
@@ -306,7 +306,7 @@ export default function TodaysGemClientPage() {
               <CardContent className="p-0">
                 <div className="h-[400px] w-full">
                   <iframe
-                    src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_chart&symbol=${gemData.symbol}USD&interval=D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=1&saveimage=1&toolbarbg=F1F3F6&studies=[]&hideideas=1&theme=Light&style=1&timezone=Etc%2FUTC&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=localhost&utm_medium=widget&utm_campaign=chart&utm_term=${gemData.symbol}USD`}
+                    src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_chart&symbol=${gemData.symbol}USD&interval=D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=1&saveimage=1&toolbarbg=1a1a1a&studies=[]&hideideas=1&theme=Dark&style=1&timezone=Etc%2FUTC&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=localhost&utm_medium=widget&utm_campaign=chart&utm_term=${gemData.symbol}USD`}
                     className="w-full h-full border-0"
                     title={`${gemData.name} Trading Chart`}
                   />
@@ -363,7 +363,7 @@ export default function TodaysGemClientPage() {
                   <div>
                     <h4 className="text-lg font-semibold mb-4 text-white">Market Outlook</h4>
                     <div className="space-y-4">
-                      <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+                      <div className="bg-gray-800 border border-gray-600 rounded-xl p-4">
                         <div className="flex items-center mb-2">
                           <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
                           <span className="font-medium text-green-800">Bullish Pattern</span>
@@ -374,7 +374,7 @@ export default function TodaysGemClientPage() {
                         </p>
                       </div>
 
-                      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                      <div className="bg-gray-800 border border-gray-600 rounded-xl p-4">
                         <div className="flex items-center mb-2">
                           <Target className="h-5 w-5 text-blue-600 mr-2" />
                           <span className="font-medium text-blue-800">Price Targets</span>
@@ -386,7 +386,7 @@ export default function TodaysGemClientPage() {
                         </div>
                       </div>
 
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                      <div className="bg-gray-800 border border-gray-600 rounded-xl p-4">
                         <div className="flex items-center mb-2">
                           <Shield className="h-5 w-5 text-amber-600 mr-2" />
                           <span className="font-medium text-amber-800">Risk Management</span>
@@ -555,33 +555,33 @@ export default function TodaysGemClientPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-5">
-                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4">
+                  <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-200">Market Cap Rank</span>
+                      <span className="text-sm font-medium text-gray-100">Market Cap Rank</span>
                       <DollarSign className="h-4 w-4 text-blue-600" />
                     </div>
                     <p className="text-2xl font-bold text-white">#{gemData.market_cap_rank}</p>
-                    <p className="text-sm text-gray-200">{formatNumber(gemData.market_cap)}</p>
+                    <p className="text-sm text-gray-100">{formatNumber(gemData.market_cap)}</p>
                   </div>
 
-                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4">
+                  <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-200">Circulating Supply</span>
+                      <span className="text-sm font-medium text-gray-100">Circulating Supply</span>
                       <Activity className="h-4 w-4 text-green-600" />
                     </div>
                     <p className="text-2xl font-bold text-white">{formatSupply(gemData.circulating_supply)}</p>
                     {gemData.max_supply && (
-                      <p className="text-sm text-gray-200">Max: {formatSupply(gemData.max_supply)}</p>
+                      <p className="text-sm text-gray-100">Max: {formatSupply(gemData.max_supply)}</p>
                     )}
                   </div>
 
-                  <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4">
+                  <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-200">24h Volume</span>
+                      <span className="text-sm font-medium text-gray-100">24h Volume</span>
                       <BarChart2 className="h-4 w-4 text-purple-600" />
                     </div>
                     <p className="text-2xl font-bold text-white">{formatNumber(gemData.total_volume)}</p>
-                    <p className="text-sm text-gray-200">
+                    <p className="text-sm text-gray-100">
                       Vol/MCap: {((gemData.total_volume / gemData.market_cap) * 100).toFixed(2)}%
                     </p>
                   </div>
