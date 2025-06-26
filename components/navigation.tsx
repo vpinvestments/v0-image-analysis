@@ -36,14 +36,13 @@ import {
   Award,
   UserPlus2,
   Target,
-  ArrowRight,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { FluidContainer } from "./fluid-container"
-import { Menu, X, ChevronDown, LogIn, UserPlus, Crown } from "lucide-react"
+import { Menu, X, ChevronDown, LogIn, UserPlus, Crown, User, Settings, LogOut } from "lucide-react"
 import { ThemeToggle } from "./theme-toggle"
 
 type DropdownItem = {
@@ -62,8 +61,10 @@ type DropdownCategory = {
 export function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const [isProfileOpen, setIsProfileOpen] = useState(false)
   const pathname = usePathname()
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const profileRef = useRef<HTMLDivElement>(null)
   const { user, logout } = useAuth()
 
   const isActive = (path: string) => pathname === path
@@ -86,11 +87,18 @@ export function Navigation() {
     setOpenDropdown(openDropdown === dropdown ? null : dropdown)
   }
 
+  const toggleProfileDropdown = () => {
+    setIsProfileOpen(!isProfileOpen)
+  }
+
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setOpenDropdown(null)
+      }
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setIsProfileOpen(false)
       }
     }
     document.addEventListener("mousedown", handleClickOutside)
@@ -101,13 +109,13 @@ export function Navigation() {
   useEffect(() => {
     const mainContent = document.getElementById("main-content")
     if (mainContent) {
-      if (openDropdown || isMenuOpen) {
+      if (openDropdown || isMenuOpen || isProfileOpen) {
         mainContent.classList.add("blurred")
       } else {
         mainContent.classList.remove("blurred")
       }
     }
-  }, [openDropdown, isMenuOpen])
+  }, [openDropdown, isMenuOpen, isProfileOpen])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -339,6 +347,7 @@ export function Navigation() {
   const handleNavigation = () => {
     setIsMenuOpen(false)
     setOpenDropdown(null)
+    setIsProfileOpen(false)
     document.body.classList.remove("menu-open")
     const mainContent = document.getElementById("main-content")
     if (mainContent) {
@@ -349,7 +358,7 @@ export function Navigation() {
   return (
     <>
       {/* Blur Overlay */}
-      <div className={cn("page-blur-overlay", (openDropdown || isMenuOpen) && "active")} />
+      <div className={cn("page-blur-overlay", (openDropdown || isMenuOpen || isProfileOpen) && "active")} />
 
       <header className="glass-nav sticky top-0 z-50 border-b">
         <FluidContainer>
@@ -382,24 +391,14 @@ export function Navigation() {
                 <div key={category.name} className="relative group">
                   <button
                     className={cn(
-                      "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors glass-button nav-text",
+                      "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors nav-text",
                       openDropdown === category.name
-                        ? "text-blue-600 dark:text-blue-400 bg-white/30 dark:bg-white/15"
-                        : "hover:text-blue-600 dark:hover:text-blue-400",
+                        ? "text-blue-600 dark:text-blue-400 bg-white/20 dark:bg-white/10"
+                        : "hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/10 dark:hover:bg-white/5",
                     )}
                     onMouseEnter={() => setOpenDropdown(category.name)}
                     onClick={(e) => {
-                      if (category.name === "Market Data") {
-                        window.location.href = "/market-data"
-                      } else if (category.name === "Tools") {
-                        window.location.href = "/tools"
-                      } else if (category.name === "Services") {
-                        window.location.href = "/services"
-                      } else if (category.name === "Community") {
-                        window.location.href = "/community"
-                      } else {
-                        handleDropdownToggle(category.name, e)
-                      }
+                      handleDropdownToggle(category.name, e)
                     }}
                   >
                     <span className="flex items-center">
@@ -465,67 +464,26 @@ export function Navigation() {
               </Link>
             </div>
 
+            {/* Desktop Right Side */}
             <div className="hidden md:flex items-center space-x-4">
               <ThemeToggle />
-              {user && (
-                <Button
-                  variant="outline"
-                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text bg-transparent"
-                  asChild
-                >
-                  <Link href="/dashboard">Dashboard</Link>
-                </Button>
-              )}
-              {isAdmin && (
-                <Button
-                  variant="outline"
-                  className="glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 nav-text bg-transparent"
-                  asChild
-                >
-                  <Link href="/admin">
-                    <Crown className="h-4 w-4 mr-1" />
-                    Admin
-                  </Link>
-                </Button>
-              )}
-              {!user && (
-                <Button
-                  className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect font-semibold"
-                  asChild
-                >
-                  <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
-                    Get Signals
-                  </a>
-                </Button>
-              )}
-              {!user && (
-                <Button
-                  variant="outline"
-                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text bg-transparent"
-                  asChild
-                >
-                  <Link href="/login">
-                    <LogIn className="h-4 w-4 mr-1" />
-                    Sign In
-                  </Link>
-                </Button>
-              )}
-              {!user && (
-                <Button
-                  className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect font-semibold"
-                  asChild
-                >
-                  <Link href="/register">
-                    <UserPlus className="h-4 w-4 mr-1" />
-                    Register
-                  </Link>
-                </Button>
-              )}
-              {user && (
-                <div className="flex items-center space-x-3">
-                  <Link
-                    href="/dashboard/profile"
-                    className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
+
+              {/* Get Signals Button - Always visible */}
+              <Button
+                className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect font-semibold"
+                asChild
+              >
+                <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
+                  Get Signals
+                </a>
+              </Button>
+
+              {user ? (
+                /* Profile Dropdown for logged in users */
+                <div className="relative" ref={profileRef}>
+                  <button
+                    onClick={toggleProfileDropdown}
+                    className="flex items-center space-x-2 p-2 rounded-lg hover:bg-white/10 dark:hover:bg-white/5 transition-colors"
                   >
                     {user.avatarUrl ? (
                       <img
@@ -540,15 +498,108 @@ export function Navigation() {
                         </span>
                       </div>
                     )}
-                    <span className="text-sm font-medium nav-text">{user.name || user.email}</span>
-                  </Link>
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 transition-transform duration-200 nav-text",
+                        isProfileOpen ? "transform rotate-180" : "",
+                      )}
+                    />
+                  </button>
+
+                  {/* Profile Dropdown Menu */}
+                  <div
+                    className={cn(
+                      "absolute right-0 mt-2 w-56 rounded-xl glass-dropdown shadow-2xl transition-all duration-200 ease-in-out transform origin-top-right z-50",
+                      isProfileOpen ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible",
+                    )}
+                  >
+                    <div className="py-2">
+                      {/* User Info */}
+                      <div className="px-4 py-3 border-b border-white/20 dark:border-white/10">
+                        <div className="flex items-center space-x-3">
+                          {user.avatarUrl ? (
+                            <img
+                              src={user.avatarUrl || "/placeholder.svg"}
+                              alt="Profile"
+                              className="w-10 h-10 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
+                            />
+                          ) : (
+                            <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
+                              <span className="text-white font-semibold">
+                                {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                          )}
+                          <div>
+                            <div className="font-semibold text-sm dropdown-text">{user.name || "User"}</div>
+                            <div className="text-xs dropdown-description">{user.email}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Menu Items */}
+                      <div className="py-1">
+                        <Link
+                          href="/dashboard"
+                          className="flex items-center px-4 py-2 text-sm hover:bg-white/20 dark:hover:bg-white/10 transition-colors dropdown-text"
+                          onClick={() => setIsProfileOpen(false)}
+                        >
+                          <User className="h-4 w-4 mr-3" />
+                          Dashboard
+                        </Link>
+                        <Link
+                          href="/dashboard/profile"
+                          className="flex items-center px-4 py-2 text-sm hover:bg-white/20 dark:hover:bg-white/10 transition-colors dropdown-text"
+                          onClick={() => setIsProfileOpen(false)}
+                        >
+                          <Settings className="h-4 w-4 mr-3" />
+                          Profile Settings
+                        </Link>
+                        {isAdmin && (
+                          <Link
+                            href="/admin"
+                            className="flex items-center px-4 py-2 text-sm hover:bg-white/20 dark:hover:bg-white/10 transition-colors dropdown-text"
+                            onClick={() => setIsProfileOpen(false)}
+                          >
+                            <Crown className="h-4 w-4 mr-3" />
+                            Admin Panel
+                          </Link>
+                        )}
+                        <button
+                          onClick={() => {
+                            logout()
+                            setIsProfileOpen(false)
+                          }}
+                          className="flex items-center w-full px-4 py-2 text-sm hover:bg-white/20 dark:hover:bg-white/10 transition-colors dropdown-text text-red-600 dark:text-red-400"
+                        >
+                          <LogOut className="h-4 w-4 mr-3" />
+                          Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* Login/Register buttons for non-logged in users */
+                <div className="flex items-center space-x-2">
                   <Button
                     variant="outline"
-                    className="glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 nav-text bg-transparent"
-                    onClick={logout}
+                    className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text bg-transparent"
+                    asChild
                   >
-                    <LogIn className="h-4 w-4 mr-1" />
-                    Sign Out
+                    <Link href="/login">
+                      <LogIn className="h-4 w-4 mr-1" />
+                      Sign In
+                    </Link>
+                  </Button>
+                  <Button
+                    className="bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white glow-effect font-semibold"
+                    asChild
+                  >
+                    <Link href="/register">
+                      <UserPlus className="h-4 w-4 mr-1" />
+                      Register
+                    </Link>
                   </Button>
                 </div>
               )}
@@ -581,46 +632,27 @@ export function Navigation() {
 
               {categories.map((category) => (
                 <div key={category.name} className="space-y-1">
-                  {["Market Data", "Tools", "Services", "Community"].includes(category.name) ? (
-                    <Link
-                      href={`/${category.name.toLowerCase().replace(" ", "-")}`}
+                  <button
+                    className={cn(
+                      "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium nav-text",
+                      openDropdown === `mobile-${category.name}`
+                        ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
+                        : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
+                    )}
+                    onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
+                    type="button"
+                  >
+                    <span className="flex items-center">
+                      {category.icon}
+                      <span className="ml-2">{category.name}</span>
+                    </span>
+                    <ChevronDown
                       className={cn(
-                        "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium nav-text",
-                        openDropdown === `mobile-${category.name}`
-                          ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
-                          : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
+                        "h-5 w-5 transition-transform duration-200",
+                        openDropdown === `mobile-${category.name}` ? "transform rotate-180" : "",
                       )}
-                      onClick={handleNavigation}
-                    >
-                      <span className="flex items-center">
-                        {category.icon}
-                        <span className="ml-2">{category.name}</span>
-                      </span>
-                      <ArrowRight className="h-5 w-5" />
-                    </Link>
-                  ) : (
-                    <button
-                      className={cn(
-                        "flex items-center justify-between w-full px-3 py-2 rounded-md text-base font-medium nav-text",
-                        openDropdown === `mobile-${category.name}`
-                          ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
-                          : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
-                      )}
-                      onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
-                      type="button"
-                    >
-                      <span className="flex items-center">
-                        {category.icon}
-                        <span className="ml-2">{category.name}</span>
-                      </span>
-                      <ChevronDown
-                        className={cn(
-                          "h-5 w-5 transition-transform duration-200",
-                          openDropdown === `mobile-${category.name}` ? "transform rotate-180" : "",
-                        )}
-                      />
-                    </button>
-                  )}
+                    />
+                  </button>
                   {openDropdown === `mobile-${category.name}` && (
                     <div className="pl-4 space-y-1">
                       {category.items.map((item) => (
@@ -657,87 +689,77 @@ export function Navigation() {
               </Link>
 
               <div className="pt-4 space-y-2">
-                {user && (
-                  <Button
-                    variant="outline"
-                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
-                    asChild
+                {/* Get Signals Button */}
+                <Button
+                  className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect font-semibold"
+                  asChild
+                >
+                  <a
+                    href="https://cryptosignals.ro/register"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleNavigation}
                   >
-                    <Link href="/dashboard" onClick={handleNavigation}>
-                      Dashboard
-                    </Link>
-                  </Button>
-                )}
-                {isAdmin && (
-                  <Button
-                    variant="outline"
-                    className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 nav-text bg-transparent"
-                    asChild
-                  >
-                    <Link href="/admin" onClick={handleNavigation}>
-                      <Crown className="h-4 w-4 mr-1" />
-                      Admin Dashboard
-                    </Link>
-                  </Button>
-                )}
-                {!user && (
-                  <Button
-                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect font-semibold"
-                    asChild
-                  >
-                    <a
-                      href="https://cryptosignals.ro/register"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={handleNavigation}
-                    >
-                      Get Signals
-                    </a>
-                  </Button>
-                )}
-                {!user && (
-                  <Button
-                    variant="outline"
-                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
-                    asChild
-                  >
-                    <Link href="/login" onClick={handleNavigation}>
-                      <LogIn className="h-4 w-4 mr-1" />
-                      Sign In
-                    </Link>
-                  </Button>
-                )}
-                {!user && (
-                  <Button
-                    className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect font-semibold"
-                    asChild
-                  >
-                    <Link href="/register" onClick={handleNavigation}>
-                      <UserPlus className="h-4 w-4 mr-1" />
-                      Register
-                    </Link>
-                  </Button>
-                )}
-                {user && (
+                    Get Signals
+                  </a>
+                </Button>
+
+                {user ? (
                   <div className="space-y-2">
-                    <Link href="/dashboard/profile" onClick={handleNavigation}>
-                      <div className="flex items-center space-x-3 px-3 py-2 glass-card rounded-md hover:bg-white/20 dark:hover:bg-white/10 transition-colors">
-                        {user.avatarUrl ? (
-                          <img
-                            src={user.avatarUrl || "/placeholder.svg"}
-                            alt="Profile"
-                            className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
-                          />
-                        ) : (
-                          <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
-                            <span className="text-white font-semibold text-sm">
-                              {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
-                            </span>
-                          </div>
-                        )}
-                        <span className="text-sm font-medium nav-text">{user.name || user.email}</span>
+                    {/* User Profile Section */}
+                    <div className="flex items-center space-x-3 px-3 py-2 glass-card rounded-md">
+                      {user.avatarUrl ? (
+                        <img
+                          src={user.avatarUrl || "/placeholder.svg"}
+                          alt="Profile"
+                          className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center glow-effect">
+                          <span className="text-white font-semibold text-sm">
+                            {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                      )}
+                      <div>
+                        <div className="text-sm font-medium nav-text">{user.name || "User"}</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">{user.email}</div>
                       </div>
-                    </Link>
+                    </div>
+
+                    {/* Menu Items */}
+                    <Button
+                      variant="outline"
+                      className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
+                      asChild
+                    >
+                      <Link href="/dashboard" onClick={handleNavigation}>
+                        <User className="h-4 w-4 mr-1" />
+                        Dashboard
+                      </Link>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
+                      asChild
+                    >
+                      <Link href="/dashboard/profile" onClick={handleNavigation}>
+                        <Settings className="h-4 w-4 mr-1" />
+                        Profile Settings
+                      </Link>
+                    </Button>
+                    {isAdmin && (
+                      <Button
+                        variant="outline"
+                        className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 nav-text bg-transparent"
+                        asChild
+                      >
+                        <Link href="/admin" onClick={handleNavigation}>
+                          <Crown className="h-4 w-4 mr-1" />
+                          Admin Panel
+                        </Link>
+                      </Button>
+                    )}
                     <Button
                       variant="outline"
                       className="w-full glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 nav-text bg-transparent"
@@ -746,8 +768,30 @@ export function Navigation() {
                         handleNavigation()
                       }}
                     >
-                      <LogIn className="h-4 w-4 mr-1" />
+                      <LogOut className="h-4 w-4 mr-1" />
                       Sign Out
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Button
+                      variant="outline"
+                      className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
+                      asChild
+                    >
+                      <Link href="/login" onClick={handleNavigation}>
+                        <LogIn className="h-4 w-4 mr-1" />
+                        Sign In
+                      </Link>
+                    </Button>
+                    <Button
+                      className="w-full bg-gradient-to-r from-blue-600 to-green-500 text-white glow-effect font-semibold"
+                      asChild
+                    >
+                      <Link href="/register" onClick={handleNavigation}>
+                        <UserPlus className="h-4 w-4 mr-1" />
+                        Register
+                      </Link>
                     </Button>
                   </div>
                 )}
