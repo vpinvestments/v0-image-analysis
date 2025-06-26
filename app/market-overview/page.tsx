@@ -181,19 +181,19 @@ export default function MarketOverviewPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900">
         <div className="w-full px-6 sm:px-8 lg:px-12 py-8">
           <div className="mb-8">
-            <div className="h-8 bg-gray-200 rounded-lg mb-4 animate-pulse max-w-md"></div>
-            <div className="h-4 bg-gray-200 rounded-lg max-w-lg animate-pulse"></div>
+            <div className="h-8 bg-white/30 rounded-lg mb-4 animate-pulse max-w-md"></div>
+            <div className="h-4 bg-white/20 rounded-lg max-w-lg animate-pulse"></div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-6 gap-6 mb-8">
             {[...Array(6)].map((_, i) => (
-              <Card key={i} className="animate-pulse">
+              <Card key={i} className="animate-pulse bg-white/10 backdrop-blur-md border border-white/20">
                 <CardContent className="p-6">
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-8 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                  <div className="h-4 bg-white/20 rounded mb-2"></div>
+                  <div className="h-8 bg-white/20 rounded mb-2"></div>
+                  <div className="h-4 bg-white/20 rounded w-1/2"></div>
                 </CardContent>
               </Card>
             ))}
@@ -204,17 +204,17 @@ export default function MarketOverviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900">
       {/* Breadcrumb Navigation */}
       <div className="w-full px-6 sm:px-8 lg:px-12 pt-6 pb-2">
-        <nav className="flex items-center space-x-2 text-sm text-gray-600">
+        <nav className="flex items-center space-x-2 text-sm text-gray-200">
           <Link href="/" className="hover:text-blue-600 transition-colors">
             Home
           </Link>
           <span>-</span>
-          <span className="text-gray-400">Market Data</span>
+          <span className="text-gray-300">Market Data</span>
           <span>-</span>
-          <span className="text-gray-900 font-medium">Market Overview</span>
+          <span className="text-white font-medium">Market Overview</span>
         </nav>
       </div>
       <div className="w-full px-6 sm:px-8 lg:px-12 py-8">
@@ -222,14 +222,14 @@ export default function MarketOverviewPage() {
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Cryptocurrency Market Overview</h1>
-              <p className="text-gray-600">
+              <h1 className="text-3xl font-bold text-white mb-2">Cryptocurrency Market Overview</h1>
+              <p className="text-gray-100">
                 Comprehensive real-time market data powered by TradingView • Updated every 3 minutes
               </p>
             </div>
             <div className="flex items-center space-x-4 mt-4 sm:mt-0">
               {lastUpdated && (
-                <div className="flex items-center space-x-2 text-gray-500 text-sm">
+                <div className="flex items-center space-x-2 text-gray-200 text-sm">
                   <Clock className="h-4 w-4" />
                   <span>Last updated: {lastUpdated.toLocaleTimeString()}</span>
                 </div>
@@ -257,12 +257,12 @@ export default function MarketOverviewPage() {
         {/* Comprehensive Market Summary Cards */}
         {globalData && (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-6 gap-6 mb-8">
-            <Card>
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Total Market Cap</p>
-                    <p className="text-2xl font-bold text-gray-900">{formatMarketCap(globalData.total_market_cap)}</p>
+                    <p className="text-sm font-medium text-gray-100">Total Market Cap</p>
+                    <p className="text-2xl font-bold text-white">{formatMarketCap(globalData.total_market_cap)}</p>
                     {formatPercentage(globalData.market_cap_change_24h)}
                   </div>
                   <DollarSign className="h-8 w-8 text-blue-600" />
@@ -270,71 +270,69 @@ export default function MarketOverviewPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">24h Volume</p>
-                    <p className="text-2xl font-bold text-gray-900">{formatMarketCap(globalData.total_volume)}</p>
-                    <span className="text-sm text-gray-500">Trading Volume</span>
+                    <p className="text-sm font-medium text-gray-100">24h Volume</p>
+                    <p className="text-2xl font-bold text-white">{formatMarketCap(globalData.total_volume)}</p>
+                    <span className="text-sm text-gray-200">Trading Volume</span>
                   </div>
                   <BarChart3 className="h-8 w-8 text-green-600" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Bitcoin Dominance</p>
-                    <p className="text-2xl font-bold text-gray-900">{globalData.btc_dominance.toFixed(1)}%</p>
-                    <span className="text-sm text-gray-500">Market Share</span>
+                    <p className="text-sm font-medium text-gray-100">Bitcoin Dominance</p>
+                    <p className="text-2xl font-bold text-white">{globalData.btc_dominance.toFixed(1)}%</p>
+                    <span className="text-sm text-gray-200">Market Share</span>
                   </div>
                   <Bitcoin className="h-8 w-8 text-orange-500" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Active Cryptos</p>
-                    <p className="text-2xl font-bold text-gray-900">
+                    <p className="text-sm font-medium text-gray-100">Active Cryptos</p>
+                    <p className="text-2xl font-bold text-white">
                       {globalData.active_cryptocurrencies.toLocaleString()}
                     </p>
-                    <span className="text-sm text-gray-500">Cryptocurrencies</span>
+                    <span className="text-sm text-gray-200">Cryptocurrencies</span>
                   </div>
                   <Activity className="h-8 w-8 text-purple-600" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Active Markets</p>
-                    <p className="text-2xl font-bold text-gray-900">
+                    <p className="text-sm font-medium text-gray-100">Active Markets</p>
+                    <p className="text-2xl font-bold text-white">
                       {(globalData.active_cryptocurrencies * 3.2).toFixed(0)}
                     </p>
-                    <span className="text-sm text-gray-500">Trading Pairs</span>
+                    <span className="text-sm text-gray-200">Trading Pairs</span>
                   </div>
                   <Globe className="h-8 w-8 text-indigo-600" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">DeFi Volume</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {formatMarketCap(globalData.total_volume * 0.15)}
-                    </p>
-                    <span className="text-sm text-gray-500">24h DeFi</span>
+                    <p className="text-sm font-medium text-gray-100">DeFi Volume</p>
+                    <p className="text-2xl font-bold text-white">{formatMarketCap(globalData.total_volume * 0.15)}</p>
+                    <span className="text-sm text-gray-200">24h DeFi</span>
                   </div>
                   <Zap className="h-8 w-8 text-yellow-500" />
                 </div>
@@ -346,7 +344,7 @@ export default function MarketOverviewPage() {
         {/* Market Movers Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8">
           {/* Biggest Gainers */}
-          <Card>
+          <Card className="bg-white/10 backdrop-blur-md border border-white/20">
             <CardHeader>
               <CardTitle className="flex items-center text-green-600">
                 <TrendingUp className="h-5 w-5 mr-2" />
@@ -359,7 +357,7 @@ export default function MarketOverviewPage() {
                   gainers.map((crypto, index) => (
                     <div
                       key={crypto.symbol}
-                      className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
+                      className="flex items-center justify-between py-2 border-b border-white/10 last:border-b-0"
                     >
                       <div className="flex items-center space-x-3">
                         <Badge variant="secondary" className="text-xs">
@@ -371,18 +369,18 @@ export default function MarketOverviewPage() {
                           </span>
                         </div>
                         <div>
-                          <div className="font-medium text-sm">{getSymbolName(crypto.symbol)}</div>
-                          <div className="text-xs text-gray-500">{formatPrice(crypto.price)}</div>
+                          <div className="font-medium text-sm text-white">{getSymbolName(crypto.symbol)}</div>
+                          <div className="text-xs text-gray-200">{formatPrice(crypto.price)}</div>
                         </div>
                       </div>
                       <div className="text-right">
                         {formatPercentage(crypto.change_percent)}
-                        <div className="text-xs text-gray-500">{formatMarketCap(crypto.volume)}</div>
+                        <div className="text-xs text-gray-200">{formatMarketCap(crypto.volume)}</div>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-4 text-gray-500">
+                  <div className="text-center py-4 text-gray-200">
                     <p>Loading gainers data...</p>
                   </div>
                 )}
@@ -391,7 +389,7 @@ export default function MarketOverviewPage() {
           </Card>
 
           {/* Biggest Losers */}
-          <Card>
+          <Card className="bg-white/10 backdrop-blur-md border border-white/20">
             <CardHeader>
               <CardTitle className="flex items-center text-red-600">
                 <TrendingDown className="h-5 w-5 mr-2" />
@@ -404,7 +402,7 @@ export default function MarketOverviewPage() {
                   losers.map((crypto, index) => (
                     <div
                       key={crypto.symbol}
-                      className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
+                      className="flex items-center justify-between py-2 border-b border-white/10 last:border-b-0"
                     >
                       <div className="flex items-center space-x-3">
                         <Badge variant="secondary" className="text-xs">
@@ -416,18 +414,18 @@ export default function MarketOverviewPage() {
                           </span>
                         </div>
                         <div>
-                          <div className="font-medium text-sm">{getSymbolName(crypto.symbol)}</div>
-                          <div className="text-xs text-gray-500">{formatPrice(crypto.price)}</div>
+                          <div className="font-medium text-sm text-white">{getSymbolName(crypto.symbol)}</div>
+                          <div className="text-xs text-gray-200">{formatPrice(crypto.price)}</div>
                         </div>
                       </div>
                       <div className="text-right">
                         {formatPercentage(crypto.change_percent)}
-                        <div className="text-xs text-gray-500">{formatMarketCap(crypto.volume)}</div>
+                        <div className="text-xs text-gray-200">{formatMarketCap(crypto.volume)}</div>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-4 text-gray-500">
+                  <div className="text-center py-4 text-gray-200">
                     <p>Loading losers data...</p>
                   </div>
                 )}
@@ -436,7 +434,7 @@ export default function MarketOverviewPage() {
           </Card>
 
           {/* Trending by Volume */}
-          <Card>
+          <Card className="bg-white/10 backdrop-blur-md border border-white/20">
             <CardHeader>
               <CardTitle className="flex items-center text-blue-600">
                 <Activity className="h-5 w-5 mr-2" />
@@ -449,7 +447,7 @@ export default function MarketOverviewPage() {
                   trending.map((crypto, index) => (
                     <div
                       key={crypto.symbol}
-                      className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
+                      className="flex items-center justify-between py-2 border-b border-white/10 last:border-b-0"
                     >
                       <div className="flex items-center space-x-3">
                         <Badge variant="secondary" className="text-xs">
@@ -461,18 +459,18 @@ export default function MarketOverviewPage() {
                           </span>
                         </div>
                         <div>
-                          <div className="font-medium text-sm">{getSymbolName(crypto.symbol)}</div>
-                          <div className="text-xs text-gray-500">{formatPrice(crypto.price)}</div>
+                          <div className="font-medium text-sm text-white">{getSymbolName(crypto.symbol)}</div>
+                          <div className="text-xs text-gray-200">{formatPrice(crypto.price)}</div>
                         </div>
                       </div>
                       <div className="text-right">
                         {formatPercentage(crypto.change_percent)}
-                        <div className="text-xs text-gray-500">{formatMarketCap(crypto.volume)}</div>
+                        <div className="text-xs text-gray-200">{formatMarketCap(crypto.volume)}</div>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-4 text-gray-500">
+                  <div className="text-center py-4 text-gray-200">
                     <p>Loading trending data...</p>
                   </div>
                 )}
@@ -482,10 +480,10 @@ export default function MarketOverviewPage() {
         </div>
 
         {/* Comprehensive Cryptocurrencies Table */}
-        <Card className="mb-8">
+        <Card className="mb-8 bg-white/10 backdrop-blur-md border border-white/20">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>All Cryptocurrencies ({cryptoData.length} total)</CardTitle>
+              <CardTitle className="text-white">All Cryptocurrencies ({cryptoData.length} total)</CardTitle>
               <Button onClick={() => setShowAll(!showAll)} variant="outline" size="sm">
                 {showAll ? `Show Top 50` : `Show All ${cryptoData.length}`}
               </Button>
@@ -495,22 +493,22 @@ export default function MarketOverviewPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-2">Rank</th>
-                    <th className="text-left py-3 px-4">Name</th>
-                    <th className="text-right py-3 px-4">Price</th>
-                    <th className="text-right py-3 px-4">1h %</th>
-                    <th className="text-right py-3 px-4">24h %</th>
-                    <th className="text-right py-3 px-4">7d %</th>
-                    <th className="text-right py-3 px-4">Volume (24h)</th>
-                    <th className="text-right py-3 px-4">Market Cap</th>
-                    <th className="text-right py-3 px-4">Circulating Supply</th>
+                  <tr className="border-b border-white/20">
+                    <th className="text-left py-3 px-2 text-gray-100">Rank</th>
+                    <th className="text-left py-3 px-4 text-gray-100">Name</th>
+                    <th className="text-right py-3 px-4 text-gray-100">Price</th>
+                    <th className="text-right py-3 px-4 text-gray-100">1h %</th>
+                    <th className="text-right py-3 px-4 text-gray-100">24h %</th>
+                    <th className="text-right py-3 px-4 text-gray-100">7d %</th>
+                    <th className="text-right py-3 px-4 text-gray-100">Volume (24h)</th>
+                    <th className="text-right py-3 px-4 text-gray-100">Market Cap</th>
+                    <th className="text-right py-3 px-4 text-gray-100">Circulating Supply</th>
                   </tr>
                 </thead>
                 <tbody>
                   {displayedCryptos.map((crypto, index) => (
-                    <tr key={crypto.symbol} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-3 px-2 font-medium text-sm">{getMarketCapRank(index)}</td>
+                    <tr key={crypto.symbol} className="border-b border-white/10 hover:bg-white/5">
+                      <td className="py-3 px-2 font-medium text-sm text-gray-100">{getMarketCapRank(index)}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center">
                           <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
@@ -519,18 +517,18 @@ export default function MarketOverviewPage() {
                             </span>
                           </div>
                           <div>
-                            <div className="font-medium">{getSymbolName(crypto.symbol)}</div>
-                            <div className="text-sm text-gray-500">{crypto.symbol}</div>
+                            <div className="font-medium text-white">{getSymbolName(crypto.symbol)}</div>
+                            <div className="text-sm text-gray-200">{crypto.symbol}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right font-medium">{formatPrice(crypto.price)}</td>
+                      <td className="py-3 px-4 text-right font-medium text-white">{formatPrice(crypto.price)}</td>
                       <td className="py-3 px-4 text-right">{formatPercentage(crypto.change_percent * 0.3)}</td>
                       <td className="py-3 px-4 text-right">{formatPercentage(crypto.change_percent)}</td>
                       <td className="py-3 px-4 text-right">{formatPercentage(crypto.change_percent * 1.8)}</td>
-                      <td className="py-3 px-4 text-right">{formatMarketCap(crypto.volume)}</td>
-                      <td className="py-3 px-4 text-right">{formatMarketCap(crypto.market_cap || 0)}</td>
-                      <td className="py-3 px-4 text-right text-sm text-gray-500">
+                      <td className="py-3 px-4 text-right text-white">{formatMarketCap(crypto.volume)}</td>
+                      <td className="py-3 px-4 text-right text-white">{formatMarketCap(crypto.market_cap || 0)}</td>
+                      <td className="py-3 px-4 text-right text-sm text-gray-200">
                         {crypto.market_cap && crypto.price
                           ? formatMarketCap(crypto.market_cap / crypto.price).replace("$", "")
                           : "N/A"}
@@ -545,7 +543,7 @@ export default function MarketOverviewPage() {
 
         {/* TradingView Attribution */}
         <div className="text-center">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-200">
             Comprehensive market data powered by{" "}
             <a
               href="https://www.tradingview.com"

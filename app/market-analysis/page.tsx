@@ -548,42 +548,42 @@ export default function MarketAnalysisPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading real-time market analysis for {selectedCrypto.name}...</p>
+          <p className="text-gray-100">Loading real-time market analysis for {selectedCrypto.name}...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900">
       {/* Breadcrumb Navigation */}
       <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2">
-        <nav className="flex items-center space-x-2 text-sm text-gray-600">
+        <nav className="flex items-center space-x-2 text-sm text-gray-300">
           <Link href="/" className="hover:text-blue-600 transition-colors">
             Home
           </Link>
           <span>-</span>
-          <span className="text-gray-400">Market Data</span>
+          <span className="text-gray-300">Market Data</span>
           <span>-</span>
-          <span className="text-gray-900 font-medium">Market Analysis</span>
+          <span className="text-white font-medium">Market Analysis</span>
         </nav>
       </div>
       {/* Header Section */}
-      <div className="bg-white border-b border-gray-200 py-8">
+      <div className="bg-black/20 backdrop-blur-md border-b border-white/10 py-8">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Real-Time Cryptocurrency Analysis</h1>
-              <p className="text-lg text-gray-600">
+              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">Real-Time Cryptocurrency Analysis</h1>
+              <p className="text-lg text-gray-100">
                 Professional market analysis powered by TradingView API and VP Investments expertise
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
               <div className="flex items-center gap-3">
-                <label htmlFor="crypto-select" className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                <label htmlFor="crypto-select" className="text-sm font-medium text-gray-100 whitespace-nowrap">
                   Select Cryptocurrency:
                 </label>
                 <Select value={selectedCrypto.symbol} onValueChange={handleCryptoChange}>
@@ -601,7 +601,7 @@ export default function MarketAnalysisPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-lg">{crypto.icon}</span>
                           <span>{crypto.name}</span>
-                          <span className="text-gray-500">({crypto.symbol})</span>
+                          <span className="text-gray-300">({crypto.symbol})</span>
                         </div>
                       </SelectItem>
                     ))}
@@ -615,8 +615,8 @@ export default function MarketAnalysisPage() {
             </div>
           </div>
           {priceError && (
-            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <p className="text-sm text-yellow-800">⚠️ {priceError}</p>
+            <div className="mt-4 p-3 bg-yellow-900/20 border border-yellow-500/30 rounded-lg">
+              <p className="text-sm text-yellow-200">⚠️ {priceError}</p>
             </div>
           )}
         </div>
@@ -630,7 +630,7 @@ export default function MarketAnalysisPage() {
               <div className="text-center lg:text-left mb-6 lg:mb-0">
                 <div className="flex items-center justify-center lg:justify-start gap-3 mb-4">
                   <span className="text-4xl">{selectedCrypto.icon}</span>
-                  <h2 className="text-3xl font-bold">
+                  <h2 className="text-3xl font-bold text-white">
                     {selectedCrypto.name} ({selectedCrypto.symbol}/USD)
                   </h2>
                 </div>
@@ -679,9 +679,9 @@ export default function MarketAnalysisPage() {
           {/* Main Analysis */}
           <div className="xl:col-span-3 space-y-8">
             {/* Market Sentiment */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-2xl">
+                <CardTitle className="flex items-center space-x-3 text-2xl text-white">
                   <BarChart3 className="h-6 w-6" />
                   <span>Market Sentiment & Overview</span>
                 </CardTitle>
@@ -694,93 +694,89 @@ export default function MarketAnalysisPage() {
                       <span className="capitalize font-semibold">{currentAnalysis.sentiment}</span>
                     </div>
                   </Badge>
-                  <span className="text-gray-600">
+                  <span className="text-gray-100">
                     Market Structure:{" "}
-                    <span className="font-semibold capitalize text-gray-900">
-                      {currentAnalysis.marketStructure.phase}
-                    </span>
+                    <span className="font-semibold capitalize text-white">{currentAnalysis.marketStructure.phase}</span>
                   </span>
                 </div>
-                <p className="text-gray-700 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.conclusion}</p>
+                <p className="text-gray-200 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.conclusion}</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="bg-gray-50 p-6 rounded-lg">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+                  <div className="bg-black/30 p-6 rounded-lg">
+                    <h3 className="text-xl font-semibold text-white mb-4 flex items-center">
                       <Target className="h-5 w-5 mr-2" />
                       Price Targets
                     </h3>
                     <div className="space-y-3">
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Conservative Target:</span>
-                        <span className="font-semibold text-gray-900">
+                        <span className="text-gray-100">Conservative Target:</span>
+                        <span className="font-semibold text-white">
                           ${currentAnalysis.prediction.target.conservative.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Moderate Target:</span>
-                        <span className="font-semibold text-gray-900">
+                        <span className="text-gray-100">Moderate Target:</span>
+                        <span className="font-semibold text-white">
                           ${currentAnalysis.prediction.target.moderate.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Aggressive Target:</span>
-                        <span className="font-semibold text-gray-900">
+                        <span className="text-gray-100">Aggressive Target:</span>
+                        <span className="font-semibold text-white">
                           ${currentAnalysis.prediction.target.aggressive.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Suggested Stop Loss:</span>
-                        <span className="font-semibold text-gray-900">
+                        <span className="text-gray-100">Suggested Stop Loss:</span>
+                        <span className="font-semibold text-white">
                           ${currentAnalysis.prediction.stopLoss.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Risk/Reward Ratio:</span>
-                        <span className="font-semibold text-gray-900">
-                          {currentAnalysis.prediction.riskRewardRatio}:1
-                        </span>
+                        <span className="text-gray-100">Risk/Reward Ratio:</span>
+                        <span className="font-semibold text-white">{currentAnalysis.prediction.riskRewardRatio}:1</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-gray-50 p-6 rounded-lg">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+                  <div className="bg-black/30 p-6 rounded-lg">
+                    <h3 className="text-xl font-semibold text-white mb-4 flex items-center">
                       <Layers className="h-5 w-5 mr-2" />
                       Key Price Levels
                     </h3>
                     <div className="space-y-3">
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Strong Resistance:</span>
+                        <span className="text-gray-100">Strong Resistance:</span>
                         <span className="font-semibold text-red-600">
                           ${currentAnalysis.resistance.strong.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Moderate Resistance:</span>
+                        <span className="text-gray-100">Moderate Resistance:</span>
                         <span className="font-semibold text-red-500">
                           ${currentAnalysis.resistance.moderate.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Weak Resistance:</span>
+                        <span className="text-gray-100">Weak Resistance:</span>
                         <span className="font-semibold text-red-400">
                           ${currentAnalysis.resistance.weak.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Weak Support:</span>
+                        <span className="text-gray-100">Weak Support:</span>
                         <span className="font-semibold text-green-400">
                           ${currentAnalysis.support.weak.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Moderate Support:</span>
+                        <span className="text-gray-100">Moderate Support:</span>
                         <span className="font-semibold text-green-500">
                           ${currentAnalysis.support.moderate.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-base">
-                        <span className="text-gray-600">Strong Support:</span>
+                        <span className="text-gray-100">Strong Support:</span>
                         <span className="font-semibold text-green-600">
                           ${currentAnalysis.support.strong.toLocaleString()}
                         </span>
@@ -792,24 +788,24 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* Technical Analysis */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-2xl">
+                <CardTitle className="flex items-center space-x-3 text-2xl text-white">
                   <LineChart className="h-6 w-6" />
                   <span>Technical Analysis</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <p className="text-gray-700 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.technical}</p>
+                <p className="text-gray-200 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.technical}</p>
 
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">Key Technical Factors</h3>
+                <h3 className="text-xl font-semibold text-white mb-4">Key Technical Factors</h3>
                 <ul className="space-y-4">
                   {currentAnalysis.keyPoints.technical.map((point, index) => (
                     <li key={index} className="flex items-start space-x-3">
-                      <div className="bg-blue-100 rounded-full p-1 mt-1">
+                      <div className="bg-black/40 rounded-full p-1 mt-1">
                         <CheckCircle className="h-4 w-4 text-blue-600" />
                       </div>
-                      <span className="text-gray-700 text-base leading-relaxed">{point}</span>
+                      <span className="text-gray-200 text-base leading-relaxed">{point}</span>
                     </li>
                   ))}
                 </ul>
@@ -817,24 +813,24 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* Fundamental Analysis */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-2xl">
+                <CardTitle className="flex items-center space-x-3 text-2xl text-white">
                   <Globe className="h-6 w-6" />
                   <span>Fundamental Analysis</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <p className="text-gray-700 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.fundamental}</p>
+                <p className="text-gray-200 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.fundamental}</p>
 
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">Key Fundamental Factors</h3>
+                <h3 className="text-xl font-semibold text-white mb-4">Key Fundamental Factors</h3>
                 <ul className="space-y-4">
                   {currentAnalysis.keyPoints.fundamental.map((point, index) => (
                     <li key={index} className="flex items-start space-x-3">
-                      <div className="bg-blue-100 rounded-full p-1 mt-1">
+                      <div className="bg-black/40 rounded-full p-1 mt-1">
                         <CheckCircle className="h-4 w-4 text-blue-600" />
                       </div>
-                      <span className="text-gray-700 text-base leading-relaxed">{point}</span>
+                      <span className="text-gray-200 text-base leading-relaxed">{point}</span>
                     </li>
                   ))}
                 </ul>
@@ -842,24 +838,24 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* On-Chain Analysis */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-2xl">
+                <CardTitle className="flex items-center space-x-3 text-2xl text-white">
                   <Network className="h-6 w-6" />
                   <span>On-Chain Analysis</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <p className="text-gray-700 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.onChain}</p>
+                <p className="text-gray-200 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.onChain}</p>
 
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">Key On-Chain Metrics</h3>
+                <h3 className="text-xl font-semibold text-white mb-4">Key On-Chain Metrics</h3>
                 <ul className="space-y-4">
                   {currentAnalysis.keyPoints.onChain.map((point, index) => (
                     <li key={index} className="flex items-start space-x-3">
-                      <div className="bg-blue-100 rounded-full p-1 mt-1">
+                      <div className="bg-black/40 rounded-full p-1 mt-1">
                         <CheckCircle className="h-4 w-4 text-blue-600" />
                       </div>
-                      <span className="text-gray-700 text-base leading-relaxed">{point}</span>
+                      <span className="text-gray-200 text-base leading-relaxed">{point}</span>
                     </li>
                   ))}
                 </ul>
@@ -867,24 +863,24 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* Market Sentiment Analysis */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-2xl">
+                <CardTitle className="flex items-center space-x-3 text-2xl text-white">
                   <Activity className="h-6 w-6" />
                   <span>Market Sentiment Analysis</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <p className="text-gray-700 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.sentiment}</p>
+                <p className="text-gray-200 leading-relaxed text-lg mb-8">{currentAnalysis.analysis.sentiment}</p>
 
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">Key Sentiment Indicators</h3>
+                <h3 className="text-xl font-semibold text-white mb-4">Key Sentiment Indicators</h3>
                 <ul className="space-y-4">
                   {currentAnalysis.keyPoints.sentiment.map((point, index) => (
                     <li key={index} className="flex items-start space-x-3">
-                      <div className="bg-blue-100 rounded-full p-1 mt-1">
+                      <div className="bg-black/40 rounded-full p-1 mt-1">
                         <CheckCircle className="h-4 w-4 text-blue-600" />
                       </div>
-                      <span className="text-gray-700 text-base leading-relaxed">{point}</span>
+                      <span className="text-gray-200 text-base leading-relaxed">{point}</span>
                     </li>
                   ))}
                 </ul>
@@ -892,12 +888,12 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* Risk Disclaimer */}
-            <div className="p-6 bg-yellow-50 border border-yellow-200 rounded-lg shadow-sm">
+            <div className="p-6 bg-yellow-900/20 border border-yellow-500/30 rounded-lg shadow-sm">
               <div className="flex items-start space-x-3">
-                <AlertTriangle className="h-6 w-6 text-yellow-600 mt-1" />
+                <AlertTriangle className="h-6 w-6 text-yellow-300 mt-1" />
                 <div>
-                  <h5 className="font-semibold text-yellow-800 text-lg mb-2">Risk Disclaimer</h5>
-                  <p className="text-yellow-700 leading-relaxed">
+                  <h5 className="font-semibold text-yellow-200 text-lg mb-2">Risk Disclaimer</h5>
+                  <p className="text-yellow-100 leading-relaxed">
                     This analysis is for educational purposes only and does not constitute financial advice.
                     Cryptocurrency investments are highly volatile and carry significant risk. Past performance does not
                     guarantee future results. Always conduct your own research and consider consulting with a qualified
@@ -911,20 +907,20 @@ export default function MarketAnalysisPage() {
           {/* Sidebar */}
           <div className="space-y-8">
             {/* Live Chart */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-xl">
+                <CardTitle className="flex items-center space-x-3 text-xl text-white">
                   <LineChart className="h-5 w-5" />
                   <span>Live {selectedCrypto.name} Chart</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="h-96 bg-gray-100 rounded-lg overflow-hidden">
+                <div className="h-96 bg-black/40 rounded-lg overflow-hidden">
                   <div id="tradingview-widget" className="h-full w-full">
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                        <p className="text-gray-600 text-sm">Loading TradingView Chart...</p>
+                        <p className="text-gray-100 text-sm">Loading TradingView Chart...</p>
                       </div>
                     </div>
                   </div>
@@ -934,43 +930,41 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* Market Stats */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-xl">
+                <CardTitle className="flex items-center space-x-3 text-xl text-white">
                   <DollarSign className="h-5 w-5" />
                   <span>Market Statistics</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                  <span className="text-gray-600">24h Volume</span>
-                  <span className="font-semibold text-gray-900">{currentAnalysis.volume}</span>
+                <div className="flex justify-between items-center py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100">24h Volume</span>
+                  <span className="font-semibold text-white">{currentAnalysis.volume}</span>
                 </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                  <span className="text-gray-600">Market Cap</span>
-                  <span className="font-semibold text-gray-900">{currentAnalysis.marketCap}</span>
+                <div className="flex justify-between items-center py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100">Market Cap</span>
+                  <span className="font-semibold text-white">{currentAnalysis.marketCap}</span>
                 </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                  <span className="text-gray-600">RSI (14)</span>
-                  <span className="font-semibold text-gray-900">
-                    {currentAnalysis.technicalIndicators.rsi.toFixed(1)}
-                  </span>
+                <div className="flex justify-between items-center py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100">RSI (14)</span>
+                  <span className="font-semibold text-white">{currentAnalysis.technicalIndicators.rsi.toFixed(1)}</span>
                 </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                  <span className="text-gray-600">MACD Signal</span>
+                <div className="flex justify-between items-center py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100">MACD Signal</span>
                   <Badge className={`${getSentimentColor(currentAnalysis.technicalIndicators.macd)} px-2 py-1 text-xs`}>
                     {currentAnalysis.technicalIndicators.macd.toUpperCase()}
                   </Badge>
                 </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                  <span className="text-gray-600">Trend</span>
+                <div className="flex justify-between items-center py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100">Trend</span>
                   <Badge className={`${getSentimentColor(currentAnalysis.sentiment)} px-2 py-1 text-xs`}>
                     {currentAnalysis.marketStructure.trend.toUpperCase()}
                   </Badge>
                 </div>
-                <div className="flex justify-between items-center py-3">
-                  <span className="text-gray-600">Fibonacci Level</span>
-                  <span className="font-semibold text-gray-900 text-sm">
+                <div className="flex justify-between items-center py-3 hover:bg-white/5">
+                  <span className="text-gray-100">Fibonacci Level</span>
+                  <span className="font-semibold text-white text-sm">
                     {currentAnalysis.technicalIndicators.fibonacciLevel}
                   </span>
                 </div>
@@ -978,16 +972,16 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* Institutional Activity */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="flex items-center space-x-3 text-xl">
+                <CardTitle className="flex items-center space-x-3 text-xl text-white">
                   <Wallet className="h-5 w-5" />
                   <span>Institutional Activity</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                  <span className="text-gray-600">Net Flow</span>
+                <div className="flex justify-between items-center py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100">Net Flow</span>
                   <Badge
                     className={`px-2 py-1 text-xs ${
                       currentAnalysis.institutionalActivity.netFlow === "inflow"
@@ -1000,20 +994,20 @@ export default function MarketAnalysisPage() {
                     {currentAnalysis.institutionalActivity.netFlow.toUpperCase()}
                   </Badge>
                 </div>
-                <div className="py-3 border-b border-gray-100">
-                  <span className="text-gray-600 block mb-2">ETF Flows</span>
-                  <span className="font-semibold text-gray-900 text-sm">
+                <div className="py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100 block mb-2">ETF Flows</span>
+                  <span className="font-semibold text-white text-sm">
                     {currentAnalysis.institutionalActivity.spotEtfFlow}
                   </span>
                 </div>
-                <div className="py-3 border-b border-gray-100">
-                  <span className="text-gray-600 block mb-2">Derivatives OI</span>
-                  <span className="font-semibold text-gray-900 text-sm">
+                <div className="py-3 border-b border-white/10 hover:bg-white/5">
+                  <span className="text-gray-100 block mb-2">Derivatives OI</span>
+                  <span className="font-semibold text-white text-sm">
                     {currentAnalysis.institutionalActivity.derivativesOpenInterest}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-3">
-                  <span className="text-gray-600">Funding Rate</span>
+                <div className="flex justify-between items-center py-3 hover:bg-white/5">
+                  <span className="text-gray-100">Funding Rate</span>
                   <span
                     className={`font-semibold ${
                       currentAnalysis.institutionalActivity.fundingRate > 0 ? "text-green-600" : "text-red-600"
@@ -1026,18 +1020,18 @@ export default function MarketAnalysisPage() {
             </Card>
 
             {/* Quick Actions */}
-            <Card className="shadow-lg">
+            <Card className="bg-black/20 backdrop-blur-md border border-white/10 shadow-lg">
               <CardHeader className="pb-4">
-                <CardTitle className="text-xl">Quick Actions</CardTitle>
+                <CardTitle className="text-xl text-white">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Button className="w-full" size="lg" asChild>
+                <Button className="w-full text-white" size="lg" asChild>
                   <Link href="/portfolio-calculator">Calculate Portfolio</Link>
                 </Button>
-                <Button className="w-full" variant="outline" size="lg" asChild>
+                <Button className="w-full text-white" variant="outline" size="lg" asChild>
                   <Link href="/risk-assessment">Assess Risk</Link>
                 </Button>
-                <Button className="w-full" variant="outline" size="lg" asChild>
+                <Button className="w-full text-white" variant="outline" size="lg" asChild>
                   <a href="https://cryptosignals.ro/register" target="_blank" rel="noopener noreferrer">
                     Get Trading Signals
                   </a>
