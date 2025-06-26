@@ -26,7 +26,6 @@ import {
   Award,
   Gift,
   LineChart,
-  PieChart,
   Zap,
 } from "lucide-react"
 import { KYCForm } from "@/components/KYCForm"
@@ -146,7 +145,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </TabsTrigger>
             <TabsTrigger value="market-analysis" className="flex items-center gap-2">
               <LineChart className="w-4 h-4" />
-              Market
+              Market Analysis
             </TabsTrigger>
             <TabsTrigger value="ai-analysis" className="flex items-center gap-2">
               <Zap className="w-4 h-4" />
@@ -261,21 +260,23 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 </CardContent>
               </Card>
 
-              {/* AI Analysis */}
+              {/* Market Analysis - Replace the existing AI Analysis card */}
               <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle className="text-white flex items-center gap-2">
-                    <Zap className="w-5 h-5" />
-                    AI Analysis
+                    <LineChart className="w-5 h-5" />
+                    Market Analysis
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-slate-300 mb-4">AI-powered technical analysis and trading signals.</p>
+                  <p className="text-slate-300 mb-4">
+                    Generate 3-month market analysis with CoinGecko data and PDF export.
+                  </p>
                   <Button
-                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 w-full"
-                    onClick={() => router.push("/dashboard/technical-analysis")}
+                    className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 w-full"
+                    onClick={() => router.push("/dashboard/ai-market-analysis")}
                   >
-                    Open AI Analysis
+                    Generate Market Analysis
                   </Button>
                 </CardContent>
               </Card>
@@ -515,99 +516,29 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
           {/* Market Analysis Tab */}
           <TabsContent value="market-analysis" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Market Overview */}
-              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center gap-2">
-                    <LineChart className="w-5 h-5" />
-                    Market Overview
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <LineChart className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                    <p className="text-slate-400 mb-4">Real-time market data and comprehensive analysis</p>
-                    <Button
-                      className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
-                      onClick={() => router.push("/market-overview")}
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      View Market Overview
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Market Data */}
-              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center gap-2">
-                    <PieChart className="w-5 h-5" />
-                    Market Data
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <PieChart className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                    <p className="text-slate-400 mb-4">Live cryptocurrency market data and charts</p>
-                    <Button
-                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                      onClick={() => router.push("/market-data")}
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      View Market Data
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Crypto ETFs */}
-              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5" />
-                    Crypto ETFs
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <TrendingUp className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                    <p className="text-slate-400 mb-4">Track and analyze cryptocurrency ETF performance</p>
-                    <Button
-                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                      onClick={() => router.push("/crypto-etfs")}
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      View Crypto ETFs
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* On-Chain Analytics */}
-              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5" />
-                    On-Chain Analytics
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <BarChart3 className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                    <p className="text-slate-400 mb-4">Deep blockchain analytics and metrics</p>
-                    <Button
-                      className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700"
-                      onClick={() => router.push("/on-chain-analytics")}
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      View Analytics
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center gap-2">
+                  <LineChart className="w-5 h-5" />
+                  AI Market Analysis
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <LineChart className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <p className="text-slate-400 mb-4">
+                    Generate comprehensive 3-month market analysis based on CoinGecko data with PDF export
+                  </p>
+                  <Button
+                    className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
+                    onClick={() => router.push("/dashboard/ai-market-analysis")}
+                  >
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Generate Market Analysis
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* AI Analysis Tab */}

@@ -5,48 +5,54 @@ const sql = neon(process.env.DATABASE_URL!)
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url)
-    const userId = searchParams.get("userId")
-
-    if (!userId) {
-      return NextResponse.json({ error: "User ID required" }, { status: 400 })
-    }
-
-    // Get referral stats for the user
+    // Get overall referral statistics
     const stats = await sql`
       SELECT 
-        COUNT(r.id) as total_referrals,
-        COALESCE(SUM(r.commission_amount), 0) as total_commissions,
-        COALESCE(SUM(CASE WHEN r.status = 'pending' THEN r.commission_amount ELSE 0 END), 0) as pending_commissions,
-        u.referral_code,
-        rt.name as tier,
-        rt.commission_rate
-      FROM users u
-      LEFT JOIN referrals r ON u.id = r.referrer_id
-      LEFT JOIN referral_tiers rt ON u.referral_tier_id = rt.id
-      WHERE u.id = ${userId}
-      GROUP BY u.id, u.referral_code, rt.name, rt.commission_rate
+        COUNT(DISTINCT r.id) as total_referrals,
+        COUNT(DISTINCT r.referred_user_id) as active_referrals,
+        COALESCE(SUM(c.amount), 0) as total_commissions_paid,
+        COALESCE(SUM(CASE WHEN c.status = 'pending' THEN c.amount ELSE 0 END), 0) as pending_commissions,
+        COUNT(DISTINCT r.referrer_user_id) as total_referrers
+      FROM referrals r
+      LEFT JOIN commissions c ON r.id = c.referral_id
     `
 
-    const result = stats[0] || {
-      total_referrals: 0,
-      total_commissions: 0,
-      pending_commissions: 0,
-      referral_code: `VP${userId.slice(-6)}`,
-      tier: "Basic",
-      commission_rate: 10,
-    }
+    // Get top referrers
+    const topReferrers = await sql`
+      SELECT 
+        u.name,
+        u.email,
+        COUNT(r.id) as referral_count,
+        COALESCE(SUM(c.amount), 0) as total_earned
+      FROM users u
+      JOIN referrals r ON u.id = r.referrer_user_id
+      LEFT JOIN commissions c ON r.id = c.referral_id AND c.status = 'paid'
+      GROUP BY u.id, u.name, u.email
+      ORDER BY referral_count DESC
+      LIMIT 10
+    `
+
+    // Get recent referrals
+    const recentReferrals = await sql`
+      SELECT 
+        referrer.name as referrer_name,
+        referred.name as referred_name,
+        r.created_at,
+        r.status
+      FROM referrals r
+      JOIN users referrer ON r.referrer_user_id = referrer.id
+      JOIN users referred ON r.referred_user_id = referred.id
+      ORDER BY r.created_at DESC
+      LIMIT 20
+    `
 
     return NextResponse.json({
-      totalReferrals: Number.parseInt(result.total_referrals),
-      totalCommissions: Number.parseFloat(result.total_commissions),
-      pendingCommissions: Number.parseFloat(result.pending_commissions),
-      referralCode: result.referral_code,
-      tier: result.tier,
-      commissionRate: Number.parseFloat(result.commission_rate),
+      stats: stats[0],
+      topReferrers,
+      recentReferrals,
     })
   } catch (error) {
     console.error("Error fetching referral stats:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({ error: "Failed to fetch referral statistics" }, { status: 500 })
   }
 }
