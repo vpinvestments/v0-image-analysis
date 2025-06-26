@@ -11,6 +11,7 @@ import { NewsManager } from "@/components/admin/NewsManager"
 import { PageManager } from "@/components/admin/PageManager"
 import { SupportManager } from "@/components/admin/SupportManager"
 import { CompetitionsManager } from "@/components/admin/CompetitionsManager"
+import { EventsManager } from "@/components/admin/EventsManager"
 import {
   BarChart3,
   TrendingUp,
@@ -22,6 +23,7 @@ import {
   Trophy,
   Shield,
   Activity,
+  Calendar,
 } from "lucide-react"
 
 interface AdminStats {
@@ -172,7 +174,7 @@ export default function AdminDashboard() {
 
         {/* Admin Tabs */}
         <Tabs defaultValue="analytics" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-8">
+          <TabsList className="grid w-full grid-cols-9">
             <TabsTrigger value="analytics" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Analytics
@@ -188,6 +190,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="financial" className="flex items-center gap-2">
               <DollarSign className="h-4 w-4" />
               Financial
+            </TabsTrigger>
+            <TabsTrigger value="events" className="flex items-center gap-2">
+              <Calendar className="h-4 w-4" />
+              Events
             </TabsTrigger>
             <TabsTrigger value="competitions" className="flex items-center gap-2">
               <Trophy className="h-4 w-4" />
@@ -221,6 +227,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="financial">
             <FinancialManager />
+          </TabsContent>
+
+          <TabsContent value="events">
+            <EventsManager />
           </TabsContent>
 
           <TabsContent value="competitions">

@@ -113,6 +113,44 @@ export type AdminNewsArticle = {
   author: string
 }
 
+export type Event = {
+  id: string
+  title: string
+  description: string
+  type: "webinar" | "workshop" | "conference" | "meetup" | "ama"
+  status: "upcoming" | "live" | "ended"
+  dateEvent: string
+  timeEvent: string
+  duration: string
+  timezone: string
+  attendees: number
+  maxAttendees: number
+  price: number
+  speaker: {
+    name: string
+    avatar?: string
+    title: string
+    company: string
+    bio?: string
+  }
+  topics: string[]
+  level: "Beginner" | "Intermediate" | "Advanced" | "All Levels"
+  language: string
+  category: string
+  recording?: {
+    available: boolean
+    url?: string
+    views?: number
+  }
+  materials?: {
+    slides?: string
+    resources?: string[]
+  }
+  createdAt: Date
+  updatedAt: Date
+  createdBy: string
+}
+
 type DBUser = {
   id: string
   email: string
@@ -270,7 +308,7 @@ export class Database {
             document_type, document_number, document_issue_date, document_expiry_date, document_issuing_country,
             street_address, city, postal_code, country, address_proof_type, address_proof_file,
             employment_status, occupation, employer, annual_income, source_of_funds, source_of_funds_details,
-            investment_purpose, expected_investmentAmount, is_pep, pep_details,
+            investment_purpose, expected_investment_amount, is_pep, pep_details,
             is_beneficial_owner, beneficial_owner_details, sanctions_check, terms_accepted,
             privacy_policy_accepted, marketing_consent
           ) VALUES (
@@ -998,6 +1036,161 @@ export class Database {
     }
   }
 
+  // Events management methods
+  async createEvent(event: Omit<Event, "id" | "createdAt" | "updatedAt">): Promise<Event> {
+    try {
+      const result = await sql`
+        INSERT INTO events (
+          title, description, type, status, date_event, time_event, duration, timezone,
+          attendees, max_attendees, price, speaker_name, speaker_avatar, speaker_title,
+          speaker_company, speaker_bio, topics, level, language, category,
+          recording_available, recording_url, recording_views, materials_slides,
+          materials_resources, created_by
+        ) VALUES (
+          ${event.title}, ${event.description}, ${event.type}, ${event.status},
+          ${event.dateEvent}, ${event.timeEvent}, ${event.duration}, ${event.timezone},
+          ${event.attendees}, ${event.maxAttendees}, ${event.price}, ${event.speaker.name},
+          ${event.speaker.avatar || null}, ${event.speaker.title}, ${event.speaker.company},
+          ${event.speaker.bio || null}, ${event.topics}, ${event.level}, ${event.language},
+          ${event.category}, ${event.recording?.available || false}, ${event.recording?.url || null},
+          ${event.recording?.views || 0}, ${event.materials?.slides || null},
+          ${event.materials?.resources || null}, ${event.createdBy}
+        ) RETURNING *
+      `
+
+      return this.mapDbEventToEvent(result[0])
+    } catch (error) {
+      console.error("createEvent error:", error)
+      throw error
+    }
+  }
+
+  async getAllEvents(): Promise<Event[]> {
+    try {
+      const result = await sql`SELECT * FROM events ORDER BY date_event DESC, time_event DESC`
+      return result.map(this.mapDbEventToEvent)
+    } catch (error) {
+      console.error("getAllEvents error:", error)
+      return []
+    }
+  }
+
+  async getEventById(id: string): Promise<Event | null> {
+    try {
+      const result = await sql`SELECT * FROM events WHERE id = ${id}`
+      return result.length > 0 ? this.mapDbEventToEvent(result[0]) : null
+    } catch (error) {
+      console.error("getEventById error:", error)
+      return null
+    }
+  }
+
+  async updateEvent(id: string, updates: Partial<Event>): Promise<Event | null> {
+    try {
+      await sql`
+        UPDATE events SET
+          title = ${updates.title || sql`title`},
+          description = ${updates.description || sql`description`},
+          type = ${updates.type || sql`type`},
+          status = ${updates.status || sql`status`},
+          date_event = ${updates.dateEvent || sql`date_event`},
+          time_event = ${updates.timeEvent || sql`time_event`},
+          duration = ${updates.duration || sql`duration`},
+          timezone = ${updates.timezone || sql`timezone`},
+          max_attendees = ${updates.maxAttendees || sql`max_attendees`},
+          price = ${updates.price !== undefined ? updates.price : sql`price`},
+          speaker_name = ${updates.speaker?.name || sql`speaker_name`},
+          speaker_avatar = ${updates.speaker?.avatar || sql`speaker_avatar`},
+          speaker_title = ${updates.speaker?.title || sql`speaker_title`},
+          speaker_company = ${updates.speaker?.company || sql`speaker_company`},
+          speaker_bio = ${updates.speaker?.bio || sql`speaker_bio`},
+          topics = ${updates.topics || sql`topics`},
+          level = ${updates.level || sql`level`},
+          language = ${updates.language || sql`language`},
+          category = ${updates.category || sql`category`},
+          recording_available = ${updates.recording?.available !== undefined ? updates.recording.available : sql`recording_available`},
+          recording_url = ${updates.recording?.url || sql`recording_url`},
+          recording_views = ${updates.recording?.views !== undefined ? updates.recording.views : sql`recording_views`},
+          materials_slides = ${updates.materials?.slides || sql`materials_slides`},
+          materials_resources = ${updates.materials?.resources || sql`materials_resources`},
+          updated_at = NOW()
+        WHERE id = ${id}
+      `
+
+      return await this.getEventById(id)
+    } catch (error) {
+      console.error("updateEvent error:", error)
+      return null
+    }
+  }
+
+  async deleteEvent(id: string): Promise<boolean> {
+    try {
+      const result = await sql`DELETE FROM events WHERE id = ${id}`
+      return result.count > 0
+    } catch (error) {
+      console.error("deleteEvent error:", error)
+      return false
+    }
+  }
+
+  async registerForEvent(eventId: string, userId: string | null, email: string, name: string) {
+    try {
+      const result = await sql`
+        INSERT INTO event_registrations (event_id, user_id, email, name)
+        VALUES (${eventId}, ${userId}, ${email}, ${name})
+        RETURNING *
+      `
+
+      // Update attendee count
+      await sql`
+        UPDATE events SET attendees = attendees + 1 WHERE id = ${eventId}
+      `
+
+      return result[0]
+    } catch (error) {
+      if (error.message?.includes("duplicate key")) {
+        throw new Error("Already registered for this event")
+      }
+      console.error("registerForEvent error:", error)
+      throw error
+    }
+  }
+
+  async getEventRegistrations(eventId: string) {
+    try {
+      const result = await sql`
+        SELECT * FROM event_registrations 
+        WHERE event_id = ${eventId}
+        ORDER BY registered_at DESC
+      `
+      return result
+    } catch (error) {
+      console.error("getEventRegistrations error:", error)
+      return []
+    }
+  }
+
+  async getEventStatistics() {
+    try {
+      const result = await sql`
+        SELECT 
+          COUNT(*) as total_events,
+          COUNT(CASE WHEN status = 'upcoming' THEN 1 END) as upcoming_events,
+          COUNT(CASE WHEN status = 'live' THEN 1 END) as live_events,
+          COUNT(CASE WHEN status = 'ended' THEN 1 END) as ended_events,
+          SUM(attendees) as total_attendees,
+          AVG(attendees) as avg_attendees_per_event
+        FROM events
+        WHERE date_event >= CURRENT_DATE - INTERVAL '30 days'
+      `
+      return result[0] || {}
+    } catch (error) {
+      console.error("getEventStatistics error:", error)
+      return {}
+    }
+  }
+
   // Helper methods to map database results to TypeScript types
   private mapDbUserToUser(dbUser: any): User {
     const user: User = {
@@ -1088,6 +1281,46 @@ export class Database {
       updatedAt: new Date(dbNews.updated_at),
       createdBy: dbNews.created_by,
       author: dbNews.author,
+    }
+  }
+
+  private mapDbEventToEvent(dbEvent: any): Event {
+    return {
+      id: dbEvent.id.toString(),
+      title: dbEvent.title,
+      description: dbEvent.description,
+      type: dbEvent.type,
+      status: dbEvent.status,
+      dateEvent: dbEvent.date_event,
+      timeEvent: dbEvent.time_event,
+      duration: dbEvent.duration,
+      timezone: dbEvent.timezone,
+      attendees: dbEvent.attendees,
+      maxAttendees: dbEvent.max_attendees,
+      price: Number.parseFloat(dbEvent.price),
+      speaker: {
+        name: dbEvent.speaker_name,
+        avatar: dbEvent.speaker_avatar,
+        title: dbEvent.speaker_title,
+        company: dbEvent.speaker_company,
+        bio: dbEvent.speaker_bio,
+      },
+      topics: dbEvent.topics || [],
+      level: dbEvent.level,
+      language: dbEvent.language,
+      category: dbEvent.category,
+      recording: {
+        available: dbEvent.recording_available,
+        url: dbEvent.recording_url,
+        views: dbEvent.recording_views,
+      },
+      materials: {
+        slides: dbEvent.materials_slides,
+        resources: dbEvent.materials_resources || [],
+      },
+      createdAt: new Date(dbEvent.created_at),
+      updatedAt: new Date(dbEvent.updated_at),
+      createdBy: dbEvent.created_by,
     }
   }
 
