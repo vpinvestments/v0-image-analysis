@@ -952,10 +952,17 @@ export class Database {
     }
   }
 
+  // Trading methods\ error:", error)\
+  return;
+  []
+}
+}
+\
   // Trading methods
-  async getTradingSessions(limit = 50, offset = 0) {
-    try {
-      const result = await sql`
+  async getTradingSessions(limit = 50, offset = 0)
+{
+  try {
+    const result = await sql`
         SELECT 
           ts.*,
           u.name as user_name,
@@ -965,16 +972,17 @@ export class Database {
         ORDER BY ts.executed_at DESC
         LIMIT ${limit} OFFSET ${offset}
       `
-      return result
-    } catch (error) {
-      console.error("getTradingSessions error:", error)
-      return []
-    }
+    return result
+  } catch (error) {
+    console.error("getTradingSessions error:", error)
+    return []
   }
-
-  async getTradingStatistics() {
-    try {
-      const result = await sql`
+}
+\
+  async getTradingStatistics()
+{
+  try {
+    const result = await sql`
         SELECT 
           COUNT(*) as total_trades,
           SUM(total_value) as total_volume,
@@ -984,17 +992,20 @@ export class Database {
         FROM trading_sessions
         WHERE executed_at >= CURRENT_DATE - INTERVAL '30 days'
       `
-      return result[0] || {}
-    } catch (error) {
-      console.error("getTradingStatistics error:", error)
-      return {}
-    }
+    return result[0] || {}
+  } catch (error) {
+    console.error("getTradingStatistics error:", error)
+    return {}
   }
+}
 
-  // Financial methods
-  async getFinancialOverview() {
-    try {
-      const result = await sql`
+// Financial methods\
+async
+getFinancialOverview()
+{
+  \
+  try {
+    const result = await sql`
         SELECT 
           SUM(total_portfolio_value) as total_aum,
           SUM(total_deposits) as total_deposits,
@@ -1005,16 +1016,17 @@ export class Database {
           COUNT(*) as total_users
         FROM user_financial_data
       `
-      return result[0] || {}
-    } catch (error) {
-      console.error("getFinancialOverview error:", error)
-      return {}
-    }
+    return result[0] || {}
+  } catch (error) {
+    console.error("getFinancialOverview error:", error)
+    return {}
   }
-
-  async getSubscriptionRevenue() {
-    try {
-      const result = await sql`
+}
+\
+  async getSubscriptionRevenue()
+{
+  try {
+    const result = await sql`
         SELECT 
           subscription_type,
           COUNT(*) as subscriber_count,
@@ -1024,16 +1036,17 @@ export class Database {
         WHERE status = 'active'
         GROUP BY subscription_type
       `
-      return result
-    } catch (error) {
-      console.error("getSubscriptionRevenue error:", error)
-      return []
-    }
+    return result
+  } catch (error) {
+    console.error("getSubscriptionRevenue error:", error)
+    return []
   }
-
-  async getUserPortfolioData() {
-    try {
-      const result = await sql`
+}
+\
+  async getUserPortfolioData()
+{
+  try {
+    const result = await sql`
         SELECT 
           ufd.*,
           u.name as user_name,
@@ -1043,59 +1056,70 @@ export class Database {
         ORDER BY ufd.total_portfolio_value DESC
         LIMIT 100
       `
-      return result
-    } catch (error) {
-      console.error("getUserPortfolioData error:", error)
-      return []
-    }
+    return result
+  } catch (error) {
+    console.error("getUserPortfolioData error:", error)
+    return []
   }
+}
 
-  // Activity logging method
-  async logUserActivity(
-    userId: string | null,
-    action: string,
-    resource?: string,
-    resourceId?: string,
-    metadata?: any,
-    ipAddress?: string,
+// Activity logging method\
+async
+logUserActivity(\
+    userId: string | null,\
+    action: string,\
+    resource?: string,\
+    resourceId?: string,\
+    metadata?: any,\
+    ipAddress?: string,\
     userAgent?: string,
-  ) {
-    try {
-      await sql`
+  )
+{
+  \
+  try {
+    await sql`
         INSERT INTO user_activity_logs (user_id, action, resource, resource_id, metadata, ip_address, user_agent)
         VALUES (${userId}, ${action}, ${resource || null}, ${resourceId || null}, ${metadata ? JSON.stringify(metadata) : null}, ${ipAddress || null}, ${userAgent || null})
       `
-    } catch (error) {
-      console.error("logUserActivity error:", error)
-    }
+  } catch (error) {
+    console.error("logUserActivity error:", error)
   }
+}
 
-  // Support system methods
-  async createSupportTicket(ticket: {
-    userId?: string
-    email: string
-    name: string
-    subject: string
-    message: string
-    category: string
-    priority?: string
-  }) {
-    try {
-      const result = await sql`
+// Support system methods\
+async
+\
+createSupportTicket(ticket:
+{
+  \
+    userId?: string\
+    email: string\
+    name: string\
+    subject: string\
+    message: string\
+    category: string\
+    priority?: string\
+}
+)\
+{
+  \
+  try {
+    const result = await sql`
         INSERT INTO support_tickets (user_id, email, name, subject, message, category, priority)
         VALUES (${ticket.userId || null}, ${ticket.email}, ${ticket.name}, ${ticket.subject}, ${ticket.message}, ${ticket.category}, ${ticket.priority || "medium"})
         RETURNING *
       `
-      return result[0]
-    } catch (error) {
-      console.error("createSupportTicket error:", error)
-      throw error
-    }
+    return result[0]
+  } catch (error) {
+    console.error("createSupportTicket error:", error)
+    throw error
   }
-
-  async getAllSupportTickets(limit = 50, offset = 0, status?: string, priority?: string) {
-    try {
-      let query = sql`
+}
+\
+  async getAllSupportTickets(limit = 50, offset = 0, status?: string, priority?: string)
+{
+  try {
+    let query = sql`
         SELECT 
           st.*,
           u.name as user_name,
@@ -1107,26 +1131,27 @@ export class Database {
         LEFT JOIN users assigned ON st.assigned_to = assigned.id
       `
 
-      const conditions = []
-      if (status) conditions.push(sql`st.status = ${status}`)
-      if (priority) conditions.push(sql`st.priority = ${priority}`)
+    const conditions = []
+    if (status) conditions.push(sql`st.status = ${status}`)
+    if (priority) conditions.push(sql`st.priority = ${priority}`)
 
-      if (conditions.length > 0) {
-        query = sql`${query} WHERE ${sql.join(conditions, sql` AND `)}`
-      }
-
-      query = sql`${query} ORDER BY st.created_at DESC LIMIT ${limit} OFFSET ${offset}`
-
-      return await query
-    } catch (error) {
-      console.error("getAllSupportTickets error:", error)
-      return []
+    if (conditions.length > 0) {
+      query = sql`${query} WHERE ${sql.join(conditions, sql` AND `)}`
     }
-  }
 
-  async getSupportTicketById(id: string) {
-    try {
-      const result = await sql`
+    query = sql`${query} ORDER BY st.created_at DESC LIMIT ${limit} OFFSET ${offset}`
+
+    return await query
+  } catch (error) {
+    console.error("getAllSupportTickets error:", error)
+    return []
+  }
+}
+\
+  async getSupportTicketById(id: string)
+{
+  try {
+    const result = await sql`
         SELECT 
           st.*,
           u.name as user_name,
@@ -1137,23 +1162,25 @@ export class Database {
         LEFT JOIN users assigned ON st.assigned_to = assigned.id
         WHERE st.id = ${id}
       `
-      return result[0] || null
-    } catch (error) {
-      console.error("getSupportTicketById error:", error)
-      return null
-    }
+    return result[0] || null
+  } catch (error) {
+    console.error("getSupportTicketById error:", error)
+    return null
   }
+}
 
-  async updateSupportTicket(
-    id: string,
-    updates: {
-      status?: string
-      priority?: string
+async
+updateSupportTicket(\
+    id: string,\
+    updates: {\
+      status?: string\
+      priority?: string\
       assignedTo?: string
-    },
-  ) {
-    try {
-      await sql`
+},\
+  )
+{
+  try {
+    await sql`
         UPDATE support_tickets SET
           status = ${updates.status || sql`status`},
           priority = ${updates.priority || sql`priority`},
@@ -1163,34 +1190,40 @@ export class Database {
           updated_at = NOW()
         WHERE id = ${id}
       `
-      return await this.getSupportTicketById(id)
-    } catch (error) {
-      console.error("updateSupportTicket error:", error)
-      return null
-    }
+    return await this.getSupportTicketById(id)
+  } catch (error) {
+    console.error("updateSupportTicket error:", error)
+    return null
   }
+}
 
-  async addSupportTicketMessage(ticketId: string, userId: string | null, message: string, isInternal = false) {
-    try {
-      const result = await sql`
+async
+\
+addSupportTicketMessage(ticketId: string, userId: string | null, message: string, isInternal = false)
+{
+  try {
+    const result = await sql`
         INSERT INTO support_ticket_messages (ticket_id, user_id, message, is_internal)
         VALUES (${ticketId}, ${userId}, ${message}, ${isInternal})
         RETURNING *
       `
 
-      // Update ticket's updated_at timestamp
-      await sql`UPDATE support_tickets SET updated_at = NOW() WHERE id = ${ticketId}`
+    // Update ticket's updated_at timestamp
+    await sql`UPDATE support_tickets SET updated_at = NOW() WHERE id = ${ticketId}`
 
-      return result[0]
-    } catch (error) {
-      console.error("addSupportTicketMessage error:", error)
-      throw error
-    }
+    return result[0]
+  } catch (error) {
+    console.error("addSupportTicketMessage error:", error)
+    throw error
   }
+}
 
-  async getSupportTicketMessages(ticketId: string) {
-    try {
-      const result = await sql`
+async
+\
+getSupportTicketMessages(ticketId: string)
+{
+  try {
+    const result = await sql`
         SELECT 
           stm.*,
           u.name as user_name,
@@ -1200,30 +1233,34 @@ export class Database {
         WHERE stm.ticket_id = ${ticketId}
         ORDER BY stm.created_at ASC
     `
-      return result
-    } catch (error) {
-      console.error("getSupportTicketMessages error:", error)
-      return []
-    }
+    return result
+  } catch (error) {
+    console.error("getSupportTicketMessages error:", error)
+    return []
   }
+}
 
-  async getSupportCategories() {
-    try {
-      const result = await sql`
+async
+getSupportCategories()
+{
+  try {
+    const result = await sql`
       SELECT * FROM support_categories 
       WHERE is_active = true 
       ORDER BY sort_order, name
     `
-      return result
-    } catch (error) {
-      console.error("getSupportCategories error:", error)
-      return []
-    }
+    return result
+  } catch (error) {
+    console.error("getSupportCategories error:", error)
+    return []
   }
+}
 
-  async getSupportStatistics() {
-    try {
-      const result = await sql`
+async
+getSupportStatistics()
+{
+  try {
+    const result = await sql`
       SELECT 
         COUNT(*) as total_tickets,
         COUNT(CASE WHEN status = 'open' THEN 1 END) as open_tickets,
@@ -1236,17 +1273,21 @@ export class Database {
       FROM support_tickets
       WHERE created_at >= CURRENT_DATE - INTERVAL '30 days'
     `
-      return result[0] || {}
-    } catch (error) {
-      console.error("getSupportStatistics error:", error)
-      return {}
-    }
+    return result[0] || {}
+  } catch (error) {
+    console.error("getSupportStatistics error:", error)
+    return {}
   }
+}
 
-  // Events management methods
-  async createEvent(event: Omit<Event, "id" | "createdAt" | "updatedAt">): Promise<Event> {
-    try {
-      const result = await sql`
+// Events management methods
+async
+\
+createEvent(event: Omit<Event, "id" | "createdAt" | "updatedAt">)
+: Promise<Event>
+{
+  try {
+    const result = await sql`
         INSERT INTO events (
           title, description, type, status, date_event, time_event, duration, timezone,
           attendees, max_attendees, price, speaker_name, speaker_avatar, speaker_title,
@@ -1265,17 +1306,19 @@ export class Database {
         ) RETURNING *
       `
 
-      return this.mapDbEventToEvent(result[0])
-    } catch (error) {
-      console.error("createEvent error:", error)
-      throw error
-    }
+    return this.mapDbEventToEvent(result[0])
+  } catch (error) {
+    console.error("createEvent error:", error)
+    throw error
   }
+}
 
-  // Events methods
-  async getAllEvents() {
-    try {
-      const events = await this.query(`
+// Events methods
+async
+getAllEvents()
+{
+  try {
+    const events = await this.query(`
         SELECT 
           e.*,
           u.name as creator_name,
@@ -1284,17 +1327,20 @@ export class Database {
         LEFT JOIN users u ON e.created_by = u.id
         ORDER BY e.start_date ASC
       `)
-      return events
-    } catch (error) {
-      console.error("Error fetching events:", error)
-      return []
-    }
+    return events
+  } catch (error) {
+    console.error("Error fetching events:", error)
+    return []
   }
+}
 
-  async getEventById(id: string) {
-    try {
-      const events = await this.query(
-        `
+async
+\
+getEventById(id: string)
+{
+  try {
+    const events = await this.query(
+      `
         SELECT 
           e.*,
           u.name as creator_name,
@@ -1303,19 +1349,22 @@ export class Database {
         LEFT JOIN users u ON e.created_by = u.id
         WHERE e.id = $1
       `,
-        [id],
-      )
-      return events[0] || null
-    } catch (error) {
-      console.error("Error fetching event:", error)
-      return null
-    }
+      [id],
+    )
+    return events[0] || null
+  } catch (error) {
+    console.error("Error fetching event:", error)
+    return null
   }
+}
 
-  async updateEvent(id: string, eventData: any) {
-    try {
-      const result = await this.query(
-        `
+async
+\
+updateEvent(id: string, eventData: any)
+{
+  try {
+    const result = await this.query(
+      `
         UPDATE events SET
           title = COALESCE($1, title),
           description = COALESCE($2, description),
@@ -1344,102 +1393,111 @@ export class Database {
         WHERE id = $24
         RETURNING *
       `,
-        [
-          eventData.title,
-          eventData.description,
-          eventData.type,
-          eventData.status,
-          eventData.startDate,
-          eventData.endDate,
-          eventData.timezone,
-          eventData.location,
-          eventData.isOnline,
-          eventData.maxAttendees,
-          eventData.registrationRequired,
-          eventData.registrationDeadline,
-          eventData.price,
-          eventData.currency,
-          eventData.speakerName,
-          eventData.speakerBio,
-          eventData.speakerAvatar,
-          eventData.topics,
-          eventData.skillLevel,
-          eventData.meetingUrl,
-          eventData.meetingPassword,
-          eventData.imageUrl,
-          eventData.tags,
-          id,
-        ],
-      )
-      return result[0] || null
-    } catch (error) {
-      console.error("Error updating event:", error)
-      throw error
-    }
+      [
+        eventData.title,
+        eventData.description,
+        eventData.type,
+        eventData.status,
+        eventData.startDate,
+        eventData.endDate,
+        eventData.timezone,
+        eventData.location,
+        eventData.isOnline,
+        eventData.maxAttendees,
+        eventData.registrationRequired,
+        eventData.registrationDeadline,
+        eventData.price,
+        eventData.currency,
+        eventData.speakerName,
+        eventData.speakerBio,
+        eventData.speakerAvatar,
+        eventData.topics,
+        eventData.skillLevel,
+        eventData.meetingUrl,
+        eventData.meetingPassword,
+        eventData.imageUrl,
+        eventData.tags,
+        id,
+      ],
+    )
+    return result[0] || null
+  } catch (error) {
+    console.error("Error updating event:", error)
+    throw error
   }
+}
 
-  async deleteEvent(id: string) {
-    try {
-      const result = await this.query(
-        `
+async
+\
+deleteEvent(id: string)
+{
+  try {
+    const result = await this.query(
+      `
         DELETE FROM events WHERE id = $1 RETURNING id
       `,
-        [id],
-      )
-      return result.length > 0
-    } catch (error) {
-      console.error("Error deleting event:", error)
-      return false
-    }
+      [id],
+    )
+    return result.length > 0
+  } catch (error) {
+    console.error("Error deleting event:", error)
+    return false
   }
+}
 
-  async registerForEvent(eventId: string, userId: string, email: string, name: string) {
-    try {
-      // Check if already registered
-      const existing = await this.query(
-        `
+async
+\
+registerForEvent(eventId: string, userId: string, email: string, name: string)
+{
+  try {
+    // Check if already registered
+    const existing = await this.query(
+      `
         SELECT id FROM event_registrations 
         WHERE event_id = $1 AND user_id = $2
       `,
-        [eventId, userId],
-      )
+      [eventId, userId],
+    )
 
-      if (existing.length > 0) {
-        throw new Error("Already registered for this event")
-      }
+    if (existing.length > 0) {
+      throw new Error("Already registered for this event")
+    }
 
-      const result = await this.query(
-        `
+    const result = await this.query(
+      `
         INSERT INTO event_registrations (event_id, user_id, email, name)
         VALUES ($1, $2, $3, $4)
         RETURNING *
       `,
-        [eventId, userId, email, name],
-      )
+      [eventId, userId, email, name],
+    )
 
-      // Update attendees count
-      await this.query(
-        `
+    // Update attendees count
+    await this.query(
+      `
         UPDATE events 
         SET attendees_count = (
           SELECT COUNT(*) FROM event_registrations WHERE event_id = $1
         )
         WHERE id = $1
       `,
-        [eventId],
-      )
+      [eventId],
+    )
 
-      return result[0]
-    } catch (error) {
-      console.error("Error registering for event:", error)
-      throw error
-    }
+    return result[0]
+  } catch (error) {
+    console.error("Error registering for event:", error)
+    throw error
   }
+}
 
-  async getEventRegistrations(eventId: string) {
-    try {
-      const registrations = await this.query(
-        `
+async
+\
+getEventRegistrations(eventId: string)
+{
+  try {
+    const registrations = await this.query(
+      `
         SELECT 
           er.*,
           u.name as user_name,
@@ -1449,18 +1507,20 @@ export class Database {
         WHERE er.event_id = $1
         ORDER BY er.registration_date DESC
       `,
-        [eventId],
-      )
-      return registrations
-    } catch (error) {
-      console.error("Error fetching event registrations:", error)
-      return []
-    }
+      [eventId],
+    )
+    return registrations
+  } catch (error) {
+    console.error("Error fetching event registrations:", error)
+    return []
   }
+}
 
-  async getEventStatistics() {
-    try {
-      const stats = await this.query(`
+async
+getEventStatistics()
+{
+  try {
+    const stats = await this.query(`
         SELECT 
           COUNT(*) as total_events,
           COUNT(*) FILTER (WHERE status = 'upcoming') as upcoming_events,
@@ -1470,15 +1530,19 @@ export class Database {
           COALESCE(AVG(attendees_count), 0) as avg_attendees_per_event
         FROM events
       `)
-      return stats[0] || {}
-    } catch (error) {
-      console.error("Error fetching event statistics:", error)
-      return {}
-    }
+    return stats[0] || {}
+  } catch (error) {
+    console.error("Error fetching event statistics:", error)
+    return {}
   }
+}
 
-  // Competition management methods
-  async createCompetition(competition: {
+// Competition management methods
+async
+\
+createCompetition(competition:
+{
+  \
     title: string
     description: string
     status: string
@@ -1492,9 +1556,12 @@ export class Database {
     difficulty: string
     rules: string[]
     prizes: any[]
-  }) {
-    try {
-      const result = await sql`
+}
+)\
+{
+  \
+  try {
+    const result = await sql`
         INSERT INTO competitions (
           title, description, status, start_date, end_date, max_participants,
           prize_pool, entry_fee, duration, category, difficulty, rules, prizes
@@ -1506,95 +1573,103 @@ export class Database {
           ${JSON.stringify(competition.prizes)}
         ) RETURNING *
       `
-      return this.mapDbCompetitionToCompetition(result[0])
-    } catch (error) {
-      console.error("createCompetition error:", error)
-      throw error
-    }
+    return this.mapDbCompetitionToCompetition(result[0])
+  } catch (error) {
+    console.error("createCompetition error:", error)
+    throw error
   }
+}
 
-  async getAllCompetitions() {
-    try {
-      const result = await sql`
+async
+getAllCompetitions()
+{
+  try {
+    const result = await sql`
         SELECT * FROM competitions ORDER BY created_at DESC
       `
-      return result.map(this.mapDbCompetitionToCompetition)
-    } catch (error) {
-      console.error("getAllCompetitions error:", error)
-      return []
-    }
+    return result.map(this.mapDbCompetitionToCompetition)
+  } catch (error) {
+    console.error("getAllCompetitions error:", error)
+    return []
   }
+}
 
-  async getCompetitionById(id: string) {
-    try {
-      const result = await sql`
+async
+\
+getCompetitionById(id: string)
+{
+  try {
+    const result = await sql`
         SELECT * FROM competitions WHERE id = ${id}
       `
-      return result.length > 0 ? this.mapDbCompetitionToCompetition(result[0]) : null
-    } catch (error) {
-      console.error("getCompetitionById error:", error)
-      return null
-    }
+    return result.length > 0 ? this.mapDbCompetitionToCompetition(result[0]) : null
+  } catch (error) {
+    console.error("getCompetitionById error:", error)
+    return null
   }
+}
 
-  async updateCompetition(id: string, updates: any) {
-    try {
-      const setClause = []
-      const values = []
+async
+\
+updateCompetition(id: string, updates: any)
+{
+  try {
+    const setClause = []
+    const values = []
 
-      // Build dynamic update query
-      if (updates.title) {
-        setClause.push(`title = $${values.length + 1}`)
-        values.push(updates.title)
-      }
-      if (updates.description) {
-        setClause.push(`description = $${values.length + 1}`)
-        values.push(updates.description)
-      }
-      if (updates.status) {
-        setClause.push(`status = $${values.length + 1}`)
-        values.push(updates.status)
-      }
-      if (updates.startDate) {
-        setClause.push(`start_date = $${values.length + 1}`)
-        values.push(updates.startDate)
-      }
-      if (updates.endDate) {
-        setClause.push(`end_date = $${values.length + 1}`)
-        values.push(updates.endDate)
-      }
-      if (updates.maxParticipants) {
-        setClause.push(`max_participants = $${values.length + 1}`)
-        values.push(updates.maxParticipants)
-      }
-      if (updates.prizePool) {
-        setClause.push(`prize_pool = $${values.length + 1}`)
-        values.push(updates.prizePool)
-      }
-      if (updates.entryFee) {
-        setClause.push(`entry_fee = $${values.length + 1}`)
-        values.push(updates.entryFee)
-      }
-      if (updates.category) {
-        setClause.push(`category = $${values.length + 1}`)
-        values.push(updates.category)
-      }
-      if (updates.difficulty) {
-        setClause.push(`difficulty = $${values.length + 1}`)
-        values.push(updates.difficulty)
-      }
-      if (updates.rules) {
-        setClause.push(`rules = $${values.length + 1}`)
-        values.push(JSON.stringify(updates.rules))
-      }
-      if (updates.prizes) {
-        setClause.push(`prizes = $${values.length + 1}`)
-        values.push(JSON.stringify(updates.prizes))
-      }
+    // Build dynamic update query
+    if (updates.title) {
+      setClause.push(`title = $${values.length + 1}`)
+      values.push(updates.title)
+    }
+    if (updates.description) {
+      setClause.push(`description = $${values.length + 1}`)
+      values.push(updates.description)
+    }
+    if (updates.status) {
+      setClause.push(`status = $${values.length + 1}`)
+      values.push(updates.status)
+    }
+    if (updates.startDate) {
+      setClause.push(`start_date = $${values.length + 1}`)
+      values.push(updates.startDate)
+    }
+    if (updates.endDate) {
+      setClause.push(`end_date = $${values.length + 1}`)
+      values.push(updates.endDate)
+    }
+    if (updates.maxParticipants) {
+      setClause.push(`max_participants = $${values.length + 1}`)
+      values.push(updates.maxParticipants)
+    }
+    if (updates.prizePool) {
+      setClause.push(`prize_pool = $${values.length + 1}`)
+      values.push(updates.prizePool)
+    }
+    if (updates.entryFee) {
+      setClause.push(`entry_fee = $${values.length + 1}`)
+      values.push(updates.entryFee)
+    }
+    if (updates.category) {
+      setClause.push(`category = $${values.length + 1}`)
+      values.push(updates.category)
+    }
+    if (updates.difficulty) {
+      setClause.push(`difficulty = $${values.length + 1}`)
+      values.push(updates.difficulty)
+    }
+    if (updates.rules) {
+      setClause.push(`rules = $${values.length + 1}`)
+      values.push(JSON.stringify(updates.rules))
+    }
+    if (updates.prizes) {
+      setClause.push(`prizes = $${values.length + 1}`)
+      values.push(JSON.stringify(updates.prizes))
+    }
 
-      if (setClause.length === 0) return await this.getCompetitionById(id)
+    if (setClause.length === 0) return await this.getCompetitionById(id)
 
-      await sql`
+    await sql`
         UPDATE competitions SET 
           title = ${updates.title || sql`title`},
           description = ${updates.description || sql`description`},
@@ -1612,40 +1687,49 @@ export class Database {
         WHERE id = ${id}
       `
 
-      return await this.getCompetitionById(id)
-    } catch (error) {
-      console.error("updateCompetition error:", error)
-      return null
-    }
+    return await this.getCompetitionById(id)
+  } catch (error) {
+    console.error("updateCompetition error:", error)
+    return null
   }
+}
 
-  async deleteCompetition(id: string) {
-    try {
-      const result = await sql`DELETE FROM competitions WHERE id = ${id}`
-      return result.count > 0
-    } catch (error) {
-      console.error("deleteCompetition error:", error)
-      return false
-    }
+async
+\
+deleteCompetition(id: string)
+{
+  try {
+    const result = await sql`DELETE FROM competitions WHERE id = ${id}`
+    return result.count > 0
+  } catch (error) {
+    console.error("deleteCompetition error:", error)
+    return false
   }
+}
 
-  async getCompetitionParticipants(competitionId: string) {
-    try {
-      const result = await sql`
+async
+\
+getCompetitionParticipants(competitionId: string)
+{
+  try {
+    const result = await sql`
         SELECT * FROM competition_participants 
         WHERE competition_id = ${competitionId}
         ORDER BY rank ASC
       `
-      return result
-    } catch (error) {
-      console.error("getCompetitionParticipants error:", error)
-      return []
-    }
+    return result
+  } catch (error) {
+    console.error("getCompetitionParticipants error:", error)
+    return []
   }
+}
 
-  // Helper method to map database competition to TypeScript type
-  private mapDbCompetitionToCompetition(dbCompetition: any) {
-    return {
+// Helper method to map database competition to TypeScript type
+private
+\
+mapDbCompetitionToCompetition(dbCompetition: any)
+{
+  return {
       id: dbCompetition.id.toString(),
       title: dbCompetition.title,
       description: dbCompetition.description,
@@ -1664,70 +1748,78 @@ export class Database {
       createdAt: dbCompetition.created_at,
       updatedAt: dbCompetition.updated_at,
     }
+}
+
+// Helper methods to map database results to TypeScript types
+private
+\
+mapDbUserToUser(dbUser: any)
+: User
+{
+  const user: User = {
+    id: dbUser.id,
+    email: dbUser.email,
+    name: dbUser.name,
+    password: dbUser.password,
+    avatarUrl: dbUser.avatar_url,
+    investmentExperience: dbUser.investment_experience,
+    riskTolerance: dbUser.risk_tolerance,
+    createdAt: new Date(dbUser.created_at),
+    kycStatus: dbUser.kyc_status,
+    isAdmin: dbUser.is_admin || false,
   }
 
-  // Helper methods to map database results to TypeScript types
-  private mapDbUserToUser(dbUser: any): User {
-    const user: User = {
-      id: dbUser.id,
-      email: dbUser.email,
-      name: dbUser.name,
-      password: dbUser.password,
-      avatarUrl: dbUser.avatar_url,
-      investmentExperience: dbUser.investment_experience,
-      riskTolerance: dbUser.risk_tolerance,
-      createdAt: new Date(dbUser.created_at),
-      kycStatus: dbUser.kyc_status,
-      isAdmin: dbUser.is_admin || false,
+  // Add KYC data if it exists
+  if (dbUser.first_name) {
+    user.kycData = {
+      firstName: dbUser.first_name,
+      lastName: dbUser.last_name,
+      dateOfBirth: dbUser.date_of_birth,
+      nationality: dbUser.nationality,
+      countryOfResidence: dbUser.country_of_residence,
+      documentType: dbUser.document_type,
+      documentNumber: dbUser.document_number,
+      documentIssueDate: dbUser.document_issue_date,
+      documentExpiryDate: dbUser.document_expiry_date,
+      documentIssuingCountry: dbUser.document_issuing_country,
+      streetAddress: dbUser.street_address,
+      city: dbUser.city,
+      postalCode: dbUser.postal_code,
+      country: dbUser.country,
+      addressProofType: dbUser.address_proof_type,
+      addressProofFile: dbUser.address_proof_file,
+      employmentStatus: dbUser.employment_status,
+      occupation: dbUser.occupation,
+      employer: dbUser.employer,
+      annualIncome: dbUser.annual_income,
+      sourceOfFunds: dbUser.source_of_funds,
+      sourceOfFundsDetails: dbUser.source_of_funds_details,
+      investmentPurpose: dbUser.investment_purpose,
+      expectedInvestmentAmount: dbUser.expected_investment_amount,
+      isPEP: dbUser.is_pep,
+      pepDetails: dbUser.pep_details,
+      isBeneficialOwner: dbUser.is_beneficial_owner,
+      beneficialOwnerDetails: dbUser.beneficial_owner_details,
+      sanctionsCheck: dbUser.sanctions_check,
+      termsAccepted: dbUser.terms_accepted,
+      privacyPolicyAccepted: dbUser.privacy_policy_accepted,
+      marketingConsent: dbUser.marketing_consent,
+      submittedAt: new Date(dbUser.submitted_at),
+      reviewedAt: dbUser.reviewed_at ? new Date(dbUser.reviewed_at) : undefined,
+      reviewedBy: dbUser.reviewed_by,
+      rejectionReason: dbUser.rejection_reason,
     }
-
-    // Add KYC data if it exists
-    if (dbUser.first_name) {
-      user.kycData = {
-        firstName: dbUser.first_name,
-        lastName: dbUser.last_name,
-        dateOfBirth: dbUser.date_of_birth,
-        nationality: dbUser.nationality,
-        countryOfResidence: dbUser.country_of_residence,
-        documentType: dbUser.document_type,
-        documentNumber: dbUser.document_number,
-        documentIssueDate: dbUser.document_issue_date,
-        documentExpiryDate: dbUser.document_expiry_date,
-        documentIssuingCountry: dbUser.document_issuing_country,
-        streetAddress: dbUser.street_address,
-        city: dbUser.city,
-        postalCode: dbUser.postal_code,
-        country: dbUser.country,
-        addressProofType: dbUser.address_proof_type,
-        addressProofFile: dbUser.address_proof_file,
-        employmentStatus: dbUser.employment_status,
-        occupation: dbUser.occupation,
-        employer: dbUser.employer,
-        annualIncome: dbUser.annual_income,
-        sourceOfFunds: dbUser.source_of_funds,
-        sourceOfFundsDetails: dbUser.source_of_funds_details,
-        investmentPurpose: dbUser.investment_purpose,
-        expectedInvestmentAmount: dbUser.expected_investment_amount,
-        isPEP: dbUser.is_pep,
-        pepDetails: dbUser.pep_details,
-        isBeneficialOwner: dbUser.is_beneficial_owner,
-        beneficialOwnerDetails: dbUser.beneficial_owner_details,
-        sanctionsCheck: dbUser.sanctions_check,
-        termsAccepted: dbUser.terms_accepted,
-        privacyPolicyAccepted: dbUser.privacy_policy_accepted,
-        marketingConsent: dbUser.marketing_consent,
-        submittedAt: new Date(dbUser.submitted_at),
-        reviewedAt: dbUser.reviewed_at ? new Date(dbUser.reviewed_at) : undefined,
-        reviewedBy: dbUser.reviewed_by,
-        rejectionReason: dbUser.rejection_reason,
-      }
-    }
-
-    return user
   }
 
-  private mapDbPageToPage(dbPage: any): AdminPage {
-    return {
+  return user
+}
+
+private
+\
+mapDbPageToPage(dbPage: any)
+: AdminPage
+{
+  return {
       id: dbPage.id,
       title: dbPage.title,
       slug: dbPage.slug,
@@ -1738,10 +1830,13 @@ export class Database {
       updatedAt: new Date(dbPage.updated_at),
       createdBy: dbPage.created_by,
     }
-  }
+}
 
-  private mapDbNewsToNews(dbNews: any): AdminNewsArticle {
-    return {
+private
+mapDbNewsToNews(dbNews: any)
+: AdminNewsArticle
+{
+  return {
       id: dbNews.id,
       title: dbNews.title,
       slug: dbNews.slug,
@@ -1757,10 +1852,13 @@ export class Database {
       createdBy: dbNews.created_by,
       author: dbNews.author,
     }
-  }
+}
 
-  private mapDbEventToEvent(dbEvent: any): Event {
-    return {
+private
+mapDbEventToEvent(dbEvent: any)
+: Event
+{
+  return {
       id: dbEvent.id.toString(),
       title: dbEvent.title,
       description: dbEvent.description,
@@ -1797,12 +1895,15 @@ export class Database {
       updatedAt: new Date(dbEvent.updated_at),
       createdBy: dbEvent.created_by,
     }
-  }
+}
 
-  // Event management methods
-  static async createEvent(eventData: any) {
-    try {
-      const [event] = await sql`
+// Event management methods
+static
+async
+createEvent(eventData: any)
+{
+  try {
+    const [event] = await sql`
         INSERT INTO events (
           title, description, event_type, event_date, 
           max_attendees, speaker_name, speaker_bio, 
@@ -1816,16 +1917,19 @@ export class Database {
         )
         RETURNING *
       `
-      return event
-    } catch (error) {
-      console.error("Error creating event:", error)
-      throw error
-    }
+    return event
+  } catch (error) {
+    console.error("Error creating event:", error)
+    throw error
   }
+}
 
-  static async updateEvent(id: string, eventData: any) {
-    try {
-      const [event] = await sql`
+static
+async
+updateEvent(id: string, eventData: any)
+{
+  try {
+    const [event] = await sql`
         UPDATE events 
         SET 
           title = ${eventData.title},
@@ -1842,44 +1946,49 @@ export class Database {
         WHERE id = ${id}
         RETURNING *
       `
-      return event
-    } catch (error) {
-      console.error("Error updating event:", error)
-      throw error
-    }
+    return event
+  } catch (error) {
+    console.error("Error updating event:", error)
+    throw error
   }
+}
 
-  static async deleteEvent(id: string) {
-    try {
-      await sql`DELETE FROM event_registrations WHERE event_id = ${id}`
-      await sql`DELETE FROM events WHERE id = ${id}`
-      return true
-    } catch (error) {
-      console.error("Error deleting event:", error)
-      throw error
-    }
+static
+async
+deleteEvent(id: string)
+{
+  try {
+    await sql`DELETE FROM event_registrations WHERE event_id = ${id}`
+    await sql`DELETE FROM events WHERE id = ${id}`
+    return true
+  } catch (error) {
+    console.error("Error deleting event:", error)
+    throw error
   }
+}
 
-  static async registerForEvent(eventId: string, userId: string) {
-    try {
-      const [registration] = await sql`
+static
+async
+registerForEvent(eventId: string, userId: string)
+{
+  try {
+    const [registration] = await sql`
         INSERT INTO event_registrations (event_id, user_id, registered_at)
         VALUES (${eventId}, ${userId}, NOW())
         ON CONFLICT (event_id, user_id) DO NOTHING
         RETURNING *
       `
-      return registration
-    } catch (error) {
-      console.error("Error registering for event:", error)
-      throw error
-    }
+    return registration
+  } catch (error) {
+    console.error("Error registering for event:", error)
+    throw error
   }
 }
+}
 
+// --- singleton helpers ------------------------------------------------
 export const db = Database.getInstance()
 
-// Export function to get database instance
 export const getDatabase = () => db
 
 export default Database
-</merged>

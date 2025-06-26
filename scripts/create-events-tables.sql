@@ -29,14 +29,16 @@ CREATE TABLE IF NOT EXISTS events (
   tags TEXT[],
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  created_by INTEGER REFERENCES users(id)
+  created_by VARCHAR(255) -- Remove foreign key constraint for now
 );
 
 -- Create event registrations table
 CREATE TABLE IF NOT EXISTS event_registrations (
   id SERIAL PRIMARY KEY,
   event_id INTEGER REFERENCES events(id) ON DELETE CASCADE,
-  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  user_id VARCHAR(255), -- Match user ID type but no foreign key constraint
+  email VARCHAR(255),
+  name VARCHAR(255),
   registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   attended BOOLEAN DEFAULT false,
   feedback_rating INTEGER CHECK (feedback_rating >= 1 AND feedback_rating <= 5),
