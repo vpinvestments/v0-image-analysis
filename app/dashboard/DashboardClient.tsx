@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { useAuth } from "@/lib/auth-context"
 import { useToast } from "@/hooks/use-toast"
 import {
   BarChart3,
@@ -25,14 +26,6 @@ import {
   AlertTriangle,
   AwardIcon,
 } from "lucide-react"
-import OverviewTab from "@/components/dashboard/OverviewTab"
-import PortfolioTab from "@/components/dashboard/PortfolioTab"
-import WalletsTab from "@/components/dashboard/WalletsTab"
-import TradingTab from "@/components/dashboard/TradingTab"
-import AnalysisTab from "@/components/dashboard/AnalysisTab"
-import SupportTab from "@/components/dashboard/SupportTab"
-import KYCTab from "@/components/dashboard/KYCTab"
-import AdminTab from "@/components/dashboard/AdminTab"
 import WalletCreationModal from "@/components/wallet/WalletCreationModal"
 import SendTransactionModal from "@/components/wallet/SendTransactionModal"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
@@ -77,10 +70,6 @@ interface WalletInterface {
   createdAt: string
 }
 
-interface DashboardClientProps {
-  user: User
-}
-
 interface ReferralStats {
   totalReferrals: number
   totalEarnings: number
@@ -90,7 +79,8 @@ interface ReferralStats {
   referralLink: string
 }
 
-export default function DashboardClient({ user }: DashboardClientProps) {
+export default function DashboardClient() {
+  const { user } = useAuth()
   const { toast } = useToast()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState("overview")
@@ -483,34 +473,143 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           </TabsList>
 
           <TabsContent value="overview">
-            <OverviewTab
-              portfolioStats={portfolioStats}
-              isLoadingPortfolio={isLoadingSubscriptions}
-              subscriptions={subscriptions}
-              wallets={wallets}
-              handleNavigateToSubscription={handleNavigateToSubscription}
-            />
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Quick Stats</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Total Portfolio</p>
+                    {isLoadingSubscriptions ? (
+                      <p className="animate-pulse bg-gray-200 h-4 w-20 rounded" />
+                    ) : (
+                      <p className="font-semibold">${portfolioStats.totalPortfolioValue.toLocaleString()}</p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Monthly Growth</p>
+                    {isLoadingSubscriptions ? (
+                      <p className="animate-pulse bg-gray-200 h-4 w-16 rounded" />
+                    ) : (
+                      <p className={portfolioStats.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}>
+                        {portfolioStats.monthlyGrowth.toFixed(2)}%
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Active Subs</p>
+                    <p className="font-semibold">{portfolioStats.activeSubscriptions}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Wallets</p>
+                    <p className="font-semibold">{portfolioStats.totalWallets}</p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {subscriptions.length === 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>No Active Subscription</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="mb-4 text-sm text-muted-foreground">Start your investment journey with VP Vault.</p>
+                    <Button onClick={handleNavigateToSubscription}>Subscribe to VP Vault</Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Wallet preview grid (simple placeholder) */}
+              {wallets.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Your Wallets</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {wallets.slice(0, 2).map((w) => (
+                      <div key={w.id} className="border rounded p-3 text-xs flex justify-between">
+                        <span>{w.name}</span>
+                        <span>${Number.parseFloat(w.balance.usd).toLocaleString()}</span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </TabsContent>
 
           <TabsContent value="portfolio">
-            <PortfolioTab
-              portfolioData={portfolioStats}
-              isLoadingPortfolio={isLoadingSubscriptions}
-              handleNavigateToPortfolio={handleNavigateToPortfolio}
-            />
+            <Card>
+              <CardHeader className="flex items-center justify-between">
+                <CardTitle>Investment Portfolio</CardTitle>
+                <Button onClick={handleNavigateToPortfolio}>Open Tracker</Button>
+              </CardHeader>
+              <CardContent>
+                {isLoadingSubscriptions ? (
+                  <p className="animate-pulse bg-gray-200 h-6 w-32 rounded" />
+                ) : subscriptions.length > 0 ? (
+                  <div className="space-y-2 text-sm">
+                    <p>
+                      Current Value:{" "}
+                      <span className="font-semibold">${portfolioStats.totalPortfolioValue.toLocaleString()}</span>
+                    </p>
+                    <p className={portfolioStats.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}>
+                      P/L: {portfolioStats.monthlyGrowth.toFixed(2)}%
+                    </p>
+                  </div>
+                ) : (
+                  <p>No portfolio data.</p>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="wallets">
-            <WalletsTab
-              wallets={wallets}
-              isLoadingWallets={isLoadingWallets}
-              handleOpenWalletModal={handleOpenWalletModal}
-              handleWalletAction={handleWalletAction}
-            />
+            <Card>
+              <CardHeader className="flex items-center justify-between">
+                <CardTitle>Cryptocurrency Wallets</CardTitle>
+                <Button size="sm" onClick={handleOpenWalletModal}>
+                  <UserPlus className="h-4 w-4 mr-1" />
+                  Create Wallet
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {isLoadingWallets ? (
+                  <p className="animate-pulse bg-gray-200 h-6 w-32 rounded" />
+                ) : wallets.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No wallets created yet.</p>
+                ) : (
+                  <ul className="space-y-2 text-sm">
+                    {wallets.map((w) => (
+                      <li
+                        key={w.id}
+                        className="border rounded p-3 flex justify-between hover:bg-muted cursor-pointer"
+                        onClick={() => handleWalletAction("viewTransactions", w)}
+                      >
+                        <span>{w.name}</span>
+                        <span>${Number.parseFloat(w.balance.usd).toLocaleString()}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="trading">
-            <TradingTab handleNavigateToTradingAPIs={handleNavigateToTradingAPIs} />
+            <Card>
+              <CardHeader className="flex items-center justify-between">
+                <CardTitle>Trading APIs</CardTitle>
+                <Button onClick={handleNavigateToTradingAPIs}>
+                  <Settings className="h-4 w-4 mr-1" />
+                  Manage APIs
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">Connect Binance, KuCoin and OKX for automated trading.</p>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="referrals">
@@ -677,20 +776,55 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           </TabsContent>
 
           <TabsContent value="analysis">
-            <AnalysisTab handleNavigateToTechnicalAnalysis={handleNavigateToTechnicalAnalysis} />
+            <Card>
+              <CardHeader className="flex items-center justify-between">
+                <CardTitle>AI Technical Analysis</CardTitle>
+                <Button onClick={handleNavigateToTechnicalAnalysis}>
+                  <TrendingUp className="h-4 w-4 mr-1" />
+                  Open Tool
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Get BUY/SELL signals with real-time market data and sentiment analysis.
+                </p>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="support">
-            <SupportTab />
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <HelpCircle className="h-4 w-4" />
+                  <span>Support Center</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">Manage your support tickets and get help from our team.</p>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="kyc">
-            <KYCTab kycStatus={kycStatus} currentKycConfig={currentKycConfig} />
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold">KYC Status</h2>
+              <Badge className={`inline-flex items-center space-x-1 ${currentKycConfig.color}`}>
+                <currentKycConfig.icon className="h-3 w-3" />
+                <span>{currentKycConfig.text}</span>
+              </Badge>
+            </div>
           </TabsContent>
 
           {user.isAdmin && (
             <TabsContent value="admin">
-              <AdminTab handleNavigateToAdmin={handleNavigateToAdmin} />
+              <div className="space-y-4">
+                <h2 className="text-xl font-semibold">Administrator Panel</h2>
+                <Button onClick={handleNavigateToAdmin}>
+                  <Settings className="h-4 w-4 mr-1" />
+                  Open Admin Dashboard
+                </Button>
+              </div>
             </TabsContent>
           )}
         </Tabs>
