@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getDatabase } from "@/lib/database"
+import { neon } from "@neondatabase/serverless"
+
+const sql = neon(process.env.DATABASE_URL!)
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -10,17 +12,18 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       return NextResponse.json(
         {
           success: false,
-          error: "Missing required fields",
+          error: "User ID and username are required",
         },
         { status: 400 },
       )
     }
 
-    const db = getDatabase()
-
     // Check if competition exists and is active
-    const competition = await db.getCompetitionById(params.id)
-    if (!competition) {
+    const competition = await sql`
+      SELECT * FROM competitions WHERE id = ${params.id}
+    `
+
+    if (competition.length === 0) {
       return NextResponse.json(
         {
           success: false,
@@ -30,29 +33,25 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       )
     }
 
-    if (competition.status !== "active" && competition.status !== "upcoming") {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Competition is not accepting new participants",
-        },
-        { status: 400 },
-      )
-    }
+    const comp = competition[0]
 
-    if (competition.participants >= competition.maxParticipants) {
+    if (comp.status !== "active" && comp.status !== "upcoming") {
       return NextResponse.json(
         {
           success: false,
-          error: "Competition is full",
+          error: "Competition is not open for registration",
         },
         { status: 400 },
       )
     }
 
     // Check if user is already participating
-    const existingParticipant = await db.getCompetitionParticipant(params.id, userId)
-    if (existingParticipant) {
+    const existingParticipant = await sql`
+      SELECT id FROM competition_participants 
+      WHERE competition_id = ${params.id} AND user_id = ${userId}
+    `
+
+    if (existingParticipant.length > 0) {
       return NextResponse.json(
         {
           success: false,
@@ -62,16 +61,35 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       )
     }
 
-    // Add participant
-    await db.addCompetitionParticipant({
-      competitionId: params.id,
-      userId,
-      username,
-      avatar: "/placeholder.svg?height=40&width=40",
-    })
+    // Check if competition is full
+    const participantCount = await sql`
+      SELECT COUNT(*) as count FROM competition_participants 
+      WHERE competition_id = ${params.id}
+    `
 
-    // Update participant count
-    await db.updateCompetitionParticipantCount(params.id)
+    if (participantCount[0].count >= comp.max_participants) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Competition is full",
+        },
+        { status: 400 },
+      )
+    }
+
+    // Add participant
+    await sql`
+      INSERT INTO competition_participants (
+        competition_id, user_id, username, avatar, badge, rank, 
+        current_return, total_trades, win_rate
+      ) VALUES (
+        ${params.id}, ${userId}, ${username}, 
+        ${`/placeholder.svg?height=40&width=40`}, 
+        ${"Trader"}, 
+        ${participantCount[0].count + 1}, 
+        ${0}, ${0}, ${0}
+      )
+    `
 
     return NextResponse.json({
       success: true,

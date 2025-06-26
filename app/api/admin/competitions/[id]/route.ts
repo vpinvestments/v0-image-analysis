@@ -35,9 +35,57 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const body = await request.json()
+    const {
+      title,
+      description,
+      status,
+      startDate,
+      endDate,
+      maxParticipants,
+      prizePool,
+      entryFee,
+      category,
+      difficulty,
+      rules,
+      prizes,
+    } = body
+
     const db = getDatabase()
 
-    const competition = await db.updateCompetition(params.id, body)
+    // Calculate duration if dates are provided
+    let duration
+    if (startDate && endDate) {
+      const start = new Date(startDate)
+      const end = new Date(endDate)
+      const diffTime = Math.abs(end.getTime() - start.getTime())
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+      duration = `${diffDays} days`
+    }
+
+    const updates = {
+      title,
+      description,
+      status,
+      startDate,
+      endDate,
+      maxParticipants: maxParticipants ? Number.parseInt(maxParticipants) : undefined,
+      prizePool: prizePool ? Number.parseFloat(prizePool) : undefined,
+      entryFee: entryFee ? Number.parseFloat(entryFee) : undefined,
+      duration,
+      category,
+      difficulty,
+      rules,
+      prizes,
+    }
+
+    // Remove undefined values
+    Object.keys(updates).forEach((key) => {
+      if (updates[key] === undefined) {
+        delete updates[key]
+      }
+    })
+
+    const competition = await db.updateCompetition(params.id, updates)
 
     if (!competition) {
       return NextResponse.json(

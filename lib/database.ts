@@ -270,7 +270,7 @@ export class Database {
             document_type, document_number, document_issue_date, document_expiry_date, document_issuing_country,
             street_address, city, postal_code, country, address_proof_type, address_proof_file,
             employment_status, occupation, employer, annual_income, source_of_funds, source_of_funds_details,
-            investment_purpose, expected_investment_amount, is_pep, pep_details,
+            investment_purpose, expected_investmentAmount, is_pep, pep_details,
             is_beneficial_owner, beneficial_owner_details, sanctions_check, terms_accepted,
             privacy_policy_accepted, marketing_consent
           ) VALUES (
@@ -1240,6 +1240,20 @@ export class Database {
     } catch (error) {
       console.error("deleteCompetition error:", error)
       return false
+    }
+  }
+
+  async getCompetitionParticipants(competitionId: string) {
+    try {
+      const result = await sql`
+        SELECT * FROM competition_participants 
+        WHERE competition_id = ${competitionId}
+        ORDER BY rank ASC
+      `
+      return result
+    } catch (error) {
+      console.error("getCompetitionParticipants error:", error)
+      return []
     }
   }
 
