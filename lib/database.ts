@@ -167,3 +167,9 @@ class Database {
 export const db = Database.getInstance()
 export const getDatabase = () => db
 export default Database
+
+/* -------------------------------------------------------------------------- */
+/*  🌐  Re-export Database as a named export                                  */
+/* -------------------------------------------------------------------------- */
+
+export { Database }

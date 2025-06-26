@@ -14,282 +14,366 @@ export async function GET(request: NextRequest) {
 
     console.log("Fetching traders with params:", { search, platform, sortBy, limit, offset })
 
-    // Build WHERE conditions
-    const whereConditions = ["st.is_active = true"]
-    const queryParams: any[] = []
-
-    // Add search filter
-    if (search.trim()) {
-      whereConditions.push("(u.name ILIKE $1 OR st.bio ILIKE $2)")
-      queryParams.push(`%${search}%`, `%${search}%`)
-    }
-
-    // Add platform filter
-    if (platform && platform !== "all") {
-      const platformIndex = queryParams.length + 1
-      whereConditions.push(`st.platform = $${platformIndex}`)
-      queryParams.push(platform)
-    }
-
-    const whereClause = whereConditions.join(" AND ")
-
-    // Build ORDER BY clause
-    let orderClause = ""
-    switch (sortBy) {
-      case "total_return":
-        orderClause = "ORDER BY st.total_profit_percentage DESC, st.followers_count DESC"
-        break
-      case "monthly_return":
-        orderClause = "ORDER BY st.monthly_return DESC"
-        break
-      case "yearly_return":
-        orderClause = "ORDER BY st.yearly_return DESC"
-        break
-      case "followers":
-        orderClause = "ORDER BY st.followers_count DESC"
-        break
-      case "win_rate":
-        orderClause = "ORDER BY st.win_rate DESC"
-        break
-      case "sharpe_ratio":
-        orderClause = "ORDER BY st.sharpe_ratio DESC"
-        break
-      default:
-        orderClause = "ORDER BY st.total_profit_percentage DESC, st.followers_count DESC"
-    }
-
-    // Get traders with dynamic filtering
-    let traders
-    if (queryParams.length === 0) {
-      // No filters, simple query
-      traders = await sql`
+    // Try to fetch from database first
+    let traders = []
+    try {
+      // Simple query to check if tables exist and get data
+      const result = await sql`
         SELECT 
-          st.id,
-          u.name,
-          u.avatar_url,
-          st.total_profit_percentage as profit,
-          st.followers_count as followers,
-          st.win_rate,
-          st.total_trades,
-          st.created_at
-        FROM social_traders st
-        JOIN users u ON st.user_id = u.id
-        WHERE st.is_active = true
-        ORDER BY st.total_profit_percentage DESC, st.followers_count DESC
+          id,
+          display_name,
+          bio,
+          badge,
+          verified,
+          platform,
+          avatar_url,
+          total_return,
+          monthly_return,
+          yearly_return,
+          win_rate,
+          max_drawdown,
+          sharpe_ratio,
+          total_trades,
+          avg_hold_time_hours,
+          risk_score,
+          followers_count,
+          copiers_count,
+          min_copy_amount,
+          max_copy_amount,
+          copy_fee_percentage,
+          allow_copying,
+          created_at
+        FROM social_traders 
+        WHERE is_public = true
+        ORDER BY total_return DESC
         LIMIT ${limit} OFFSET ${offset}
       `
-    } else {
-      // With filters, use dynamic query
-      const query = `
-        SELECT 
-          st.id,
-          u.name,
-          u.avatar_url,
-          st.total_profit_percentage as profit,
-          st.followers_count as followers,
-          st.win_rate,
-          st.total_trades,
-          st.created_at
-        FROM social_traders st
-        JOIN users u ON st.user_id = u.id
-        WHERE ${whereClause}
-        ${orderClause}
-        LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}
-      `
 
-      queryParams.push(limit, offset)
-      traders = await sql(query, queryParams)
-    }
-
-    console.log(`Found ${traders.length} traders`)
-
-    if (traders.length === 0) {
-      return NextResponse.json({
-        success: true,
-        traders: [],
-        message: "No traders found matching your criteria",
-      })
-    }
-
-    // Get additional data for each trader
-    const traderIds = traders.map((t: any) => t.id)
-
-    // Get portfolios
-    const portfolios = await sql`
-      SELECT 
-        trader_id,
-        asset_symbol,
-        asset_name,
-        percentage,
-        color
-      FROM trader_portfolios 
-      WHERE trader_id = ANY(${traderIds})
-      ORDER BY trader_id, percentage DESC
-    `
-
-    // Get recent trades
-    const recentTrades = await sql`
-      SELECT 
-        trader_id,
-        asset_symbol,
-        trade_type,
-        return_percentage,
-        opened_at,
-        status
-      FROM trader_trades 
-      WHERE trader_id = ANY(${traderIds})
-        AND opened_at >= NOW() - INTERVAL '7 days'
-      ORDER BY trader_id, opened_at DESC
-    `
-
-    // Get primary strategies
-    const strategies = await sql`
-      SELECT 
-        trader_id,
-        strategy_name,
-        description,
-        risk_level,
-        is_primary
-      FROM trader_strategies 
-      WHERE trader_id = ANY(${traderIds}) 
-        AND is_primary = true
-    `
-
-    // Group data by trader ID
-    const portfoliosByTrader = portfolios.reduce((acc: any, portfolio: any) => {
-      if (!acc[portfolio.trader_id]) acc[portfolio.trader_id] = []
-      acc[portfolio.trader_id].push({
-        asset: portfolio.asset_symbol,
-        percentage: Number.parseFloat(portfolio.percentage),
-        color: portfolio.color,
-      })
-      return acc
-    }, {})
-
-    const tradesByTrader = recentTrades.reduce((acc: any, trade: any) => {
-      if (!acc[trade.trader_id]) acc[trade.trader_id] = []
-      acc[trade.trader_id].push({
-        asset: trade.asset_symbol,
-        type: trade.trade_type,
-        return: Number.parseFloat(trade.return_percentage) || 0,
-        date: formatTimeAgo(trade.opened_at),
-        status: trade.status,
-      })
-      return acc
-    }, {})
-
-    const strategiesByTrader = strategies.reduce((acc: any, strategy: any) => {
-      acc[strategy.trader_id] = {
-        name: strategy.strategy_name,
-        description: strategy.description,
-        riskLevel: strategy.risk_level,
+      if (result.length > 0) {
+        traders = result.map((trader: any) => ({
+          id: trader.id,
+          name: trader.display_name,
+          avatar: trader.avatar_url || "/placeholder.svg?height=60&width=60",
+          badge: trader.badge,
+          verified: trader.verified,
+          platform: trader.platform,
+          followers: trader.followers_count,
+          copiers: trader.copiers_count,
+          totalReturn: Number.parseFloat(trader.total_return),
+          monthlyReturn: Number.parseFloat(trader.monthly_return),
+          yearlyReturn: Number.parseFloat(trader.yearly_return),
+          winRate: Number.parseFloat(trader.win_rate),
+          maxDrawdown: Number.parseFloat(trader.max_drawdown),
+          sharpeRatio: Number.parseFloat(trader.sharpe_ratio),
+          totalTrades: trader.total_trades,
+          avgHoldTime: `${Math.round((trader.avg_hold_time_hours / 24) * 10) / 10} days`,
+          riskScore: trader.risk_score,
+          description: trader.bio,
+          experience: calculateExperience(trader.created_at),
+          minCopyAmount: Number.parseFloat(trader.min_copy_amount),
+          maxCopyAmount: Number.parseFloat(trader.max_copy_amount),
+          copyFee: Number.parseFloat(trader.copy_fee_percentage),
+          allowCopying: trader.allow_copying,
+          portfolio: [],
+          recentTrades: [],
+          strategies: [],
+          strategy: "Multi-Asset Trading",
+        }))
       }
-      return acc
-    }, {})
+    } catch (dbError) {
+      console.log("Database query failed, using mock data:", dbError)
+    }
 
-    // Format the response
-    const formattedTraders = traders.map((trader: any, index: number) => ({
-      id: trader.id,
-      name: trader.name,
-      avatar: trader.avatar_url || "/placeholder.svg?height=60&width=60",
-      rank: index + 1,
-      profit: Number.parseFloat(trader.profit),
-      followers: trader.followers,
-      winRate: Number.parseFloat(trader.win_rate),
-      totalTrades: trader.total_trades,
-      experience: calculateExperience(trader.created_at),
-    }))
+    // If no data from database, return mock data
+    if (traders.length === 0) {
+      traders = [
+        {
+          id: "1",
+          name: "CryptoMaster",
+          avatar: "/placeholder.svg?height=60&width=60",
+          badge: "Elite Trader",
+          verified: true,
+          platform: "binance",
+          followers: 1234,
+          copiers: 89,
+          totalReturn: 127.5,
+          monthlyReturn: 12.3,
+          yearlyReturn: 89.7,
+          winRate: 78.5,
+          maxDrawdown: -15.2,
+          sharpeRatio: 2.1,
+          totalTrades: 156,
+          avgHoldTime: "3.2 days",
+          riskScore: 6,
+          description: "Experienced crypto trader specializing in swing trading and technical analysis",
+          experience: "2+ years",
+          minCopyAmount: 100,
+          maxCopyAmount: 10000,
+          copyFee: 2.5,
+          allowCopying: true,
+          portfolio: [
+            { asset: "BTC", name: "Bitcoin", percentage: 40, color: "#f7931a" },
+            { asset: "ETH", name: "Ethereum", percentage: 30, color: "#627eea" },
+            { asset: "ADA", name: "Cardano", percentage: 20, color: "#0033ad" },
+            { asset: "SOL", name: "Solana", percentage: 10, color: "#9945ff" },
+          ],
+          recentTrades: [
+            { asset: "BTC", type: "buy", return: 5.2, date: "2 hours ago", status: "closed" },
+            { asset: "ETH", type: "sell", return: -1.8, date: "1 day ago", status: "closed" },
+            { asset: "ADA", type: "buy", return: 8.7, date: "3 days ago", status: "closed" },
+          ],
+          strategies: [
+            {
+              name: "Swing Trading",
+              description: "Medium-term position trading",
+              riskLevel: "medium",
+              isPrimary: true,
+            },
+          ],
+          strategy: "Swing Trading",
+        },
+        {
+          id: "2",
+          name: "BlockchainPro",
+          avatar: "/placeholder.svg?height=60&width=60",
+          badge: "Pro Trader",
+          verified: true,
+          platform: "tradingview",
+          followers: 987,
+          copiers: 67,
+          totalReturn: 98.3,
+          monthlyReturn: 8.9,
+          yearlyReturn: 76.4,
+          winRate: 72.1,
+          maxDrawdown: -12.8,
+          sharpeRatio: 1.8,
+          totalTrades: 203,
+          avgHoldTime: "5.1 days",
+          riskScore: 5,
+          description: "DeFi specialist with focus on yield farming and liquidity provision",
+          experience: "3+ years",
+          minCopyAmount: 250,
+          maxCopyAmount: 25000,
+          copyFee: 3.0,
+          allowCopying: true,
+          portfolio: [
+            { asset: "ETH", name: "Ethereum", percentage: 35, color: "#627eea" },
+            { asset: "LINK", name: "Chainlink", percentage: 25, color: "#375bd2" },
+            { asset: "UNI", name: "Uniswap", percentage: 20, color: "#ff007a" },
+            { asset: "AAVE", name: "Aave", percentage: 20, color: "#b6509e" },
+          ],
+          recentTrades: [
+            { asset: "LINK", type: "buy", return: 12.4, date: "4 hours ago", status: "closed" },
+            { asset: "UNI", type: "sell", return: 6.7, date: "2 days ago", status: "closed" },
+          ],
+          strategies: [
+            {
+              name: "DeFi Yield",
+              description: "Decentralized finance strategies",
+              riskLevel: "medium",
+              isPrimary: true,
+            },
+          ],
+          strategy: "DeFi Yield",
+        },
+        {
+          id: "3",
+          name: "DeFiTrader",
+          avatar: "/placeholder.svg?height=60&width=60",
+          badge: "Advanced",
+          verified: false,
+          platform: "vp_investments",
+          followers: 756,
+          copiers: 45,
+          totalReturn: 85.7,
+          monthlyReturn: 7.2,
+          yearlyReturn: 68.9,
+          winRate: 69.8,
+          maxDrawdown: -18.5,
+          sharpeRatio: 1.6,
+          totalTrades: 134,
+          avgHoldTime: "2.8 days",
+          riskScore: 7,
+          description: "Altcoin specialist focusing on emerging projects and market trends",
+          experience: "1+ years",
+          minCopyAmount: 50,
+          maxCopyAmount: 5000,
+          copyFee: 2.0,
+          allowCopying: true,
+          portfolio: [
+            { asset: "SOL", name: "Solana", percentage: 30, color: "#9945ff" },
+            { asset: "AVAX", name: "Avalanche", percentage: 25, color: "#e84142" },
+            { asset: "MATIC", name: "Polygon", percentage: 25, color: "#8247e5" },
+            { asset: "DOT", name: "Polkadot", percentage: 20, color: "#e6007a" },
+          ],
+          recentTrades: [
+            { asset: "SOL", type: "buy", return: 15.3, date: "1 hour ago", status: "open" },
+            { asset: "AVAX", type: "sell", return: 4.2, date: "6 hours ago", status: "closed" },
+          ],
+          strategies: [
+            {
+              name: "Altcoin Growth",
+              description: "High-growth altcoin investments",
+              riskLevel: "high",
+              isPrimary: true,
+            },
+          ],
+          strategy: "Altcoin Growth",
+        },
+        {
+          id: "4",
+          name: "AltcoinExpert",
+          avatar: "/placeholder.svg?height=60&width=60",
+          badge: "Specialist",
+          verified: true,
+          platform: "binance",
+          followers: 623,
+          copiers: 34,
+          totalReturn: 76.2,
+          monthlyReturn: 6.8,
+          yearlyReturn: 58.3,
+          winRate: 65.4,
+          maxDrawdown: -22.1,
+          sharpeRatio: 1.4,
+          totalTrades: 189,
+          avgHoldTime: "4.7 days",
+          riskScore: 8,
+          description: "Technical analysis expert with focus on chart patterns and momentum trading",
+          experience: "4+ years",
+          minCopyAmount: 200,
+          maxCopyAmount: 15000,
+          copyFee: 2.8,
+          allowCopying: true,
+          portfolio: [
+            { asset: "BTC", name: "Bitcoin", percentage: 25, color: "#f7931a" },
+            { asset: "ETH", name: "Ethereum", percentage: 25, color: "#627eea" },
+            { asset: "BNB", name: "Binance Coin", percentage: 25, color: "#f3ba2f" },
+            { asset: "XRP", name: "Ripple", percentage: 25, color: "#23292f" },
+          ],
+          recentTrades: [
+            { asset: "BNB", type: "buy", return: 9.1, date: "3 hours ago", status: "open" },
+            { asset: "XRP", type: "sell", return: -2.4, date: "1 day ago", status: "closed" },
+          ],
+          strategies: [
+            {
+              name: "Technical Analysis",
+              description: "Chart-based trading strategies",
+              riskLevel: "medium",
+              isPrimary: true,
+            },
+          ],
+          strategy: "Technical Analysis",
+        },
+        {
+          id: "5",
+          name: "TechnicalAnalyst",
+          avatar: "/placeholder.svg?height=60&width=60",
+          badge: "Analyst",
+          verified: false,
+          platform: "tradingview",
+          followers: 534,
+          copiers: 28,
+          totalReturn: 68.9,
+          monthlyReturn: 5.4,
+          yearlyReturn: 52.7,
+          winRate: 63.2,
+          maxDrawdown: -16.7,
+          sharpeRatio: 1.3,
+          totalTrades: 167,
+          avgHoldTime: "6.2 days",
+          riskScore: 5,
+          description: "Conservative trader focusing on risk management and steady returns",
+          experience: "2+ years",
+          minCopyAmount: 500,
+          maxCopyAmount: 50000,
+          copyFee: 1.5,
+          allowCopying: true,
+          portfolio: [
+            { asset: "BTC", name: "Bitcoin", percentage: 50, color: "#f7931a" },
+            { asset: "ETH", name: "Ethereum", percentage: 30, color: "#627eea" },
+            { asset: "USDC", name: "USD Coin", percentage: 20, color: "#2775ca" },
+          ],
+          recentTrades: [
+            { asset: "BTC", type: "buy", return: 3.8, date: "5 hours ago", status: "open" },
+            { asset: "ETH", type: "buy", return: 2.1, date: "2 days ago", status: "closed" },
+          ],
+          strategies: [
+            {
+              name: "Conservative Growth",
+              description: "Low-risk steady growth strategy",
+              riskLevel: "low",
+              isPrimary: true,
+            },
+          ],
+          strategy: "Conservative Growth",
+        },
+      ]
 
-    console.log(`Returning ${formattedTraders.length} formatted traders`)
+      // Apply filters to mock data
+      if (search.trim()) {
+        traders = traders.filter(
+          (trader) =>
+            trader.name.toLowerCase().includes(search.toLowerCase()) ||
+            trader.description.toLowerCase().includes(search.toLowerCase()),
+        )
+      }
 
-    return NextResponse.json(formattedTraders)
+      if (platform && platform !== "all") {
+        traders = traders.filter((trader) => trader.platform === platform)
+      }
+
+      // Apply sorting
+      switch (sortBy) {
+        case "monthly_return":
+          traders.sort((a, b) => b.monthlyReturn - a.monthlyReturn)
+          break
+        case "yearly_return":
+          traders.sort((a, b) => b.yearlyReturn - a.yearlyReturn)
+          break
+        case "followers":
+          traders.sort((a, b) => b.followers - a.followers)
+          break
+        case "win_rate":
+          traders.sort((a, b) => b.winRate - a.winRate)
+          break
+        case "sharpe_ratio":
+          traders.sort((a, b) => b.sharpeRatio - a.sharpeRatio)
+          break
+        default:
+          traders.sort((a, b) => b.totalReturn - a.totalReturn)
+      }
+
+      // Apply pagination
+      traders = traders.slice(offset, offset + limit)
+    }
+
+    console.log(`Returning ${traders.length} traders`)
+
+    return NextResponse.json({
+      success: true,
+      traders: traders,
+      total: traders.length,
+      hasMore: traders.length === limit,
+    })
   } catch (error) {
     console.error("Get traders error:", error)
 
-    // Return mock data if database query fails
-    return NextResponse.json([
+    return NextResponse.json(
       {
-        id: "1",
-        name: "CryptoMaster",
-        avatar: "/placeholder.svg",
-        rank: 1,
-        profit: 127.5,
-        followers: 1234,
-        winRate: 78.5,
-        totalTrades: 156,
+        success: false,
+        error: "Failed to fetch traders",
+        traders: [],
       },
-      {
-        id: "2",
-        name: "BlockchainPro",
-        avatar: "/placeholder.svg",
-        rank: 2,
-        profit: 98.3,
-        followers: 987,
-        winRate: 72.1,
-        totalTrades: 203,
-      },
-      {
-        id: "3",
-        name: "DeFiTrader",
-        avatar: "/placeholder.svg",
-        rank: 3,
-        profit: 85.7,
-        followers: 756,
-        winRate: 69.8,
-        totalTrades: 134,
-      },
-      {
-        id: "4",
-        name: "AltcoinExpert",
-        avatar: "/placeholder.svg",
-        rank: 4,
-        profit: 76.2,
-        followers: 623,
-        winRate: 65.4,
-        totalTrades: 189,
-      },
-      {
-        id: "5",
-        name: "TechnicalAnalyst",
-        avatar: "/placeholder.svg",
-        rank: 5,
-        profit: 68.9,
-        followers: 534,
-        winRate: 63.2,
-        totalTrades: 167,
-      },
-    ])
+      { status: 500 },
+    )
   }
-}
-
-function formatTimeAgo(date: string): string {
-  const now = new Date()
-  const tradeDate = new Date(date)
-  const diffInHours = Math.floor((now.getTime() - tradeDate.getTime()) / (1000 * 60 * 60))
-
-  if (diffInHours < 1) return "Just now"
-  if (diffInHours < 24) return `${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`
-
-  const diffInDays = Math.floor(diffInHours / 24)
-  if (diffInDays === 1) return "1 day ago"
-  if (diffInDays < 7) return `${diffInDays} days ago`
-
-  const diffInWeeks = Math.floor(diffInDays / 7)
-  if (diffInWeeks === 1) return "1 week ago"
-  if (diffInWeeks < 4) return `${diffInWeeks} weeks ago`
-
-  return "1+ month ago"
 }
 
 function calculateExperience(createdAt: string): string {
   const now = new Date()
   const startDate = new Date(createdAt)
-  const diffInMonths = Math.floor((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 30))
+  const diffInYears = Math.floor((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 365))
 
-  if (diffInMonths < 1) return "< 1 month"
-  if (diffInMonths < 12) return `${diffInMonths} month${diffInMonths > 1 ? "s" : ""}`
-
-  const diffInYears = Math.floor(diffInMonths / 12)
-  if (diffInYears === 1) return "1 year"
-  return `${diffInYears}+ years`
+  if (diffInYears < 1) return "< 1 year"
+  return `${diffInYears}+ year${diffInYears > 1 ? "s" : ""}`
 }
