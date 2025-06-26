@@ -1,26 +1,21 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verifyAuth } from "@/lib/auth"
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await verifyAuth(request)
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    // For now, return mock data
+    // In a real implementation, you would fetch from your database
+    const mockStats = {
+      totalReferrals: Math.floor(Math.random() * 100) + 10,
+      totalEarnings: Math.floor(Math.random() * 10000) + 500,
+      pendingEarnings: Math.floor(Math.random() * 2000) + 100,
+      conversionRate: Math.floor(Math.random() * 25) + 10,
+      referralCode: "VP123456",
+      referralLink: "https://vp-investments.eu/register?ref=VP123456",
     }
 
-    // Mock data - replace with actual database queries
-    const referralStats = {
-      totalReferrals: 12,
-      totalEarnings: 1250,
-      pendingEarnings: 340,
-      conversionRate: 15.5,
-      referralCode: `VP${user.id.slice(-6)}`,
-      referralLink: `https://vp-investments.eu/register?ref=VP${user.id.slice(-6)}`,
-    }
-
-    return NextResponse.json(referralStats)
+    return NextResponse.json(mockStats)
   } catch (error) {
-    console.error("Referral stats API error:", error)
+    console.error("Error fetching referral stats:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
