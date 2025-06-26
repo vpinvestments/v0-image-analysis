@@ -354,11 +354,10 @@ export function Navigation() {
       <header className="glass-nav sticky top-0 z-50 border-b">
         <FluidContainer>
           <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center space-x-2">
+            <Link href="/" className="flex items-center">
               <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center glow-effect">
                 <span className="text-white font-bold text-sm text-glow">VP</span>
               </div>
-              <span className="font-bold text-xl nav-text">VP Investments</span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -471,7 +470,7 @@ export function Navigation() {
               {user && (
                 <Button
                   variant="outline"
-                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text"
+                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text bg-transparent"
                   asChild
                 >
                   <Link href="/dashboard">Dashboard</Link>
@@ -480,7 +479,7 @@ export function Navigation() {
               {isAdmin && (
                 <Button
                   variant="outline"
-                  className="glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 nav-text"
+                  className="glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 nav-text bg-transparent"
                   asChild
                 >
                   <Link href="/admin">
@@ -502,7 +501,7 @@ export function Navigation() {
               {!user && (
                 <Button
                   variant="outline"
-                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text"
+                  className="glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 nav-text bg-transparent"
                   asChild
                 >
                   <Link href="/login">
@@ -545,7 +544,7 @@ export function Navigation() {
                   </Link>
                   <Button
                     variant="outline"
-                    className="glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 nav-text"
+                    className="glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 nav-text bg-transparent"
                     onClick={logout}
                   >
                     <LogIn className="h-4 w-4 mr-1" />
@@ -661,7 +660,7 @@ export function Navigation() {
                 {user && (
                   <Button
                     variant="outline"
-                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text"
+                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
                     asChild
                   >
                     <Link href="/dashboard" onClick={handleNavigation}>
@@ -672,7 +671,7 @@ export function Navigation() {
                 {isAdmin && (
                   <Button
                     variant="outline"
-                    className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 nav-text"
+                    className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 nav-text bg-transparent"
                     asChild
                   >
                     <Link href="/admin" onClick={handleNavigation}>
@@ -699,7 +698,7 @@ export function Navigation() {
                 {!user && (
                   <Button
                     variant="outline"
-                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text"
+                    className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
                     asChild
                   >
                     <Link href="/login" onClick={handleNavigation}>
@@ -741,7 +740,7 @@ export function Navigation() {
                     </Link>
                     <Button
                       variant="outline"
-                      className="w-full glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 nav-text"
+                      className="w-full glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 nav-text bg-transparent"
                       onClick={() => {
                         logout()
                         handleNavigation()
