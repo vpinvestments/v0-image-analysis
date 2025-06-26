@@ -433,7 +433,7 @@ export default function OnChainAnalyticsClient() {
 
   if (loading && !data) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center">
         <div className="text-center">
           <div className="relative">
             <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-200 border-t-blue-600 mx-auto mb-4"></div>
@@ -442,7 +442,7 @@ export default function OnChainAnalyticsClient() {
               style={{ animationDirection: "reverse", animationDuration: "1.5s" }}
             ></div>
           </div>
-          <p className="text-gray-600 animate-pulse">Loading comprehensive analytics...</p>
+          <p className="text-gray-100 animate-pulse">Loading comprehensive analytics...</p>
           <div className="mt-4 flex justify-center space-x-1">
             <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
             <div className="w-2 h-2 bg-purple-600 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
@@ -464,7 +464,7 @@ export default function OnChainAnalyticsClient() {
   const governanceArray: GovernanceData[] = (data as any)?.governance ?? []
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900/30 to-purple-900/30">
       <div className="w-full px-4 py-8">
         {/* Enhanced Header with Streaming Indicator */}
         <div className="mb-8 relative overflow-hidden">
@@ -473,9 +473,7 @@ export default function OnChainAnalyticsClient() {
             <div className="flex items-center justify-between">
               <div className="space-y-2">
                 <div className="flex items-center space-x-3">
-                  <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                    On-Chain Analytics
-                  </h1>
+                  <h1 className="text-4xl font-bold text-white">On-Chain Analytics</h1>
                   {isStreaming && (
                     <div className="flex items-center space-x-2 px-3 py-1 bg-green-100 rounded-full animate-pulse">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
@@ -483,10 +481,10 @@ export default function OnChainAnalyticsClient() {
                     </div>
                   )}
                 </div>
-                <p className="text-gray-600 text-lg">Real-time blockchain metrics and comprehensive market analysis</p>
+                <p className="text-gray-100 text-lg">Real-time blockchain metrics and comprehensive market analysis</p>
               </div>
               <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2 text-sm text-gray-500 bg-white/50 backdrop-blur-sm px-4 py-2 rounded-full">
+                <div className="flex items-center space-x-2 text-sm text-gray-200 bg-gray-800/70 backdrop-blur-sm px-4 py-2 rounded-full">
                   <div
                     className={`w-2 h-2 rounded-full ${autoRefresh ? "bg-green-500 animate-pulse" : "bg-gray-400"}`}
                   ></div>
@@ -552,7 +550,7 @@ export default function OnChainAnalyticsClient() {
 
         {data && (
           <Tabs defaultValue="overview" className="space-y-8">
-            <TabsList className="grid w-full grid-cols-7 bg-white/50 backdrop-blur-sm">
+            <TabsList className="grid w-full grid-cols-7 bg-gray-800/70 backdrop-blur-sm border-gray-700/50">
               <TabsTrigger value="overview" className="transition-all duration-300">
                 Overview
               </TabsTrigger>
@@ -647,20 +645,20 @@ export default function OnChainAnalyticsClient() {
                 ].map((stat, index) => (
                   <Card
                     key={stat.title}
-                    className="group hover:shadow-lg transition-all duration-500 hover:scale-105 bg-white/70 backdrop-blur-sm border-0 shadow-sm"
+                    className="group hover:shadow-lg transition-all duration-500 hover:scale-105 bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-sm"
                     style={{
                       animationDelay: `${index * 100}ms`,
                       animation: `fadeInUp 0.6s ease-out forwards`,
                     }}
                   >
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium text-gray-600">{stat.title}</CardTitle>
+                      <CardTitle className="text-sm font-medium text-gray-100">{stat.title}</CardTitle>
                       <stat.icon
                         className={`h-4 w-4 text-${stat.color}-500 group-hover:scale-110 transition-transform duration-300`}
                       />
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors duration-300">
+                      <div className="text-2xl font-bold text-white group-hover:text-blue-600 transition-colors duration-300">
                         {stat.value}
                       </div>
                       <p
@@ -683,19 +681,19 @@ export default function OnChainAnalyticsClient() {
                       <Wallet className="h-5 w-5 text-blue-600" />
                       <span>Institutional vs Retail Flow</span>
                     </CardTitle>
-                    <CardDescription>Capital flow analysis by investor type</CardDescription>
+                    <CardDescription className="text-gray-100">Capital flow analysis by investor type</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Institutional</span>
+                        <span className="text-sm font-medium text-gray-100">Institutional</span>
                         <span className="text-lg font-bold text-blue-600">
                           {formatCurrency(data.institutionalFlow)}
                         </span>
                       </div>
                       <Progress value={75} className="h-3" />
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Retail</span>
+                        <span className="text-sm font-medium text-gray-100">Retail</span>
                         <span className="text-lg font-bold text-purple-600">{formatCurrency(data.retailFlow)}</span>
                       </div>
                       <Progress value={25} className="h-3" />
@@ -709,29 +707,29 @@ export default function OnChainAnalyticsClient() {
                       <Zap className="h-5 w-5 text-green-600" />
                       <span>Real-Time Metrics</span>
                     </CardTitle>
-                    <CardDescription>Live network activity indicators</CardDescription>
+                    <CardDescription className="text-gray-100">Live network activity indicators</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm">Active Addresses</span>
+                        <span className="text-sm text-gray-100">Active Addresses</span>
                         <div className="flex items-center space-x-2">
                           <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                          <span className="font-bold">{formatNumber(850000)}</span>
+                          <span className="font-bold text-white">{formatNumber(850000)}</span>
                         </div>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm">Transactions/sec</span>
+                        <span className="text-sm text-gray-100">Transactions/sec</span>
                         <div className="flex items-center space-x-2">
                           <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                          <span className="font-bold">{(1200 + Math.random() * 300).toFixed(0)}</span>
+                          <span className="font-bold text-white">{(1200 + Math.random() * 300).toFixed(0)}</span>
                         </div>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm">Gas Price (Gwei)</span>
+                        <span className="text-sm text-gray-100">Gas Price (Gwei)</span>
                         <div className="flex items-center space-x-2">
                           <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
-                          <span className="font-bold">{(25 + Math.random() * 15).toFixed(1)}</span>
+                          <span className="font-bold text-white">{(25 + Math.random() * 15).toFixed(1)}</span>
                         </div>
                       </div>
                     </div>
@@ -744,7 +742,7 @@ export default function OnChainAnalyticsClient() {
                       <Flame className="h-5 w-5 text-purple-600" />
                       <span>Market Heat Map</span>
                     </CardTitle>
-                    <CardDescription>Sector performance overview</CardDescription>
+                    <CardDescription className="text-gray-100">Sector performance overview</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-2 gap-2">
@@ -754,8 +752,8 @@ export default function OnChainAnalyticsClient() {
                         { name: "Gaming", change: 12.1, color: "green" },
                         { name: "Metaverse", change: -5.7, color: "red" },
                       ].map((sector) => (
-                        <div key={sector.name} className="p-2 rounded-lg bg-white/50 backdrop-blur-sm">
-                          <div className="text-xs font-medium">{sector.name}</div>
+                        <div key={sector.name} className="p-2 rounded-lg bg-gray-700/50">
+                          <div className="text-xs font-medium text-gray-100">{sector.name}</div>
                           <div className={`text-sm font-bold ${sector.change > 0 ? "text-green-600" : "text-red-600"}`}>
                             {sector.change > 0 ? "+" : ""}
                             {sector.change}%
@@ -769,10 +767,10 @@ export default function OnChainAnalyticsClient() {
 
               {/* Enhanced Charts Section */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                   <CardHeader>
-                    <CardTitle>Market Activity Trends</CardTitle>
-                    <CardDescription>30-day transaction and volume analysis</CardDescription>
+                    <CardTitle className="text-white">Market Activity Trends</CardTitle>
+                    <CardDescription className="text-gray-100">30-day transaction and volume analysis</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={350}>
@@ -788,7 +786,7 @@ export default function OnChainAnalyticsClient() {
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "rgba(255, 255, 255, 0.95)",
+                            backgroundColor: "rgba(31, 41, 55, 0.95)",
                             backdropFilter: "blur(10px)",
                             border: "none",
                             borderRadius: "12px",
@@ -823,10 +821,10 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                   <CardHeader>
-                    <CardTitle>Flow Analysis</CardTitle>
-                    <CardDescription>Institutional vs retail capital flows</CardDescription>
+                    <CardTitle className="text-white">Flow Analysis</CardTitle>
+                    <CardDescription className="text-gray-100">Institutional vs retail capital flows</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={350}>
@@ -836,7 +834,7 @@ export default function OnChainAnalyticsClient() {
                         <YAxis stroke="#666" tickFormatter={(value) => formatCurrency(value)} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "rgba(255, 255, 255, 0.95)",
+                            backgroundColor: "rgba(31, 41, 55, 0.95)",
                             backdropFilter: "blur(10px)",
                             border: "none",
                             borderRadius: "12px",
@@ -866,33 +864,33 @@ export default function OnChainAnalyticsClient() {
               </div>
 
               {/* Enhanced Network Overview Table */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
+                  <CardTitle className="flex items-center space-x-2 text-white">
                     <Database className="h-5 w-5" />
                     <span>Comprehensive Network Metrics</span>
                   </CardTitle>
-                  <CardDescription>Real-time blockchain network statistics</CardDescription>
+                  <CardDescription className="text-gray-100">Real-time blockchain network statistics</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-gray-200">
-                          <th className="text-left py-4 px-4 font-semibold">Network</th>
-                          <th className="text-right py-4 px-4 font-semibold">Transactions (24h)</th>
-                          <th className="text-right py-4 px-4 font-semibold">Active Addresses</th>
-                          <th className="text-right py-4 px-4 font-semibold">Avg Fee</th>
-                          <th className="text-right py-4 px-4 font-semibold">TVL</th>
-                          <th className="text-right py-4 px-4 font-semibold">DEX Volume</th>
-                          <th className="text-right py-4 px-4 font-semibold">Network Value</th>
+                        <tr className="border-b border-gray-700">
+                          <th className="text-left py-4 px-4 font-semibold text-gray-100">Network</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">Transactions (24h)</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">Active Addresses</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">Avg Fee</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">TVL</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">DEX Volume</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">Network Value</th>
                         </tr>
                       </thead>
                       <tbody>
                         {networksArray.map((network, index) => (
                           <tr
                             key={network.network}
-                            className="border-b border-gray-100 hover:bg-blue-50/50 transition-all duration-300 group"
+                            className="border-b border-gray-700/50 hover:bg-blue-900/30 transition-all duration-300 group"
                             style={{
                               animationDelay: `${index * 100}ms`,
                               animation: `fadeInUp 0.6s ease-out forwards`,
@@ -906,17 +904,29 @@ export default function OnChainAnalyticsClient() {
                                     backgroundColor: NETWORK_COLORS[network.network as keyof typeof NETWORK_COLORS],
                                   }}
                                 ></div>
-                                <span className="font-medium group-hover:text-blue-600 transition-colors duration-300">
+                                <span className="font-medium group-hover:text-blue-600 transition-colors duration-300 text-gray-100">
                                   {NETWORK_NAMES[network.network as keyof typeof NETWORK_NAMES]}
                                 </span>
                               </div>
                             </td>
-                            <td className="text-right py-4 px-4 font-mono">{formatNumber(network.transactions24h)}</td>
-                            <td className="text-right py-4 px-4 font-mono">{formatNumber(network.activeAddresses)}</td>
-                            <td className="text-right py-4 px-4 font-mono">${safeFixed(network.fees?.average, 4)}</td>
-                            <td className="text-right py-4 px-4 font-mono">{formatCurrency(network.tvl)}</td>
-                            <td className="text-right py-4 px-4 font-mono">{formatCurrency(network.dexVolume24h)}</td>
-                            <td className="text-right py-4 px-4 font-mono">{formatCurrency(network.networkValue)}</td>
+                            <td className="text-right py-4 px-4 font-mono text-gray-100">
+                              {formatNumber(network.transactions24h)}
+                            </td>
+                            <td className="text-right py-4 px-4 font-mono text-gray-100">
+                              {formatNumber(network.activeAddresses)}
+                            </td>
+                            <td className="text-right py-4 px-4 font-mono text-gray-100">
+                              ${safeFixed(network.fees?.average, 4)}
+                            </td>
+                            <td className="text-right py-4 px-4 font-mono text-gray-100">
+                              {formatCurrency(network.tvl)}
+                            </td>
+                            <td className="text-right py-4 px-4 font-mono text-gray-100">
+                              {formatCurrency(network.dexVolume24h)}
+                            </td>
+                            <td className="text-right py-4 px-4 font-mono text-gray-100">
+                              {formatCurrency(network.networkValue)}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -931,14 +941,14 @@ export default function OnChainAnalyticsClient() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Liquidations (24h)</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Total Liquidations (24h)</CardTitle>
                     <AlertTriangle className="h-4 w-4 text-red-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-red-600">
                       {formatCurrency(liquidationsArray.reduce((sum, liq) => sum + liq.amount, 0))}
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       <TrendingUp className="inline h-3 w-3 mr-1" />
                       +15.2% from yesterday
                     </p>
@@ -947,12 +957,12 @@ export default function OnChainAnalyticsClient() {
 
                 <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Futures Open Interest</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Futures Open Interest</CardTitle>
                     <BarChart3 className="h-4 w-4 text-blue-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-blue-600">{formatCurrency(data.futuresOI)}</div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       <TrendingUp className="inline h-3 w-3 mr-1" />
                       +3.8% from yesterday
                     </p>
@@ -961,12 +971,12 @@ export default function OnChainAnalyticsClient() {
 
                 <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Options Volume</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Options Volume</CardTitle>
                     <PieChart className="h-4 w-4 text-green-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-green-600">{formatCurrency(data.optionsVolume)}</div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       <TrendingDown className="inline h-3 w-3 mr-1" />
                       -2.1% from yesterday
                     </p>
@@ -975,33 +985,33 @@ export default function OnChainAnalyticsClient() {
 
                 <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Funding Rate</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Funding Rate</CardTitle>
                     <Activity className="h-4 w-4 text-purple-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-purple-600">
                       {(data.perpetualFunding * 100).toFixed(3)}%
                     </div>
-                    <p className="text-xs text-muted-foreground">8h weighted average</p>
+                    <p className="text-xs text-gray-300">8h weighted average</p>
                   </CardContent>
                 </Card>
               </div>
 
               {/* Liquidations Heatmap */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
+                  <CardTitle className="flex items-center space-x-2 text-white">
                     <Flame className="h-5 w-5 text-red-500" />
                     <span>Recent Liquidations</span>
                   </CardTitle>
-                  <CardDescription>Major liquidation events across exchanges</CardDescription>
+                  <CardDescription className="text-gray-100">Major liquidation events across exchanges</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
                     {liquidationsArray.slice(0, 8).map((liquidation, index) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-all duration-300 group"
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-blue-900/30 transition-all duration-300 group"
                         style={{
                           animationDelay: `${index * 100}ms`,
                           animation: `fadeInLeft 0.6s ease-out forwards`,
@@ -1016,15 +1026,15 @@ export default function OnChainAnalyticsClient() {
                             {liquidation.side.toUpperCase()}
                           </Badge>
                           <div>
-                            <div className="font-medium">{liquidation.exchange}</div>
-                            <div className="text-sm text-gray-500">{liquidation.symbol}</div>
+                            <div className="font-medium text-gray-100">{liquidation.exchange}</div>
+                            <div className="text-sm text-gray-200">{liquidation.symbol}</div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-bold text-lg group-hover:text-red-600 transition-colors duration-300">
+                          <div className="font-bold text-lg group-hover:text-red-600 transition-colors duration-300 text-white">
                             {formatCurrency(liquidation.amount)}
                           </div>
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-gray-200">
                             {new Date(liquidation.timestamp).toLocaleTimeString()}
                           </div>
                         </div>
@@ -1041,26 +1051,26 @@ export default function OnChainAnalyticsClient() {
                 {socialMetricsArray.map((social, index) => (
                   <Card
                     key={social.platform}
-                    className="bg-white/70 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-500 group"
+                    className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg hover:shadow-xl transition-all duration-500 group"
                     style={{
                       animationDelay: `${index * 150}ms`,
                       animation: `fadeInUp 0.6s ease-out forwards`,
                     }}
                   >
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-lg flex items-center space-x-2">
+                      <CardTitle className="text-lg flex items-center space-x-2 text-white">
                         <Users className="h-5 w-5 text-blue-500 group-hover:scale-110 transition-transform duration-300" />
                         <span>{social.platform}</span>
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Mentions</span>
-                        <span className="font-bold">{formatNumber(social.mentions)}</span>
+                        <span className="text-sm text-gray-100">Mentions</span>
+                        <span className="font-bold text-white">{formatNumber(social.mentions)}</span>
                       </div>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-sm text-gray-600">Sentiment</span>
+                          <span className="text-sm text-gray-100">Sentiment</span>
                           <span
                             className={`font-bold ${social.sentiment > 0.7 ? "text-green-600" : social.sentiment > 0.5 ? "text-yellow-600" : "text-red-600"}`}
                           >
@@ -1071,7 +1081,7 @@ export default function OnChainAnalyticsClient() {
                       </div>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-sm text-gray-600">Engagement</span>
+                          <span className="text-sm text-gray-100">Engagement</span>
                           <span className="font-bold text-blue-600">{(social.engagement * 100).toFixed(0)}%</span>
                         </div>
                         <Progress value={social.engagement * 100} className="h-2" />
@@ -1082,10 +1092,12 @@ export default function OnChainAnalyticsClient() {
               </div>
 
               {/* Social Sentiment Chart */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle>Social Sentiment Trends</CardTitle>
-                  <CardDescription>30-day sentiment analysis across platforms</CardDescription>
+                  <CardTitle className="text-white">Social Sentiment Trends</CardTitle>
+                  <CardDescription className="text-gray-100">
+                    30-day sentiment analysis across platforms
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={400}>
@@ -1095,7 +1107,7 @@ export default function OnChainAnalyticsClient() {
                       <YAxis stroke="#666" domain={[0, 1]} tickFormatter={(value) => `${(value * 100).toFixed(0)}%`} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "rgba(255, 255, 255, 0.95)",
+                          backgroundColor: "rgba(31, 41, 55, 0.95)",
                           backdropFilter: "blur(10px)",
                           border: "none",
                           borderRadius: "12px",
@@ -1123,40 +1135,40 @@ export default function OnChainAnalyticsClient() {
                 {governanceArray.map((gov, index) => (
                   <Card
                     key={gov.protocol}
-                    className="bg-white/70 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-500 group"
+                    className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg hover:shadow-xl transition-all duration-500 group"
                     style={{
                       animationDelay: `${index * 150}ms`,
                       animation: `fadeInUp 0.6s ease-out forwards`,
                     }}
                   >
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-lg flex items-center space-x-2">
+                      <CardTitle className="text-lg flex items-center space-x-2 text-white">
                         <Award className="h-5 w-5 text-purple-500 group-hover:scale-110 transition-transform duration-300" />
                         <span>{gov.protocol}</span>
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Active Proposals</span>
+                        <span className="text-sm text-gray-100">Active Proposals</span>
                         <Badge variant="secondary">{gov.activeProposals}</Badge>
                       </div>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-sm text-gray-600">Voting Power</span>
-                          <span className="font-bold">{(gov.votingPower * 100).toFixed(0)}%</span>
+                          <span className="text-sm text-gray-100">Voting Power</span>
+                          <span className="font-bold text-white">{(gov.votingPower * 100).toFixed(0)}%</span>
                         </div>
                         <Progress value={gov.votingPower * 100} className="h-2" />
                       </div>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-sm text-gray-600">Participation</span>
-                          <span className="font-bold">{(gov.participation * 100).toFixed(0)}%</span>
+                          <span className="text-sm text-gray-100">Participation</span>
+                          <span className="font-bold text-white">{(gov.participation * 100).toFixed(0)}%</span>
                         </div>
                         <Progress value={gov.participation * 100} className="h-2" />
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Treasury Value</span>
-                        <span className="font-bold">{formatCurrency(gov.treasuryValue)}</span>
+                        <span className="text-sm text-gray-100">Treasury Value</span>
+                        <span className="font-bold text-white">{formatCurrency(gov.treasuryValue)}</span>
                       </div>
                     </CardContent>
                   </Card>
@@ -1169,12 +1181,12 @@ export default function OnChainAnalyticsClient() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Value Locked</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Total Value Locked</CardTitle>
                     <Lock className="h-4 w-4 text-blue-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-blue-600">{formatCurrency(data.totalTVL)}</div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       <TrendingUp className="inline h-3 w-3 mr-1" />
                       +4.2% from yesterday
                     </p>
@@ -1183,12 +1195,12 @@ export default function OnChainAnalyticsClient() {
 
                 <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">DEX Volume (24h)</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">DEX Volume (24h)</CardTitle>
                     <Layers className="h-4 w-4 text-green-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-green-600">{formatCurrency(data.totalDEXVolume)}</div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       <TrendingUp className="inline h-3 w-3 mr-1" />
                       +8.7% from yesterday
                     </p>
@@ -1197,61 +1209,63 @@ export default function OnChainAnalyticsClient() {
 
                 <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Active Protocols</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Active Protocols</CardTitle>
                     <Database className="h-4 w-4 text-purple-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-purple-600">{defiProtocolsArray.length}</div>
-                    <p className="text-xs text-muted-foreground">Top protocols tracked</p>
+                    <p className="text-xs text-gray-300">Top protocols tracked</p>
                   </CardContent>
                 </Card>
 
                 <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Avg Yield</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Avg Yield</CardTitle>
                     <TrendingUpIcon className="h-4 w-4 text-orange-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-orange-600">12.4%</div>
-                    <p className="text-xs text-muted-foreground">Weighted average APY</p>
+                    <p className="text-xs text-gray-300">Weighted average APY</p>
                   </CardContent>
                 </Card>
               </div>
 
               {/* DeFi Protocols Table */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
+                  <CardTitle className="flex items-center space-x-2 text-white">
                     <Layers className="h-5 w-5 text-blue-500" />
                     <span>Top DeFi Protocols</span>
                   </CardTitle>
-                  <CardDescription>Leading protocols by Total Value Locked (TVL)</CardDescription>
+                  <CardDescription className="text-gray-100">
+                    Leading protocols by Total Value Locked (TVL)
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-gray-200">
-                          <th className="text-left py-4 px-4 font-semibold">Protocol</th>
-                          <th className="text-left py-4 px-4 font-semibold">Category</th>
-                          <th className="text-left py-4 px-4 font-semibold">Chain</th>
-                          <th className="text-right py-4 px-4 font-semibold">TVL</th>
-                          <th className="text-right py-4 px-4 font-semibold">24h Change</th>
-                          <th className="text-right py-4 px-4 font-semibold">Volume (24h)</th>
+                        <tr className="border-b border-gray-700">
+                          <th className="text-left py-4 px-4 font-semibold text-gray-100">Protocol</th>
+                          <th className="text-left py-4 px-4 font-semibold text-gray-100">Category</th>
+                          <th className="text-left py-4 px-4 font-semibold text-gray-100">Chain</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">TVL</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">24h Change</th>
+                          <th className="text-right py-4 px-4 font-semibold text-gray-100">Volume (24h)</th>
                         </tr>
                       </thead>
                       <tbody>
                         {defiProtocolsArray.map((protocol, index) => (
                           <tr
                             key={protocol.name}
-                            className="border-b border-gray-100 hover:bg-blue-50/50 transition-all duration-300 group"
+                            className="border-b border-gray-700/50 hover:bg-blue-900/30 transition-all duration-300 group"
                             style={{
                               animationDelay: `${index * 100}ms`,
                               animation: `fadeInUp 0.6s ease-out forwards`,
                             }}
                           >
                             <td className="py-4 px-4">
-                              <div className="font-medium group-hover:text-blue-600 transition-colors duration-300">
+                              <div className="font-medium group-hover:text-blue-600 transition-colors duration-300 text-gray-100">
                                 {protocol.name}
                               </div>
                             </td>
@@ -1261,9 +1275,11 @@ export default function OnChainAnalyticsClient() {
                               </Badge>
                             </td>
                             <td className="py-4 px-4">
-                              <span className="text-sm text-gray-600">{protocol.chain}</span>
+                              <span className="text-sm text-gray-200">{protocol.chain}</span>
                             </td>
-                            <td className="text-right py-4 px-4 font-mono font-bold">{formatCurrency(protocol.tvl)}</td>
+                            <td className="text-right py-4 px-4 font-mono font-bold text-gray-100">
+                              {formatCurrency(protocol.tvl)}
+                            </td>
                             <td className="text-right py-4 px-4">
                               <span
                                 className={`font-medium ${getPercentageColor(protocol.change24h)} flex items-center justify-end`}
@@ -1277,7 +1293,7 @@ export default function OnChainAnalyticsClient() {
                                 {protocol.change24h.toFixed(1)}%
                               </span>
                             </td>
-                            <td className="text-right py-4 px-4 font-mono">
+                            <td className="text-right py-4 px-4 font-mono text-gray-100">
                               {formatCurrency(protocol.tvl * (0.1 + Math.random() * 0.3))}
                             </td>
                           </tr>
@@ -1290,10 +1306,12 @@ export default function OnChainAnalyticsClient() {
 
               {/* DeFi Charts */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                   <CardHeader>
-                    <CardTitle>TVL Trends by Category</CardTitle>
-                    <CardDescription>30-day Total Value Locked across DeFi categories</CardDescription>
+                    <CardTitle className="text-white">TVL Trends by Category</CardTitle>
+                    <CardDescription className="text-gray-100">
+                      30-day Total Value Locked across DeFi categories
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={350}>
@@ -1303,7 +1321,7 @@ export default function OnChainAnalyticsClient() {
                         <YAxis stroke="#666" tickFormatter={(value) => formatCurrency(value)} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "rgba(255, 255, 255, 0.95)",
+                            backgroundColor: "rgba(31, 41, 55, 0.95)",
                             backdropFilter: "blur(10px)",
                             border: "none",
                             borderRadius: "12px",
@@ -1329,17 +1347,19 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                   <CardHeader>
-                    <CardTitle>Protocol Performance</CardTitle>
-                    <CardDescription>24h change comparison across top protocols</CardDescription>
+                    <CardTitle className="text-white">Protocol Performance</CardTitle>
+                    <CardDescription className="text-gray-100">
+                      24h change comparison across top protocols
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       {defiProtocolsArray.slice(0, 6).map((protocol, index) => (
                         <div
                           key={protocol.name}
-                          className="flex items-center justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-blue-50/50 transition-all duration-300"
+                          className="flex items-center justify-between p-3 rounded-lg bg-gray-700/50 hover:bg-blue-900/30 transition-all duration-300"
                           style={{
                             animationDelay: `${index * 100}ms`,
                             animation: `fadeInRight 0.6s ease-out forwards`,
@@ -1350,12 +1370,12 @@ export default function OnChainAnalyticsClient() {
                               {protocol.name.charAt(0)}
                             </div>
                             <div>
-                              <div className="font-medium">{protocol.name}</div>
-                              <div className="text-xs text-gray-500">{protocol.category}</div>
+                              <div className="font-medium text-gray-100">{protocol.name}</div>
+                              <div className="text-xs text-gray-200">{protocol.category}</div>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold">{formatCurrency(protocol.tvl, 1)}</div>
+                            <div className="font-bold text-white">{formatCurrency(protocol.tvl, 1)}</div>
                             <div className={`text-sm ${getPercentageColor(protocol.change24h)}`}>
                               {protocol.change24h > 0 ? "+" : ""}
                               {protocol.change24h.toFixed(1)}%
@@ -1369,13 +1389,15 @@ export default function OnChainAnalyticsClient() {
               </div>
 
               {/* Category Breakdown */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
+                  <CardTitle className="flex items-center space-x-2 text-white">
                     <PieChart className="h-5 w-5 text-purple-500" />
                     <span>DeFi Category Breakdown</span>
                   </CardTitle>
-                  <CardDescription>TVL distribution across different DeFi sectors</CardDescription>
+                  <CardDescription className="text-gray-100">
+                    TVL distribution across different DeFi sectors
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1394,10 +1416,10 @@ export default function OnChainAnalyticsClient() {
                         }}
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium text-gray-700">{category.name}</span>
+                          <span className="font-medium text-gray-100">{category.name}</span>
                           <div className={`w-3 h-3 rounded-full bg-${category.color}-500`}></div>
                         </div>
-                        <div className="text-xl font-bold text-gray-900 mb-1">{formatCurrency(category.tvl, 1)}</div>
+                        <div className="text-xl font-bold text-white mb-1">{formatCurrency(category.tvl, 1)}</div>
                         <div className={`text-sm ${getPercentageColor(category.change)}`}>
                           {category.change > 0 ? "+" : ""}
                           {category.change}% (24h)
@@ -1414,12 +1436,12 @@ export default function OnChainAnalyticsClient() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Whale Transactions (24h)</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Whale Transactions (24h)</CardTitle>
                     <Activity className="h-4 w-4 text-blue-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-blue-600">{whaleTxArray.length}</div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       <TrendingUp className="inline h-3 w-3 mr-1" />
                       +12.5% from yesterday
                     </p>
@@ -1428,14 +1450,14 @@ export default function OnChainAnalyticsClient() {
 
                 <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Volume</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Total Volume</CardTitle>
                     <DollarSign className="h-4 w-4 text-green-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-green-600">
                       {formatCurrency(whaleTxArray.reduce((sum, tx) => sum + tx.value, 0))}
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       <TrendingUp className="inline h-3 w-3 mr-1" />
                       +8.3% from yesterday
                     </p>
@@ -1444,7 +1466,7 @@ export default function OnChainAnalyticsClient() {
 
                 <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Exchange Inflows</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Exchange Inflows</CardTitle>
                     <TrendingDown className="h-4 w-4 text-red-500" />
                   </CardHeader>
                   <CardContent>
@@ -1455,13 +1477,13 @@ export default function OnChainAnalyticsClient() {
                           .reduce((sum, tx) => sum + tx.value, 0),
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">Potential selling pressure</p>
+                    <p className="text-xs text-gray-300">Potential selling pressure</p>
                   </CardContent>
                 </Card>
 
                 <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Exchange Outflows</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Exchange Outflows</CardTitle>
                     <TrendingUp className="h-4 w-4 text-purple-500" />
                   </CardHeader>
                   <CardContent>
@@ -1472,26 +1494,28 @@ export default function OnChainAnalyticsClient() {
                           .reduce((sum, tx) => sum + tx.value, 0),
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">Potential accumulation</p>
+                    <p className="text-xs text-gray-300">Potential accumulation</p>
                   </CardContent>
                 </Card>
               </div>
 
               {/* Whale Transactions List */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
+                  <CardTitle className="flex items-center space-x-2 text-white">
                     <Wallet className="h-5 w-5 text-blue-500" />
                     <span>Recent Whale Transactions</span>
                   </CardTitle>
-                  <CardDescription>Large transactions that may impact market sentiment</CardDescription>
+                  <CardDescription className="text-gray-100">
+                    Large transactions that may impact market sentiment
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
                     {whaleTxArray.slice(0, 10).map((transaction, index) => (
                       <div
                         key={transaction.hash}
-                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-all duration-300 group"
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-blue-900/30 transition-all duration-300 group"
                         style={{
                           animationDelay: `${index * 100}ms`,
                           animation: `fadeInLeft 0.6s ease-out forwards`,
@@ -1502,7 +1526,7 @@ export default function OnChainAnalyticsClient() {
                             {getTransactionTypeLabel(transaction.type)}
                           </Badge>
                           <div>
-                            <div className="font-medium">
+                            <div className="font-medium text-gray-100">
                               <a
                                 href={getBlockchainExplorerUrl(transaction.hash, transaction.blockchain)}
                                 target="_blank"
@@ -1512,17 +1536,17 @@ export default function OnChainAnalyticsClient() {
                                 {formatAddress(transaction.hash)}
                               </a>
                             </div>
-                            <div className="text-sm text-gray-500">
+                            <div className="text-sm text-gray-200">
                               {formatAddress(transaction.from)} → {formatAddress(transaction.to)}
                             </div>
-                            <div className="text-xs text-gray-400 capitalize">{transaction.blockchain}</div>
+                            <div className="text-xs text-gray-300 capitalize">{transaction.blockchain}</div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-bold text-lg group-hover:text-blue-600 transition-colors duration-300">
+                          <div className="font-bold text-lg group-hover:text-blue-600 transition-colors duration-300 text-white">
                             {formatCurrency(transaction.value)}
                           </div>
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-gray-200">
                             {new Date(transaction.timestamp).toLocaleTimeString()}
                           </div>
                         </div>
@@ -1533,10 +1557,10 @@ export default function OnChainAnalyticsClient() {
               </Card>
 
               {/* Whale Flow Chart */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle>Whale Flow Analysis</CardTitle>
-                  <CardDescription>Exchange inflows vs outflows over time</CardDescription>
+                  <CardTitle className="text-white">Whale Flow Analysis</CardTitle>
+                  <CardDescription className="text-gray-100">Exchange inflows vs outflows over time</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={400}>
@@ -1546,7 +1570,7 @@ export default function OnChainAnalyticsClient() {
                       <YAxis stroke="#666" tickFormatter={(value) => formatCurrency(value)} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "rgba(255, 255, 255, 0.95)",
+                          backgroundColor: "rgba(31, 41, 55, 0.95)",
                           backdropFilter: "blur(10px)",
                           border: "none",
                           borderRadius: "12px",
@@ -1580,56 +1604,56 @@ export default function OnChainAnalyticsClient() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Network Uptime</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Network Uptime</CardTitle>
                     <Activity className="h-4 w-4 text-green-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-green-600">99.98%</div>
-                    <p className="text-xs text-muted-foreground">30-day average</p>
+                    <p className="text-xs text-gray-300">30-day average</p>
                   </CardContent>
                 </Card>
 
                 <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Block Time</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Block Time</CardTitle>
                     <Zap className="h-4 w-4 text-blue-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-blue-600">
                       {networksArray.length > 0 ? `${networksArray[0].blockTime.toFixed(1)}s` : "12.1s"}
                     </div>
-                    <p className="text-xs text-muted-foreground">Average confirmation time</p>
+                    <p className="text-xs text-gray-300">Average confirmation time</p>
                   </CardContent>
                 </Card>
 
                 <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Network Security</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Network Security</CardTitle>
                     <Lock className="h-4 w-4 text-purple-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-purple-600">High</div>
-                    <p className="text-xs text-muted-foreground">Hash rate: 420 EH/s</p>
+                    <p className="text-xs text-gray-300">Hash rate: 420 EH/s</p>
                   </CardContent>
                 </Card>
 
                 <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Congestion Level</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-100">Congestion Level</CardTitle>
                     <Gauge className="h-4 w-4 text-orange-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-orange-600">Low</div>
-                    <p className="text-xs text-muted-foreground">Avg gas: 25 gwei</p>
+                    <p className="text-xs text-gray-300">Avg gas: 25 gwei</p>
                   </CardContent>
                 </Card>
               </div>
 
               {/* Network Performance Chart */}
-              <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                 <CardHeader>
-                  <CardTitle>Network Performance Metrics</CardTitle>
-                  <CardDescription>Real-time network health indicators</CardDescription>
+                  <CardTitle className="text-white">Network Performance Metrics</CardTitle>
+                  <CardDescription className="text-gray-100">Real-time network health indicators</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={400}>
@@ -1640,7 +1664,7 @@ export default function OnChainAnalyticsClient() {
                       <YAxis yAxisId="right" orientation="right" stroke="#666" />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "rgba(255, 255, 255, 0.95)",
+                          backgroundColor: "rgba(31, 41, 55, 0.95)",
                           backdropFilter: "blur(10px)",
                           border: "none",
                           borderRadius: "12px",
@@ -1671,17 +1695,17 @@ export default function OnChainAnalyticsClient() {
 
               {/* Network Details */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                   <CardHeader>
-                    <CardTitle>Network Statistics</CardTitle>
-                    <CardDescription>Key blockchain metrics</CardDescription>
+                    <CardTitle className="text-white">Network Statistics</CardTitle>
+                    <CardDescription className="text-gray-100">Key blockchain metrics</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       {networksArray.slice(0, 3).map((network, index) => (
                         <div
                           key={network.network}
-                          className="flex items-center justify-between p-3 rounded-lg bg-gray-50/50"
+                          className="flex items-center justify-between p-3 rounded-lg bg-gray-700/50"
                           style={{
                             animationDelay: `${index * 100}ms`,
                             animation: `fadeInUp 0.6s ease-out forwards`,
@@ -1694,13 +1718,13 @@ export default function OnChainAnalyticsClient() {
                                 backgroundColor: NETWORK_COLORS[network.network as keyof typeof NETWORK_COLORS],
                               }}
                             ></div>
-                            <span className="font-medium">
+                            <span className="font-medium text-gray-100">
                               {NETWORK_NAMES[network.network as keyof typeof NETWORK_NAMES]}
                             </span>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold">{formatNumber(network.transactions24h)}</div>
-                            <div className="text-xs text-gray-500">transactions/day</div>
+                            <div className="font-bold text-white">{formatNumber(network.transactions24h)}</div>
+                            <div className="text-xs text-gray-200">transactions/day</div>
                           </div>
                         </div>
                       ))}
@@ -1708,28 +1732,28 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
+                <Card className="bg-gray-800/70 backdrop-blur-sm border-gray-700/50 shadow-lg">
                   <CardHeader>
-                    <CardTitle>Security Metrics</CardTitle>
-                    <CardDescription>Network security indicators</CardDescription>
+                    <CardTitle className="text-white">Security Metrics</CardTitle>
+                    <CardDescription className="text-gray-100">Network security indicators</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">Validator Count</span>
-                        <span className="font-bold">850,000+</span>
+                        <span className="text-sm text-gray-100">Validator Count</span>
+                        <span className="font-bold text-white">850,000+</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">Staking Ratio</span>
-                        <span className="font-bold">68%</span>
+                        <span className="text-sm text-gray-100">Staking Ratio</span>
+                        <span className="font-bold text-white">68%</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">Decentralization Score</span>
+                        <span className="text-sm text-gray-100">Decentralization Score</span>
                         <span className="font-bold text-green-600">High</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">Attack Cost</span>
-                        <span className="font-bold">$2.4B+</span>
+                        <span className="text-sm text-gray-100">Attack Cost</span>
+                        <span className="font-bold text-white">$2.4B+</span>
                       </div>
                     </div>
                   </CardContent>
