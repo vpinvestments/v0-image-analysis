@@ -205,3 +205,5 @@ export function TradingManager() {
     </div>
   )
 }
+
+export default TradingManager

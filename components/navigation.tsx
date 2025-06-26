@@ -396,6 +396,8 @@ export function Navigation() {
                         window.location.href = "/tools"
                       } else if (category.name === "Services") {
                         window.location.href = "/services"
+                      } else if (category.name === "Community") {
+                        window.location.href = "/community"
                       } else {
                         handleDropdownToggle(category.name, e)
                       }
@@ -580,7 +582,7 @@ export function Navigation() {
 
               {categories.map((category) => (
                 <div key={category.name} className="space-y-1">
-                  {["Market Data", "Tools", "Services"].includes(category.name) ? (
+                  {["Market Data", "Tools", "Services", "Community"].includes(category.name) ? (
                     <Link
                       href={`/${category.name.toLowerCase().replace(" ", "-")}`}
                       className={cn(

@@ -166,11 +166,13 @@ type DBUser = {
 
 export class Database {
   // Singleton helper  ↓
-  private static _instance: Database
+  private static instance: Database
 
-  /** Return the singleton instance created at the bottom of this file */
-  static getInstance() {
-    return Database._instance ?? (Database._instance = new Database())
+  static getInstance(): Database {
+    if (!Database.instance) {
+      Database.instance = new Database()
+    }
+    return Database.instance
   }
   constructor() {
     Database._instance = this // ← add this line
@@ -206,6 +208,211 @@ export class Database {
       console.log("Database initialized successfully")
     } catch (error) {
       console.error("Database initialization error:", error)
+    }
+  }
+
+  async query(text: string, params: any[] = []) {
+    try {
+      const result = await sql(text, params)
+      return result
+    } catch (error) {
+      console.error("Database query error:", error)
+      throw error
+    }
+  }
+
+  // Community methods
+  static async getCommunityStats() {
+    try {
+      const [membersResult] = await sql`
+        SELECT COUNT(*) as total_members FROM users WHERE created_at >= NOW() - INTERVAL '1 year'
+      `
+
+      const [postsResult] = await sql`
+        SELECT COUNT(*) as total_posts FROM community_posts WHERE created_at >= NOW() - INTERVAL '1 year'
+      `
+
+      const [eventsResult] = await sql`
+        SELECT COUNT(*) as total_events FROM events WHERE event_date >= NOW()
+      `
+
+      return {
+        totalMembers: Number.parseInt(membersResult?.total_members) || 0,
+        totalPosts: Number.parseInt(postsResult?.total_posts) || 0,
+        totalEvents: Number.parseInt(eventsResult?.total_events) || 0,
+      }
+    } catch (error) {
+      console.error("Error getting community stats:", error)
+      return {
+        totalMembers: 0,
+        totalPosts: 0,
+        totalEvents: 0,
+      }
+    }
+  }
+
+  static async getRecentActivity(limit = 10) {
+    try {
+      const activity = await sql`
+        SELECT 
+          cp.id,
+          cp.title,
+          cp.content,
+          cp.created_at,
+          u.name as author_name,
+          cp.likes_count,
+          cp.comments_count,
+          'post' as type
+        FROM community_posts cp
+        JOIN users u ON cp.author_id = u.id
+        ORDER BY cp.created_at DESC
+        LIMIT ${limit}
+      `
+
+      return activity.map((item) => ({
+        id: item.id,
+        type: item.type,
+        title: item.title || item.content.substring(0, 50) + "...",
+        author: item.author_name,
+        timestamp: new Date(item.created_at).toLocaleDateString(),
+        likes: item.likes_count,
+        comments: item.comments_count,
+      }))
+    } catch (error) {
+      console.error("Error getting recent activity:", error)
+      return []
+    }
+  }
+
+  static async getTopTraders(limit = 10) {
+    try {
+      const traders = await sql`
+        SELECT 
+          st.id,
+          u.name,
+          u.avatar_url,
+          st.total_profit_percentage as profit,
+          st.followers_count as followers,
+          st.win_rate
+        FROM social_traders st
+        JOIN users u ON st.user_id = u.id
+        WHERE st.is_active = true
+        ORDER BY st.total_profit_percentage DESC
+        LIMIT ${limit}
+      `
+
+      return traders.map((trader, index) => ({
+        id: trader.id,
+        name: trader.name,
+        avatar: trader.avatar_url,
+        rank: index + 1,
+        profit: Number.parseFloat(trader.profit) || 0,
+        followers: trader.followers || 0,
+        winRate: Number.parseFloat(trader.win_rate) || 0,
+      }))
+    } catch (error) {
+      console.error("Error getting top traders:", error)
+      return []
+    }
+  }
+
+  static async getUpcomingEvents(limit = 5) {
+    try {
+      const events = await sql`
+        SELECT 
+          e.id,
+          e.title,
+          e.event_type,
+          e.event_date,
+          e.max_attendees,
+          COUNT(er.id) as attendees
+        FROM events e
+        LEFT JOIN event_registrations er ON e.id = er.event_id
+        WHERE e.event_date >= NOW()
+        GROUP BY e.id, e.title, e.event_type, e.event_date, e.max_attendees
+        ORDER BY e.event_date ASC
+        LIMIT ${limit}
+      `
+
+      return events.map((event) => ({
+        id: event.id,
+        title: event.title,
+        type: event.event_type,
+        date: event.event_date,
+        attendees: Number.parseInt(event.attendees) || 0,
+        maxAttendees: event.max_attendees || 100,
+      }))
+    } catch (error) {
+      console.error("Error getting upcoming events:", error)
+      return []
+    }
+  }
+
+  async getCommunityStats() {
+    try {
+      const stats = await this.query(`
+        SELECT 
+          (SELECT COUNT(*) FROM users) as total_members,
+          (SELECT COUNT(*) FROM users WHERE last_login > NOW() - INTERVAL '30 days') as active_members,
+          (SELECT COUNT(*) FROM forum_posts) as total_posts,
+          (SELECT COUNT(*) FROM forum_posts WHERE created_at > NOW() - INTERVAL '7 days') as posts_this_week,
+          (SELECT COUNT(*) FROM competitions WHERE status = 'active') as active_competitions,
+          (SELECT COUNT(*) FROM events WHERE status = 'upcoming') as upcoming_events
+      `)
+      return stats[0] || {}
+    } catch (error) {
+      console.error("Error fetching community stats:", error)
+      return {}
+    }
+  }
+
+  async getTopContributors(limit = 10) {
+    try {
+      const contributors = await this.query(
+        `
+        SELECT 
+          u.id,
+          u.name,
+          u.avatar_url,
+          COUNT(fp.id) as post_count,
+          COALESCE(SUM(fp.likes_count), 0) as total_likes
+        FROM users u
+        LEFT JOIN forum_posts fp ON u.id = fp.user_id
+        GROUP BY u.id, u.name, u.avatar_url
+        HAVING COUNT(fp.id) > 0
+        ORDER BY total_likes DESC, post_count DESC
+        LIMIT $1
+      `,
+        [limit],
+      )
+      return contributors
+    } catch (error) {
+      console.error("Error fetching top contributors:", error)
+      return []
+    }
+  }
+
+  async getTrendingTopics(limit = 10) {
+    try {
+      const topics = await this.query(
+        `
+        SELECT 
+          unnest(tags) as tag,
+          COUNT(*) as count
+        FROM forum_posts 
+        WHERE created_at > NOW() - INTERVAL '7 days'
+          AND tags IS NOT NULL 
+          AND array_length(tags, 1) > 0
+        GROUP BY tag
+        ORDER BY count DESC
+        LIMIT $1
+      `,
+        [limit],
+      )
+      return topics
+    } catch (error) {
+      console.error("Error fetching trending topics:", error)
+      return []
     }
   }
 
@@ -308,7 +515,7 @@ export class Database {
             document_type, document_number, document_issue_date, document_expiry_date, document_issuing_country,
             street_address, city, postal_code, country, address_proof_type, address_proof_file,
             employment_status, occupation, employer, annual_income, source_of_funds, source_of_funds_details,
-            investment_purpose, expected_investment_amount, is_pep, pep_details,
+            investment_purpose, expectedInvestmentAmount, is_pep, pep_details,
             is_beneficial_owner, beneficial_owner_details, sanctions_check, terms_accepted,
             privacy_policy_accepted, marketing_consent
           ) VALUES (
@@ -1065,262 +1272,208 @@ export class Database {
     }
   }
 
-  async getAllEvents(): Promise<Event[]> {
+  // Events methods
+  async getAllEvents() {
     try {
-      const result = await sql`SELECT * FROM events ORDER BY date_event DESC, time_event DESC`
-      return result.map(this.mapDbEventToEvent)
+      const events = await this.query(`
+        SELECT 
+          e.*,
+          u.name as creator_name,
+          (SELECT COUNT(*) FROM event_registrations er WHERE er.event_id = e.id) as current_attendees
+        FROM events e
+        LEFT JOIN users u ON e.created_by = u.id
+        ORDER BY e.start_date ASC
+      `)
+      return events
     } catch (error) {
-      console.error("getAllEvents error:", error)
+      console.error("Error fetching events:", error)
       return []
     }
   }
 
-  async getEventById(id: string): Promise<Event | null> {
+  async getEventById(id: string) {
     try {
-      const result = await sql`SELECT * FROM events WHERE id = ${id}`
-      return result.length > 0 ? this.mapDbEventToEvent(result[0]) : null
+      const events = await this.query(
+        `
+        SELECT 
+          e.*,
+          u.name as creator_name,
+          (SELECT COUNT(*) FROM event_registrations er WHERE er.event_id = e.id) as current_attendees
+        FROM events e
+        LEFT JOIN users u ON e.created_by = u.id
+        WHERE e.id = $1
+      `,
+        [id],
+      )
+      return events[0] || null
     } catch (error) {
-      console.error("getEventById error:", error)
+      console.error("Error fetching event:", error)
       return null
     }
   }
 
-  async updateEvent(id: string, updates: Partial<Event>): Promise<Event | null> {
+  async updateEvent(id: string, eventData: any) {
     try {
-      await sql`
+      const result = await this.query(
+        `
         UPDATE events SET
-          title = ${updates.title || sql`title`},
-          description = ${updates.description || sql`description`},
-          type = ${updates.type || sql`type`},
-          status = ${updates.status || sql`status`},
-          date_event = ${updates.dateEvent || sql`date_event`},
-          time_event = ${updates.timeEvent || sql`time_event`},
-          duration = ${updates.duration || sql`duration`},
-          timezone = ${updates.timezone || sql`timezone`},
-          max_attendees = ${updates.maxAttendees || sql`max_attendees`},
-          price = ${updates.price !== undefined ? updates.price : sql`price`},
-          speaker_name = ${updates.speaker?.name || sql`speaker_name`},
-          speaker_avatar = ${updates.speaker?.avatar || sql`speaker_avatar`},
-          speaker_title = ${updates.speaker?.title || sql`speaker_title`},
-          speaker_company = ${updates.speaker?.company || sql`speaker_company`},
-          speaker_bio = ${updates.speaker?.bio || sql`speaker_bio`},
-          topics = ${updates.topics || sql`topics`},
-          level = ${updates.level || sql`level`},
-          language = ${updates.language || sql`language`},
-          category = ${updates.category || sql`category`},
-          recording_available = ${updates.recording?.available !== undefined ? updates.recording.available : sql`recording_available`},
-          recording_url = ${updates.recording?.url || sql`recording_url`},
-          recording_views = ${updates.recording?.views !== undefined ? updates.recording.views : sql`recording_views`},
-          materials_slides = ${updates.materials?.slides || sql`materials_slides`},
-          materials_resources = ${updates.materials?.resources || sql`materials_resources`},
-          updated_at = NOW()
-        WHERE id = ${id}
-      `
-
-      return await this.getEventById(id)
+          title = COALESCE($1, title),
+          description = COALESCE($2, description),
+          type = COALESCE($3, type),
+          status = COALESCE($4, status),
+          start_date = COALESCE($5, start_date),
+          end_date = COALESCE($6, end_date),
+          timezone = COALESCE($7, timezone),
+          location = COALESCE($8, location),
+          is_online = COALESCE($9, is_online),
+          max_attendees = COALESCE($10, max_attendees),
+          registration_required = COALESCE($11, registration_required),
+          registration_deadline = COALESCE($12, registration_deadline),
+          price = COALESCE($13, price),
+          currency = COALESCE($14, currency),
+          speaker_name = COALESCE($15, speaker_name),
+          speaker_bio = COALESCE($16, speaker_bio),
+          speaker_avatar = COALESCE($17, speaker_avatar),
+          topics = COALESCE($18, topics),
+          skill_level = COALESCE($19, skill_level),
+          meeting_url = COALESCE($20, meeting_url),
+          meeting_password = COALESCE($21, meeting_password),
+          image_url = COALESCE($22, image_url),
+          tags = COALESCE($23, tags),
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = $24
+        RETURNING *
+      `,
+        [
+          eventData.title,
+          eventData.description,
+          eventData.type,
+          eventData.status,
+          eventData.startDate,
+          eventData.endDate,
+          eventData.timezone,
+          eventData.location,
+          eventData.isOnline,
+          eventData.maxAttendees,
+          eventData.registrationRequired,
+          eventData.registrationDeadline,
+          eventData.price,
+          eventData.currency,
+          eventData.speakerName,
+          eventData.speakerBio,
+          eventData.speakerAvatar,
+          eventData.topics,
+          eventData.skillLevel,
+          eventData.meetingUrl,
+          eventData.meetingPassword,
+          eventData.imageUrl,
+          eventData.tags,
+          id,
+        ],
+      )
+      return result[0] || null
     } catch (error) {
-      console.error("updateEvent error:", error)
-      return null
+      console.error("Error updating event:", error)
+      throw error
     }
   }
 
-  async deleteEvent(id: string): Promise<boolean> {
+  async deleteEvent(id: string) {
     try {
-      const result = await sql`DELETE FROM events WHERE id = ${id}`
-      return result.count > 0
+      const result = await this.query(
+        `
+        DELETE FROM events WHERE id = $1 RETURNING id
+      `,
+        [id],
+      )
+      return result.length > 0
     } catch (error) {
-      console.error("deleteEvent error:", error)
+      console.error("Error deleting event:", error)
       return false
     }
   }
 
-  async registerForEvent(eventId: string, userId: string | null, email: string, name: string) {
+  async registerForEvent(eventId: string, userId: string, email: string, name: string) {
     try {
-      const result = await sql`
-        INSERT INTO event_registrations (event_id, user_id, email, name)
-        VALUES (${eventId}, ${userId}, ${email}, ${name})
-        RETURNING *
-      `
+      // Check if already registered
+      const existing = await this.query(
+        `
+        SELECT id FROM event_registrations 
+        WHERE event_id = $1 AND user_id = $2
+      `,
+        [eventId, userId],
+      )
 
-      // Update attendee count
-      await sql`
-        UPDATE events SET attendees = attendees + 1 WHERE id = ${eventId}
-      `
+      if (existing.length > 0) {
+        throw new Error("Already registered for this event")
+      }
+
+      const result = await this.query(
+        `
+        INSERT INTO event_registrations (event_id, user_id, email, name)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *
+      `,
+        [eventId, userId, email, name],
+      )
+
+      // Update attendees count
+      await this.query(
+        `
+        UPDATE events 
+        SET attendees_count = (
+          SELECT COUNT(*) FROM event_registrations WHERE event_id = $1
+        )
+        WHERE id = $1
+      `,
+        [eventId],
+      )
 
       return result[0]
     } catch (error) {
-      if (error.message?.includes("duplicate key")) {
-        throw new Error("Already registered for this event")
-      }
-      console.error("registerForEvent error:", error)
+      console.error("Error registering for event:", error)
       throw error
     }
   }
 
   async getEventRegistrations(eventId: string) {
     try {
-      const result = await sql`
-        SELECT * FROM event_registrations 
-        WHERE event_id = ${eventId}
-        ORDER BY registered_at DESC
-      `
-      return result
+      const registrations = await this.query(
+        `
+        SELECT 
+          er.*,
+          u.name as user_name,
+          u.email as user_email
+        FROM event_registrations er
+        LEFT JOIN users u ON er.user_id = u.id
+        WHERE er.event_id = $1
+        ORDER BY er.registration_date DESC
+      `,
+        [eventId],
+      )
+      return registrations
     } catch (error) {
-      console.error("getEventRegistrations error:", error)
+      console.error("Error fetching event registrations:", error)
       return []
     }
   }
 
   async getEventStatistics() {
     try {
-      const result = await sql`
+      const stats = await this.query(`
         SELECT 
           COUNT(*) as total_events,
-          COUNT(CASE WHEN status = 'upcoming' THEN 1 END) as upcoming_events,
-          COUNT(CASE WHEN status = 'live' THEN 1 END) as live_events,
-          COUNT(CASE WHEN status = 'ended' THEN 1 END) as ended_events,
-          SUM(attendees) as total_attendees,
-          AVG(attendees) as avg_attendees_per_event
+          COUNT(*) FILTER (WHERE status = 'upcoming') as upcoming_events,
+          COUNT(*) FILTER (WHERE status = 'live') as live_events,
+          COUNT(*) FILTER (WHERE status = 'ended') as ended_events,
+          COALESCE(SUM(attendees_count), 0) as total_attendees,
+          COALESCE(AVG(attendees_count), 0) as avg_attendees_per_event
         FROM events
-        WHERE date_event >= CURRENT_DATE - INTERVAL '30 days'
-      `
-      return result[0] || {}
+      `)
+      return stats[0] || {}
     } catch (error) {
-      console.error("getEventStatistics error:", error)
+      console.error("Error fetching event statistics:", error)
       return {}
-    }
-  }
-
-  // Helper methods to map database results to TypeScript types
-  private mapDbUserToUser(dbUser: any): User {
-    const user: User = {
-      id: dbUser.id,
-      email: dbUser.email,
-      name: dbUser.name,
-      password: dbUser.password,
-      avatarUrl: dbUser.avatar_url,
-      investmentExperience: dbUser.investment_experience,
-      riskTolerance: dbUser.risk_tolerance,
-      createdAt: new Date(dbUser.created_at),
-      kycStatus: dbUser.kyc_status,
-      isAdmin: dbUser.is_admin || false,
-    }
-
-    // Add KYC data if it exists
-    if (dbUser.first_name) {
-      user.kycData = {
-        firstName: dbUser.first_name,
-        lastName: dbUser.last_name,
-        dateOfBirth: dbUser.date_of_birth,
-        nationality: dbUser.nationality,
-        countryOfResidence: dbUser.country_of_residence,
-        documentType: dbUser.document_type,
-        documentNumber: dbUser.document_number,
-        documentIssueDate: dbUser.document_issue_date,
-        documentExpiryDate: dbUser.document_expiry_date,
-        documentIssuingCountry: dbUser.document_issuing_country,
-        streetAddress: dbUser.street_address,
-        city: dbUser.city,
-        postalCode: dbUser.postal_code,
-        country: dbUser.country,
-        addressProofType: dbUser.address_proof_type,
-        addressProofFile: dbUser.address_proof_file,
-        employmentStatus: dbUser.employment_status,
-        occupation: dbUser.occupation,
-        employer: dbUser.employer,
-        annualIncome: dbUser.annual_income,
-        sourceOfFunds: dbUser.source_of_funds,
-        sourceOfFundsDetails: dbUser.source_of_funds_details,
-        investmentPurpose: dbUser.investment_purpose,
-        expectedInvestmentAmount: dbUser.expected_investment_amount,
-        isPEP: dbUser.is_pep,
-        pepDetails: dbUser.pep_details,
-        isBeneficialOwner: dbUser.is_beneficial_owner,
-        beneficialOwnerDetails: dbUser.beneficial_owner_details,
-        sanctionsCheck: dbUser.sanctions_check,
-        termsAccepted: dbUser.terms_accepted,
-        privacyPolicyAccepted: dbUser.privacy_policy_accepted,
-        marketingConsent: dbUser.marketing_consent,
-        submittedAt: new Date(dbUser.submitted_at),
-        reviewedAt: dbUser.reviewed_at ? new Date(dbUser.reviewed_at) : undefined,
-        reviewedBy: dbUser.reviewed_by,
-        rejectionReason: dbUser.rejection_reason,
-      }
-    }
-
-    return user
-  }
-
-  private mapDbPageToPage(dbPage: any): AdminPage {
-    return {
-      id: dbPage.id,
-      title: dbPage.title,
-      slug: dbPage.slug,
-      content: dbPage.content,
-      metaDescription: dbPage.meta_description,
-      isPublished: dbPage.is_published,
-      createdAt: new Date(dbPage.created_at),
-      updatedAt: new Date(dbPage.updated_at),
-      createdBy: dbPage.created_by,
-    }
-  }
-
-  private mapDbNewsToNews(dbNews: any): AdminNewsArticle {
-    return {
-      id: dbNews.id,
-      title: dbNews.title,
-      slug: dbNews.slug,
-      content: dbNews.content,
-      summary: dbNews.summary,
-      imageUrl: dbNews.image_url,
-      category: dbNews.category,
-      tags: dbNews.tags || [],
-      isPublished: dbNews.is_published,
-      publishedAt: dbNews.published_at ? new Date(dbNews.published_at) : undefined,
-      createdAt: new Date(dbNews.created_at),
-      updatedAt: new Date(dbNews.updated_at),
-      createdBy: dbNews.created_by,
-      author: dbNews.author,
-    }
-  }
-
-  private mapDbEventToEvent(dbEvent: any): Event {
-    return {
-      id: dbEvent.id.toString(),
-      title: dbEvent.title,
-      description: dbEvent.description,
-      type: dbEvent.type,
-      status: dbEvent.status,
-      dateEvent: dbEvent.date_event,
-      timeEvent: dbEvent.time_event,
-      duration: dbEvent.duration,
-      timezone: dbEvent.timezone,
-      attendees: dbEvent.attendees,
-      maxAttendees: dbEvent.max_attendees,
-      price: Number.parseFloat(dbEvent.price),
-      speaker: {
-        name: dbEvent.speaker_name,
-        avatar: dbEvent.speaker_avatar,
-        title: dbEvent.speaker_title,
-        company: dbEvent.speaker_company,
-        bio: dbEvent.speaker_bio,
-      },
-      topics: dbEvent.topics || [],
-      level: dbEvent.level,
-      language: dbEvent.language,
-      category: dbEvent.category,
-      recording: {
-        available: dbEvent.recording_available,
-        url: dbEvent.recording_url,
-        views: dbEvent.recording_views,
-      },
-      materials: {
-        slides: dbEvent.materials_slides,
-        resources: dbEvent.materials_resources || [],
-      },
-      createdAt: new Date(dbEvent.created_at),
-      updatedAt: new Date(dbEvent.updated_at),
-      createdBy: dbEvent.created_by,
     }
   }
 
@@ -1512,9 +1665,221 @@ export class Database {
       updatedAt: dbCompetition.updated_at,
     }
   }
+
+  // Helper methods to map database results to TypeScript types
+  private mapDbUserToUser(dbUser: any): User {
+    const user: User = {
+      id: dbUser.id,
+      email: dbUser.email,
+      name: dbUser.name,
+      password: dbUser.password,
+      avatarUrl: dbUser.avatar_url,
+      investmentExperience: dbUser.investment_experience,
+      riskTolerance: dbUser.risk_tolerance,
+      createdAt: new Date(dbUser.created_at),
+      kycStatus: dbUser.kyc_status,
+      isAdmin: dbUser.is_admin || false,
+    }
+
+    // Add KYC data if it exists
+    if (dbUser.first_name) {
+      user.kycData = {
+        firstName: dbUser.first_name,
+        lastName: dbUser.last_name,
+        dateOfBirth: dbUser.date_of_birth,
+        nationality: dbUser.nationality,
+        countryOfResidence: dbUser.country_of_residence,
+        documentType: dbUser.document_type,
+        documentNumber: dbUser.document_number,
+        documentIssueDate: dbUser.document_issue_date,
+        documentExpiryDate: dbUser.document_expiry_date,
+        documentIssuingCountry: dbUser.document_issuing_country,
+        streetAddress: dbUser.street_address,
+        city: dbUser.city,
+        postalCode: dbUser.postal_code,
+        country: dbUser.country,
+        addressProofType: dbUser.address_proof_type,
+        addressProofFile: dbUser.address_proof_file,
+        employmentStatus: dbUser.employment_status,
+        occupation: dbUser.occupation,
+        employer: dbUser.employer,
+        annualIncome: dbUser.annual_income,
+        sourceOfFunds: dbUser.source_of_funds,
+        sourceOfFundsDetails: dbUser.source_of_funds_details,
+        investmentPurpose: dbUser.investment_purpose,
+        expectedInvestmentAmount: dbUser.expected_investment_amount,
+        isPEP: dbUser.is_pep,
+        pepDetails: dbUser.pep_details,
+        isBeneficialOwner: dbUser.is_beneficial_owner,
+        beneficialOwnerDetails: dbUser.beneficial_owner_details,
+        sanctionsCheck: dbUser.sanctions_check,
+        termsAccepted: dbUser.terms_accepted,
+        privacyPolicyAccepted: dbUser.privacy_policy_accepted,
+        marketingConsent: dbUser.marketing_consent,
+        submittedAt: new Date(dbUser.submitted_at),
+        reviewedAt: dbUser.reviewed_at ? new Date(dbUser.reviewed_at) : undefined,
+        reviewedBy: dbUser.reviewed_by,
+        rejectionReason: dbUser.rejection_reason,
+      }
+    }
+
+    return user
+  }
+
+  private mapDbPageToPage(dbPage: any): AdminPage {
+    return {
+      id: dbPage.id,
+      title: dbPage.title,
+      slug: dbPage.slug,
+      content: dbPage.content,
+      metaDescription: dbPage.meta_description,
+      isPublished: dbPage.is_published,
+      createdAt: new Date(dbPage.created_at),
+      updatedAt: new Date(dbPage.updated_at),
+      createdBy: dbPage.created_by,
+    }
+  }
+
+  private mapDbNewsToNews(dbNews: any): AdminNewsArticle {
+    return {
+      id: dbNews.id,
+      title: dbNews.title,
+      slug: dbNews.slug,
+      content: dbNews.content,
+      summary: dbNews.summary,
+      imageUrl: dbNews.image_url,
+      category: dbNews.category,
+      tags: dbNews.tags || [],
+      isPublished: dbNews.is_published,
+      publishedAt: dbNews.published_at ? new Date(dbNews.published_at) : undefined,
+      createdAt: new Date(dbNews.created_at),
+      updatedAt: new Date(dbNews.updated_at),
+      createdBy: dbNews.created_by,
+      author: dbNews.author,
+    }
+  }
+
+  private mapDbEventToEvent(dbEvent: any): Event {
+    return {
+      id: dbEvent.id.toString(),
+      title: dbEvent.title,
+      description: dbEvent.description,
+      type: dbEvent.type,
+      status: dbEvent.status,
+      dateEvent: dbEvent.date_event,
+      timeEvent: dbEvent.time_event,
+      duration: dbEvent.duration,
+      timezone: dbEvent.timezone,
+      attendees: dbEvent.attendees,
+      maxAttendees: dbEvent.max_attendees,
+      price: Number.parseFloat(dbEvent.price),
+      speaker: {
+        name: dbEvent.speaker_name,
+        avatar: dbEvent.speaker_avatar,
+        title: dbEvent.speaker_title,
+        company: dbEvent.speaker_company,
+        bio: dbEvent.speaker_bio,
+      },
+      topics: dbEvent.topics || [],
+      level: dbEvent.level,
+      language: dbEvent.language,
+      category: dbEvent.category,
+      recording: {
+        available: dbEvent.recording_available,
+        url: dbEvent.recording_url,
+        views: dbEvent.recording_views,
+      },
+      materials: {
+        slides: dbEvent.materials_slides,
+        resources: dbEvent.materials_resources || [],
+      },
+      createdAt: new Date(dbEvent.created_at),
+      updatedAt: new Date(dbEvent.updated_at),
+      createdBy: dbEvent.created_by,
+    }
+  }
+
+  // Event management methods
+  static async createEvent(eventData: any) {
+    try {
+      const [event] = await sql`
+        INSERT INTO events (
+          title, description, event_type, event_date, 
+          max_attendees, speaker_name, speaker_bio, 
+          speaker_avatar, location, is_online, created_by
+        )
+        VALUES (
+          ${eventData.title}, ${eventData.description}, ${eventData.eventType},
+          ${eventData.eventDate}, ${eventData.maxAttendees}, ${eventData.speakerName},
+          ${eventData.speakerBio}, ${eventData.speakerAvatar}, ${eventData.location},
+          ${eventData.isOnline}, ${eventData.createdBy}
+        )
+        RETURNING *
+      `
+      return event
+    } catch (error) {
+      console.error("Error creating event:", error)
+      throw error
+    }
+  }
+
+  static async updateEvent(id: string, eventData: any) {
+    try {
+      const [event] = await sql`
+        UPDATE events 
+        SET 
+          title = ${eventData.title},
+          description = ${eventData.description},
+          event_type = ${eventData.eventType},
+          event_date = ${eventData.eventDate},
+          max_attendees = ${eventData.maxAttendees},
+          speaker_name = ${eventData.speakerName},
+          speaker_bio = ${eventData.speakerBio},
+          speaker_avatar = ${eventData.speakerAvatar},
+          location = ${eventData.location},
+          is_online = ${eventData.isOnline},
+          updated_at = NOW()
+        WHERE id = ${id}
+        RETURNING *
+      `
+      return event
+    } catch (error) {
+      console.error("Error updating event:", error)
+      throw error
+    }
+  }
+
+  static async deleteEvent(id: string) {
+    try {
+      await sql`DELETE FROM event_registrations WHERE event_id = ${id}`
+      await sql`DELETE FROM events WHERE id = ${id}`
+      return true
+    } catch (error) {
+      console.error("Error deleting event:", error)
+      throw error
+    }
+  }
+
+  static async registerForEvent(eventId: string, userId: string) {
+    try {
+      const [registration] = await sql`
+        INSERT INTO event_registrations (event_id, user_id, registered_at)
+        VALUES (${eventId}, ${userId}, NOW())
+        ON CONFLICT (event_id, user_id) DO NOTHING
+        RETURNING *
+      `
+      return registration
+    } catch (error) {
+      console.error("Error registering for event:", error)
+      throw error
+    }
+  }
 }
 
-export const db = new Database()
+export const db = Database.getInstance()
 
 // Export function to get database instance
 export const getDatabase = () => db
+
+export default Database
+</merged>

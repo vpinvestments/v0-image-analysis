@@ -1,119 +1,70 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/database"
+import { NextResponse } from "next/server"
+import { neon } from "@neondatabase/serverless"
+import { verifyToken } from "@/lib/jwt"
 
-export async function GET(request: NextRequest) {
+const sql = neon(process.env.DATABASE_URL!)
+
+export async function GET(request: Request) {
   try {
-    const events = await db.getAllEvents()
-    const stats = await db.getEventStatistics()
+    const token = request.headers.get("authorization")?.replace("Bearer ", "")
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
 
-    return NextResponse.json({
-      success: true,
-      events,
-      stats,
-    })
+    const decoded = verifyToken(token)
+    if (!decoded || decoded.email !== "admin@vpinvestments.com") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+
+    const events = await sql`
+      SELECT 
+        e.*,
+        COUNT(er.id) as attendees_count
+      FROM events e
+      LEFT JOIN event_registrations er ON e.id = er.event_id
+      GROUP BY e.id
+      ORDER BY e.created_at DESC
+    `
+
+    return NextResponse.json({ events })
   } catch (error) {
-    console.error("GET /api/admin/events error:", error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to fetch events",
-      },
-      { status: 500 },
-    )
+    console.error("Error fetching events:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
-    const body = await request.json()
-
-    const {
-      title,
-      description,
-      type,
-      status,
-      dateEvent,
-      timeEvent,
-      duration,
-      timezone,
-      maxAttendees,
-      price,
-      speaker,
-      topics,
-      level,
-      language,
-      category,
-      recording,
-      materials,
-      createdBy,
-    } = body
-
-    // Validation
-    if (
-      !title ||
-      !description ||
-      !type ||
-      !dateEvent ||
-      !timeEvent ||
-      !duration ||
-      !maxAttendees ||
-      !speaker?.name ||
-      !speaker?.title ||
-      !speaker?.company ||
-      !level ||
-      !category ||
-      !createdBy
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Missing required fields",
-        },
-        { status: 400 },
-      )
+    const token = request.headers.get("authorization")?.replace("Bearer ", "")
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const event = await db.createEvent({
-      title,
-      description,
-      type,
-      status: status || "upcoming",
-      dateEvent,
-      timeEvent,
-      duration,
-      timezone: timezone || "UTC",
-      attendees: 0,
-      maxAttendees: Number.parseInt(maxAttendees),
-      price: Number.parseFloat(price) || 0,
-      speaker: {
-        name: speaker.name,
-        avatar: speaker.avatar,
-        title: speaker.title,
-        company: speaker.company,
-        bio: speaker.bio,
-      },
-      topics: topics || [],
-      level,
-      language: language || "English",
-      category,
-      recording: recording || { available: false },
-      materials: materials || {},
-      createdBy,
-    })
+    const decoded = verifyToken(token)
+    if (!decoded || decoded.email !== "admin@vpinvestments.com") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
 
-    return NextResponse.json({
-      success: true,
-      event,
-      message: "Event created successfully",
-    })
+    const eventData = await request.json()
+
+    const [event] = await sql`
+      INSERT INTO events (
+        title, description, event_type, event_date, 
+        max_attendees, speaker_name, speaker_bio, 
+        speaker_avatar, location, is_online, created_by
+      )
+      VALUES (
+        ${eventData.title}, ${eventData.description}, ${eventData.eventType},
+        ${eventData.eventDate}, ${eventData.maxAttendees}, ${eventData.speakerName || null},
+        ${eventData.speakerBio || null}, ${eventData.speakerAvatar || null}, 
+        ${eventData.location || null}, ${eventData.isOnline || false}, ${decoded.userId}
+      )
+      RETURNING *
+    `
+
+    return NextResponse.json({ event })
   } catch (error) {
-    console.error("POST /api/admin/events error:", error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to create event",
-      },
-      { status: 500 },
-    )
+    console.error("Error creating event:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

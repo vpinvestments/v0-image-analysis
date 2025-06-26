@@ -609,3 +609,5 @@ export function UserKYCManager() {
     </>
   )
 }
+
+export default UserKYCManager

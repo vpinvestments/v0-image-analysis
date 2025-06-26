@@ -1,60 +1,40 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { FluidContainer } from "@/components/fluid-container"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Calendar, Clock, Users, Video, MapPin, Star, Filter, Search } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Clock, Users, MapPin, Video, User, Filter, Search, CalendarPlus } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "@/lib/auth-context"
 import { useToast } from "@/hooks/use-toast"
 
 interface Event {
   id: string
   title: string
   description: string
-  type: "webinar" | "workshop" | "conference" | "meetup" | "ama"
-  status: "upcoming" | "live" | "ended"
-  dateEvent: string
-  timeEvent: string
-  duration: string
-  timezone: string
+  type: string
+  date: string
   attendees: number
   maxAttendees: number
-  price: number
-  speaker: {
-    name: string
-    avatar?: string
-    title: string
-    company: string
-    bio?: string
-  }
-  topics: string[]
-  level: "Beginner" | "Intermediate" | "Advanced" | "All Levels"
-  language: string
-  category: string
-  recording?: {
-    available: boolean
-    url?: string
-    views?: number
-  }
-  materials?: {
-    slides?: string
-    resources?: string[]
-  }
-  createdAt: string
-  updatedAt: string
-  createdBy: string
+  speakerName?: string
+  speakerBio?: string
+  speakerAvatar?: string
+  location?: string
+  isOnline: boolean
 }
 
 export default function EventsClient() {
+  const { user, token } = useAuth()
+  const { toast } = useToast()
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [filterType, setFilterType] = useState<string>("all")
-  const [filterStatus, setFilterStatus] = useState<string>("all")
-  const { toast } = useToast()
+  const [searchQuery, setSearchQuery] = useState("")
+  const [typeFilter, setTypeFilter] = useState("all")
+  const [activeTab, setActiveTab] = useState("upcoming")
 
   useEffect(() => {
     fetchEvents()
@@ -62,64 +42,50 @@ export default function EventsClient() {
 
   const fetchEvents = async () => {
     try {
-      setLoading(true)
       const response = await fetch("/api/events")
-      const data = await response.json()
-
-      if (data.success) {
-        setEvents(data.events)
-      } else {
-        toast({
-          title: "Error",
-          description: "Failed to fetch events",
-          variant: "destructive",
-        })
+      if (response.ok) {
+        const data = await response.json()
+        setEvents(data || [])
       }
     } catch (error) {
       console.error("Error fetching events:", error)
-      toast({
-        title: "Error",
-        description: "Failed to fetch events",
-        variant: "destructive",
-      })
     } finally {
       setLoading(false)
     }
   }
 
   const handleRegister = async (eventId: string) => {
+    if (!user || !token) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to register for events",
+        variant: "destructive",
+      })
+      return
+    }
+
     try {
       const response = await fetch(`/api/events/${eventId}/register`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          email: "user@example.com", // This should come from auth context
-          name: "User Name", // This should come from auth context
-        }),
       })
 
-      const data = await response.json()
-
-      if (data.success) {
+      if (response.ok) {
         toast({
           title: "Success",
-          description: "Successfully registered for event",
+          description: "Successfully registered for the event!",
         })
         fetchEvents() // Refresh to update attendee count
       } else {
-        toast({
-          title: "Error",
-          description: data.error || "Failed to register for event",
-          variant: "destructive",
-        })
+        throw new Error("Registration failed")
       }
     } catch (error) {
       console.error("Error registering for event:", error)
       toast({
         title: "Error",
-        description: "Failed to register for event",
+        description: "Failed to register for the event",
         variant: "destructive",
       })
     }
@@ -127,185 +93,247 @@ export default function EventsClient() {
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
-      event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      event.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      event.topics.some((topic) => topic.toLowerCase().includes(searchTerm.toLowerCase()))
-
-    const matchesType = filterType === "all" || event.type === filterType
-    const matchesStatus = filterStatus === "all" || event.status === filterStatus
-
-    return matchesSearch && matchesType && matchesStatus
+      event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      event.description.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesType = typeFilter === "all" || event.type === typeFilter
+    return matchesSearch && matchesType
   })
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "live":
-        return "bg-red-500 animate-pulse"
-      case "upcoming":
-        return "bg-blue-500"
-      case "ended":
-        return "bg-gray-500"
-      default:
-        return "bg-gray-500"
-    }
-  }
+  const upcomingEvents = filteredEvents.filter((event) => new Date(event.date) >= new Date())
+  const pastEvents = filteredEvents.filter((event) => new Date(event.date) < new Date())
 
-  const getTypeIcon = (type: string) => {
+  const getEventTypeColor = (type: string) => {
     switch (type) {
       case "webinar":
-        return <Video className="h-4 w-4" />
+        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
       case "workshop":
-        return <Users className="h-4 w-4" />
+        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+      case "seminar":
+        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
       case "conference":
-        return <MapPin className="h-4 w-4" />
-      case "meetup":
-        return <Users className="h-4 w-4" />
-      case "ama":
-        return <Star className="h-4 w-4" />
+        return "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
       default:
-        return <Calendar className="h-4 w-4" />
-    }
-  }
-
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case "Beginner":
-        return "bg-green-100 text-green-800"
-      case "Intermediate":
-        return "bg-yellow-100 text-yellow-800"
-      case "Advanced":
-        return "bg-red-100 text-red-800"
-      case "All Levels":
-        return "bg-blue-100 text-blue-800"
-      default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
     }
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <FluidContainer>
-          <div className="py-8">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded w-48 mb-4"></div>
-              <div className="h-4 bg-gray-200 rounded w-96 mb-8"></div>
-              <div className="space-y-6">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="bg-white p-6 rounded-lg shadow-sm">
-                    <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-                    <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                ))}
-              </div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="container mx-auto px-4 py-8">
+          <div className="animate-pulse space-y-6">
+            <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-64"></div>
+            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-96"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="h-64 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+              ))}
             </div>
           </div>
-        </FluidContainer>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <FluidContainer>
-        <div className="py-8">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Events & Webinars</h1>
-            <p className="text-gray-600">
-              Join live educational sessions, expert talks, and community events to enhance your trading knowledge
-            </p>
-          </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Community Events</h1>
+          <p className="text-gray-600 dark:text-gray-300">
+            Join our educational webinars, workshops, and networking events
+          </p>
+        </div>
 
-          {/* Search and Filters */}
-          <div className="flex flex-col lg:flex-row gap-4 mb-8">
-            <div className="relative flex-1">
+        {/* Filters */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <div className="flex-1">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
-                placeholder="Search events, topics, or speakers..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search events..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
               />
             </div>
-            <div className="flex gap-2">
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="all">All Types</option>
-                <option value="webinar">Webinars</option>
-                <option value="workshop">Workshops</option>
-                <option value="conference">Conferences</option>
-                <option value="ama">AMA Sessions</option>
-              </select>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="all">All Status</option>
-                <option value="upcoming">Upcoming</option>
-                <option value="live">Live Now</option>
-                <option value="ended">Past Events</option>
-              </select>
-              <Button variant="outline">
-                <Filter className="h-4 w-4 mr-2" />
-                More Filters
-              </Button>
-            </div>
           </div>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="w-full sm:w-48">
+              <Filter className="h-4 w-4 mr-2" />
+              <SelectValue placeholder="Filter by type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="webinar">Webinars</SelectItem>
+              <SelectItem value="workshop">Workshops</SelectItem>
+              <SelectItem value="seminar">Seminars</SelectItem>
+              <SelectItem value="conference">Conferences</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-          {/* Event List */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredEvents.map((event) => (
-              <Card key={event.id} className="bg-white rounded-lg shadow-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    {getTypeIcon(event.type)}
-                    {event.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Avatar>
-                      <AvatarImage src={event.speaker.avatar || ""} alt={event.speaker.name} />
-                      <AvatarFallback>{event.speaker.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-semibold">{event.speaker.name}</p>
-                      <p className="text-sm text-gray-500">{event.speaker.title}</p>
-                    </div>
-                  </div>
-                  <p className="text-gray-600 mb-4">{event.description}</p>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Calendar className="h-4 w-4 text-gray-400" />
-                    <p className="text-sm text-gray-500">{event.dateEvent}</p>
-                    <Clock className="h-4 w-4 text-gray-400" />
-                    <p className="text-sm text-gray-500">{event.timeEvent}</p>
-                  </div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Users className="h-4 w-4 text-gray-400" />
-                    <p className="text-sm text-gray-500">
-                      {event.attendees}/{event.maxAttendees}
-                    </p>
-                    <Badge className={getStatusColor(event.status)}>{event.status}</Badge>
-                  </div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Star className="h-4 w-4 text-gray-400" />
-                    <p className="text-sm text-gray-500">{event.level}</p>
-                  </div>
-                  <Button variant="outline" onClick={() => handleRegister(event.id)}>
-                    Register
-                  </Button>
+        {/* Events Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="upcoming">
+              Upcoming Events ({upcomingEvents.length})
+            </TabsTrigger>
+            <TabsTrigger value="past">
+              Past Events ({pastEvents.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="upcoming">
+            {upcomingEvents.length === 0 ? (
+              <Card>
+                <CardContent className="p-12 text-center">
+                  <CalendarPlus className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                    No upcoming events
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-300">
+                    Check back soon for new events and webinars
+                  </p>
                 </CardContent>
               </Card>
-            ))}
-          </div>
-        </div>
-      </FluidContainer>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {upcomingEvents.map((event) => (
+                  <Card key={event.id} className="hover:shadow-lg transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-start justify-between mb-2">
+                        <Badge className={getEventTypeColor(event.type)}>
+                          {event.type}
+                        </Badge>
+                        {event.isOnline && (
+                          <Badge variant="outline">
+                            <Video className="h-3 w-3 mr-1" />
+                            Online
+                          </Badge>
+                        )}
+                      </div>
+                      <CardTitle className="text-lg">{event.title}</CardTitle>
+                      <CardDescription className="line-clamp-2">
+                        {event.description}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3 mb-4">
+                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                          <Clock className="h-4 w-4 mr-2" />
+                          {new Date(event.date).toLocaleString()}
+                        </div>
+                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                          <Users className="h-4 w-4 mr-2" />
+                          {event.attendees}/{event.maxAttendees} registered
+                        </div>
+                        {event.location && (
+                          <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                            <MapPin className="h-4 w-4 mr-2" />
+                            {event.location}
+                          </div>
+                        )}
+                        {event.speakerName && (
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="h-6 w-6">
+                              <AvatarImage src={event.speakerAvatar || "/placeholder.svg"} alt={event.speakerName} />
+                              <AvatarFallback>
+                                <User className="h-3 w-3"\
+                              <AvatarFallback>
+                                <User className="h-3 w-3" />
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                {event.speakerName}
+                              </p>
+                              {event.speakerBio && (
+                                <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-1">
+                                  {event.speakerBio}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      
+                      <Button
+                        onClick={() => handleRegister(event.id)}
+                        disabled={event.attendees >= event.maxAttendees}
+                        className="w-full"
+                      >
+                        {event.attendees >= event.maxAttendees ? "Event Full" : "Register Now"}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+\
+          <TabsContent value="past">\
+            {pastEvents.length === 0 ? (\
+              <Card>\
+                <CardContent className="p-12 text-center">\
+                  <Calendar className="h-16 w-16 text-gray-400 mx-auto mb-4\" />\
+                  <h3 className=\"text-lg font-semibold text-gray-900 dark:text-white mb-2">\
+                    No past events\
+                  </h3>\
+                  <p className="text-gray-600 dark:text-gray-300">\
+                    Past events will appear here once they're completed\
+                  </p>\
+                </CardContent>\
+              </Card>\
+            ) : (\
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">\
+                {pastEvents.map((event) => (\
+                  <Card key={event.id} className="opacity-75">\
+                    <CardHeader>\
+                      <div className="flex items-start justify-between mb-2">\
+                        <Badge className={getEventTypeColor(event.type)}>\
+                          {event.type}\
+                        </Badge>\
+                        <Badge variant="secondary">Completed</Badge>\
+                      </div>\
+                      <CardTitle className="text-lg">{event.title}</CardTitle>\
+                      <CardDescription className="line-clamp-2">\
+                        {event.description}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                          <Clock className="h-4 w-4 mr-2" />
+                          {new Date(event.date).toLocaleString()}
+                        </div>
+                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                          <Users className="h-4 w-4 mr-2" />
+                          {event.attendees} attended
+                        </div>
+                        {event.speakerName && (
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="h-6 w-6">
+                              <AvatarImage src={event.speakerAvatar || "/placeholder.svg"} alt={event.speakerName} />
+                              <AvatarFallback>
+                                <User className="h-3 w-3" />
+                              </AvatarFallback>
+                            </Avatar>
+                            <p className="text-sm font-medium text-gray-900 dark:text-white">
+                              {event.speakerName}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   )
 }

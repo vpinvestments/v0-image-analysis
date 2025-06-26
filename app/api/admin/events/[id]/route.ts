@@ -1,96 +1,79 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/database"
+import { NextResponse } from "next/server"
+import { neon } from "@neondatabase/serverless"
+import { verifyToken } from "@/lib/jwt"
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+const sql = neon(process.env.DATABASE_URL!)
+
+export async function PUT(request: Request, { params }: { params: { id: string } }) {
   try {
-    const event = await db.getEventById(params.id)
-    const registrations = await db.getEventRegistrations(params.id)
-
-    if (!event) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Event not found",
-        },
-        { status: 404 },
-      )
+    const token = request.headers.get("authorization")?.replace("Bearer ", "")
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    return NextResponse.json({
-      success: true,
-      event,
-      registrations,
-    })
+    const decoded = verifyToken(token)
+    if (!decoded || decoded.email !== "admin@vpinvestments.com") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+
+    const eventData = await request.json()
+
+    const [event] = await sql`
+      UPDATE events 
+      SET 
+        title = ${eventData.title},
+        description = ${eventData.description},
+        event_type = ${eventData.eventType},
+        event_date = ${eventData.eventDate},
+        max_attendees = ${eventData.maxAttendees},
+        speaker_name = ${eventData.speakerName || null},
+        speaker_bio = ${eventData.speakerBio || null},
+        speaker_avatar = ${eventData.speakerAvatar || null},
+        location = ${eventData.location || null},
+        is_online = ${eventData.isOnline || false},
+        updated_at = NOW()
+      WHERE id = ${params.id}
+      RETURNING *
+    `
+
+    if (!event) {
+      return NextResponse.json({ error: "Event not found" }, { status: 404 })
+    }
+
+    return NextResponse.json({ event })
   } catch (error) {
-    console.error("GET /api/admin/events/[id] error:", error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to fetch event",
-      },
-      { status: 500 },
-    )
+    console.error("Error updating event:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: { id: string } }) {
   try {
-    const body = await request.json()
-    const event = await db.updateEvent(params.id, body)
-
-    if (!event) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Event not found",
-        },
-        { status: 404 },
-      )
+    const token = request.headers.get("authorization")?.replace("Bearer ", "")
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    return NextResponse.json({
-      success: true,
-      event,
-      message: "Event updated successfully",
-    })
-  } catch (error) {
-    console.error("PUT /api/admin/events/[id] error:", error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to update event",
-      },
-      { status: 500 },
-    )
-  }
-}
-
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const success = await db.deleteEvent(params.id)
-
-    if (!success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Event not found",
-        },
-        { status: 404 },
-      )
+    const decoded = verifyToken(token)
+    if (!decoded || decoded.email !== "admin@vpinvestments.com") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Event deleted successfully",
-    })
+    // Delete event registrations first
+    await sql`DELETE FROM event_registrations WHERE event_id = ${params.id}`
+
+    // Delete the event
+    const [deletedEvent] = await sql`
+      DELETE FROM events WHERE id = ${params.id} RETURNING *
+    `
+
+    if (!deletedEvent) {
+      return NextResponse.json({ error: "Event not found" }, { status: 404 })
+    }
+
+    return NextResponse.json({ message: "Event deleted successfully" })
   } catch (error) {
-    console.error("DELETE /api/admin/events/[id] error:", error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to delete event",
-      },
-      { status: 500 },
-    )
+    console.error("Error deleting event:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

@@ -728,3 +728,5 @@ export function CompetitionsManager() {
     </div>
   )
 }
+
+export default CompetitionsManager

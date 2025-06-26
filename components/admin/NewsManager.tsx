@@ -679,3 +679,5 @@ export function NewsManager() {
     </div>
   )
 }
+
+export default NewsManager

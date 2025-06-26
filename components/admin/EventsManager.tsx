@@ -1,99 +1,75 @@
 "use client"
 
+import type React from "react"
+
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Calendar, Users, MapPin, Clock, Plus, Edit, Trash2, Video, User, BarChart3 } from "lucide-react"
+import { useAuth } from "@/lib/auth-context"
 import { useToast } from "@/hooks/use-toast"
-import { Plus, Edit, Trash2, Calendar, Clock, Users, Video, MapPin, Star, UserCheck, TrendingUp } from "lucide-react"
 
 interface Event {
   id: string
   title: string
   description: string
-  type: "webinar" | "workshop" | "conference" | "meetup" | "ama"
-  status: "upcoming" | "live" | "ended"
-  dateEvent: string
-  timeEvent: string
-  duration: string
-  timezone: string
-  attendees: number
+  event_type: string
+  event_date: string
+  max_attendees: number
+  speaker_name?: string
+  speaker_bio?: string
+  speaker_avatar?: string
+  location?: string
+  is_online: boolean
+  attendees_count: number
+  created_at: string
+}
+
+interface EventFormData {
+  title: string
+  description: string
+  eventType: string
+  eventDate: string
   maxAttendees: number
-  price: number
-  speaker: {
-    name: string
-    avatar?: string
-    title: string
-    company: string
-    bio?: string
-  }
-  topics: string[]
-  level: "Beginner" | "Intermediate" | "Advanced" | "All Levels"
-  language: string
-  category: string
-  recording?: {
-    available: boolean
-    url?: string
-    views?: number
-  }
-  materials?: {
-    slides?: string
-    resources?: string[]
-  }
-  createdAt: string
-  updatedAt: string
-  createdBy: string
+  speakerName: string
+  speakerBio: string
+  speakerAvatar: string
+  location: string
+  isOnline: boolean
 }
 
-interface EventStats {
-  total_events: number
-  upcoming_events: number
-  live_events: number
-  ended_events: number
-  total_attendees: number
-  avg_attendees_per_event: number
-}
-
-export function EventsManager() {
+export default function EventsManager() {
+  const { token } = useAuth()
+  const { toast } = useToast()
   const [events, setEvents] = useState<Event[]>([])
-  const [stats, setStats] = useState<EventStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [filterStatus, setFilterStatus] = useState<string>("all")
-  const [filterType, setFilterType] = useState<string>("all")
-  const { toast } = useToast()
-
-  const [formData, setFormData] = useState({
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null)
+  const [formData, setFormData] = useState<EventFormData>({
     title: "",
     description: "",
-    type: "webinar" as const,
-    status: "upcoming" as const,
-    dateEvent: "",
-    timeEvent: "",
-    duration: "",
-    timezone: "UTC",
-    maxAttendees: "",
-    price: "",
+    eventType: "webinar",
+    eventDate: "",
+    maxAttendees: 100,
     speakerName: "",
-    speakerAvatar: "",
-    speakerTitle: "",
-    speakerCompany: "",
     speakerBio: "",
-    topics: [] as string[],
-    level: "All Levels" as const,
-    language: "English",
-    category: "",
-    recordingAvailable: false,
-    recordingUrl: "",
-    materialsSlides: "",
+    speakerAvatar: "",
+    location: "",
+    isOnline: true,
   })
 
   useEffect(() => {
@@ -102,19 +78,15 @@ export function EventsManager() {
 
   const fetchEvents = async () => {
     try {
-      setLoading(true)
-      const response = await fetch("/api/admin/events")
-      const data = await response.json()
+      const response = await fetch("/api/admin/events", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
 
-      if (data.success) {
-        setEvents(data.events)
-        setStats(data.stats)
-      } else {
-        toast({
-          title: "Error",
-          description: "Failed to fetch events",
-          variant: "destructive",
-        })
+      if (response.ok) {
+        const data = await response.json()
+        setEvents(data.events || [])
       }
     } catch (error) {
       console.error("Error fetching events:", error)
@@ -128,142 +100,64 @@ export function EventsManager() {
     }
   }
 
-  const handleCreateEvent = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
     try {
-      const response = await fetch("/api/admin/events", {
-        method: "POST",
+      const url = editingEvent ? `/api/admin/events/${editingEvent.id}` : "/api/admin/events"
+      const method = editingEvent ? "PUT" : "POST"
+
+      const response = await fetch(url, {
+        method,
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          ...formData,
-          maxAttendees: Number.parseInt(formData.maxAttendees),
-          price: Number.parseFloat(formData.price) || 0,
-          speaker: {
-            name: formData.speakerName,
-            avatar: formData.speakerAvatar,
-            title: formData.speakerTitle,
-            company: formData.speakerCompany,
-            bio: formData.speakerBio,
-          },
-          recording: {
-            available: formData.recordingAvailable,
-            url: formData.recordingUrl,
-          },
-          materials: {
-            slides: formData.materialsSlides,
-          },
-          createdBy: "admin", // This should come from auth context
-        }),
+        body: JSON.stringify(formData),
       })
 
-      const data = await response.json()
-
-      if (data.success) {
+      if (response.ok) {
         toast({
           title: "Success",
-          description: "Event created successfully",
+          description: `Event ${editingEvent ? "updated" : "created"} successfully`,
         })
+
         setIsCreateModalOpen(false)
+        setEditingEvent(null)
         resetForm()
         fetchEvents()
       } else {
-        toast({
-          title: "Error",
-          description: data.error || "Failed to create event",
-          variant: "destructive",
-        })
+        throw new Error("Failed to save event")
       }
     } catch (error) {
-      console.error("Error creating event:", error)
+      console.error("Error saving event:", error)
       toast({
         title: "Error",
-        description: "Failed to create event",
+        description: `Failed to ${editingEvent ? "update" : "create"} event`,
         variant: "destructive",
       })
     }
   }
 
-  const handleUpdateEvent = async () => {
-    if (!selectedEvent) return
-
-    try {
-      const response = await fetch(`/api/admin/events/${selectedEvent.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          maxAttendees: Number.parseInt(formData.maxAttendees),
-          price: Number.parseFloat(formData.price) || 0,
-          speaker: {
-            name: formData.speakerName,
-            avatar: formData.speakerAvatar,
-            title: formData.speakerTitle,
-            company: formData.speakerCompany,
-            bio: formData.speakerBio,
-          },
-          recording: {
-            available: formData.recordingAvailable,
-            url: formData.recordingUrl,
-          },
-          materials: {
-            slides: formData.materialsSlides,
-          },
-        }),
-      })
-
-      const data = await response.json()
-
-      if (data.success) {
-        toast({
-          title: "Success",
-          description: "Event updated successfully",
-        })
-        setIsEditModalOpen(false)
-        setSelectedEvent(null)
-        resetForm()
-        fetchEvents()
-      } else {
-        toast({
-          title: "Error",
-          description: data.error || "Failed to update event",
-          variant: "destructive",
-        })
-      }
-    } catch (error) {
-      console.error("Error updating event:", error)
-      toast({
-        title: "Error",
-        description: "Failed to update event",
-        variant: "destructive",
-      })
-    }
-  }
-
-  const handleDeleteEvent = async (eventId: string) => {
+  const handleDelete = async (eventId: string) => {
     if (!confirm("Are you sure you want to delete this event?")) return
 
     try {
       const response = await fetch(`/api/admin/events/${eventId}`, {
         method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       })
 
-      const data = await response.json()
-
-      if (data.success) {
+      if (response.ok) {
         toast({
           title: "Success",
           description: "Event deleted successfully",
         })
         fetchEvents()
       } else {
-        toast({
-          title: "Error",
-          description: data.error || "Failed to delete event",
-          variant: "destructive",
-        })
+        throw new Error("Failed to delete event")
       }
     } catch (error) {
       console.error("Error deleting event:", error)
@@ -279,122 +173,63 @@ export function EventsManager() {
     setFormData({
       title: "",
       description: "",
-      type: "webinar",
-      status: "upcoming",
-      dateEvent: "",
-      timeEvent: "",
-      duration: "",
-      timezone: "UTC",
-      maxAttendees: "",
-      price: "",
+      eventType: "webinar",
+      eventDate: "",
+      maxAttendees: 100,
       speakerName: "",
-      speakerAvatar: "",
-      speakerTitle: "",
-      speakerCompany: "",
       speakerBio: "",
-      topics: [],
-      level: "All Levels",
-      language: "English",
-      category: "",
-      recordingAvailable: false,
-      recordingUrl: "",
-      materialsSlides: "",
+      speakerAvatar: "",
+      location: "",
+      isOnline: true,
     })
   }
 
   const openEditModal = (event: Event) => {
-    setSelectedEvent(event)
+    setEditingEvent(event)
     setFormData({
       title: event.title,
       description: event.description,
-      type: event.type,
-      status: event.status,
-      dateEvent: event.dateEvent,
-      timeEvent: event.timeEvent,
-      duration: event.duration,
-      timezone: event.timezone,
-      maxAttendees: event.maxAttendees.toString(),
-      price: event.price.toString(),
-      speakerName: event.speaker.name,
-      speakerAvatar: event.speaker.avatar || "",
-      speakerTitle: event.speaker.title,
-      speakerCompany: event.speaker.company,
-      speakerBio: event.speaker.bio || "",
-      topics: event.topics,
-      level: event.level,
-      language: event.language,
-      category: event.category,
-      recordingAvailable: event.recording?.available || false,
-      recordingUrl: event.recording?.url || "",
-      materialsSlides: event.materials?.slides || "",
+      eventType: event.event_type,
+      eventDate: new Date(event.event_date).toISOString().slice(0, 16),
+      maxAttendees: event.max_attendees,
+      speakerName: event.speaker_name || "",
+      speakerBio: event.speaker_bio || "",
+      speakerAvatar: event.speaker_avatar || "",
+      location: event.location || "",
+      isOnline: event.is_online,
     })
-    setIsEditModalOpen(true)
+    setIsCreateModalOpen(true)
   }
 
-  const filteredEvents = events.filter((event) => {
-    const matchesSearch =
-      event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      event.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      event.speaker.name.toLowerCase().includes(searchTerm.toLowerCase())
-
-    const matchesStatus = filterStatus === "all" || event.status === filterStatus
-    const matchesType = filterType === "all" || event.type === filterType
-
-    return matchesSearch && matchesStatus && matchesType
-  })
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "live":
-        return "bg-red-500 text-white"
-      case "upcoming":
-        return "bg-blue-500 text-white"
-      case "ended":
-        return "bg-gray-500 text-white"
-      default:
-        return "bg-gray-500 text-white"
-    }
-  }
-
-  const getTypeIcon = (type: string) => {
+  const getEventTypeColor = (type: string) => {
     switch (type) {
       case "webinar":
-        return <Video className="h-4 w-4" />
+        return "bg-blue-100 text-blue-800"
       case "workshop":
-        return <Users className="h-4 w-4" />
+        return "bg-green-100 text-green-800"
+      case "seminar":
+        return "bg-purple-100 text-purple-800"
       case "conference":
-        return <MapPin className="h-4 w-4" />
-      case "meetup":
-        return <Users className="h-4 w-4" />
-      case "ama":
-        return <Star className="h-4 w-4" />
+        return "bg-orange-100 text-orange-800"
       default:
-        return <Calendar className="h-4 w-4" />
+        return "bg-gray-100 text-gray-800"
     }
   }
+
+  const upcomingEvents = events.filter((event) => new Date(event.event_date) >= new Date())
+  const pastEvents = events.filter((event) => new Date(event.event_date) < new Date())
 
   if (loading) {
     return (
       <div className="space-y-6">
         <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-48 mb-4"></div>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="bg-white p-6 rounded-lg shadow-sm">
-                <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
-                <div className="h-8 bg-gray-200 rounded w-16"></div>
-              </div>
-            ))}
-          </div>
-          <div className="space-y-4">
+          <div className="h-8 bg-gray-200 rounded w-64 mb-4"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="bg-white p-6 rounded-lg shadow-sm">
-                <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-                <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-              </div>
+              <div key={i} className="h-24 bg-gray-200 rounded"></div>
             ))}
           </div>
+          <div className="h-96 bg-gray-200 rounded"></div>
         </div>
       </div>
     )
@@ -405,535 +240,324 @@ export function EventsManager() {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold">Events Management</h2>
-          <p className="text-muted-foreground">Manage webinars, workshops, and other events</p>
+          <p className="text-gray-600">Manage community events and webinars</p>
         </div>
         <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button
+              onClick={() => {
+                resetForm()
+                setEditingEvent(null)
+              }}
+            >
               <Plus className="h-4 w-4 mr-2" />
               Create Event
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create New Event</DialogTitle>
+              <DialogTitle>{editingEvent ? "Edit Event" : "Create New Event"}</DialogTitle>
+              <DialogDescription>
+                {editingEvent ? "Update event details" : "Fill in the event information"}
+              </DialogDescription>
             </DialogHeader>
-            <EventForm
-              formData={formData}
-              setFormData={setFormData}
-              onSubmit={handleCreateEvent}
-              onCancel={() => {
-                setIsCreateModalOpen(false)
-                resetForm()
-              }}
-              isEdit={false}
-            />
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Tabs defaultValue="basic" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                  <TabsTrigger value="speaker">Speaker</TabsTrigger>
+                  <TabsTrigger value="logistics">Logistics</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="basic" className="space-y-4">
+                  <div>
+                    <Label htmlFor="title">Event Title</Label>
+                    <Input
+                      id="title"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="description">Description</Label>
+                    <Textarea
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      rows={3}
+                      required
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="eventType">Event Type</Label>
+                      <Select
+                        value={formData.eventType}
+                        onValueChange={(value) => setFormData({ ...formData, eventType: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="webinar">Webinar</SelectItem>
+                          <SelectItem value="workshop">Workshop</SelectItem>
+                          <SelectItem value="seminar">Seminar</SelectItem>
+                          <SelectItem value="conference">Conference</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="maxAttendees">Max Attendees</Label>
+                      <Input
+                        id="maxAttendees"
+                        type="number"
+                        value={formData.maxAttendees}
+                        onChange={(e) => setFormData({ ...formData, maxAttendees: Number.parseInt(e.target.value) })}
+                        min="1"
+                        required
+                      />
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="speaker" className="space-y-4">
+                  <div>
+                    <Label htmlFor="speakerName">Speaker Name</Label>
+                    <Input
+                      id="speakerName"
+                      value={formData.speakerName}
+                      onChange={(e) => setFormData({ ...formData, speakerName: e.target.value })}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="speakerBio">Speaker Bio</Label>
+                    <Textarea
+                      id="speakerBio"
+                      value={formData.speakerBio}
+                      onChange={(e) => setFormData({ ...formData, speakerBio: e.target.value })}
+                      rows={3}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="speakerAvatar">Speaker Avatar URL</Label>
+                    <Input
+                      id="speakerAvatar"
+                      value={formData.speakerAvatar}
+                      onChange={(e) => setFormData({ ...formData, speakerAvatar: e.target.value })}
+                      placeholder="https://example.com/avatar.jpg"
+                    />
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="logistics" className="space-y-4">
+                  <div>
+                    <Label htmlFor="eventDate">Event Date & Time</Label>
+                    <Input
+                      id="eventDate"
+                      type="datetime-local"
+                      value={formData.eventDate}
+                      onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="isOnline"
+                      checked={formData.isOnline}
+                      onChange={(e) => setFormData({ ...formData, isOnline: e.target.checked })}
+                    />
+                    <Label htmlFor="isOnline">Online Event</Label>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="location">Location</Label>
+                    <Input
+                      id="location"
+                      value={formData.location}
+                      onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                      placeholder={formData.isOnline ? "Zoom/Teams link" : "Physical address"}
+                    />
+                  </div>
+                </TabsContent>
+              </Tabs>
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setIsCreateModalOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">{editingEvent ? "Update Event" : "Create Event"}</Button>
+              </div>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
 
       {/* Stats Cards */}
-      {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Events</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.total_events}</div>
-              <p className="text-xs text-muted-foreground">All time events</p>
-            </CardContent>
-          </Card>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center">
+              <Calendar className="h-8 w-8 text-blue-600" />
+              <div className="ml-4">
+                <p className="text-2xl font-bold">{upcomingEvents.length}</p>
+                <p className="text-gray-600">Upcoming Events</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.upcoming_events}</div>
-              <p className="text-xs text-muted-foreground">Scheduled events</p>
-            </CardContent>
-          </Card>
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center">
+              <Users className="h-8 w-8 text-green-600" />
+              <div className="ml-4">
+                <p className="text-2xl font-bold">{events.reduce((sum, event) => sum + event.attendees_count, 0)}</p>
+                <p className="text-gray-600">Total Registrations</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Attendees</CardTitle>
-              <UserCheck className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.total_attendees}</div>
-              <p className="text-xs text-muted-foreground">Registered users</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Avg. Attendees</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{Math.round(stats.avg_attendees_per_event || 0)}</div>
-              <p className="text-xs text-muted-foreground">Per event</p>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <Input
-          placeholder="Search events..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-sm"
-        />
-        <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter by status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="upcoming">Upcoming</SelectItem>
-            <SelectItem value="live">Live</SelectItem>
-            <SelectItem value="ended">Ended</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter by type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="webinar">Webinars</SelectItem>
-            <SelectItem value="workshop">Workshops</SelectItem>
-            <SelectItem value="conference">Conferences</SelectItem>
-            <SelectItem value="meetup">Meetups</SelectItem>
-            <SelectItem value="ama">AMA Sessions</SelectItem>
-          </SelectContent>
-        </Select>
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center">
+              <BarChart3 className="h-8 w-8 text-purple-600" />
+              <div className="ml-4">
+                <p className="text-2xl font-bold">{events.length}</p>
+                <p className="text-gray-600">Total Events</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Events List */}
-      <div className="space-y-4">
-        {filteredEvents.map((event) => (
-          <Card key={event.id}>
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-lg font-semibold">{event.title}</h3>
-                    <Badge className={getStatusColor(event.status)}>{event.status}</Badge>
-                    <Badge variant="outline" className="flex items-center gap-1">
-                      {getTypeIcon(event.type)}
-                      {event.type}
-                    </Badge>
-                  </div>
-
-                  <p className="text-muted-foreground mb-3 line-clamp-2">{event.description}</p>
-
-                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-3">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="h-4 w-4" />
-                      {new Date(event.dateEvent).toLocaleDateString()}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      {event.timeEvent} ({event.duration})
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Users className="h-4 w-4" />
-                      {event.attendees}/{event.maxAttendees} attendees
-                    </div>
-                    {event.price > 0 && (
-                      <div className="flex items-center gap-1">
-                        <span className="font-medium">${event.price}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                        {event.speaker.avatar ? (
-                          <img
-                            src={event.speaker.avatar || "/placeholder.svg"}
-                            alt={event.speaker.name}
-                            className="w-8 h-8 rounded-full"
-                          />
-                        ) : (
-                          <span className="text-xs font-medium">{event.speaker.name.charAt(0)}</span>
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">{event.speaker.name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {event.speaker.title} at {event.speaker.company}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1">
-                    {event.topics.map((topic, index) => (
-                      <Badge key={index} variant="secondary" className="text-xs">
-                        {topic}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 ml-4">
-                  <Button variant="outline" size="sm" onClick={() => openEditModal(event)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => handleDeleteEvent(event.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Edit Modal */}
-      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit Event</DialogTitle>
-          </DialogHeader>
-          <EventForm
-            formData={formData}
-            setFormData={setFormData}
-            onSubmit={handleUpdateEvent}
-            onCancel={() => {
-              setIsEditModalOpen(false)
-              setSelectedEvent(null)
-              resetForm()
-            }}
-            isEdit={true}
-          />
-        </DialogContent>
-      </Dialog>
-    </div>
-  )
-}
-
-interface EventFormProps {
-  formData: any
-  setFormData: (data: any) => void
-  onSubmit: () => void
-  onCancel: () => void
-  isEdit: boolean
-}
-
-function EventForm({ formData, setFormData, onSubmit, onCancel, isEdit }: EventFormProps) {
-  const handleTopicAdd = (topic: string) => {
-    if (topic && !formData.topics.includes(topic)) {
-      setFormData({
-        ...formData,
-        topics: [...formData.topics, topic],
-      })
-    }
-  }
-
-  const handleTopicRemove = (index: number) => {
-    setFormData({
-      ...formData,
-      topics: formData.topics.filter((_, i) => i !== index),
-    })
-  }
-
-  return (
-    <div className="space-y-6">
-      <Tabs defaultValue="basic" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="basic">Basic Info</TabsTrigger>
-          <TabsTrigger value="speaker">Speaker</TabsTrigger>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="media">Media</TabsTrigger>
+      <Tabs defaultValue="upcoming" className="w-full">
+        <TabsList>
+          <TabsTrigger value="upcoming">Upcoming Events ({upcomingEvents.length})</TabsTrigger>
+          <TabsTrigger value="past">Past Events ({pastEvents.length})</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="basic" className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium">Title *</label>
-              <Input
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Event title"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Category *</label>
-              <Input
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                placeholder="e.g., Technical Analysis"
-              />
-            </div>
-          </div>
+        <TabsContent value="upcoming" className="space-y-4">
+          {upcomingEvents.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-600">No upcoming events</p>
+              </CardContent>
+            </Card>
+          ) : (
+            upcomingEvents.map((event) => (
+              <Card key={event.id}>
+                <CardContent className="p-6">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <h3 className="text-lg font-semibold">{event.title}</h3>
+                        <Badge className={getEventTypeColor(event.event_type)}>{event.event_type}</Badge>
+                        {event.is_online && (
+                          <Badge variant="outline">
+                            <Video className="h-3 w-3 mr-1" />
+                            Online
+                          </Badge>
+                        )}
+                      </div>
 
-          <div>
-            <label className="text-sm font-medium">Description *</label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Event description"
-              rows={3}
-            />
-          </div>
+                      <p className="text-gray-600 mb-3">{event.description}</p>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium">Type *</label>
-              <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="webinar">Webinar</SelectItem>
-                  <SelectItem value="workshop">Workshop</SelectItem>
-                  <SelectItem value="conference">Conference</SelectItem>
-                  <SelectItem value="meetup">Meetup</SelectItem>
-                  <SelectItem value="ama">AMA Session</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-medium">Status</label>
-              <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="upcoming">Upcoming</SelectItem>
-                  <SelectItem value="live">Live</SelectItem>
-                  <SelectItem value="ended">Ended</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+                      <div className="flex items-center space-x-4 text-sm text-gray-500">
+                        <div className="flex items-center">
+                          <Clock className="h-4 w-4 mr-1" />
+                          {new Date(event.event_date).toLocaleString()}
+                        </div>
+                        <div className="flex items-center">
+                          <Users className="h-4 w-4 mr-1" />
+                          {event.attendees_count}/{event.max_attendees}
+                        </div>
+                        {event.speaker_name && (
+                          <div className="flex items-center">
+                            <User className="h-4 w-4 mr-1" />
+                            {event.speaker_name}
+                          </div>
+                        )}
+                        {event.location && (
+                          <div className="flex items-center">
+                            <MapPin className="h-4 w-4 mr-1" />
+                            {event.location}
+                          </div>
+                        )}
+                      </div>
+                    </div>
 
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className="text-sm font-medium">Date *</label>
-              <Input
-                type="date"
-                value={formData.dateEvent}
-                onChange={(e) => setFormData({ ...formData, dateEvent: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Time *</label>
-              <Input
-                type="time"
-                value={formData.timeEvent}
-                onChange={(e) => setFormData({ ...formData, timeEvent: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Duration *</label>
-              <Input
-                value={formData.duration}
-                onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                placeholder="e.g., 2 hours"
-              />
-            </div>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="speaker" className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium">Speaker Name *</label>
-              <Input
-                value={formData.speakerName}
-                onChange={(e) => setFormData({ ...formData, speakerName: e.target.value })}
-                placeholder="Speaker full name"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Speaker Avatar URL</label>
-              <Input
-                value={formData.speakerAvatar}
-                onChange={(e) => setFormData({ ...formData, speakerAvatar: e.target.value })}
-                placeholder="https://..."
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium">Speaker Title *</label>
-              <Input
-                value={formData.speakerTitle}
-                onChange={(e) => setFormData({ ...formData, speakerTitle: e.target.value })}
-                placeholder="e.g., Senior Technical Analyst"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Speaker Company *</label>
-              <Input
-                value={formData.speakerCompany}
-                onChange={(e) => setFormData({ ...formData, speakerCompany: e.target.value })}
-                placeholder="e.g., Goldman Sachs"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">Speaker Bio</label>
-            <Textarea
-              value={formData.speakerBio}
-              onChange={(e) => setFormData({ ...formData, speakerBio: e.target.value })}
-              placeholder="Brief speaker biography"
-              rows={3}
-            />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="details" className="space-y-4">
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className="text-sm font-medium">Max Attendees *</label>
-              <Input
-                type="number"
-                value={formData.maxAttendees}
-                onChange={(e) => setFormData({ ...formData, maxAttendees: e.target.value })}
-                placeholder="500"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Price ($)</label>
-              <Input
-                type="number"
-                step="0.01"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                placeholder="0.00"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Timezone</label>
-              <Input
-                value={formData.timezone}
-                onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                placeholder="UTC"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium">Level *</label>
-              <Select value={formData.level} onValueChange={(value) => setFormData({ ...formData, level: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Beginner">Beginner</SelectItem>
-                  <SelectItem value="Intermediate">Intermediate</SelectItem>
-                  <SelectItem value="Advanced">Advanced</SelectItem>
-                  <SelectItem value="All Levels">All Levels</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-medium">Language</label>
-              <Input
-                value={formData.language}
-                onChange={(e) => setFormData({ ...formData, language: e.target.value })}
-                placeholder="English"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">Topics</label>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {formData.topics.map((topic: string, index: number) => (
-                <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                  {topic}
-                  <button
-                    type="button"
-                    onClick={() => handleTopicRemove(index)}
-                    className="ml-1 text-xs hover:text-red-500"
-                  >
-                    ×
-                  </button>
-                </Badge>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                placeholder="Add topic"
-                onKeyPress={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    handleTopicAdd(e.currentTarget.value)
-                    e.currentTarget.value = ""
-                  }
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={(e) => {
-                  const input = e.currentTarget.previousElementSibling as HTMLInputElement
-                  handleTopicAdd(input.value)
-                  input.value = ""
-                }}
-              >
-                Add
-              </Button>
-            </div>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="media" className="space-y-4">
-          <div className="flex items-center space-x-2">
-            <input
-              type="checkbox"
-              id="recordingAvailable"
-              checked={formData.recordingAvailable}
-              onChange={(e) => setFormData({ ...formData, recordingAvailable: e.target.checked })}
-            />
-            <label htmlFor="recordingAvailable" className="text-sm font-medium">
-              Recording Available
-            </label>
-          </div>
-
-          {formData.recordingAvailable && (
-            <div>
-              <label className="text-sm font-medium">Recording URL</label>
-              <Input
-                value={formData.recordingUrl}
-                onChange={(e) => setFormData({ ...formData, recordingUrl: e.target.value })}
-                placeholder="https://..."
-              />
-            </div>
+                    <div className="flex space-x-2">
+                      <Button variant="outline" size="sm" onClick={() => openEditModal(event)}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(event.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
           )}
+        </TabsContent>
 
-          <div>
-            <label className="text-sm font-medium">Materials/Slides URL</label>
-            <Input
-              value={formData.materialsSlides}
-              onChange={(e) => setFormData({ ...formData, materialsSlides: e.target.value })}
-              placeholder="https://..."
-            />
-          </div>
+        <TabsContent value="past" className="space-y-4">
+          {pastEvents.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-600">No past events</p>
+              </CardContent>
+            </Card>
+          ) : (
+            pastEvents.map((event) => (
+              <Card key={event.id} className="opacity-75">
+                <CardContent className="p-6">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <h3 className="text-lg font-semibold">{event.title}</h3>
+                        <Badge className={getEventTypeColor(event.event_type)}>{event.event_type}</Badge>
+                        <Badge variant="secondary">Completed</Badge>
+                      </div>
+
+                      <p className="text-gray-600 mb-3">{event.description}</p>
+
+                      <div className="flex items-center space-x-4 text-sm text-gray-500">
+                        <div className="flex items-center">
+                          <Clock className="h-4 w-4 mr-1" />
+                          {new Date(event.event_date).toLocaleString()}
+                        </div>
+                        <div className="flex items-center">
+                          <Users className="h-4 w-4 mr-1" />
+                          {event.attendees_count} attended
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex space-x-2">
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(event.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
         </TabsContent>
       </Tabs>
-
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button onClick={onSubmit}>{isEdit ? "Update Event" : "Create Event"}</Button>
-      </div>
     </div>
   )
 }
