@@ -1090,6 +1090,181 @@ export class Database {
       author: dbNews.author,
     }
   }
+
+  // Competition management methods
+  async createCompetition(competition: {
+    title: string
+    description: string
+    status: string
+    startDate: string
+    endDate: string
+    maxParticipants: number
+    prizePool: number
+    entryFee: number
+    duration: string
+    category: string
+    difficulty: string
+    rules: string[]
+    prizes: any[]
+  }) {
+    try {
+      const result = await sql`
+        INSERT INTO competitions (
+          title, description, status, start_date, end_date, max_participants,
+          prize_pool, entry_fee, duration, category, difficulty, rules, prizes
+        ) VALUES (
+          ${competition.title}, ${competition.description}, ${competition.status},
+          ${competition.startDate}, ${competition.endDate}, ${competition.maxParticipants},
+          ${competition.prizePool}, ${competition.entryFee}, ${competition.duration},
+          ${competition.category}, ${competition.difficulty}, ${JSON.stringify(competition.rules)},
+          ${JSON.stringify(competition.prizes)}
+        ) RETURNING *
+      `
+      return this.mapDbCompetitionToCompetition(result[0])
+    } catch (error) {
+      console.error("createCompetition error:", error)
+      throw error
+    }
+  }
+
+  async getAllCompetitions() {
+    try {
+      const result = await sql`
+        SELECT * FROM competitions ORDER BY created_at DESC
+      `
+      return result.map(this.mapDbCompetitionToCompetition)
+    } catch (error) {
+      console.error("getAllCompetitions error:", error)
+      return []
+    }
+  }
+
+  async getCompetitionById(id: string) {
+    try {
+      const result = await sql`
+        SELECT * FROM competitions WHERE id = ${id}
+      `
+      return result.length > 0 ? this.mapDbCompetitionToCompetition(result[0]) : null
+    } catch (error) {
+      console.error("getCompetitionById error:", error)
+      return null
+    }
+  }
+
+  async updateCompetition(id: string, updates: any) {
+    try {
+      const setClause = []
+      const values = []
+
+      // Build dynamic update query
+      if (updates.title) {
+        setClause.push(`title = $${values.length + 1}`)
+        values.push(updates.title)
+      }
+      if (updates.description) {
+        setClause.push(`description = $${values.length + 1}`)
+        values.push(updates.description)
+      }
+      if (updates.status) {
+        setClause.push(`status = $${values.length + 1}`)
+        values.push(updates.status)
+      }
+      if (updates.startDate) {
+        setClause.push(`start_date = $${values.length + 1}`)
+        values.push(updates.startDate)
+      }
+      if (updates.endDate) {
+        setClause.push(`end_date = $${values.length + 1}`)
+        values.push(updates.endDate)
+      }
+      if (updates.maxParticipants) {
+        setClause.push(`max_participants = $${values.length + 1}`)
+        values.push(updates.maxParticipants)
+      }
+      if (updates.prizePool) {
+        setClause.push(`prize_pool = $${values.length + 1}`)
+        values.push(updates.prizePool)
+      }
+      if (updates.entryFee) {
+        setClause.push(`entry_fee = $${values.length + 1}`)
+        values.push(updates.entryFee)
+      }
+      if (updates.category) {
+        setClause.push(`category = $${values.length + 1}`)
+        values.push(updates.category)
+      }
+      if (updates.difficulty) {
+        setClause.push(`difficulty = $${values.length + 1}`)
+        values.push(updates.difficulty)
+      }
+      if (updates.rules) {
+        setClause.push(`rules = $${values.length + 1}`)
+        values.push(JSON.stringify(updates.rules))
+      }
+      if (updates.prizes) {
+        setClause.push(`prizes = $${values.length + 1}`)
+        values.push(JSON.stringify(updates.prizes))
+      }
+
+      if (setClause.length === 0) return await this.getCompetitionById(id)
+
+      await sql`
+        UPDATE competitions SET 
+          title = ${updates.title || sql`title`},
+          description = ${updates.description || sql`description`},
+          status = ${updates.status || sql`status`},
+          start_date = ${updates.startDate || sql`start_date`},
+          end_date = ${updates.endDate || sql`end_date`},
+          max_participants = ${updates.maxParticipants || sql`max_participants`},
+          prize_pool = ${updates.prizePool || sql`prize_pool`},
+          entry_fee = ${updates.entryFee || sql`entry_fee`},
+          category = ${updates.category || sql`category`},
+          difficulty = ${updates.difficulty || sql`difficulty`},
+          rules = ${updates.rules ? JSON.stringify(updates.rules) : sql`rules`},
+          prizes = ${updates.prizes ? JSON.stringify(updates.prizes) : sql`prizes`},
+          updated_at = NOW()
+        WHERE id = ${id}
+      `
+
+      return await this.getCompetitionById(id)
+    } catch (error) {
+      console.error("updateCompetition error:", error)
+      return null
+    }
+  }
+
+  async deleteCompetition(id: string) {
+    try {
+      const result = await sql`DELETE FROM competitions WHERE id = ${id}`
+      return result.count > 0
+    } catch (error) {
+      console.error("deleteCompetition error:", error)
+      return false
+    }
+  }
+
+  // Helper method to map database competition to TypeScript type
+  private mapDbCompetitionToCompetition(dbCompetition: any) {
+    return {
+      id: dbCompetition.id.toString(),
+      title: dbCompetition.title,
+      description: dbCompetition.description,
+      status: dbCompetition.status,
+      startDate: dbCompetition.start_date,
+      endDate: dbCompetition.end_date,
+      participants: dbCompetition.participants || 0,
+      maxParticipants: dbCompetition.max_participants,
+      prizePool: Number.parseFloat(dbCompetition.prize_pool),
+      entryFee: Number.parseFloat(dbCompetition.entry_fee),
+      duration: dbCompetition.duration,
+      category: dbCompetition.category,
+      difficulty: dbCompetition.difficulty,
+      rules: dbCompetition.rules || [],
+      prizes: dbCompetition.prizes || [],
+      createdAt: dbCompetition.created_at,
+      updatedAt: dbCompetition.updated_at,
+    }
+  }
 }
 
 export const db = new Database()

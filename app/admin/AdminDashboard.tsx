@@ -7,6 +7,7 @@ import { TradingManager } from "@/components/admin/TradingManager"
 import { FinancialManager } from "@/components/admin/FinancialManager"
 import { AnalyticsManager } from "@/components/admin/AnalyticsManager"
 import { SupportManager } from "@/components/admin/SupportManager"
+import { CompetitionsManager } from "@/components/admin/CompetitionsManager"
 
 interface AdminDashboardProps {
   user: {
@@ -33,6 +34,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           <TabsTrigger value="financial">Financial</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="support">Support</TabsTrigger>
+          <TabsTrigger value="competitions">Competitions</TabsTrigger>
         </TabsList>
         <TabsContent value="users" className="space-y-4">
           <UserKYCManager />
@@ -54,6 +56,9 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
         </TabsContent>
         <TabsContent value="support" className="space-y-4">
           <SupportManager />
+        </TabsContent>
+        <TabsContent value="competitions" className="space-y-4">
+          <CompetitionsManager />
         </TabsContent>
       </Tabs>
     </div>
