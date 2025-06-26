@@ -675,7 +675,7 @@ export default function OnChainAnalyticsClient() {
 
               {/* Enhanced Flow Analysis */}
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/90 to-gray-700/90 border-gray-600/30 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <Wallet className="h-5 w-5 text-blue-600" />
@@ -701,7 +701,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/90 to-gray-700/90 border-gray-600/30 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <Zap className="h-5 w-5 text-green-600" />
@@ -736,7 +736,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/90 to-gray-700/90 border-gray-600/30 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <Flame className="h-5 w-5 text-purple-600" />
@@ -939,7 +939,7 @@ export default function OnChainAnalyticsClient() {
             <TabsContent value="derivatives" className="space-y-6">
               {/* Derivatives Overview */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Total Liquidations (24h)</CardTitle>
                     <AlertTriangle className="h-4 w-4 text-red-500" />
@@ -955,7 +955,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Futures Open Interest</CardTitle>
                     <BarChart3 className="h-4 w-4 text-blue-500" />
@@ -969,7 +969,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Options Volume</CardTitle>
                     <PieChart className="h-4 w-4 text-green-500" />
@@ -983,7 +983,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Funding Rate</CardTitle>
                     <Activity className="h-4 w-4 text-purple-500" />
@@ -1179,7 +1179,7 @@ export default function OnChainAnalyticsClient() {
             <TabsContent value="defi" className="space-y-6">
               {/* DeFi Overview Stats */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Total Value Locked</CardTitle>
                     <Lock className="h-4 w-4 text-blue-500" />
@@ -1193,7 +1193,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">DEX Volume (24h)</CardTitle>
                     <Layers className="h-4 w-4 text-green-500" />
@@ -1207,7 +1207,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Active Protocols</CardTitle>
                     <Database className="h-4 w-4 text-purple-500" />
@@ -1218,7 +1218,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Avg Yield</CardTitle>
                     <TrendingUpIcon className="h-4 w-4 text-orange-500" />
@@ -1409,7 +1409,7 @@ export default function OnChainAnalyticsClient() {
                     ].map((category, index) => (
                       <div
                         key={category.name}
-                        className="p-4 rounded-lg border bg-gradient-to-br from-white to-gray-50 hover:shadow-md transition-all duration-300"
+                        className="p-4 rounded-lg border bg-gradient-to-br from-gray-800/70 to-gray-700/70 hover:shadow-md transition-all duration-300"
                         style={{
                           animationDelay: `${index * 150}ms`,
                           animation: `fadeInUp 0.6s ease-out forwards`,
@@ -1434,7 +1434,7 @@ export default function OnChainAnalyticsClient() {
             <TabsContent value="whales" className="space-y-6">
               {/* Whale Activity Overview */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Whale Transactions (24h)</CardTitle>
                     <Activity className="h-4 w-4 text-blue-500" />
@@ -1448,7 +1448,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Total Volume</CardTitle>
                     <DollarSign className="h-4 w-4 text-green-500" />
@@ -1464,7 +1464,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Exchange Inflows</CardTitle>
                     <TrendingDown className="h-4 w-4 text-red-500" />
@@ -1481,7 +1481,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Exchange Outflows</CardTitle>
                     <TrendingUp className="h-4 w-4 text-purple-500" />
@@ -1602,7 +1602,7 @@ export default function OnChainAnalyticsClient() {
             <TabsContent value="network" className="space-y-6">
               {/* Network Health Overview */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Network Uptime</CardTitle>
                     <Activity className="h-4 w-4 text-green-500" />
@@ -1613,7 +1613,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Block Time</CardTitle>
                     <Zap className="h-4 w-4 text-blue-500" />
@@ -1626,7 +1626,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Network Security</CardTitle>
                     <Lock className="h-4 w-4 text-purple-500" />
@@ -1637,7 +1637,7 @@ export default function OnChainAnalyticsClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
+                <Card className="bg-gradient-to-br from-gray-800/70 to-gray-700/70 border-0 shadow-lg hover:shadow-xl transition-all duration-500">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-100">Congestion Level</CardTitle>
                     <Gauge className="h-4 w-4 text-orange-500" />
