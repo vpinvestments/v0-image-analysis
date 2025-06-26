@@ -12,19 +12,20 @@ export async function GET(request: NextRequest) {
     const limit = Number.parseInt(searchParams.get("limit") || "20")
     const offset = Number.parseInt(searchParams.get("offset") || "0")
 
-    let whereClause = "WHERE st.is_public = true"
-    const params: any[] = []
+    // Build the base query
+    const whereConditions = ["st.is_public = true"]
 
     if (search) {
-      whereClause += ` AND (st.display_name ILIKE $${params.length + 1} OR st.bio ILIKE $${params.length + 1})`
-      params.push(`%${search}%`)
+      whereConditions.push(`(st.display_name ILIKE '%${search}%' OR st.bio ILIKE '%${search}%')`)
     }
 
-    if (platform) {
-      whereClause += ` AND st.platform = $${params.length + 1}`
-      params.push(platform)
+    if (platform && platform !== "all") {
+      whereConditions.push(`st.platform = '${platform}'`)
     }
 
+    const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(" AND ")}` : ""
+
+    // Build order clause
     let orderClause = "ORDER BY st.total_return DESC"
     switch (sortBy) {
       case "monthly_return":
@@ -41,91 +42,138 @@ export async function GET(request: NextRequest) {
         break
     }
 
+    // Get traders with their portfolios and recent trades
     const traders = await sql`
       SELECT 
-        st.*,
-        COALESCE(
-          json_agg(
-            json_build_object(
-              'asset', tp.asset_symbol,
-              'percentage', tp.percentage,
-              'color', tp.color
-            ) ORDER BY tp.percentage DESC
-          ) FILTER (WHERE tp.id IS NOT NULL), 
-          '[]'::json
-        ) as portfolio,
-        COALESCE(
-          json_agg(
-            json_build_object(
-              'asset', tt.asset_symbol,
-              'type', tt.trade_type,
-              'return', tt.return_percentage,
-              'date', tt.opened_at,
-              'status', tt.status
-            ) ORDER BY tt.opened_at DESC
-          ) FILTER (WHERE tt.id IS NOT NULL AND tt.opened_at >= NOW() - INTERVAL '7 days'), 
-          '[]'::json
-        ) as recent_trades,
-        COALESCE(
-          json_agg(
-            json_build_object(
-              'name', ts.strategy_name,
-              'description', ts.description,
-              'risk_level', ts.risk_level
-            )
-          ) FILTER (WHERE ts.id IS NOT NULL AND ts.is_primary = true), 
-          '[]'::json
-        ) as strategies
+        st.id,
+        st.display_name,
+        st.bio,
+        st.badge,
+        st.verified,
+        st.platform,
+        st.avatar_url,
+        st.total_return,
+        st.monthly_return,
+        st.yearly_return,
+        st.win_rate,
+        st.max_drawdown,
+        st.sharpe_ratio,
+        st.total_trades,
+        st.avg_hold_time_hours,
+        st.risk_score,
+        st.followers_count,
+        st.copiers_count,
+        st.min_copy_amount,
+        st.max_copy_amount,
+        st.copy_fee_percentage,
+        st.allow_copying,
+        st.created_at
       FROM social_traders st
-      LEFT JOIN trader_portfolios tp ON st.id = tp.trader_id
-      LEFT JOIN trader_trades tt ON st.id = tt.trader_id
-      LEFT JOIN trader_strategies ts ON st.id = ts.trader_id
       ${whereClause}
-      GROUP BY st.id
       ${orderClause}
       LIMIT ${limit} OFFSET ${offset}
     `
 
+    // Get portfolios for each trader
+    const traderIds = traders.map((t) => t.id)
+    let portfolios = []
+    let recentTrades = []
+
+    if (traderIds.length > 0) {
+      portfolios = await sql`
+        SELECT 
+          trader_id,
+          asset_symbol,
+          asset_name,
+          percentage,
+          color
+        FROM trader_portfolios 
+        WHERE trader_id = ANY(${traderIds})
+        ORDER BY percentage DESC
+      `
+
+      recentTrades = await sql`
+        SELECT 
+          trader_id,
+          asset_symbol,
+          trade_type,
+          return_percentage,
+          opened_at,
+          status
+        FROM trader_trades 
+        WHERE trader_id = ANY(${traderIds})
+          AND opened_at >= NOW() - INTERVAL '7 days'
+        ORDER BY opened_at DESC
+      `
+    }
+
+    // Group portfolios and trades by trader
+    const portfoliosByTrader = portfolios.reduce((acc, portfolio) => {
+      if (!acc[portfolio.trader_id]) acc[portfolio.trader_id] = []
+      acc[portfolio.trader_id].push({
+        asset: portfolio.asset_symbol,
+        percentage: Number.parseFloat(portfolio.percentage),
+        color: portfolio.color,
+      })
+      return acc
+    }, {})
+
+    const tradesByTrader = recentTrades.reduce((acc, trade) => {
+      if (!acc[trade.trader_id]) acc[trade.trader_id] = []
+      acc[trade.trader_id].push({
+        asset: trade.asset_symbol,
+        type: trade.trade_type,
+        return: Number.parseFloat(trade.return_percentage) || 0,
+        date: formatTimeAgo(trade.opened_at),
+        status: trade.status,
+      })
+      return acc
+    }, {})
+
+    // Format the response
+    const formattedTraders = traders.map((trader) => ({
+      id: trader.id,
+      name: trader.display_name,
+      avatar: trader.avatar_url || "/placeholder.svg?height=60&width=60",
+      badge: trader.badge,
+      verified: trader.verified,
+      platform: trader.platform,
+      followers: trader.followers_count,
+      copiers: trader.copiers_count,
+      totalReturn: Number.parseFloat(trader.total_return),
+      monthlyReturn: Number.parseFloat(trader.monthly_return),
+      yearlyReturn: Number.parseFloat(trader.yearly_return),
+      winRate: Number.parseFloat(trader.win_rate),
+      maxDrawdown: Number.parseFloat(trader.max_drawdown),
+      sharpeRatio: Number.parseFloat(trader.sharpe_ratio),
+      totalTrades: trader.total_trades,
+      avgHoldTime: `${Math.round((trader.avg_hold_time_hours / 24) * 10) / 10} days`,
+      riskScore: trader.risk_score,
+      portfolio: portfoliosByTrader[trader.id] || [],
+      recentTrades: (tradesByTrader[trader.id] || []).slice(0, 3),
+      description: trader.bio,
+      strategy: "Multi-Strategy Approach",
+      experience: calculateExperience(trader.created_at),
+      minCopyAmount: Number.parseFloat(trader.min_copy_amount),
+      maxCopyAmount: Number.parseFloat(trader.max_copy_amount),
+      copyFee: Number.parseFloat(trader.copy_fee_percentage),
+      allowCopying: trader.allow_copying,
+    }))
+
     return NextResponse.json({
       success: true,
-      traders: traders.map((trader: any) => ({
-        id: trader.id,
-        name: trader.display_name,
-        avatar: trader.avatar_url || "/placeholder.svg?height=60&width=60",
-        badge: trader.badge,
-        verified: trader.verified,
-        platform: trader.platform,
-        followers: trader.followers_count,
-        copiers: trader.copiers_count,
-        totalReturn: Number.parseFloat(trader.total_return),
-        monthlyReturn: Number.parseFloat(trader.monthly_return),
-        yearlyReturn: Number.parseFloat(trader.yearly_return),
-        winRate: Number.parseFloat(trader.win_rate),
-        maxDrawdown: Number.parseFloat(trader.max_drawdown),
-        sharpeRatio: Number.parseFloat(trader.sharpe_ratio),
-        totalTrades: trader.total_trades,
-        avgHoldTime: `${Math.round((trader.avg_hold_time_hours / 24) * 10) / 10} days`,
-        riskScore: trader.risk_score,
-        portfolio: trader.portfolio || [],
-        recentTrades: (trader.recent_trades || []).slice(0, 3).map((trade: any) => ({
-          asset: trade.asset,
-          type: trade.type,
-          return: Number.parseFloat(trade.return) || 0,
-          date: this.formatTimeAgo(trade.date),
-          status: trade.status,
-        })),
-        description: trader.bio,
-        strategy: trader.strategies[0]?.name || "Multi-Strategy Approach",
-        experience: this.calculateExperience(trader.created_at),
-        minCopyAmount: Number.parseFloat(trader.min_copy_amount),
-        maxCopyAmount: Number.parseFloat(trader.max_copy_amount),
-        copyFee: Number.parseFloat(trader.copy_fee_percentage),
-        allowCopying: trader.allow_copying,
-      })),
+      traders: formattedTraders,
     })
   } catch (error) {
     console.error("Get traders error:", error)
-    return NextResponse.json({ success: false, error: "Failed to fetch traders" }, { status: 500 })
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Failed to fetch traders",
+        details: error.message,
+      },
+      { status: 500 },
+    )
   }
 }
 
