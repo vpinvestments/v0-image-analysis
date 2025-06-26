@@ -16,42 +16,8 @@ export async function GET(request: NextRequest) {
 
     console.log("Forum posts API called with params:", { page, limit, category, search, sort })
 
-    // Build the base query
-    const whereConditions = []
-    const queryParams = []
-
-    // Add category filter
-    if (category && category !== "all") {
-      whereConditions.push(`fc.slug = $${queryParams.length + 1}`)
-      queryParams.push(category)
-    }
-
-    // Add search filter
-    if (search) {
-      whereConditions.push(`(fp.title ILIKE $${queryParams.length + 1} OR fp.content ILIKE $${queryParams.length + 1})`)
-      queryParams.push(`%${search}%`)
-    }
-
-    const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(" AND ")}` : ""
-
-    // Build ORDER clause
-    let orderClause = ""
-    switch (sort) {
-      case "popular":
-        orderClause = `ORDER BY fp.likes_count DESC, fp.created_at DESC`
-        break
-      case "replies":
-        orderClause = `ORDER BY fp.replies_count DESC, fp.created_at DESC`
-        break
-      case "views":
-        orderClause = `ORDER BY fp.views_count DESC, fp.created_at DESC`
-        break
-      default:
-        orderClause = `ORDER BY fp.is_pinned DESC, fp.created_at DESC`
-    }
-
-    // Simplified query to avoid complex JOINs that might be causing issues
-    const query = `
+    // Simple query without complex JOINs for better compatibility
+    let baseQuery = `
       SELECT 
         fp.id,
         fp.title,
@@ -65,31 +31,70 @@ export async function GET(request: NextRequest) {
         fp.tags,
         u.name as author_name,
         u.avatar_url as author_avatar,
-        fc.name as category_name,
-        fc.slug as category_slug,
-        fc.icon as category_icon,
-        '[]'::json as author_badges
+        COALESCE(fc.name, 'General') as category_name,
+        COALESCE(fc.slug, 'general') as category_slug,
+        COALESCE(fc.icon, '💬') as category_icon
       FROM forum_posts fp
       JOIN users u ON fp.user_id = u.id
       LEFT JOIN forum_categories fc ON fp.category_id = fc.id
-      ${whereClause}
-      ${orderClause}
-      LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}
     `
 
-    queryParams.push(limit, offset)
+    const conditions = []
+    const params = []
 
-    console.log("Executing query:", query)
-    console.log("With params:", queryParams)
+    // Add category filter
+    if (category && category !== "all") {
+      conditions.push(`fc.slug = $${params.length + 1}`)
+      params.push(category)
+    }
 
-    const result = await sql(query, queryParams)
-    console.log("Query result:", result.length, "posts found")
+    // Add search filter
+    if (search) {
+      conditions.push(`(fp.title ILIKE $${params.length + 1} OR fp.content ILIKE $${params.length + 1})`)
+      params.push(`%${search}%`)
+    }
+
+    if (conditions.length > 0) {
+      baseQuery += ` WHERE ${conditions.join(" AND ")}`
+    }
+
+    // Add ordering
+    switch (sort) {
+      case "popular":
+        baseQuery += ` ORDER BY fp.likes_count DESC, fp.created_at DESC`
+        break
+      case "replies":
+        baseQuery += ` ORDER BY fp.replies_count DESC, fp.created_at DESC`
+        break
+      case "views":
+        baseQuery += ` ORDER BY fp.views_count DESC, fp.created_at DESC`
+        break
+      default:
+        baseQuery += ` ORDER BY fp.is_pinned DESC, fp.created_at DESC`
+    }
+
+    baseQuery += ` LIMIT $${params.length + 1} OFFSET $${params.length + 2}`
+    params.push(limit, offset)
+
+    console.log("Executing query:", baseQuery)
+    console.log("With params:", params)
+
+    const result = await sql(baseQuery, params)
+
+    // Transform the result to match expected format
+    const posts = result.map((row: any) => ({
+      ...row,
+      author_badges: [], // Simplified for now
+      tags: Array.isArray(row.tags) ? row.tags : row.tags ? JSON.parse(row.tags) : [],
+    }))
+
+    console.log("Query result:", posts.length, "posts found")
 
     return NextResponse.json({
-      posts: result,
+      posts,
       page,
       limit,
-      total: result.length,
+      total: posts.length,
     })
   } catch (error) {
     console.error("Get forum posts error:", error)
@@ -130,20 +135,11 @@ export async function POST(request: NextRequest) {
 
     console.log("Creating post with data:", { title, content, categoryId, tags, userId: payload.userId })
 
-    const insertQuery = `
+    const result = await sql`
       INSERT INTO forum_posts (user_id, category_id, title, content, slug, tags)
-      VALUES ($1, $2, $3, $4, $5, $6)
+      VALUES (${payload.userId}, ${categoryId || null}, ${title}, ${content}, ${slug}, ${JSON.stringify(tags || [])})
       RETURNING *
     `
-
-    const result = await sql(insertQuery, [
-      payload.userId,
-      categoryId || null,
-      title,
-      content,
-      slug,
-      JSON.stringify(tags || []),
-    ])
 
     console.log("Post created:", result[0])
 

@@ -41,10 +41,38 @@ interface ForumCategory {
   last_post_date?: string
 }
 
+// Fallback categories in case API fails
+const fallbackCategories: ForumCategory[] = [
+  {
+    id: "1",
+    name: "General Discussion",
+    description: "General crypto and trading discussions",
+    icon: "💬",
+    slug: "general",
+    post_count: 0,
+  },
+  {
+    id: "2",
+    name: "Trading",
+    description: "Trading strategies and market analysis",
+    icon: "📈",
+    slug: "trading",
+    post_count: 0,
+  },
+  {
+    id: "3",
+    name: "Technical Analysis",
+    description: "Chart analysis and indicators",
+    icon: "📊",
+    slug: "technical-analysis",
+    post_count: 0,
+  },
+]
+
 export default function ForumsClient() {
   const { user, token, loading: authLoading } = useAuth()
   const [posts, setPosts] = useState<ForumPost[]>([])
-  const [categories, setCategories] = useState<ForumCategory[]>([])
+  const [categories, setCategories] = useState<ForumCategory[]>(fallbackCategories)
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [searchQuery, setSearchQuery] = useState("")
   const [sortBy, setSortBy] = useState("recent")
@@ -66,16 +94,18 @@ export default function ForumsClient() {
         const response = await fetch("/api/forum/categories")
         console.log("Categories response status:", response.status)
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`)
+        if (response.ok) {
+          const data = await response.json()
+          console.log("Categories data:", data)
+          if (data.categories && data.categories.length > 0) {
+            setCategories(data.categories)
+          }
+        } else {
+          console.warn("Categories API failed, using fallback")
         }
-
-        const data = await response.json()
-        console.log("Categories data:", data)
-        setCategories(data.categories || [])
       } catch (error) {
         console.error("Failed to fetch categories:", error)
-        setError("Failed to load forum categories")
+        console.warn("Using fallback categories")
       }
     }
 
@@ -107,16 +137,17 @@ export default function ForumsClient() {
         const response = await fetch(`/api/forum/posts?${params}`)
         console.log("Posts response status:", response.status)
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`)
+        if (response.ok) {
+          const data = await response.json()
+          console.log("Posts data:", data)
+          setPosts(data.posts || [])
+        } else {
+          const errorData = await response.json()
+          throw new Error(errorData.details || errorData.error || "Failed to fetch posts")
         }
-
-        const data = await response.json()
-        console.log("Posts data:", data)
-        setPosts(data.posts || [])
       } catch (error) {
         console.error("Failed to fetch posts:", error)
-        setError("Failed to load forum posts")
+        setError(error instanceof Error ? error.message : "Failed to load forum posts")
       } finally {
         setLoading(false)
       }
@@ -173,15 +204,6 @@ export default function ForumsClient() {
     }
   }
 
-  useEffect(() => {
-    console.log("🔐 Forum Auth State:", {
-      hasUser: !!user,
-      userEmail: user?.email,
-      hasToken: !!token,
-      tokenLength: token?.length || 0,
-    })
-  }, [user, token])
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
@@ -202,12 +224,17 @@ export default function ForumsClient() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
         <div className="container mx-auto px-4">
-          <Card className="text-center py-12 border-red-200 dark:border-red-800">
+          <Card className="text-center py-12 border-red-200 dark:border-red-800 bg-white dark:bg-gray-800">
             <CardContent>
               <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Error Loading Forum</h3>
               <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
-              <Button onClick={() => window.location.reload()}>Try Again</Button>
+              <div className="space-y-2">
+                <Button onClick={() => window.location.reload()}>Try Again</Button>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  If the problem persists, please check your internet connection or try again later.
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
