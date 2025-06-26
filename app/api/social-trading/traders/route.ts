@@ -1,249 +1,305 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
+    const sortBy = searchParams.get("sortBy") || "total_return"
+    const platform = searchParams.get("platform") || "all"
     const search = searchParams.get("search") || ""
-    const platform = searchParams.get("platform") || ""
-    const sortBy = searchParams.get("sortBy") || "returns"
+    const limit = Number.parseInt(searchParams.get("limit") || "20")
+    const offset = Number.parseInt(searchParams.get("offset") || "0")
 
-    // Mock trader data since database tables don't exist yet
+    // Mock data for traders
     const mockTraders = [
       {
         id: "trader-1",
-        name: "Alex Chen",
-        username: "cryptoking_alex",
-        avatar: "/placeholder.svg?height=40&width=40",
+        name: "Alex Thompson",
+        username: "cryptoalex",
+        avatar: "/placeholder.svg?height=100&width=100",
+        bio: "Professional crypto trader with 5+ years experience. Specializing in BTC, ETH, and DeFi tokens.",
+        followers: 1250,
+        following: 85,
+        totalReturn: 127.5,
+        monthlyReturn: 12.3,
+        weeklyReturn: 3.7,
+        winRate: 68,
+        riskScore: 7.2,
+        tradingStyle: "Swing",
+        platforms: ["Binance", "Coinbase Pro"],
         verified: true,
-        totalReturns: 156.7,
-        monthlyReturns: 12.3,
-        winRate: 78.5,
-        followers: 2847,
-        copiers: 156,
-        riskScore: 6,
-        platform: "Binance",
-        joinedDate: "2022-03-15",
-        bio: "Professional crypto trader with 5+ years experience. Focus on swing trading and DeFi strategies.",
-        totalTrades: 1247,
-        avgHoldTime: "3.2 days",
-        maxDrawdown: 15.2,
-        sharpeRatio: 1.84,
-        portfolio: [
-          { symbol: "BTC", percentage: 35, value: 12450 },
-          { symbol: "ETH", percentage: 28, value: 9980 },
-          { symbol: "SOL", percentage: 15, value: 5340 },
-          { symbol: "AVAX", percentage: 12, value: 4270 },
-          { symbol: "USDC", percentage: 10, value: 3560 },
-        ],
-        recentTrades: [
-          { symbol: "BTC", type: "BUY", amount: 0.5, price: 43200, timestamp: "2024-01-15T10:30:00Z", pnl: 2.3 },
-          { symbol: "ETH", type: "SELL", amount: 2.1, price: 2580, timestamp: "2024-01-14T15:45:00Z", pnl: -1.2 },
-          { symbol: "SOL", type: "BUY", amount: 50, price: 98.5, timestamp: "2024-01-13T09:15:00Z", pnl: 5.7 },
-        ],
-        performance: {
-          "1M": 12.3,
-          "3M": 28.7,
-          "6M": 45.2,
-          "1Y": 156.7,
-          ALL: 234.8,
+        joinedDate: "2021-03-15",
+        portfolio: {
+          totalValue: 245000,
+          assets: [
+            { symbol: "BTC", percentage: 45, value: 110250 },
+            { symbol: "ETH", percentage: 30, value: 73500 },
+            { symbol: "SOL", percentage: 15, value: 36750 },
+            { symbol: "LINK", percentage: 10, value: 24500 },
+          ],
         },
+        recentTrades: [
+          {
+            id: "trade-1",
+            pair: "BTC/USDT",
+            type: "buy",
+            amount: 0.5,
+            price: 42000,
+            timestamp: "2023-06-20T14:30:00Z",
+            profit: null,
+          },
+          {
+            id: "trade-2",
+            pair: "ETH/USDT",
+            type: "sell",
+            amount: 2.5,
+            price: 2800,
+            timestamp: "2023-06-18T09:15:00Z",
+            profit: 12.5,
+          },
+        ],
       },
       {
         id: "trader-2",
-        name: "Sarah Martinez",
-        username: "defi_sarah",
-        avatar: "/placeholder.svg?height=40&width=40",
+        name: "Sophia Chen",
+        username: "sophiatrading",
+        avatar: "/placeholder.svg?height=100&width=100",
+        bio: "Technical analyst and day trader. I focus on momentum strategies and chart patterns.",
+        followers: 875,
+        following: 120,
+        totalReturn: 95.2,
+        monthlyReturn: 8.7,
+        weeklyReturn: 2.1,
+        winRate: 72,
+        riskScore: 6.5,
+        tradingStyle: "Day Trading",
+        platforms: ["Kraken", "FTX"],
         verified: true,
-        totalReturns: 89.4,
-        monthlyReturns: 8.7,
-        winRate: 82.1,
-        followers: 1923,
-        copiers: 89,
-        riskScore: 4,
-        platform: "Coinbase",
-        joinedDate: "2021-11-08",
-        bio: "DeFi specialist focusing on yield farming and liquidity provision strategies.",
-        totalTrades: 892,
-        avgHoldTime: "7.8 days",
-        maxDrawdown: 8.9,
-        sharpeRatio: 2.12,
-        portfolio: [
-          { symbol: "ETH", percentage: 40, value: 8900 },
-          { symbol: "USDC", percentage: 25, value: 5560 },
-          { symbol: "AAVE", percentage: 15, value: 3340 },
-          { symbol: "UNI", percentage: 12, value: 2670 },
-          { symbol: "COMP", percentage: 8, value: 1780 },
-        ],
-        recentTrades: [
-          { symbol: "AAVE", type: "BUY", amount: 15, price: 89.2, timestamp: "2024-01-15T14:20:00Z", pnl: 3.8 },
-          { symbol: "UNI", type: "SELL", amount: 100, price: 6.45, timestamp: "2024-01-14T11:30:00Z", pnl: 1.9 },
-          { symbol: "ETH", type: "BUY", amount: 1.5, price: 2590, timestamp: "2024-01-13T16:45:00Z", pnl: -0.8 },
-        ],
-        performance: {
-          "1M": 8.7,
-          "3M": 19.3,
-          "6M": 34.8,
-          "1Y": 89.4,
-          ALL: 127.6,
+        joinedDate: "2021-05-22",
+        portfolio: {
+          totalValue: 180000,
+          assets: [
+            { symbol: "ETH", percentage: 40, value: 72000 },
+            { symbol: "DOT", percentage: 25, value: 45000 },
+            { symbol: "AVAX", percentage: 20, value: 36000 },
+            { symbol: "MATIC", percentage: 15, value: 27000 },
+          ],
         },
+        recentTrades: [
+          {
+            id: "trade-3",
+            pair: "DOT/USDT",
+            type: "buy",
+            amount: 100,
+            price: 18.5,
+            timestamp: "2023-06-21T10:45:00Z",
+            profit: null,
+          },
+          {
+            id: "trade-4",
+            pair: "AVAX/USDT",
+            type: "sell",
+            amount: 50,
+            price: 22.3,
+            timestamp: "2023-06-19T16:20:00Z",
+            profit: 9.8,
+          },
+        ],
       },
       {
         id: "trader-3",
-        name: "Mike Johnson",
-        username: "scalp_master",
-        avatar: "/placeholder.svg?height=40&width=40",
-        verified: false,
-        totalReturns: 203.8,
-        monthlyReturns: 15.9,
-        winRate: 71.3,
-        followers: 3456,
-        copiers: 234,
-        riskScore: 8,
-        platform: "Kraken",
-        joinedDate: "2020-07-22",
-        bio: "High-frequency scalping specialist. Warning: High risk, high reward strategy.",
-        totalTrades: 5678,
-        avgHoldTime: "2.1 hours",
-        maxDrawdown: 28.4,
-        sharpeRatio: 1.67,
-        portfolio: [
-          { symbol: "BTC", percentage: 45, value: 18900 },
-          { symbol: "ETH", percentage: 30, value: 12600 },
-          { symbol: "BNB", percentage: 15, value: 6300 },
-          { symbol: "ADA", percentage: 10, value: 4200 },
-        ],
-        recentTrades: [
-          { symbol: "BTC", type: "SELL", amount: 0.3, price: 43180, timestamp: "2024-01-15T16:15:00Z", pnl: 4.2 },
-          { symbol: "ETH", type: "BUY", amount: 3.2, price: 2575, timestamp: "2024-01-15T15:30:00Z", pnl: 2.1 },
-          { symbol: "BNB", type: "SELL", amount: 25, price: 315.8, timestamp: "2024-01-15T14:45:00Z", pnl: -1.5 },
-        ],
-        performance: {
-          "1M": 15.9,
-          "3M": 42.7,
-          "6M": 78.3,
-          "1Y": 203.8,
-          ALL: 456.2,
+        name: "Marcus Johnson",
+        username: "mjcrypto",
+        avatar: "/placeholder.svg?height=100&width=100",
+        bio: "Long-term investor focused on fundamentals. Building a diversified crypto portfolio for sustainable growth.",
+        followers: 2100,
+        following: 45,
+        totalReturn: 215.8,
+        monthlyReturn: 5.2,
+        weeklyReturn: 1.3,
+        winRate: 81,
+        riskScore: 4.8,
+        tradingStyle: "HODL",
+        platforms: ["Binance", "Kraken", "Coinbase Pro"],
+        verified: true,
+        joinedDate: "2020-11-08",
+        portfolio: {
+          totalValue: 520000,
+          assets: [
+            { symbol: "BTC", percentage: 50, value: 260000 },
+            { symbol: "ETH", percentage: 30, value: 156000 },
+            { symbol: "ADA", percentage: 10, value: 52000 },
+            { symbol: "XRP", percentage: 10, value: 52000 },
+          ],
         },
+        recentTrades: [
+          {
+            id: "trade-5",
+            pair: "BTC/USDT",
+            type: "buy",
+            amount: 1.2,
+            price: 41500,
+            timestamp: "2023-06-15T08:30:00Z",
+            profit: null,
+          },
+          {
+            id: "trade-6",
+            pair: "ADA/USDT",
+            type: "buy",
+            amount: 5000,
+            price: 0.52,
+            timestamp: "2023-06-10T11:45:00Z",
+            profit: null,
+          },
+        ],
       },
       {
         id: "trader-4",
-        name: "Emma Wilson",
-        username: "hodl_queen",
-        avatar: "/placeholder.svg?height=40&width=40",
+        name: "Elena Rodriguez",
+        username: "elenatrader",
+        avatar: "/placeholder.svg?height=100&width=100",
+        bio: "DeFi specialist and yield farmer. Exploring innovative protocols and maximizing returns through staking and liquidity provision.",
+        followers: 1450,
+        following: 230,
+        totalReturn: 178.3,
+        monthlyReturn: 15.7,
+        weeklyReturn: 4.2,
+        winRate: 65,
+        riskScore: 8.1,
+        tradingStyle: "DeFi",
+        platforms: ["Uniswap", "Aave", "Compound"],
         verified: true,
-        totalReturns: 67.2,
-        monthlyReturns: 5.4,
-        winRate: 89.7,
-        followers: 1567,
-        copiers: 78,
-        riskScore: 3,
-        platform: "Binance",
-        joinedDate: "2021-01-12",
-        bio: "Long-term investor focusing on blue-chip cryptocurrencies and steady growth.",
-        totalTrades: 234,
-        avgHoldTime: "45.6 days",
-        maxDrawdown: 12.1,
-        sharpeRatio: 2.34,
-        portfolio: [
-          { symbol: "BTC", percentage: 50, value: 15600 },
-          { symbol: "ETH", percentage: 35, value: 10920 },
-          { symbol: "USDC", percentage: 10, value: 3120 },
-          { symbol: "DOT", percentage: 5, value: 1560 },
-        ],
-        recentTrades: [
-          { symbol: "BTC", type: "BUY", amount: 0.2, price: 42800, timestamp: "2024-01-10T10:00:00Z", pnl: 1.8 },
-          { symbol: "ETH", type: "BUY", amount: 1.0, price: 2520, timestamp: "2024-01-05T14:30:00Z", pnl: 2.4 },
-          { symbol: "DOT", type: "SELL", amount: 50, price: 7.2, timestamp: "2024-01-03T09:15:00Z", pnl: 0.9 },
-        ],
-        performance: {
-          "1M": 5.4,
-          "3M": 14.8,
-          "6M": 28.9,
-          "1Y": 67.2,
-          ALL: 89.5,
+        joinedDate: "2021-02-14",
+        portfolio: {
+          totalValue: 320000,
+          assets: [
+            { symbol: "ETH", percentage: 35, value: 112000 },
+            { symbol: "AAVE", percentage: 20, value: 64000 },
+            { symbol: "UNI", percentage: 15, value: 48000 },
+            { symbol: "SNX", percentage: 15, value: 48000 },
+            { symbol: "COMP", percentage: 15, value: 48000 },
+          ],
         },
+        recentTrades: [
+          {
+            id: "trade-7",
+            pair: "UNI/ETH",
+            type: "buy",
+            amount: 200,
+            price: 0.012,
+            timestamp: "2023-06-18T19:20:00Z",
+            profit: null,
+          },
+          {
+            id: "trade-8",
+            pair: "AAVE/ETH",
+            type: "sell",
+            amount: 10,
+            price: 0.05,
+            timestamp: "2023-06-16T14:10:00Z",
+            profit: 18.5,
+          },
+        ],
       },
       {
         id: "trader-5",
         name: "David Kim",
-        username: "altcoin_hunter",
-        avatar: "/placeholder.svg?height=40&width=40",
+        username: "cryptodavid",
+        avatar: "/placeholder.svg?height=100&width=100",
+        bio: "Algorithmic trader using custom indicators and bots. Focused on high-frequency trading and market inefficiencies.",
+        followers: 3200,
+        following: 75,
+        totalReturn: 312.7,
+        monthlyReturn: 18.9,
+        weeklyReturn: 5.6,
+        winRate: 62,
+        riskScore: 9.3,
+        tradingStyle: "Algorithmic",
+        platforms: ["Binance", "Bybit", "dYdX"],
         verified: true,
-        totalReturns: 134.6,
-        monthlyReturns: 11.2,
-        winRate: 74.8,
-        followers: 2134,
-        copiers: 167,
-        riskScore: 7,
-        platform: "Coinbase",
-        joinedDate: "2021-09-03",
-        bio: "Altcoin specialist with focus on emerging projects and early-stage investments.",
-        totalTrades: 1876,
-        avgHoldTime: "12.3 days",
-        maxDrawdown: 22.7,
-        sharpeRatio: 1.78,
-        portfolio: [
-          { symbol: "SOL", percentage: 25, value: 7800 },
-          { symbol: "AVAX", percentage: 20, value: 6240 },
-          { symbol: "MATIC", percentage: 18, value: 5616 },
-          { symbol: "LINK", percentage: 15, value: 4680 },
-          { symbol: "ATOM", percentage: 12, value: 3744 },
-          { symbol: "USDC", percentage: 10, value: 3120 },
-        ],
-        recentTrades: [
-          { symbol: "SOL", type: "BUY", amount: 30, price: 97.8, timestamp: "2024-01-15T12:45:00Z", pnl: 3.2 },
-          { symbol: "AVAX", type: "SELL", amount: 40, price: 36.5, timestamp: "2024-01-14T16:20:00Z", pnl: 2.7 },
-          { symbol: "MATIC", type: "BUY", amount: 200, price: 0.89, timestamp: "2024-01-13T13:10:00Z", pnl: 1.4 },
-        ],
-        performance: {
-          "1M": 11.2,
-          "3M": 31.7,
-          "6M": 58.4,
-          "1Y": 134.6,
-          ALL: 198.3,
+        joinedDate: "2020-08-30",
+        portfolio: {
+          totalValue: 780000,
+          assets: [
+            { symbol: "BTC", percentage: 30, value: 234000 },
+            { symbol: "ETH", percentage: 25, value: 195000 },
+            { symbol: "SOL", percentage: 20, value: 156000 },
+            { symbol: "DOGE", percentage: 15, value: 117000 },
+            { symbol: "ATOM", percentage: 10, value: 78000 },
+          ],
         },
+        recentTrades: [
+          {
+            id: "trade-9",
+            pair: "SOL/USDT",
+            type: "buy",
+            amount: 500,
+            price: 25.8,
+            timestamp: "2023-06-21T05:15:00Z",
+            profit: null,
+          },
+          {
+            id: "trade-10",
+            pair: "DOGE/USDT",
+            type: "sell",
+            amount: 20000,
+            price: 0.068,
+            timestamp: "2023-06-20T22:30:00Z",
+            profit: 22.4,
+          },
+        ],
       },
     ]
 
-    // Apply search filter
+    // Filter by platform if specified
     let filteredTraders = mockTraders
-    if (search) {
-      filteredTraders = filteredTraders.filter(
-        (trader) =>
-          trader.name.toLowerCase().includes(search.toLowerCase()) ||
-          trader.username.toLowerCase().includes(search.toLowerCase()) ||
-          trader.bio.toLowerCase().includes(search.toLowerCase()),
+    if (platform !== "all") {
+      filteredTraders = mockTraders.filter((trader) =>
+        trader.platforms.some((p) => p.toLowerCase() === platform.toLowerCase()),
       )
     }
 
-    // Apply platform filter
-    if (platform && platform !== "all") {
-      filteredTraders = filteredTraders.filter((trader) => trader.platform.toLowerCase() === platform.toLowerCase())
+    // Filter by search term if provided
+    if (search) {
+      const searchLower = search.toLowerCase()
+      filteredTraders = filteredTraders.filter(
+        (trader) =>
+          trader.name.toLowerCase().includes(searchLower) ||
+          trader.username.toLowerCase().includes(searchLower) ||
+          trader.bio.toLowerCase().includes(searchLower),
+      )
     }
 
-    // Apply sorting
+    // Sort traders based on sortBy parameter
     filteredTraders.sort((a, b) => {
       switch (sortBy) {
-        case "returns":
-          return b.totalReturns - a.totalReturns
+        case "total_return":
+          return b.totalReturn - a.totalReturn
+        case "monthly_return":
+          return b.monthlyReturn - a.monthlyReturn
+        case "weekly_return":
+          return b.weeklyReturn - a.weeklyReturn
+        case "win_rate":
+          return b.winRate - a.winRate
         case "followers":
           return b.followers - a.followers
-        case "winRate":
-          return b.winRate - a.winRate
-        case "risk":
-          return a.riskScore - b.riskScore
+        case "risk_score":
+          return a.riskScore - b.riskScore // Lower risk score first
         default:
-          return b.totalReturns - a.totalReturns
+          return b.totalReturn - a.totalReturn
       }
     })
 
+    // Apply pagination
+    const paginatedTraders = filteredTraders.slice(offset, offset + limit)
+
     return NextResponse.json({
-      success: true,
-      traders: filteredTraders,
+      traders: paginatedTraders,
       total: filteredTraders.length,
+      page: Math.floor(offset / limit) + 1,
+      totalPages: Math.ceil(filteredTraders.length / limit),
     })
   } catch (error) {
     console.error("Error fetching traders:", error)
-    return NextResponse.json({ success: false, error: "Failed to fetch traders" }, { status: 500 })
+    return NextResponse.json({ error: "Failed to fetch traders" }, { status: 500 })
   }
 }
