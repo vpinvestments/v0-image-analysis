@@ -34,7 +34,6 @@ import {
   Trophy,
   Calendar,
   Award,
-  UserPlus2,
   Target,
   Radio,
 } from "lucide-react"
@@ -284,12 +283,6 @@ export function Navigation() {
           href: "/community/leaderboards",
           description: "Top performers & rankings",
           icon: <Award className="h-5 w-5" />,
-        },
-        {
-          name: "Referral Program",
-          href: "/community/referrals",
-          description: "Earn rewards for referrals",
-          icon: <UserPlus2 className="h-5 w-5" />,
         },
         {
           name: "Challenges",
