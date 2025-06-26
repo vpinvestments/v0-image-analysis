@@ -215,13 +215,13 @@ export default function PortfolioCalculatorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-900">
       {/* Simple Header */}
-      <div className="py-8 bg-white border-b">
+      <div className="py-8 bg-gray-800 border-b">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Crypto Portfolio Calculator</h1>
-            <p className="text-lg text-gray-600">
+            <h1 className="text-3xl font-bold text-gray-100 mb-2">Crypto Portfolio Calculator</h1>
+            <p className="text-lg text-gray-400">
               Calculate your optimal cryptocurrency portfolio allocation with advanced parameters
             </p>
           </div>
@@ -234,7 +234,7 @@ export default function PortfolioCalculatorPage() {
           <div className="grid grid-cols-1 gap-12">
             {/* Step-by-Step Form */}
             <div className="col-span-full">
-              <Card>
+              <Card className="bg-gray-800 border-gray-700">
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
@@ -257,46 +257,46 @@ export default function PortfolioCalculatorPage() {
                   {/* Step 1: Basic Investment Details */}
                   {currentStep === 1 && (
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-gray-900">Basic Investment Details</h3>
+                      <h3 className="text-lg font-semibold text-gray-100">Basic Investment Details</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Initial Investment Amount</label>
+                          <label className="text-sm font-medium text-gray-300">Initial Investment Amount</label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
                             <Input
                               type="number"
                               value={inputs.investmentAmount}
                               onChange={(e) => setInputs({ ...inputs, investmentAmount: Number(e.target.value) })}
-                              className="pl-8"
+                              className="pl-8 bg-gray-700 border-gray-600 text-gray-100"
                               min="100"
                               step="100"
                             />
                           </div>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Monthly Contribution (Optional)</label>
+                          <label className="text-sm font-medium text-gray-300">Monthly Contribution (Optional)</label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
                             <Input
                               type="number"
                               value={inputs.monthlyContribution}
                               onChange={(e) => setInputs({ ...inputs, monthlyContribution: Number(e.target.value) })}
-                              className="pl-8"
+                              className="pl-8 bg-gray-700 border-gray-600 text-gray-100"
                               min="0"
                               step="50"
                             />
                           </div>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Investment Goal</label>
+                          <label className="text-sm font-medium text-gray-300">Investment Goal</label>
                           <Select
                             value={inputs.investmentGoal}
                             onValueChange={(value) => setInputs({ ...inputs, investmentGoal: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="Select your primary goal" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="preservation">Capital Preservation</SelectItem>
                               <SelectItem value="income">Generate Income</SelectItem>
                               <SelectItem value="growth">Long-term Growth</SelectItem>
@@ -305,15 +305,15 @@ export default function PortfolioCalculatorPage() {
                           </Select>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Investment Time Horizon</label>
+                          <label className="text-sm font-medium text-gray-300">Investment Time Horizon</label>
                           <Select
                             value={inputs.timeHorizon}
                             onValueChange={(value) => setInputs({ ...inputs, timeHorizon: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="How long do you plan to invest?" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="short">Short-term (&lt; 1 year)</SelectItem>
                               <SelectItem value="medium">Medium-term (1-5 years)</SelectItem>
                               <SelectItem value="long">Long-term (5+ years)</SelectItem>
@@ -327,11 +327,11 @@ export default function PortfolioCalculatorPage() {
                   {/* Step 2: Risk & Experience */}
                   {currentStep === 2 && (
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-gray-900">Risk Profile & Experience</h3>
+                      <h3 className="text-lg font-semibold text-gray-100">Risk Profile & Experience</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3 md:col-span-2">
                           <div className="flex justify-between items-center">
-                            <label className="text-sm font-medium text-gray-700">Risk Tolerance</label>
+                            <label className="text-sm font-medium text-gray-300">Risk Tolerance</label>
                             <Badge className={getRiskColor(inputs.riskTolerance)}>
                               {getRiskLabel(inputs.riskTolerance)}
                             </Badge>
@@ -351,15 +351,15 @@ export default function PortfolioCalculatorPage() {
                           </div>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Cryptocurrency Experience</label>
+                          <label className="text-sm font-medium text-gray-300">Cryptocurrency Experience</label>
                           <Select
                             value={inputs.experience}
                             onValueChange={(value) => setInputs({ ...inputs, experience: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="Select your experience level" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="beginner">Beginner (New to crypto)</SelectItem>
                               <SelectItem value="intermediate">Intermediate (Some experience)</SelectItem>
                               <SelectItem value="expert">Expert (Experienced trader)</SelectItem>
@@ -367,15 +367,15 @@ export default function PortfolioCalculatorPage() {
                           </Select>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Market Outlook</label>
+                          <label className="text-sm font-medium text-gray-300">Market Outlook</label>
                           <Select
                             value={inputs.marketOutlook || ""}
                             onValueChange={(value) => setInputs({ ...inputs, marketOutlook: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="Your market outlook" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="bullish">Bullish (Expecting growth)</SelectItem>
                               <SelectItem value="neutral">Neutral (Balanced view)</SelectItem>
                               <SelectItem value="bearish">Bearish (Expecting decline)</SelectItem>
@@ -390,18 +390,18 @@ export default function PortfolioCalculatorPage() {
                   {/* Step 3: Investment Strategy */}
                   {currentStep === 3 && (
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-gray-900">Investment Strategy</h3>
+                      <h3 className="text-lg font-semibold text-gray-100">Investment Strategy</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Investment Strategy</label>
+                          <label className="text-sm font-medium text-gray-300">Investment Strategy</label>
                           <Select
                             value={inputs.strategy || ""}
                             onValueChange={(value) => setInputs({ ...inputs, strategy: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="Select your investment strategy" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="dca">Dollar Cost Averaging</SelectItem>
                               <SelectItem value="lump-sum">Lump Sum Investment</SelectItem>
                               <SelectItem value="value-averaging">Value Averaging</SelectItem>
@@ -410,15 +410,15 @@ export default function PortfolioCalculatorPage() {
                           </Select>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Rebalancing Frequency</label>
+                          <label className="text-sm font-medium text-gray-300">Rebalancing Frequency</label>
                           <Select
                             value={inputs.rebalanceFreq || ""}
                             onValueChange={(value) => setInputs({ ...inputs, rebalanceFreq: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="How often to rebalance" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="monthly">Monthly</SelectItem>
                               <SelectItem value="quarterly">Quarterly</SelectItem>
                               <SelectItem value="semi-annual">Semi-Annual</SelectItem>
@@ -428,15 +428,15 @@ export default function PortfolioCalculatorPage() {
                           </Select>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Geographic Focus</label>
+                          <label className="text-sm font-medium text-gray-300">Geographic Focus</label>
                           <Select
                             value={inputs.geoFocus || ""}
                             onValueChange={(value) => setInputs({ ...inputs, geoFocus: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="Geographic preference" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="global">Global (No preference)</SelectItem>
                               <SelectItem value="us-focused">US-Focused Projects</SelectItem>
                               <SelectItem value="eu-focused">EU-Focused Projects</SelectItem>
@@ -446,15 +446,15 @@ export default function PortfolioCalculatorPage() {
                           </Select>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">ESG Preferences</label>
+                          <label className="text-sm font-medium text-gray-300">ESG Preferences</label>
                           <Select
                             value={inputs.esgPreference || ""}
                             onValueChange={(value) => setInputs({ ...inputs, esgPreference: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="Environmental/Social preferences" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="none">No ESG preference</SelectItem>
                               <SelectItem value="eco-friendly">Eco-friendly (Proof of Stake)</SelectItem>
                               <SelectItem value="social-impact">Social Impact Focus</SelectItem>
@@ -470,18 +470,18 @@ export default function PortfolioCalculatorPage() {
                   {/* Step 4: Tax & Legal */}
                   {currentStep === 4 && (
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-gray-900">Tax & Legal Considerations</h3>
+                      <h3 className="text-lg font-semibold text-gray-100">Tax & Legal Considerations</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Tax Situation</label>
+                          <label className="text-sm font-medium text-gray-300">Tax Situation</label>
                           <Select
                             value={inputs.taxSituation || ""}
                             onValueChange={(value) => setInputs({ ...inputs, taxSituation: value })}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-gray-100">
                               <SelectValue placeholder="Your tax situation" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-gray-800 border-gray-700 text-gray-100">
                               <SelectItem value="tax-deferred">Tax-Deferred Account</SelectItem>
                               <SelectItem value="taxable">Taxable Account</SelectItem>
                               <SelectItem value="tax-free">Tax-Free Account</SelectItem>
@@ -490,8 +490,8 @@ export default function PortfolioCalculatorPage() {
                           </Select>
                         </div>
                         <div className="space-y-3">
-                          <label className="text-sm font-medium text-gray-700">Additional Preferences</label>
-                          <div className="text-sm text-gray-600 p-4 bg-gray-50 rounded-lg">
+                          <label className="text-sm font-medium text-gray-300">Additional Preferences</label>
+                          <div className="text-sm text-gray-400 p-4 bg-gray-700 rounded-lg">
                             <p>
                               Review your selections and proceed to calculate your personalized portfolio allocation.
                             </p>
@@ -504,11 +504,11 @@ export default function PortfolioCalculatorPage() {
                   {/* Step 5: Review & Calculate */}
                   {currentStep === 5 && (
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-gray-900">Review & Calculate</h3>
+                      <h3 className="text-lg font-semibold text-gray-100">Review & Calculate</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
-                          <h4 className="font-medium text-gray-900">Investment Details</h4>
-                          <div className="text-sm text-gray-600 space-y-1">
+                          <h4 className="font-medium text-gray-100">Investment Details</h4>
+                          <div className="text-sm text-gray-400 space-y-1">
                             <p>Initial Amount: ${inputs.investmentAmount.toLocaleString()}</p>
                             <p>Monthly Contribution: ${inputs.monthlyContribution.toLocaleString()}</p>
                             <p>Goal: {inputs.investmentGoal || "Not selected"}</p>
@@ -516,8 +516,8 @@ export default function PortfolioCalculatorPage() {
                           </div>
                         </div>
                         <div className="space-y-3">
-                          <h4 className="font-medium text-gray-900">Risk Profile</h4>
-                          <div className="text-sm text-gray-600 space-y-1">
+                          <h4 className="font-medium text-gray-100">Risk Profile</h4>
+                          <div className="text-sm text-gray-400 space-y-1">
                             <p>
                               Risk Tolerance: {getRiskLabel(inputs.riskTolerance)} ({inputs.riskTolerance}/10)
                             </p>
@@ -558,12 +558,12 @@ export default function PortfolioCalculatorPage() {
             </div>
 
             {/* Risk Disclaimer */}
-            <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div className="p-4 bg-yellow-900/20 border border-yellow-700 rounded-lg">
               <div className="flex items-start space-x-2">
                 <AlertTriangle className="h-5 w-5 text-yellow-600 mt-0.5" />
                 <div>
-                  <h5 className="font-semibold text-yellow-800">Important Disclaimer</h5>
-                  <p className="text-sm text-yellow-700 mt-1">
+                  <h5 className="font-semibold text-yellow-200">Important Disclaimer</h5>
+                  <p className="text-sm text-yellow-300 mt-1">
                     This calculator provides educational guidance only and should not be considered as financial advice.
                     Cryptocurrency investments carry significant risk. Always conduct your own research and consider
                     consulting with a financial advisor before making investment decisions.
@@ -578,7 +578,7 @@ export default function PortfolioCalculatorPage() {
             {showResults ? (
               <>
                 {/* Portfolio Allocation */}
-                <Card>
+                <Card className="bg-gray-800 border-gray-700">
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <PieChart className="h-5 w-5" />
@@ -616,19 +616,19 @@ export default function PortfolioCalculatorPage() {
                     {/* Portfolio Breakdown */}
                     <div className="space-y-4">
                       {calculateDollarAmounts().map((item) => (
-                        <div key={item.symbol} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div key={item.symbol} className="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
                           <div className="flex items-center space-x-3">
                             <div className="w-4 h-4 rounded-full" style={{ backgroundColor: item.color }}></div>
                             <div>
-                              <div className="font-semibold text-gray-900">
+                              <div className="font-semibold text-gray-100">
                                 {item.name} ({item.symbol})
                               </div>
-                              <div className="text-sm text-gray-600">{item.description}</div>
+                              <div className="text-sm text-gray-400">{item.description}</div>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-semibold text-gray-900">{item.percentage}%</div>
-                            <div className="text-sm text-gray-600">${item.dollarAmount.toLocaleString()}</div>
+                            <div className="font-semibold text-gray-100">{item.percentage}%</div>
+                            <div className="text-sm text-gray-400">${item.dollarAmount.toLocaleString()}</div>
                             <Badge
                               variant={
                                 item.riskLevel === "Low"
@@ -649,7 +649,7 @@ export default function PortfolioCalculatorPage() {
                 </Card>
 
                 {/* Projected Returns */}
-                <Card>
+                <Card className="bg-gray-800 border-gray-700">
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <TrendingUp className="h-5 w-5" />
@@ -659,9 +659,9 @@ export default function PortfolioCalculatorPage() {
                   <CardContent>
                     <div className="grid grid-cols-3 gap-4">
                       {Object.entries(calculateProjectedReturns()).map(([scenario, percentage]) => (
-                        <div key={scenario} className="text-center p-4 bg-gray-50 rounded-lg">
+                        <div key={scenario} className="text-center p-4 bg-gray-700 rounded-lg">
                           <div className="text-2xl font-bold text-blue-600">{percentage}%</div>
-                          <div className="text-sm text-gray-600 capitalize">{scenario}</div>
+                          <div className="text-sm text-gray-400 capitalize">{scenario}</div>
                           <div className="text-xs text-gray-500 mt-1">
                             ${((inputs.investmentAmount * percentage) / 100).toLocaleString()}
                           </div>
@@ -682,7 +682,7 @@ export default function PortfolioCalculatorPage() {
 
                 {/* DCA Projection */}
                 {inputs.monthlyContribution > 0 && (
-                  <Card>
+                  <Card className="bg-gray-800 border-gray-700">
                     <CardHeader>
                       <CardTitle className="flex items-center space-x-2">
                         <BarChart3 className="h-5 w-5" />
@@ -709,7 +709,7 @@ export default function PortfolioCalculatorPage() {
                             <div className="text-sm text-gray-600">Projected Value (1 Year)</div>
                           </div>
                         </div>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-gray-400">
                           With monthly contributions of ${inputs.monthlyContribution.toLocaleString()}, your portfolio
                           could grow significantly through dollar-cost averaging.
                         </p>
@@ -719,7 +719,7 @@ export default function PortfolioCalculatorPage() {
                 )}
 
                 {/* Next Steps */}
-                <Card>
+                <Card className="bg-gray-800 border-gray-700">
                   <CardHeader>
                     <CardTitle>Next Steps</CardTitle>
                   </CardHeader>
@@ -729,19 +729,19 @@ export default function PortfolioCalculatorPage() {
                         <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
                           1
                         </div>
-                        <span className="text-gray-700">Review and adjust your portfolio allocation</span>
+                        <span className="text-gray-300">Review and adjust your portfolio allocation</span>
                       </div>
                       <div className="flex items-center space-x-3">
                         <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
                           2
                         </div>
-                        <span className="text-gray-700">Consider our VP Vault managed portfolio service</span>
+                        <span className="text-gray-300">Consider our VP Vault managed portfolio service</span>
                       </div>
                       <div className="flex items-center space-x-3">
                         <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-sm font-semibold">
                           3
                         </div>
-                        <span className="text-gray-700">Schedule a consultation with our experts</span>
+                        <span className="text-gray-300">Schedule a consultation with our experts</span>
                       </div>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3 mt-6">
@@ -762,11 +762,11 @@ export default function PortfolioCalculatorPage() {
                 </Card>
               </>
             ) : (
-              <Card>
+              <Card className="bg-gray-800 border-gray-700">
                 <CardContent className="text-center py-12">
                   <Calculator className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">Ready to Calculate Your Portfolio?</h3>
-                  <p className="text-gray-600 mb-6">
+                  <h3 className="text-xl font-semibold text-gray-100 mb-2">Ready to Calculate Your Portfolio?</h3>
+                  <p className="text-gray-400 mb-6">
                     Fill out the form on the left to get your personalized cryptocurrency portfolio recommendation.
                   </p>
                   <div className="space-y-4">
