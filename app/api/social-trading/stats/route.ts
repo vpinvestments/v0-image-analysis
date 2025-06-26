@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { neon } from "@neondatabase/serverless"
 
 const sql = neon(process.env.DATABASE_URL!)
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     // Get platform statistics
     const stats = await sql`
@@ -30,11 +30,11 @@ export async function GET() {
         totalCopiers: Number(platformStats.total_copiers),
         avgReturn: Number(platformStats.avg_return) || 0,
         avgWinRate: Number(platformStats.avg_win_rate) || 0,
-        totalTrades: Number(platformStats.total_trades),
+        totalTrades: Number(platformStats.total_trades) || 0,
       },
     })
   } catch (error) {
     console.error("Get stats error:", error)
-    return NextResponse.json({ success: false, error: "Failed to get platform stats" }, { status: 500 })
+    return NextResponse.json({ success: false, error: "Failed to fetch statistics" }, { status: 500 })
   }
 }

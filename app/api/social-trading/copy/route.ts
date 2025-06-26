@@ -5,15 +5,15 @@ const sql = neon(process.env.DATABASE_URL!)
 
 export async function POST(request: NextRequest) {
   try {
-    const { traderId, copierId, copyAmount, action = "start" } = await request.json()
+    const { traderId, copierId, copyAmount, action } = await request.json()
 
-    if (!traderId || !copierId || !copyAmount) {
+    if (!traderId || !copierId || !copyAmount || !action) {
       return NextResponse.json({ success: false, error: "Missing required fields" }, { status: 400 })
     }
 
-    // Get trader info to validate copy limits
+    // Get trader info to validate copy amount
     const trader = await sql`
-      SELECT min_copy_amount, max_copy_amount, copy_fee_percentage, allow_copying
+      SELECT min_copy_amount, max_copy_amount, allow_copying
       FROM social_traders 
       WHERE id = ${traderId}
     `
@@ -22,31 +22,40 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Trader not found" }, { status: 404 })
     }
 
-    const traderData = trader[0]
+    const traderInfo = trader[0]
 
-    if (!traderData.allow_copying) {
+    if (!traderInfo.allow_copying) {
       return NextResponse.json({ success: false, error: "This trader does not allow copying" }, { status: 400 })
     }
 
-    if (copyAmount < traderData.min_copy_amount || copyAmount > traderData.max_copy_amount) {
+    if (copyAmount < traderInfo.min_copy_amount || copyAmount > traderInfo.max_copy_amount) {
       return NextResponse.json(
         {
           success: false,
-          error: `Copy amount must be between $${traderData.min_copy_amount} and $${traderData.max_copy_amount}`,
+          error: `Copy amount must be between $${traderInfo.min_copy_amount} and $${traderInfo.max_copy_amount}`,
         },
         { status: 400 },
       )
     }
 
     if (action === "start") {
-      // Start copy trading relationship
+      // Check if already copying
+      const existing = await sql`
+        SELECT id FROM copy_trading_relationships 
+        WHERE trader_id = ${traderId} AND copier_id = ${copierId} AND status = 'active'
+      `
+
+      if (existing.length > 0) {
+        return NextResponse.json({ success: false, error: "Already copying this trader" }, { status: 400 })
+      }
+
+      // Create copy relationship
       await sql`
-        INSERT INTO copy_trading_relationships (trader_id, copier_id, copy_amount, fee_percentage, status)
-        VALUES (${traderId}, ${copierId}, ${copyAmount}, ${traderData.copy_fee_percentage}, 'active')
-        ON CONFLICT (trader_id, copier_id, status) 
-        DO UPDATE SET 
-          copy_amount = ${copyAmount},
-          started_at = NOW()
+        INSERT INTO copy_trading_relationships (
+          trader_id, copier_id, copy_amount, status, started_at
+        ) VALUES (
+          ${traderId}, ${copierId}, ${copyAmount}, 'active', NOW()
+        )
       `
 
       // Update copier count
@@ -56,7 +65,7 @@ export async function POST(request: NextRequest) {
         WHERE id = ${traderId}
       `
     } else if (action === "stop") {
-      // Stop copy trading relationship
+      // Stop copying
       await sql`
         UPDATE copy_trading_relationships 
         SET status = 'stopped', stopped_at = NOW()
@@ -75,37 +84,5 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Copy trading error:", error)
     return NextResponse.json({ success: false, error: "Failed to update copy trading status" }, { status: 500 })
-  }
-}
-
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const copierId = searchParams.get("copierId")
-
-    if (!copierId) {
-      return NextResponse.json({ success: false, error: "Copier ID required" }, { status: 400 })
-    }
-
-    const copyRelationships = await sql`
-      SELECT 
-        ctr.*,
-        st.display_name,
-        st.badge,
-        st.platform,
-        st.total_return
-      FROM copy_trading_relationships ctr
-      JOIN social_traders st ON ctr.trader_id = st.id
-      WHERE ctr.copier_id = ${copierId} AND ctr.status = 'active'
-      ORDER BY ctr.started_at DESC
-    `
-
-    return NextResponse.json({
-      success: true,
-      copyRelationships,
-    })
-  } catch (error) {
-    console.error("Get copy relationships error:", error)
-    return NextResponse.json({ success: false, error: "Failed to get copy relationships" }, { status: 500 })
   }
 }

@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
     if (action === "follow") {
       // Add follow relationship
       await sql`
-        INSERT INTO trader_followers (trader_id, follower_id)
-        VALUES (${traderId}, ${userId})
+        INSERT INTO trader_followers (trader_id, follower_id, followed_at)
+        VALUES (${traderId}, ${userId}, NOW())
         ON CONFLICT (trader_id, follower_id) DO NOTHING
       `
 
@@ -42,32 +42,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error("Follow error:", error)
+    console.error("Follow/unfollow error:", error)
     return NextResponse.json({ success: false, error: "Failed to update follow status" }, { status: 500 })
-  }
-}
-
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const userId = searchParams.get("userId")
-
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "User ID required" }, { status: 400 })
-    }
-
-    const followedTraders = await sql`
-      SELECT trader_id 
-      FROM trader_followers 
-      WHERE follower_id = ${userId}
-    `
-
-    return NextResponse.json({
-      success: true,
-      followedTraders: followedTraders.map((f: any) => f.trader_id),
-    })
-  } catch (error) {
-    console.error("Get followed traders error:", error)
-    return NextResponse.json({ success: false, error: "Failed to get followed traders" }, { status: 500 })
   }
 }

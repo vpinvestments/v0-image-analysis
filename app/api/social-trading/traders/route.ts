@@ -14,8 +14,56 @@ export async function GET(request: NextRequest) {
 
     console.log("Fetching traders with params:", { search, platform, sortBy, limit, offset })
 
-    // Get traders using tagged template literals
-    const traders = await sql`
+    // Build the WHERE clause dynamically
+    let whereClause = "WHERE is_public = true"
+    const queryParams: any[] = []
+    let paramIndex = 1
+
+    // Add search filter
+    if (search.trim()) {
+      whereClause += ` AND (display_name ILIKE $${paramIndex} OR bio ILIKE $${paramIndex + 1})`
+      queryParams.push(`%${search}%`, `%${search}%`)
+      paramIndex += 2
+    }
+
+    // Add platform filter
+    if (platform && platform !== "all") {
+      whereClause += ` AND platform = $${paramIndex}`
+      queryParams.push(platform)
+      paramIndex += 1
+    }
+
+    // Build the ORDER BY clause
+    let orderClause = ""
+    switch (sortBy) {
+      case "total_return":
+        orderClause = "ORDER BY total_return DESC"
+        break
+      case "monthly_return":
+        orderClause = "ORDER BY monthly_return DESC"
+        break
+      case "yearly_return":
+        orderClause = "ORDER BY yearly_return DESC"
+        break
+      case "followers":
+        orderClause = "ORDER BY followers_count DESC"
+        break
+      case "win_rate":
+        orderClause = "ORDER BY win_rate DESC"
+        break
+      case "sharpe_ratio":
+        orderClause = "ORDER BY sharpe_ratio DESC"
+        break
+      default:
+        orderClause = "ORDER BY total_return DESC"
+    }
+
+    // Add limit and offset
+    const limitClause = `LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`
+    queryParams.push(limit, offset)
+
+    // Build the complete query
+    const query = `
       SELECT 
         id,
         display_name,
@@ -41,10 +89,16 @@ export async function GET(request: NextRequest) {
         allow_copying,
         created_at
       FROM social_traders 
-      WHERE is_public = true
-      ORDER BY total_return DESC
-      LIMIT ${limit} OFFSET ${offset}
+      ${whereClause}
+      ${orderClause}
+      ${limitClause}
     `
+
+    console.log("Executing query:", query)
+    console.log("With params:", queryParams)
+
+    // Execute the query using neon's query method with parameters
+    const traders = await sql(query, queryParams)
 
     console.log(`Found ${traders.length} traders`)
 

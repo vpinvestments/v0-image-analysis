@@ -45,7 +45,11 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
     // Get portfolio
     const portfolio = await sql`
-      SELECT asset_symbol, asset_name, percentage, color
+      SELECT 
+        asset_symbol,
+        asset_name,
+        percentage,
+        color
       FROM trader_portfolios 
       WHERE trader_id = ${traderId}
       ORDER BY percentage DESC
@@ -62,7 +66,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       FROM trader_trades 
       WHERE trader_id = ${traderId}
       ORDER BY opened_at DESC
-      LIMIT 10
+      LIMIT 20
     `
 
     // Get strategies
@@ -96,12 +100,12 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       totalTrades: traderData.total_trades,
       avgHoldTime: `${Math.round((traderData.avg_hold_time_hours / 24) * 10) / 10} days`,
       riskScore: traderData.risk_score,
+      description: traderData.bio,
+      experience: calculateExperience(traderData.created_at),
       minCopyAmount: Number.parseFloat(traderData.min_copy_amount),
       maxCopyAmount: Number.parseFloat(traderData.max_copy_amount),
       copyFee: Number.parseFloat(traderData.copy_fee_percentage),
       allowCopying: traderData.allow_copying,
-      description: traderData.bio,
-      experience: calculateExperience(traderData.created_at),
       portfolio: portfolio.map((p: any) => ({
         asset: p.asset_symbol,
         name: p.asset_name,
@@ -128,8 +132,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       trader: formattedTrader,
     })
   } catch (error) {
-    console.error("Get trader profile error:", error)
-    return NextResponse.json({ success: false, error: "Failed to get trader profile" }, { status: 500 })
+    console.error("Get trader error:", error)
+    return NextResponse.json({ success: false, error: "Failed to fetch trader details" }, { status: 500 })
   }
 }
 
