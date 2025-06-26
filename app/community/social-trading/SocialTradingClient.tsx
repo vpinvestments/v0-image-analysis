@@ -10,7 +10,6 @@ import { Progress } from "@/components/ui/progress"
 import { Users, Copy, Star, Eye, BarChart3, Shield, Award, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useToast } from "@/hooks/use-toast"
 
 interface Trader {
   id: string
@@ -65,12 +64,12 @@ export default function SocialTradingClient() {
   const [traders, setTraders] = useState<Trader[]>([])
   const [stats, setStats] = useState<PlatformStats | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [sortBy, setSortBy] = useState("total_return")
   const [platformFilter, setPlatformFilter] = useState("all")
   const [followedTraders, setFollowedTraders] = useState<Set<string>>(new Set())
   const [copiedTraders, setCopiedTraders] = useState<Set<string>>(new Set())
-  const { toast } = useToast()
 
   useEffect(() => {
     fetchTraders()
@@ -80,6 +79,8 @@ export default function SocialTradingClient() {
   const fetchTraders = async () => {
     try {
       setLoading(true)
+      setError(null)
+
       const params = new URLSearchParams({
         sortBy,
         ...(searchTerm && { search: searchTerm }),
@@ -87,25 +88,25 @@ export default function SocialTradingClient() {
         limit: "20",
       })
 
+      console.log("Fetching traders with URL:", `/api/social-trading/traders?${params}`)
+
       const response = await fetch(`/api/social-trading/traders?${params}`)
       const data = await response.json()
 
+      console.log("API response:", data)
+
       if (data.success) {
-        setTraders(data.traders)
+        setTraders(data.traders || [])
+        if (data.traders?.length === 0) {
+          setError("No traders found")
+        }
       } else {
-        toast({
-          title: "Error",
-          description: "Failed to load traders",
-          variant: "destructive",
-        })
+        setError(data.error || "Failed to load traders")
+        console.error("API error:", data)
       }
     } catch (error) {
       console.error("Error fetching traders:", error)
-      toast({
-        title: "Error",
-        description: "Failed to load traders",
-        variant: "destructive",
-      })
+      setError("Failed to load traders")
     } finally {
       setLoading(false)
     }
@@ -148,27 +149,10 @@ export default function SocialTradingClient() {
         } else {
           setFollowedTraders((prev) => new Set(prev).add(traderId))
         }
-
-        toast({
-          title: "Success",
-          description: data.message,
-        })
-
-        // Refresh traders to update follower counts
-        fetchTraders()
-      } else {
-        toast({
-          title: "Error",
-          description: data.error,
-          variant: "destructive",
-        })
+        fetchTraders() // Refresh to update follower counts
       }
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update follow status",
-        variant: "destructive",
-      })
+      console.error("Follow error:", error)
     }
   }
 
@@ -187,24 +171,10 @@ export default function SocialTradingClient() {
       const data = await response.json()
       if (data.success) {
         setCopiedTraders((prev) => new Set(prev).add(traderId))
-        toast({
-          title: "Success",
-          description: data.message,
-        })
-        fetchTraders()
-      } else {
-        toast({
-          title: "Error",
-          description: data.error,
-          variant: "destructive",
-        })
+        fetchTraders() // Refresh to update copier counts
       }
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to start copy trading",
-        variant: "destructive",
-      })
+      console.error("Copy error:", error)
     }
   }
 
@@ -243,6 +213,22 @@ export default function SocialTradingClient() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+        </FluidContainer>
+      </div>
+    )
+  }
+
+  if (error && traders.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <FluidContainer>
+          <div className="py-8">
+            <div className="text-center">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">Social Trading</h1>
+              <p className="text-red-600 mb-4">{error}</p>
+              <Button onClick={fetchTraders}>Try Again</Button>
             </div>
           </div>
         </FluidContainer>
@@ -303,192 +289,200 @@ export default function SocialTradingClient() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-3">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {traders.map((trader) => (
-                  <Card key={trader.id} className="hover:shadow-lg transition-shadow">
-                    <CardHeader className="pb-4">
-                      <div className="flex items-center space-x-3">
-                        <Avatar className="h-12 w-12">
-                          <AvatarImage src={trader.avatar || "/placeholder.svg"} alt={trader.name} />
-                          <AvatarFallback>{trader.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2">
-                            <h3 className="font-semibold text-gray-900">{trader.name}</h3>
-                            {trader.verified && <Shield className="h-4 w-4 text-blue-600" />}
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <Badge variant="secondary" className="text-xs">
-                              {trader.badge}
-                            </Badge>
-                            <Badge className={`text-xs ${getPlatformColor(trader.platform)}`}>
-                              {getPlatformIcon(trader.platform)} {trader.platform}
-                            </Badge>
-                          </div>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant={followedTraders.has(trader.id) ? "default" : "outline"}
-                          onClick={() => handleFollow(trader.id)}
-                        >
-                          <Star className="h-4 w-4 mr-1" />
-                          {followedTraders.has(trader.id) ? "Following" : "Follow"}
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        {/* Performance Metrics */}
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="text-center">
-                            <p
-                              className={`text-2xl font-bold ${trader.totalReturn >= 0 ? "text-green-600" : "text-red-600"}`}
-                            >
-                              {trader.totalReturn >= 0 ? "+" : ""}
-                              {trader.totalReturn}%
-                            </p>
-                            <p className="text-xs text-gray-500">Total Return</p>
-                          </div>
-                          <div className="text-center">
-                            <p
-                              className={`text-2xl font-bold ${trader.monthlyReturn >= 0 ? "text-blue-600" : "text-red-600"}`}
-                            >
-                              {trader.monthlyReturn >= 0 ? "+" : ""}
-                              {trader.monthlyReturn}%
-                            </p>
-                            <p className="text-xs text-gray-500">Monthly Return</p>
-                          </div>
-                        </div>
-
-                        {/* Stats */}
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Win Rate</span>
-                            <span className="font-medium">{trader.winRate}%</span>
-                          </div>
-                          <Progress value={trader.winRate} className="h-2" />
-
-                          <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Max Drawdown</span>
-                            <span className="font-medium text-red-600">{trader.maxDrawdown}%</span>
-                          </div>
-
-                          <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Sharpe Ratio</span>
-                            <span className="font-medium">{trader.sharpeRatio}</span>
-                          </div>
-
-                          <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Risk Score</span>
-                            <div className="flex items-center space-x-1">
-                              {[...Array(10)].map((_, i) => (
-                                <div
-                                  key={i}
-                                  className={`w-2 h-2 rounded-full ${
-                                    i < trader.riskScore ? "bg-yellow-400" : "bg-gray-200"
-                                  }`}
-                                />
-                              ))}
+              {traders.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-gray-500">No traders found. Try adjusting your search or filters.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {traders.map((trader) => (
+                    <Card key={trader.id} className="hover:shadow-lg transition-shadow">
+                      <CardHeader className="pb-4">
+                        <div className="flex items-center space-x-3">
+                          <Avatar className="h-12 w-12">
+                            <AvatarImage src={trader.avatar || "/placeholder.svg"} alt={trader.name} />
+                            <AvatarFallback>{trader.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2">
+                              <h3 className="font-semibold text-gray-900">{trader.name}</h3>
+                              {trader.verified && <Shield className="h-4 w-4 text-blue-600" />}
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Badge variant="secondary" className="text-xs">
+                                {trader.badge}
+                              </Badge>
+                              <Badge className={`text-xs ${getPlatformColor(trader.platform)}`}>
+                                {getPlatformIcon(trader.platform)} {trader.platform}
+                              </Badge>
                             </div>
                           </div>
-                        </div>
-
-                        {/* Portfolio */}
-                        <div>
-                          <p className="text-sm font-medium text-gray-700 mb-2">Portfolio</p>
-                          <div className="flex space-x-1 mb-2">
-                            {trader.portfolio.map((asset, index) => (
-                              <div
-                                key={index}
-                                className="h-2 rounded-full"
-                                style={{
-                                  backgroundColor: asset.color,
-                                  width: `${asset.percentage}%`,
-                                }}
-                              />
-                            ))}
-                          </div>
-                          <div className="flex flex-wrap gap-1">
-                            {trader.portfolio.map((asset, index) => (
-                              <Badge key={index} variant="outline" className="text-xs">
-                                {asset.asset} {asset.percentage}%
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Recent Trades */}
-                        <div>
-                          <p className="text-sm font-medium text-gray-700 mb-2">Recent Trades</p>
-                          <div className="space-y-1">
-                            {trader.recentTrades.slice(0, 2).map((trade, index) => (
-                              <div key={index} className="flex items-center justify-between text-xs">
-                                <div className="flex items-center space-x-2">
-                                  <Badge variant={trade.type === "buy" ? "default" : "secondary"} className="text-xs">
-                                    {trade.type.toUpperCase()}
-                                  </Badge>
-                                  <span>{trade.asset}</span>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                  <span
-                                    className={`font-medium ${trade.return > 0 ? "text-green-600" : "text-red-600"}`}
-                                  >
-                                    {trade.return > 0 ? "+" : ""}
-                                    {trade.return}%
-                                  </span>
-                                  <span className="text-gray-500">{trade.date}</span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex space-x-2 pt-2">
-                          {trader.allowCopying && (
-                            <Button
-                              className="flex-1"
-                              size="sm"
-                              onClick={() => handleCopyTrader(trader.id, trader.minCopyAmount)}
-                              disabled={copiedTraders.has(trader.id)}
-                            >
-                              <Copy className="h-4 w-4 mr-1" />
-                              {copiedTraders.has(trader.id) ? "Copying" : "Copy Trader"}
-                            </Button>
-                          )}
-                          <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4 mr-1" />
-                            View Profile
+                          <Button
+                            size="sm"
+                            variant={followedTraders.has(trader.id) ? "default" : "outline"}
+                            onClick={() => handleFollow(trader.id)}
+                          >
+                            <Star className="h-4 w-4 mr-1" />
+                            {followedTraders.has(trader.id) ? "Following" : "Follow"}
                           </Button>
                         </div>
-
-                        {/* Copy Info */}
-                        {trader.allowCopying && (
-                          <div className="text-xs text-gray-500 pt-2 border-t">
-                            <div className="flex justify-between">
-                              <span>Min: ${trader.minCopyAmount.toLocaleString()}</span>
-                              <span>Max: ${trader.maxCopyAmount.toLocaleString()}</span>
-                              <span>Fee: {trader.copyFee}%</span>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {/* Performance Metrics */}
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="text-center">
+                              <p
+                                className={`text-2xl font-bold ${trader.totalReturn >= 0 ? "text-green-600" : "text-red-600"}`}
+                              >
+                                {trader.totalReturn >= 0 ? "+" : ""}
+                                {trader.totalReturn}%
+                              </p>
+                              <p className="text-xs text-gray-500">Total Return</p>
+                            </div>
+                            <div className="text-center">
+                              <p
+                                className={`text-2xl font-bold ${trader.monthlyReturn >= 0 ? "text-blue-600" : "text-red-600"}`}
+                              >
+                                {trader.monthlyReturn >= 0 ? "+" : ""}
+                                {trader.monthlyReturn}%
+                              </p>
+                              <p className="text-xs text-gray-500">Monthly Return</p>
                             </div>
                           </div>
-                        )}
 
-                        {/* Followers */}
-                        <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
-                          <div className="flex items-center space-x-1">
-                            <Users className="h-3 w-3" />
-                            <span>{trader.followers.toLocaleString()} followers</span>
+                          {/* Stats */}
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Win Rate</span>
+                              <span className="font-medium">{trader.winRate}%</span>
+                            </div>
+                            <Progress value={trader.winRate} className="h-2" />
+
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Max Drawdown</span>
+                              <span className="font-medium text-red-600">{trader.maxDrawdown}%</span>
+                            </div>
+
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Risk Score</span>
+                              <div className="flex items-center space-x-1">
+                                {[...Array(10)].map((_, i) => (
+                                  <div
+                                    key={i}
+                                    className={`w-2 h-2 rounded-full ${
+                                      i < trader.riskScore ? "bg-yellow-400" : "bg-gray-200"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
                           </div>
-                          <div className="flex items-center space-x-1">
-                            <Copy className="h-3 w-3" />
-                            <span>{trader.copiers} copiers</span>
+
+                          {/* Portfolio */}
+                          {trader.portfolio.length > 0 && (
+                            <div>
+                              <p className="text-sm font-medium text-gray-700 mb-2">Portfolio</p>
+                              <div className="flex space-x-1 mb-2">
+                                {trader.portfolio.map((asset, index) => (
+                                  <div
+                                    key={index}
+                                    className="h-2 rounded-full"
+                                    style={{
+                                      backgroundColor: asset.color,
+                                      width: `${asset.percentage}%`,
+                                    }}
+                                  />
+                                ))}
+                              </div>
+                              <div className="flex flex-wrap gap-1">
+                                {trader.portfolio.map((asset, index) => (
+                                  <Badge key={index} variant="outline" className="text-xs">
+                                    {asset.asset} {asset.percentage}%
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Recent Trades */}
+                          {trader.recentTrades.length > 0 && (
+                            <div>
+                              <p className="text-sm font-medium text-gray-700 mb-2">Recent Trades</p>
+                              <div className="space-y-1">
+                                {trader.recentTrades.slice(0, 2).map((trade, index) => (
+                                  <div key={index} className="flex items-center justify-between text-xs">
+                                    <div className="flex items-center space-x-2">
+                                      <Badge
+                                        variant={trade.type === "buy" ? "default" : "secondary"}
+                                        className="text-xs"
+                                      >
+                                        {trade.type.toUpperCase()}
+                                      </Badge>
+                                      <span>{trade.asset}</span>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                      <span
+                                        className={`font-medium ${trade.return > 0 ? "text-green-600" : "text-red-600"}`}
+                                      >
+                                        {trade.return > 0 ? "+" : ""}
+                                        {trade.return}%
+                                      </span>
+                                      <span className="text-gray-500">{trade.date}</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Actions */}
+                          <div className="flex space-x-2 pt-2">
+                            {trader.allowCopying && (
+                              <Button
+                                className="flex-1"
+                                size="sm"
+                                onClick={() => handleCopyTrader(trader.id, trader.minCopyAmount)}
+                                disabled={copiedTraders.has(trader.id)}
+                              >
+                                <Copy className="h-4 w-4 mr-1" />
+                                {copiedTraders.has(trader.id) ? "Copying" : "Copy Trader"}
+                              </Button>
+                            )}
+                            <Button variant="outline" size="sm">
+                              <Eye className="h-4 w-4 mr-1" />
+                              View Profile
+                            </Button>
+                          </div>
+
+                          {/* Copy Info */}
+                          {trader.allowCopying && (
+                            <div className="text-xs text-gray-500 pt-2 border-t">
+                              <div className="flex justify-between">
+                                <span>Min: ${trader.minCopyAmount.toLocaleString()}</span>
+                                <span>Max: ${trader.maxCopyAmount.toLocaleString()}</span>
+                                <span>Fee: {trader.copyFee}%</span>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Followers */}
+                          <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
+                            <div className="flex items-center space-x-1">
+                              <Users className="h-3 w-3" />
+                              <span>{trader.followers.toLocaleString()} followers</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Copy className="h-3 w-3" />
+                              <span>{trader.copiers} copiers</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Sidebar */}

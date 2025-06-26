@@ -12,20 +12,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "follow") {
-      // Check if already following
-      const existing = await sql`
-        SELECT id FROM trader_followers 
-        WHERE trader_id = ${traderId} AND follower_id = ${userId}
-      `
-
-      if (existing.length > 0) {
-        return NextResponse.json({ success: false, error: "Already following this trader" }, { status: 400 })
-      }
-
-      // Add follow relationship
+      // Add follower relationship
       await sql`
-        INSERT INTO trader_followers (trader_id, follower_id, followed_at)
-        VALUES (${traderId}, ${userId}, NOW())
+        INSERT INTO trader_followers (trader_id, follower_id)
+        VALUES (${traderId}, ${userId})
+        ON CONFLICT (trader_id, follower_id) DO NOTHING
       `
 
       // Update follower count
@@ -34,38 +25,51 @@ export async function POST(request: NextRequest) {
         SET followers_count = followers_count + 1
         WHERE id = ${traderId}
       `
-
-      return NextResponse.json({
-        success: true,
-        message: "Successfully followed trader",
-      })
     } else if (action === "unfollow") {
-      // Remove follow relationship
-      const deleted = await sql`
+      // Remove follower relationship
+      await sql`
         DELETE FROM trader_followers 
         WHERE trader_id = ${traderId} AND follower_id = ${userId}
       `
 
-      if (deleted.length === 0) {
-        return NextResponse.json({ success: false, error: "Not following this trader" }, { status: 400 })
-      }
-
       // Update follower count
       await sql`
         UPDATE social_traders 
-        SET followers_count = GREATEST(followers_count - 1, 0)
+        SET followers_count = GREATEST(0, followers_count - 1)
         WHERE id = ${traderId}
       `
-
-      return NextResponse.json({
-        success: true,
-        message: "Successfully unfollowed trader",
-      })
     }
 
-    return NextResponse.json({ success: false, error: "Invalid action" }, { status: 400 })
+    return NextResponse.json({ success: true })
   } catch (error) {
-    console.error("Follow/unfollow error:", error)
+    console.error("Follow error:", error)
     return NextResponse.json({ success: false, error: "Failed to update follow status" }, { status: 500 })
+  }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const userId = searchParams.get("userId")
+
+    if (!userId) {
+      return NextResponse.json({ success: false, error: "User ID required" }, { status: 400 })
+    }
+
+    const followedTraders = await sql`
+      SELECT trader_id 
+      FROM trader_followers 
+      WHERE follower_id = ${userId}
+    `
+
+    const traderIds = followedTraders.map((f: any) => f.trader_id)
+
+    return NextResponse.json({
+      success: true,
+      followedTraders: traderIds,
+    })
+  } catch (error) {
+    console.error("Get followed traders error:", error)
+    return NextResponse.json({ success: false, error: "Failed to get followed traders" }, { status: 500 })
   }
 }

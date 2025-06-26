@@ -6,109 +6,98 @@ const sql = neon(process.env.DATABASE_URL!)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const sortBy = searchParams.get("sortBy") || "total_return"
     const search = searchParams.get("search") || ""
     const platform = searchParams.get("platform") || ""
+    const sortBy = searchParams.get("sortBy") || "total_return"
     const limit = Number.parseInt(searchParams.get("limit") || "20")
     const offset = Number.parseInt(searchParams.get("offset") || "0")
 
-    // Build the base query
-    const whereConditions = ["st.is_public = true"]
+    console.log("Fetching traders with params:", { search, platform, sortBy, limit, offset })
 
-    if (search) {
-      whereConditions.push(`(st.display_name ILIKE '%${search}%' OR st.bio ILIKE '%${search}%')`)
-    }
-
-    if (platform && platform !== "all") {
-      whereConditions.push(`st.platform = '${platform}'`)
-    }
-
-    const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(" AND ")}` : ""
-
-    // Build order clause
-    let orderClause = "ORDER BY st.total_return DESC"
-    switch (sortBy) {
-      case "monthly_return":
-        orderClause = "ORDER BY st.monthly_return DESC"
-        break
-      case "followers":
-        orderClause = "ORDER BY st.followers_count DESC"
-        break
-      case "win_rate":
-        orderClause = "ORDER BY st.win_rate DESC"
-        break
-      case "sharpe_ratio":
-        orderClause = "ORDER BY st.sharpe_ratio DESC"
-        break
-    }
-
-    // Get traders with their portfolios and recent trades
+    // Get traders using tagged template literals
     const traders = await sql`
       SELECT 
-        st.id,
-        st.display_name,
-        st.bio,
-        st.badge,
-        st.verified,
-        st.platform,
-        st.avatar_url,
-        st.total_return,
-        st.monthly_return,
-        st.yearly_return,
-        st.win_rate,
-        st.max_drawdown,
-        st.sharpe_ratio,
-        st.total_trades,
-        st.avg_hold_time_hours,
-        st.risk_score,
-        st.followers_count,
-        st.copiers_count,
-        st.min_copy_amount,
-        st.max_copy_amount,
-        st.copy_fee_percentage,
-        st.allow_copying,
-        st.created_at
-      FROM social_traders st
-      ${whereClause}
-      ${orderClause}
+        id,
+        display_name,
+        bio,
+        badge,
+        verified,
+        platform,
+        avatar_url,
+        total_return,
+        monthly_return,
+        yearly_return,
+        win_rate,
+        max_drawdown,
+        sharpe_ratio,
+        total_trades,
+        avg_hold_time_hours,
+        risk_score,
+        followers_count,
+        copiers_count,
+        min_copy_amount,
+        max_copy_amount,
+        copy_fee_percentage,
+        allow_copying,
+        created_at
+      FROM social_traders 
+      WHERE is_public = true
+      ORDER BY total_return DESC
       LIMIT ${limit} OFFSET ${offset}
     `
 
-    // Get portfolios for each trader
-    const traderIds = traders.map((t) => t.id)
-    let portfolios = []
-    let recentTrades = []
+    console.log(`Found ${traders.length} traders`)
 
-    if (traderIds.length > 0) {
-      portfolios = await sql`
-        SELECT 
-          trader_id,
-          asset_symbol,
-          asset_name,
-          percentage,
-          color
-        FROM trader_portfolios 
-        WHERE trader_id = ANY(${traderIds})
-        ORDER BY percentage DESC
-      `
-
-      recentTrades = await sql`
-        SELECT 
-          trader_id,
-          asset_symbol,
-          trade_type,
-          return_percentage,
-          opened_at,
-          status
-        FROM trader_trades 
-        WHERE trader_id = ANY(${traderIds})
-          AND opened_at >= NOW() - INTERVAL '7 days'
-        ORDER BY opened_at DESC
-      `
+    if (traders.length === 0) {
+      return NextResponse.json({
+        success: true,
+        traders: [],
+        message: "No traders found",
+      })
     }
 
-    // Group portfolios and trades by trader
-    const portfoliosByTrader = portfolios.reduce((acc, portfolio) => {
+    // Get portfolios for each trader
+    const traderIds = traders.map((t: any) => t.id)
+
+    const portfolios = await sql`
+      SELECT 
+        trader_id,
+        asset_symbol,
+        asset_name,
+        percentage,
+        color
+      FROM trader_portfolios 
+      WHERE trader_id = ANY(${traderIds})
+      ORDER BY percentage DESC
+    `
+
+    const recentTrades = await sql`
+      SELECT 
+        trader_id,
+        asset_symbol,
+        trade_type,
+        return_percentage,
+        opened_at,
+        status
+      FROM trader_trades 
+      WHERE trader_id = ANY(${traderIds})
+        AND opened_at >= NOW() - INTERVAL '7 days'
+      ORDER BY opened_at DESC
+    `
+
+    const strategies = await sql`
+      SELECT 
+        trader_id,
+        strategy_name,
+        description,
+        risk_level,
+        is_primary
+      FROM trader_strategies 
+      WHERE trader_id = ANY(${traderIds}) AND is_primary = true
+    `
+
+    // Group data by trader
+    const portfoliosByTrader = portfolios.reduce((acc: any, portfolio: any) => {
       if (!acc[portfolio.trader_id]) acc[portfolio.trader_id] = []
       acc[portfolio.trader_id].push({
         asset: portfolio.asset_symbol,
@@ -118,7 +107,7 @@ export async function GET(request: NextRequest) {
       return acc
     }, {})
 
-    const tradesByTrader = recentTrades.reduce((acc, trade) => {
+    const tradesByTrader = recentTrades.reduce((acc: any, trade: any) => {
       if (!acc[trade.trader_id]) acc[trade.trader_id] = []
       acc[trade.trader_id].push({
         asset: trade.asset_symbol,
@@ -130,8 +119,17 @@ export async function GET(request: NextRequest) {
       return acc
     }, {})
 
+    const strategiesByTrader = strategies.reduce((acc: any, strategy: any) => {
+      acc[strategy.trader_id] = {
+        name: strategy.strategy_name,
+        description: strategy.description,
+        riskLevel: strategy.risk_level,
+      }
+      return acc
+    }, {})
+
     // Format the response
-    const formattedTraders = traders.map((trader) => ({
+    const formattedTraders = traders.map((trader: any) => ({
       id: trader.id,
       name: trader.display_name,
       avatar: trader.avatar_url || "/placeholder.svg?height=60&width=60",
@@ -152,13 +150,15 @@ export async function GET(request: NextRequest) {
       portfolio: portfoliosByTrader[trader.id] || [],
       recentTrades: (tradesByTrader[trader.id] || []).slice(0, 3),
       description: trader.bio,
-      strategy: "Multi-Strategy Approach",
+      strategy: strategiesByTrader[trader.id]?.name || "Multi-Strategy Approach",
       experience: calculateExperience(trader.created_at),
       minCopyAmount: Number.parseFloat(trader.min_copy_amount),
       maxCopyAmount: Number.parseFloat(trader.max_copy_amount),
       copyFee: Number.parseFloat(trader.copy_fee_percentage),
       allowCopying: trader.allow_copying,
     }))
+
+    console.log(`Returning ${formattedTraders.length} formatted traders`)
 
     return NextResponse.json({
       success: true,
@@ -170,7 +170,7 @@ export async function GET(request: NextRequest) {
       {
         success: false,
         error: "Failed to fetch traders",
-        details: error.message,
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 },
     )
