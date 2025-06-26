@@ -278,25 +278,25 @@ export default function TodaysGemClientPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-white/10 dark:bg-white/5">
       <FluidContainer className="py-12 md:py-16 pt-8">
         {/* Breadcrumb Navigation */}
         <div className="mb-6">
-          <nav className="flex items-center space-x-2 text-sm text-gray-600">
+          <nav className="flex items-center space-x-2 text-sm text-gray-200">
             <Link href="/" className="hover:text-blue-600 transition-colors">
               Home
             </Link>
             <span>-</span>
             <span className="text-gray-400">Market Data</span>
             <span>-</span>
-            <span className="text-gray-900 font-medium">Today's Gem</span>
+            <span className="text-white font-medium">Today's Gem</span>
           </nav>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main content */}
           <div className="lg:col-span-2 space-y-8">
             {/* TradingView Chart */}
-            <Card className="shadow-xl overflow-hidden">
+            <Card className="shadow-xl overflow-hidden bg-white/10 dark:bg-white/5">
               <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
                 <CardTitle className="flex items-center">
                   <BarChart2 className="h-5 w-5 mr-2" />
@@ -315,7 +315,7 @@ export default function TodaysGemClientPage() {
             </Card>
 
             {/* Technical Analysis */}
-            <Card className="shadow-xl">
+            <Card className="shadow-xl bg-white/10 dark:bg-white/5">
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <div className="bg-blue-100 p-2 rounded-lg mr-3">
@@ -328,12 +328,12 @@ export default function TodaysGemClientPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Technical Indicators */}
                   <div>
-                    <h4 className="text-lg font-semibold mb-4 text-gray-800">Technical Indicators</h4>
+                    <h4 className="text-lg font-semibold mb-4 text-white">Technical Indicators</h4>
                     <div className="space-y-4">
                       {technicalIndicators.map((indicator, index) => (
-                        <div key={index} className="bg-gray-50 rounded-xl p-4">
+                        <div key={index} className="bg-white/10 dark:bg-white/5 rounded-xl p-4">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="font-medium text-gray-800">{indicator.name}</span>
+                            <span className="font-medium text-white">{indicator.name}</span>
                             <Badge
                               variant={
                                 indicator.signal === "bullish"
@@ -353,7 +353,7 @@ export default function TodaysGemClientPage() {
                               {indicator.value}
                             </Badge>
                           </div>
-                          <p className="text-sm text-gray-600">{indicator.description}</p>
+                          <p className="text-sm text-gray-200">{indicator.description}</p>
                         </div>
                       ))}
                     </div>
@@ -361,7 +361,7 @@ export default function TodaysGemClientPage() {
 
                   {/* Chart Patterns */}
                   <div>
-                    <h4 className="text-lg font-semibold mb-4 text-gray-800">Market Outlook</h4>
+                    <h4 className="text-lg font-semibold mb-4 text-white">Market Outlook</h4>
                     <div className="space-y-4">
                       <div className="bg-green-50 border border-green-200 rounded-xl p-4">
                         <div className="flex items-center mb-2">
@@ -403,7 +403,7 @@ export default function TodaysGemClientPage() {
             </Card>
 
             {/* Social Media Metrics */}
-            <Card className="shadow-xl">
+            <Card className="shadow-xl bg-white/10 dark:bg-white/5">
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <div className="bg-purple-100 p-2 rounded-lg mr-3">
@@ -415,15 +415,18 @@ export default function TodaysGemClientPage() {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   {socialMetrics.map((metric, index) => (
-                    <div key={index} className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4">
+                    <div
+                      key={index}
+                      className="bg-gradient-to-br from-white/10 to-white/20 dark:from-white/5 dark:to-white/10 rounded-xl p-4"
+                    >
                       <div className="flex items-center justify-between mb-3">
                         <metric.icon className="h-6 w-6 text-purple-600" />
                         <Badge variant="secondary" className="bg-green-100 text-green-800">
                           {metric.change}
                         </Badge>
                       </div>
-                      <p className="text-2xl font-bold text-gray-800 mb-1">{metric.value}</p>
-                      <p className="text-sm text-gray-600">{metric.platform}</p>
+                      <p className="text-2xl font-bold text-white mb-1">{metric.value}</p>
+                      <p className="text-sm text-gray-200">{metric.platform}</p>
                     </div>
                   ))}
                 </div>
@@ -450,7 +453,7 @@ export default function TodaysGemClientPage() {
 
             {/* Catalysts and Risks */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="shadow-xl">
+              <Card className="shadow-xl bg-white/10 dark:bg-white/5">
                 <CardHeader>
                   <CardTitle className="flex items-center">
                     <div className="bg-green-100 p-2 rounded-lg mr-3">
@@ -466,14 +469,14 @@ export default function TodaysGemClientPage() {
                         <div className="flex-shrink-0 h-6 w-6 rounded-full bg-green-100 flex items-center justify-center mr-3 mt-0.5">
                           <div className="h-2 w-2 rounded-full bg-green-600"></div>
                         </div>
-                        <p className="text-sm text-gray-700 leading-relaxed">{catalyst}</p>
+                        <p className="text-sm text-gray-100 leading-relaxed">{catalyst}</p>
                       </div>
                     ))}
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="shadow-xl">
+              <Card className="shadow-xl bg-white/10 dark:bg-white/5">
                 <CardHeader>
                   <CardTitle className="flex items-center">
                     <div className="bg-amber-100 p-2 rounded-lg mr-3">
@@ -489,7 +492,7 @@ export default function TodaysGemClientPage() {
                         <div className="flex-shrink-0 h-6 w-6 rounded-full bg-amber-100 flex items-center justify-center mr-3 mt-0.5">
                           <div className="h-2 w-2 rounded-full bg-amber-600"></div>
                         </div>
-                        <p className="text-sm text-gray-700 leading-relaxed">{risk}</p>
+                        <p className="text-sm text-gray-100 leading-relaxed">{risk}</p>
                       </div>
                     ))}
                   </div>
@@ -501,7 +504,7 @@ export default function TodaysGemClientPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Why this gem */}
-            <Card className="shadow-xl border-t-4 border-blue-600">
+            <Card className="shadow-xl border-t-4 border-blue-600 bg-white/10 dark:bg-white/5">
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <div className="bg-blue-100 p-2 rounded-lg mr-3">
@@ -511,17 +514,17 @@ export default function TodaysGemClientPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-700 leading-relaxed mb-4">{gemData.description}</p>
+                <p className="text-gray-100 leading-relaxed mb-4">{gemData.description}</p>
                 <div className="space-y-3">
-                  <div className="flex items-center text-sm text-gray-600">
+                  <div className="flex items-center text-sm text-gray-200">
                     <Zap className="h-4 w-4 mr-2 text-blue-600" />
                     Strong technical indicators
                   </div>
-                  <div className="flex items-center text-sm text-gray-600">
+                  <div className="flex items-center text-sm text-gray-200">
                     <TrendingUp className="h-4 w-4 mr-2 text-green-600" />
                     Positive market sentiment
                   </div>
-                  <div className="flex items-center text-sm text-gray-600">
+                  <div className="flex items-center text-sm text-gray-200">
                     <Users className="h-4 w-4 mr-2 text-purple-600" />
                     Growing community support
                   </div>
@@ -541,7 +544,7 @@ export default function TodaysGemClientPage() {
             </Card>
 
             {/* Key metrics */}
-            <Card className="shadow-xl">
+            <Card className="shadow-xl bg-white/10 dark:bg-white/5">
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <div className="bg-indigo-100 p-2 rounded-lg mr-3">
@@ -554,31 +557,31 @@ export default function TodaysGemClientPage() {
                 <div className="space-y-5">
                   <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-600">Market Cap Rank</span>
+                      <span className="text-sm font-medium text-gray-200">Market Cap Rank</span>
                       <DollarSign className="h-4 w-4 text-blue-600" />
                     </div>
-                    <p className="text-2xl font-bold text-gray-800">#{gemData.market_cap_rank}</p>
-                    <p className="text-sm text-gray-600">{formatNumber(gemData.market_cap)}</p>
+                    <p className="text-2xl font-bold text-white">#{gemData.market_cap_rank}</p>
+                    <p className="text-sm text-gray-200">{formatNumber(gemData.market_cap)}</p>
                   </div>
 
                   <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-600">Circulating Supply</span>
+                      <span className="text-sm font-medium text-gray-200">Circulating Supply</span>
                       <Activity className="h-4 w-4 text-green-600" />
                     </div>
-                    <p className="text-2xl font-bold text-gray-800">{formatSupply(gemData.circulating_supply)}</p>
+                    <p className="text-2xl font-bold text-white">{formatSupply(gemData.circulating_supply)}</p>
                     {gemData.max_supply && (
-                      <p className="text-sm text-gray-600">Max: {formatSupply(gemData.max_supply)}</p>
+                      <p className="text-sm text-gray-200">Max: {formatSupply(gemData.max_supply)}</p>
                     )}
                   </div>
 
                   <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-600">24h Volume</span>
+                      <span className="text-sm font-medium text-gray-200">24h Volume</span>
                       <BarChart2 className="h-4 w-4 text-purple-600" />
                     </div>
-                    <p className="text-2xl font-bold text-gray-800">{formatNumber(gemData.total_volume)}</p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-2xl font-bold text-white">{formatNumber(gemData.total_volume)}</p>
+                    <p className="text-sm text-gray-200">
                       Vol/MCap: {((gemData.total_volume / gemData.market_cap) * 100).toFixed(2)}%
                     </p>
                   </div>
@@ -587,7 +590,7 @@ export default function TodaysGemClientPage() {
             </Card>
 
             {/* Related services */}
-            <Card className="shadow-xl">
+            <Card className="shadow-xl bg-white/10 dark:bg-white/5">
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <div className="bg-purple-100 p-2 rounded-lg mr-3">
