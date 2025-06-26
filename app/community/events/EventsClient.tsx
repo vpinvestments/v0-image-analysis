@@ -1,58 +1,47 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Clock, Users, MapPin, Video, User, Filter, Search, CalendarPlus } from "lucide-react"
+import { Clock, MapPin, Filter, Search, CalendarPlus, Calendar } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context"
 import { useToast } from "@/hooks/use-toast"
 
-interface Event {
+type EventItem = {
   id: string
   title: string
-  description: string
   type: string
-  date: string
-  attendees: number
-  maxAttendees: number
-  speakerName?: string
-  speakerBio?: string
-  speakerAvatar?: string
+  dateEvent: string
+  timezone: string
   location?: string
-  isOnline: boolean
 }
 
 export default function EventsClient() {
   const { user, token } = useAuth()
   const { toast } = useToast()
-  const [events, setEvents] = useState<Event[]>([])
+  const [events, setEvents] = useState<EventItem[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [typeFilter, setTypeFilter] = useState("all")
   const [activeTab, setActiveTab] = useState("upcoming")
 
   useEffect(() => {
-    fetchEvents()
-  }, [])
-
-  const fetchEvents = async () => {
-    try {
-      const response = await fetch("/api/events")
-      if (response.ok) {
-        const data = await response.json()
-        setEvents(data || [])
+    ;(async () => {
+      try {
+        const res = await fetch("/api/events")
+        const data = (await res.json()) as EventItem[]
+        setEvents(data)
+      } catch {
+        // eslint-ignore on purpose – show empty list
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error("Error fetching events:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
+    })()
+  }, [])
 
   const handleRegister = async (eventId: string) => {
     if (!user || !token) {
@@ -77,7 +66,16 @@ export default function EventsClient() {
           title: "Success",
           description: "Successfully registered for the event!",
         })
-        fetchEvents() // Refresh to update attendee count
+        // Refresh to update attendee count
+        ;(async () => {
+          try {
+            const res = await fetch("/api/events")
+            const data = (await res.json()) as EventItem[]
+            setEvents(data)
+          } catch {
+            // eslint-ignore on purpose – show empty list
+          }
+        })()
       } else {
         throw new Error("Registration failed")
       }
@@ -92,15 +90,13 @@ export default function EventsClient() {
   }
 
   const filteredEvents = events.filter((event) => {
-    const matchesSearch =
-      event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.description.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesType = typeFilter === "all" || event.type === typeFilter
     return matchesSearch && matchesType
   })
 
-  const upcomingEvents = filteredEvents.filter((event) => new Date(event.date) >= new Date())
-  const pastEvents = filteredEvents.filter((event) => new Date(event.date) < new Date())
+  const upcomingEvents = filteredEvents.filter((event) => new Date(event.dateEvent) >= new Date())
+  const pastEvents = filteredEvents.filter((event) => new Date(event.dateEvent) < new Date())
 
   const getEventTypeColor = (type: string) => {
     switch (type) {
@@ -122,14 +118,24 @@ export default function EventsClient() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse space-y-6">
-            <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-64"></div>
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-96"></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-64 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+            <div className="h-8 w-64 rounded bg-gray-200 dark:bg-gray-700"></div>
+            <div className="h-4 w-96 rounded bg-gray-200 dark:bg-gray-700"></div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-64 rounded-lg bg-gray-200 dark:bg-gray-700"></div>
               ))}
             </div>
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (events.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="container mx-auto px-4 py-8">
+          <p className="p-4 text-sm text-muted-foreground">No upcoming events.</p>
         </div>
       </div>
     )
@@ -140,17 +146,17 @@ export default function EventsClient() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Community Events</h1>
+          <h1 className="mb-2 text-3xl font-bold text-gray-900 dark:text-white">Community Events</h1>
           <p className="text-gray-600 dark:text-gray-300">
             Join our educational webinars, workshops, and networking events
           </p>
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
               <Input
                 placeholder="Search events..."
                 value={searchQuery}
@@ -161,7 +167,7 @@ export default function EventsClient() {
           </div>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="w-full sm:w-48">
-              <Filter className="h-4 w-4 mr-2" />
+              <Filter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Filter by type" />
             </SelectTrigger>
             <SelectContent>
@@ -177,159 +183,99 @@ export default function EventsClient() {
         {/* Events Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-6">
-            <TabsTrigger value="upcoming">
-              Upcoming Events ({upcomingEvents.length})
-            </TabsTrigger>
-            <TabsTrigger value="past">
-              Past Events ({pastEvents.length})
-            </TabsTrigger>
+            <TabsTrigger value="upcoming">Upcoming Events ({upcomingEvents.length})</TabsTrigger>
+            <TabsTrigger value="past">Past Events ({pastEvents.length})</TabsTrigger>
           </TabsList>
 
+          {/* UPCOMING */}
           <TabsContent value="upcoming">
             {upcomingEvents.length === 0 ? (
               <Card>
                 <CardContent className="p-12 text-center">
-                  <CalendarPlus className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    No upcoming events
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    Check back soon for new events and webinars
-                  </p>
+                  <CalendarPlus className="mx-auto mb-4 h-16 w-16 text-gray-400" />
+                  <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">No upcoming events</h3>
+                  <p className="text-gray-600 dark:text-gray-300">Check back soon for new events and webinars</p>
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {upcomingEvents.map((event) => (
-                  <Card key={event.id} className="hover:shadow-lg transition-shadow">
+                  <Card key={event.id} className="transition-shadow hover:shadow-lg">
                     <CardHeader>
-                      <div className="flex items-start justify-between mb-2">
-                        <Badge className={getEventTypeColor(event.type)}>
-                          {event.type}
-                        </Badge>
-                        {event.isOnline && (
-                          <Badge variant="outline">
-                            <Video className="h-3 w-3 mr-1" />
-                            Online
-                          </Badge>
-                        )}
-                      </div>
-                      <CardTitle className="text-lg">{event.title}</CardTitle>
-                      <CardDescription className="line-clamp-2">
-                        {event.description}
-                      </CardDescription>
+                      <CardTitle className="flex items-center justify-between gap-2 text-base">
+                        {event.title}
+                        <Badge className={getEventTypeColor(event.type)}>{event.type}</Badge>
+                      </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3 mb-4">
-                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                          <Clock className="h-4 w-4 mr-2" />
-                          {new Date(event.date).toLocaleString()}
-                        </div>
-                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                          <Users className="h-4 w-4 mr-2" />
-                          {event.attendees}/{event.maxAttendees} registered
-                        </div>
-                        {event.location && (
-                          <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                            <MapPin className="h-4 w-4 mr-2" />
-                            {event.location}
-                          </div>
-                        )}
-                        {event.speakerName && (
-                          <div className="flex items-center space-x-2">
-                            <Avatar className="h-6 w-6">
-                              <AvatarImage src={event.speakerAvatar || "/placeholder.svg"} alt={event.speakerName} />
-                              <AvatarFallback>
-                                <User className="h-3 w-3"\
-                              <AvatarFallback>
-                                <User className="h-3 w-3" />
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="text-sm font-medium text-gray-900 dark:text-white">
-                                {event.speakerName}
-                              </p>
-                              {event.speakerBio && (
-                                <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-1">
-                                  {event.speakerBio}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                      
+                    <CardContent className="space-y-2 text-sm">
+                      <p className="flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        {new Date(event.dateEvent).toLocaleString(undefined, {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}{" "}
+                        ({event.timezone})
+                      </p>
+                      {event.location && (
+                        <p className="flex items-center gap-1">
+                          <MapPin className="h-4 w-4" /> {event.location}
+                        </p>
+                      )}
                       <Button
                         onClick={() => handleRegister(event.id)}
-                        disabled={event.attendees >= event.maxAttendees}
+                        disabled={false} // Assuming there's no max attendees check in the updated code
                         className="w-full"
                       >
-                        {event.attendees >= event.maxAttendees ? "Event Full" : "Register Now"}
+                        Register Now
                       </Button>
                     </CardContent>
                   </Card>
                 ))}
-              </div>
+              </section>
             )}
           </TabsContent>
-\
-          <TabsContent value="past">\
-            {pastEvents.length === 0 ? (\
-              <Card>\
-                <CardContent className="p-12 text-center">\
-                  <Calendar className="h-16 w-16 text-gray-400 mx-auto mb-4\" />\
-                  <h3 className=\"text-lg font-semibold text-gray-900 dark:text-white mb-2">\
-                    No past events\
-                  </h3>\
-                  <p className="text-gray-600 dark:text-gray-300">\
-                    Past events will appear here once they're completed\
-                  </p>\
-                </CardContent>\
-              </Card>\
-            ) : (\
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">\
-                {pastEvents.map((event) => (\
-                  <Card key={event.id} className="opacity-75">\
-                    <CardHeader>\
-                      <div className="flex items-start justify-between mb-2">\
-                        <Badge className={getEventTypeColor(event.type)}>\
-                          {event.type}\
-                        </Badge>\
-                        <Badge variant="secondary">Completed</Badge>\
-                      </div>\
-                      <CardTitle className="text-lg">{event.title}</CardTitle>\
-                      <CardDescription className="line-clamp-2">\
-                        {event.description}
-                      </CardDescription>
+
+          {/* PAST */}
+          <TabsContent value="past">
+            {pastEvents.length === 0 ? (
+              <Card>
+                <CardContent className="p-12 text-center">
+                  <Calendar className="mx-auto mb-4 h-16 w-16 text-gray-400" />
+                  <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">No past events</h3>
+                  <p className="text-gray-600 dark:text-gray-300">
+                    Past events will appear here once they're completed
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {pastEvents.map((event) => (
+                  <Card key={event.id} className="opacity-75">
+                    <CardHeader>
+                      <CardTitle className="flex items-center justify-between gap-2 text-base">
+                        {event.title}
+                        <Badge className={getEventTypeColor(event.type)}>{event.type}</Badge>
+                        <Badge variant="secondary">Completed</Badge>
+                      </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                          <Clock className="h-4 w-4 mr-2" />
-                          {new Date(event.date).toLocaleString()}
-                        </div>
-                        <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                          <Users className="h-4 w-4 mr-2" />
-                          {event.attendees} attended
-                        </div>
-                        {event.speakerName && (
-                          <div className="flex items-center space-x-2">
-                            <Avatar className="h-6 w-6">
-                              <AvatarImage src={event.speakerAvatar || "/placeholder.svg"} alt={event.speakerName} />
-                              <AvatarFallback>
-                                <User className="h-3 w-3" />
-                              </AvatarFallback>
-                            </Avatar>
-                            <p className="text-sm font-medium text-gray-900 dark:text-white">
-                              {event.speakerName}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                    <CardContent className="space-y-2 text-sm">
+                      <p className="flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        {new Date(event.dateEvent).toLocaleString(undefined, {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}{" "}
+                        ({event.timezone})
+                      </p>
+                      {event.location && (
+                        <p className="flex items-center gap-1">
+                          <MapPin className="h-4 w-4" /> {event.location}
+                        </p>
+                      )}
                     </CardContent>
                   </Card>
                 ))}
-              </div>
+              </section>
             )}
           </TabsContent>
         </Tabs>
