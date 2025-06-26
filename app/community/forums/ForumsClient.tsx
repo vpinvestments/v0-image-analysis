@@ -42,7 +42,7 @@ interface ForumCategory {
 }
 
 export default function ForumsClient() {
-  const { user, isAuthenticated, token } = useAuth()
+  const { user, token, loading: authLoading } = useAuth()
   const [posts, setPosts] = useState<ForumPost[]>([])
   const [categories, setCategories] = useState<ForumCategory[]>([])
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
@@ -131,7 +131,7 @@ export default function ForumsClient() {
       return
     }
 
-    if (!isAuthenticated || !token) {
+    if (!user || !token) {
       alert("Please log in to create a post")
       return
     }
@@ -172,6 +172,15 @@ export default function ForumsClient() {
       alert("Failed to create post. Please try again.")
     }
   }
+
+  useEffect(() => {
+    console.log("🔐 Forum Auth State:", {
+      hasUser: !!user,
+      userEmail: user?.email,
+      hasToken: !!token,
+      tokenLength: token?.length || 0,
+    })
+  }, [user, token])
 
   if (loading) {
     return (
@@ -218,63 +227,65 @@ export default function ForumsClient() {
                 Join discussions on trading strategies, market analysis, and cryptocurrency insights
               </p>
             </div>
-            <Dialog open={isCreatePostOpen} onOpenChange={setIsCreatePostOpen}>
-              <DialogTrigger asChild>
-                <Button className="whitespace-nowrap">
-                  <Plus className="h-4 w-4 mr-2" />
-                  New Post
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                <DialogHeader>
-                  <DialogTitle className="dark:text-white">Create New Post</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <Input
-                    placeholder="Post title..."
-                    value={newPost.title}
-                    onChange={(e) => setNewPost((prev) => ({ ...prev, title: e.target.value }))}
-                    className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
-                  />
-                  <Select
-                    value={newPost.categoryId}
-                    onValueChange={(value) => setNewPost((prev) => ({ ...prev, categoryId: value }))}
-                  >
-                    <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600">
-                      <SelectValue placeholder="Select category" />
-                    </SelectTrigger>
-                    <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.icon} {category.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Textarea
-                    placeholder="Write your post content..."
-                    value={newPost.content}
-                    onChange={(e) => setNewPost((prev) => ({ ...prev, content: e.target.value }))}
-                    rows={6}
-                    className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
-                  />
-                  <Input
-                    placeholder="Tags (comma separated)"
-                    value={newPost.tags}
-                    onChange={(e) => setNewPost((prev) => ({ ...prev, tags: e.target.value }))}
-                    className="dark:bg-gray-700 dark:border-gray-600"
-                  />
-                  <div className="flex justify-end space-x-2">
-                    <Button variant="outline" onClick={() => setIsCreatePostOpen(false)}>
-                      Cancel
-                    </Button>
-                    <Button onClick={handleCreatePost} disabled={!newPost.title || !newPost.content}>
-                      Create Post
-                    </Button>
+            {user && (
+              <Dialog open={isCreatePostOpen} onOpenChange={setIsCreatePostOpen}>
+                <DialogTrigger asChild>
+                  <Button className="whitespace-nowrap">
+                    <Plus className="h-4 w-4 mr-2" />
+                    New Post
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                  <DialogHeader>
+                    <DialogTitle className="dark:text-white">Create New Post</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <Input
+                      placeholder="Post title..."
+                      value={newPost.title}
+                      onChange={(e) => setNewPost((prev) => ({ ...prev, title: e.target.value }))}
+                      className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                    />
+                    <Select
+                      value={newPost.categoryId}
+                      onValueChange={(value) => setNewPost((prev) => ({ ...prev, categoryId: value }))}
+                    >
+                      <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+                        {categories.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            {category.icon} {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Textarea
+                      placeholder="Write your post content..."
+                      value={newPost.content}
+                      onChange={(e) => setNewPost((prev) => ({ ...prev, content: e.target.value }))}
+                      rows={6}
+                      className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                    />
+                    <Input
+                      placeholder="Tags (comma separated)"
+                      value={newPost.tags}
+                      onChange={(e) => setNewPost((prev) => ({ ...prev, tags: e.target.value }))}
+                      className="dark:bg-gray-700 dark:border-gray-600"
+                    />
+                    <div className="flex justify-end space-x-2">
+                      <Button variant="outline" onClick={() => setIsCreatePostOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button onClick={handleCreatePost} disabled={!newPost.title || !newPost.content}>
+                        Create Post
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         </div>
 
@@ -427,10 +438,12 @@ export default function ForumsClient() {
               <p className="text-gray-600 dark:text-gray-400 mb-4">
                 {searchQuery ? "Try adjusting your search terms" : "Be the first to start a discussion!"}
               </p>
-              <Button onClick={() => setIsCreatePostOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Create First Post
-              </Button>
+              {user && (
+                <Button onClick={() => setIsCreatePostOpen(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create First Post
+                </Button>
+              )}
             </CardContent>
           </Card>
         )}
