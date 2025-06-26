@@ -158,69 +158,69 @@ export default function CryptoETFsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900">
       {/* Breadcrumb Navigation */}
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 pt-6 pb-2">
-        <nav className="flex items-center space-x-2 text-sm text-gray-600">
+        <nav className="flex items-center space-x-2 text-sm text-gray-300">
           <Link href="/" className="hover:text-blue-600 transition-colors">
             Home
           </Link>
           <span>-</span>
           <span className="text-gray-400">Market Data</span>
           <span>-</span>
-          <span className="text-gray-900 font-medium">Crypto ETFs</span>
+          <span className="text-white font-medium">Crypto ETFs</span>
         </nav>
       </div>
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-8">
         {/* Simple Page Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900 mb-2">Crypto ETFs & Investment Funds</h1>
-          <p className="text-gray-600">Professional cryptocurrency investment vehicles and institutional-grade funds</p>
+          <h1 className="text-2xl font-semibold text-white mb-2">Crypto ETFs & Investment Funds</h1>
+          <p className="text-gray-100">Professional cryptocurrency investment vehicles and institutional-grade funds</p>
         </div>
 
         {/* Market Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-12">
-          <Card className="text-center">
+          <Card className="text-center backdrop-blur-md bg-white/10 border border-white/20">
             <CardContent className="pt-6">
               <DollarSign className="h-12 w-12 text-blue-600 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">$25.8B</h3>
-              <p className="text-gray-600">Total Crypto ETF AUM</p>
+              <h3 className="text-2xl font-bold text-white mb-2">$25.8B</h3>
+              <p className="text-gray-100">Total Crypto ETF AUM</p>
             </CardContent>
           </Card>
-          <Card className="text-center">
+          <Card className="text-center backdrop-blur-md bg-white/10 border border-white/20">
             <CardContent className="pt-6">
               <Building2 className="h-12 w-12 text-green-600 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">47</h3>
-              <p className="text-gray-600">Active Crypto ETFs</p>
+              <h3 className="text-2xl font-bold text-white mb-2">47</h3>
+              <p className="text-gray-100">Active Crypto ETFs</p>
             </CardContent>
           </Card>
-          <Card className="text-center">
+          <Card className="text-center backdrop-blur-md bg-white/10 border border-white/20">
             <CardContent className="pt-6">
               <Users className="h-12 w-12 text-purple-600 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">2.1M</h3>
-              <p className="text-gray-600">Institutional Investors</p>
+              <h3 className="text-2xl font-bold text-white mb-2">2.1M</h3>
+              <p className="text-gray-100">Institutional Investors</p>
             </CardContent>
           </Card>
         </div>
 
         {/* Crypto ETFs Section */}
         <div className="mb-16">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">Cryptocurrency ETFs</h2>
-          <p className="text-gray-600 mb-8">
+          <h2 className="text-2xl font-bold text-white mb-8">Cryptocurrency ETFs</h2>
+          <p className="text-gray-100 mb-8">
             Click any ETF card to view detailed information, real-time pricing, and comprehensive analysis.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
             {cryptoETFs.map((etf) => (
               <Card
                 key={etf.ticker}
-                className="hover:shadow-lg transition-all cursor-pointer hover:scale-105"
+                className="hover:shadow-lg transition-all cursor-pointer hover:scale-105 backdrop-blur-md bg-white/10 border border-white/20"
                 onClick={() => handleETFClick(etf.ticker)}
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="text-lg">{etf.name}</CardTitle>
-                      <CardDescription className="font-mono text-sm">{etf.ticker}</CardDescription>
+                      <CardTitle className="text-lg text-white">{etf.name}</CardTitle>
+                      <CardDescription className="font-mono text-sm text-gray-100">{etf.ticker}</CardDescription>
                     </div>
                     <Badge variant={etf.isPositive ? "default" : "destructive"} className="flex items-center gap-1">
                       {etf.isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -229,23 +229,23 @@ export default function CryptoETFsPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600 mb-4">{etf.description}</p>
+                  <p className="text-sm text-gray-100 mb-4">{etf.description}</p>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-500">AUM:</span>
-                      <span className="font-medium">{etf.aum}</span>
+                      <span className="text-gray-300">AUM:</span>
+                      <span className="font-medium text-white">{etf.aum}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Expense Ratio:</span>
-                      <span className="font-medium">{etf.expenseRatio}</span>
+                      <span className="text-gray-300">Expense Ratio:</span>
+                      <span className="font-medium text-white">{etf.expenseRatio}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Launch Date:</span>
-                      <span className="font-medium">{etf.launchDate}</span>
+                      <span className="text-gray-300">Launch Date:</span>
+                      <span className="font-medium text-white">{etf.launchDate}</span>
                     </div>
                   </div>
                   <div className="mt-4">
-                    <p className="text-xs text-gray-500 mb-2">Top Holdings:</p>
+                    <p className="text-xs text-gray-300 mb-2">Top Holdings:</p>
                     <div className="flex flex-wrap gap-1">
                       {etf.holdings.slice(0, 3).map((holding) => (
                         <Badge key={holding} variant="outline" className="text-xs">
@@ -265,15 +265,18 @@ export default function CryptoETFsPage() {
 
         {/* Investment Funds Section */}
         <div className="mb-16">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">Crypto Investment Funds</h2>
+          <h2 className="text-2xl font-bold text-white mb-8">Crypto Investment Funds</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
             {investmentFunds.map((fund) => (
-              <Card key={fund.name} className="hover:shadow-lg transition-shadow">
+              <Card
+                key={fund.name}
+                className="hover:shadow-lg transition-shadow backdrop-blur-md bg-white/10 border border-white/20"
+              >
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="text-lg">{fund.name}</CardTitle>
-                      <CardDescription>{fund.type}</CardDescription>
+                      <CardTitle className="text-lg text-white">{fund.name}</CardTitle>
+                      <CardDescription className="text-gray-100">{fund.type}</CardDescription>
                     </div>
                     <Badge variant={fund.isPositive ? "default" : "destructive"} className="flex items-center gap-1">
                       {fund.isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -282,20 +285,20 @@ export default function CryptoETFsPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600 mb-4">{fund.description}</p>
+                  <p className="text-sm text-gray-100 mb-4">{fund.description}</p>
                   <div className="space-y-2 text-sm mb-4">
                     <div className="flex justify-between">
-                      <span className="text-gray-500">AUM:</span>
-                      <span className="font-medium">{fund.aum}</span>
+                      <span className="text-gray-300">AUM:</span>
+                      <span className="font-medium text-white">{fund.aum}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Min Investment:</span>
-                      <span className="font-medium">{fund.minInvestment}</span>
+                      <span className="text-gray-300">Min Investment:</span>
+                      <span className="font-medium text-white">{fund.minInvestment}</span>
                     </div>
                   </div>
                   <div className="bg-gray-50 p-3 rounded-md">
-                    <p className="text-xs text-gray-500 mb-1">Investment Strategy:</p>
-                    <p className="text-sm text-gray-700">{fund.strategy}</p>
+                    <p className="text-xs text-gray-300 mb-1">Investment Strategy:</p>
+                    <p className="text-sm text-gray-200">{fund.strategy}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -328,8 +331,8 @@ export default function CryptoETFsPage() {
         </div>
 
         {/* Disclaimer */}
-        <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-sm text-yellow-800">
+        <div className="mt-8 p-4 bg-yellow-900/20 border border-yellow-500/30 rounded-lg">
+          <p className="text-sm text-yellow-200">
             <strong>Disclaimer:</strong> The information provided is for educational purposes only and should not be
             considered as investment advice. Past performance does not guarantee future results. Cryptocurrency
             investments are subject to high volatility and risk. Please consult with a qualified financial advisor

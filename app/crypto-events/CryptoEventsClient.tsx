@@ -30,9 +30,9 @@ const CryptoEventsClient = () => {
   }, [])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 p-4 sm:p-6 lg:p-8">
       <div className="w-full">
-        <h1 className="text-2xl font-semibold mb-4">Crypto Events</h1>
+        <h1 className="text-2xl font-semibold mb-4 text-white">Crypto Events</h1>
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
@@ -52,7 +52,7 @@ const CryptoEventsClient = () => {
             ))}
           </div>
         ) : (
-          <p>No events found.</p>
+          <p className="text-white">No events found.</p>
         )}
       </div>
     </div>
