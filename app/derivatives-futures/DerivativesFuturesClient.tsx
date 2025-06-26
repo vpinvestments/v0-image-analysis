@@ -186,12 +186,12 @@ export default function DerivativesFuturesClient() {
 
   if (loading && !data) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
         <FluidContainer>
           <div className="py-8 flex items-center justify-center">
             <div className="text-center space-y-4">
               <RefreshCw className="h-8 w-8 animate-spin mx-auto text-blue-600" />
-              <p className="text-gray-600">Loading derivatives data...</p>
+              <p className="text-gray-300">Loading derivatives data...</p>
             </div>
           </div>
         </FluidContainer>
@@ -202,7 +202,7 @@ export default function DerivativesFuturesClient() {
   if (!data) return null
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
       <FluidContainer>
         <div className="py-8 space-y-8">
           {/* Header */}
@@ -210,11 +210,11 @@ export default function DerivativesFuturesClient() {
             <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
               Derivatives & Futures Analytics
             </h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
               Comprehensive analysis of cryptocurrency derivatives markets with real-time data across multiple exchanges
               and timeframes
             </p>
-            <div className="flex items-center justify-center space-x-4 text-sm text-gray-500">
+            <div className="flex items-center justify-center space-x-4 text-sm text-gray-400">
               <div className="flex items-center space-x-2">
                 <div className={`w-2 h-2 rounded-full ${autoRefresh ? "bg-green-500 animate-pulse" : "bg-gray-400"}`} />
                 <span>Last updated: {new Date(data.lastUpdated).toLocaleTimeString()}</span>
@@ -233,7 +233,7 @@ export default function DerivativesFuturesClient() {
 
           {/* Time Interval Selector */}
           <div className="flex justify-center">
-            <div className="flex space-x-2 bg-gray-100 p-1 rounded-lg">
+            <div className="flex space-x-2 bg-gray-800 p-1 rounded-lg">
               {INTERVALS.map((interval) => (
                 <Button
                   key={interval.key}
@@ -250,9 +250,9 @@ export default function DerivativesFuturesClient() {
 
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="border-l-4 border-l-blue-500">
+            <Card className="border-l-4 border-l-blue-500 bg-gray-800/50">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600 flex items-center">
+                <CardTitle className="text-sm font-medium text-gray-300 flex items-center">
                   <DollarSign className="h-4 w-4 mr-2" />
                   Total Open Interest
                 </CardTitle>
@@ -262,9 +262,9 @@ export default function DerivativesFuturesClient() {
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-green-500">
+            <Card className="border-l-4 border-l-green-500 bg-gray-800/50">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600 flex items-center">
+                <CardTitle className="text-sm font-medium text-gray-300 flex items-center">
                   <BarChart3 className="h-4 w-4 mr-2" />
                   24h Volume
                 </CardTitle>
@@ -274,9 +274,9 @@ export default function DerivativesFuturesClient() {
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-orange-500">
+            <Card className="border-l-4 border-l-orange-500 bg-gray-800/50">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600 flex items-center">
+                <CardTitle className="text-sm font-medium text-gray-300 flex items-center">
                   <Zap className="h-4 w-4 mr-2" />
                   Avg Funding Rate
                 </CardTitle>
@@ -290,9 +290,9 @@ export default function DerivativesFuturesClient() {
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-red-500">
+            <Card className="border-l-4 border-l-red-500 bg-gray-800/50">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600 flex items-center">
+                <CardTitle className="text-sm font-medium text-gray-300 flex items-center">
                   <Flame className="h-4 w-4 mr-2" />
                   24h Liquidations
                 </CardTitle>
@@ -320,20 +320,22 @@ export default function DerivativesFuturesClient() {
             <TabsContent value="overview" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Open Interest Chart */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle className="flex items-center">
+                    <CardTitle className="flex items-center text-gray-300">
                       <LineChartIcon className="h-5 w-5 mr-2" />
                       Open Interest Trend
                     </CardTitle>
-                    <CardDescription>Total open interest over {selectedInterval.toLowerCase()}</CardDescription>
+                    <CardDescription className="text-gray-400">
+                      Total open interest over {selectedInterval.toLowerCase()}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={300}>
                       <AreaChart data={data.timeSeries || []}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis tickFormatter={formatCurrency} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis tickFormatter={formatCurrency} stroke="#666" />
                         <Tooltip formatter={(value) => [formatCurrency(Number(value)), "Open Interest"]} />
                         <Area
                           type="monotone"
@@ -348,20 +350,22 @@ export default function DerivativesFuturesClient() {
                 </Card>
 
                 {/* Volume Chart */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle className="flex items-center">
+                    <CardTitle className="flex items-center text-gray-300">
                       <BarChart3 className="h-5 w-5 mr-2" />
                       Trading Volume
                     </CardTitle>
-                    <CardDescription>Daily trading volume over {selectedInterval.toLowerCase()}</CardDescription>
+                    <CardDescription className="text-gray-400">
+                      Daily trading volume over {selectedInterval.toLowerCase()}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={data.timeSeries || []}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis tickFormatter={formatCurrency} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis tickFormatter={formatCurrency} stroke="#666" />
                         <Tooltip formatter={(value) => [formatCurrency(Number(value)), "Volume"]} />
                         <Bar dataKey="volume" fill="#10B981" />
                       </BarChart>
@@ -370,20 +374,20 @@ export default function DerivativesFuturesClient() {
                 </Card>
 
                 {/* Funding Rate Chart */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle className="flex items-center">
+                    <CardTitle className="flex items-center text-gray-300">
                       <Zap className="h-5 w-5 mr-2" />
                       Funding Rate History
                     </CardTitle>
-                    <CardDescription>Average funding rates across exchanges</CardDescription>
+                    <CardDescription className="text-gray-400">Average funding rates across exchanges</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={300}>
                       <LineChart data={data.timeSeries || []}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis tickFormatter={formatPercentage} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis tickFormatter={formatPercentage} stroke="#666" />
                         <Tooltip formatter={(value) => [formatPercentage(Number(value)), "Funding Rate"]} />
                         <Line type="monotone" dataKey="fundingRate" stroke="#F59E0B" strokeWidth={2} />
                       </LineChart>
@@ -392,20 +396,20 @@ export default function DerivativesFuturesClient() {
                 </Card>
 
                 {/* Long/Short Ratio */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle className="flex items-center">
+                    <CardTitle className="flex items-center text-gray-300">
                       <ArrowUpDown className="h-5 w-5 mr-2" />
                       Long/Short Ratio
                     </CardTitle>
-                    <CardDescription>Market sentiment indicator</CardDescription>
+                    <CardDescription className="text-gray-400">Market sentiment indicator</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={300}>
                       <AreaChart data={data.timeSeries || []}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis stroke="#666" />
                         <Tooltip formatter={(value) => [Number(value).toFixed(3), "Long/Short Ratio"]} />
                         <Area
                           type="monotone"
@@ -421,9 +425,9 @@ export default function DerivativesFuturesClient() {
               </div>
 
               {/* Market Sentiment */}
-              <Card>
+              <Card className="bg-gray-800/50">
                 <CardHeader>
-                  <CardTitle className="flex items-center">
+                  <CardTitle className="flex items-center text-gray-300">
                     <Target className="h-5 w-5 mr-2" />
                     Market Sentiment Indicators
                   </CardTitle>
@@ -431,10 +435,10 @@ export default function DerivativesFuturesClient() {
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="text-center space-y-2">
-                      <div className="text-sm text-gray-600">Fear & Greed Index</div>
+                      <div className="text-sm text-gray-300">Fear & Greed Index</div>
                       <div className="text-3xl font-bold text-blue-600">{Math.round(data.summary.fearGreedIndex)}</div>
                       <Progress value={data.summary.fearGreedIndex} className="w-full" />
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-400">
                         {data.summary.fearGreedIndex < 25
                           ? "Extreme Fear"
                           : data.summary.fearGreedIndex < 45
@@ -447,10 +451,10 @@ export default function DerivativesFuturesClient() {
                       </div>
                     </div>
                     <div className="text-center space-y-2">
-                      <div className="text-sm text-gray-600">Long/Short Ratio</div>
+                      <div className="text-sm text-gray-300">Long/Short Ratio</div>
                       <div className="text-3xl font-bold text-green-600">{data.summary.longShortRatio.toFixed(3)}</div>
                       <Progress value={data.summary.longShortRatio * 100} className="w-full" />
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-400">
                         {data.summary.longShortRatio > 0.6
                           ? "Bullish"
                           : data.summary.longShortRatio > 0.4
@@ -459,11 +463,11 @@ export default function DerivativesFuturesClient() {
                       </div>
                     </div>
                     <div className="text-center space-y-2">
-                      <div className="text-sm text-gray-600">Options Volume</div>
+                      <div className="text-sm text-gray-300">Options Volume</div>
                       <div className="text-3xl font-bold text-purple-600">
                         {formatCurrency(data.summary.optionsVolume24h)}
                       </div>
-                      <div className="text-xs text-gray-500">24h Options Trading</div>
+                      <div className="text-xs text-gray-400">24h Options Trading</div>
                     </div>
                   </div>
                 </CardContent>
@@ -474,9 +478,9 @@ export default function DerivativesFuturesClient() {
             <TabsContent value="exchanges" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Exchange Market Share */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle className="flex items-center">
+                    <CardTitle className="flex items-center text-gray-300">
                       <PieChartIcon className="h-5 w-5 mr-2" />
                       Market Share by Exchange
                     </CardTitle>
@@ -505,16 +509,16 @@ export default function DerivativesFuturesClient() {
                 </Card>
 
                 {/* Exchange Comparison */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Exchange Metrics Comparison</CardTitle>
+                    <CardTitle className="text-gray-300">Exchange Metrics Comparison</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       {(data.exchanges || []).slice(0, 6).map((exchange, index) => (
                         <div
                           key={exchange.name}
-                          className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                          className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg"
                         >
                           <div className="flex items-center space-x-3">
                             <div
@@ -522,12 +526,12 @@ export default function DerivativesFuturesClient() {
                               style={{ backgroundColor: COLORS[index % COLORS.length] }}
                             />
                             <div>
-                              <div className="font-medium">{exchange.name}</div>
-                              <div className="text-sm text-gray-600">{formatCurrency(exchange.volume24h)} volume</div>
+                              <div className="font-medium text-gray-200">{exchange.name}</div>
+                              <div className="text-sm text-gray-400">{formatCurrency(exchange.volume24h)} volume</div>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-medium">{formatCurrency(exchange.openInterest)}</div>
+                            <div className="font-medium text-gray-200">{formatCurrency(exchange.openInterest)}</div>
                             <div className={`text-sm ${exchange.fundingRate >= 0 ? "text-green-600" : "text-red-600"}`}>
                               {formatPercentage(exchange.fundingRate)}
                             </div>
@@ -540,37 +544,37 @@ export default function DerivativesFuturesClient() {
               </div>
 
               {/* Detailed Exchange Table */}
-              <Card>
+              <Card className="bg-gray-800/50">
                 <CardHeader>
-                  <CardTitle>Detailed Exchange Analytics</CardTitle>
+                  <CardTitle className="text-gray-300">Detailed Exchange Analytics</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b">
-                          <th className="text-left p-2">Exchange</th>
-                          <th className="text-right p-2">Open Interest</th>
-                          <th className="text-right p-2">24h Volume</th>
-                          <th className="text-right p-2">Funding Rate</th>
-                          <th className="text-right p-2">Long/Short</th>
-                          <th className="text-right p-2">Market Share</th>
-                          <th className="text-right p-2">24h Liquidations</th>
+                        <tr className="border-b border-gray-700">
+                          <th className="text-left p-2 text-gray-300">Exchange</th>
+                          <th className="text-right p-2 text-gray-300">Open Interest</th>
+                          <th className="text-right p-2 text-gray-300">24h Volume</th>
+                          <th className="text-right p-2 text-gray-300">Funding Rate</th>
+                          <th className="text-right p-2 text-gray-300">Long/Short</th>
+                          <th className="text-right p-2 text-gray-300">Market Share</th>
+                          <th className="text-right p-2 text-gray-300">24h Liquidations</th>
                         </tr>
                       </thead>
                       <tbody>
                         {(data.exchanges || []).map((exchange) => (
-                          <tr key={exchange.name} className="border-b hover:bg-gray-50">
-                            <td className="p-2 font-medium">{exchange.name}</td>
-                            <td className="p-2 text-right">{formatCurrency(exchange.openInterest)}</td>
-                            <td className="p-2 text-right">{formatCurrency(exchange.volume24h)}</td>
+                          <tr key={exchange.name} className="border-b border-gray-700 hover:bg-gray-700/50">
+                            <td className="p-2 font-medium text-gray-200">{exchange.name}</td>
+                            <td className="p-2 text-right text-gray-300">{formatCurrency(exchange.openInterest)}</td>
+                            <td className="p-2 text-right text-gray-300">{formatCurrency(exchange.volume24h)}</td>
                             <td
                               className={`p-2 text-right ${exchange.fundingRate >= 0 ? "text-green-600" : "text-red-600"}`}
                             >
                               {formatPercentage(exchange.fundingRate)}
                             </td>
-                            <td className="p-2 text-right">{exchange.longShortRatio.toFixed(3)}</td>
-                            <td className="p-2 text-right">{exchange.marketShare.toFixed(1)}%</td>
+                            <td className="p-2 text-right text-gray-300">{exchange.longShortRatio.toFixed(3)}</td>
+                            <td className="p-2 text-right text-gray-300">{exchange.marketShare.toFixed(1)}%</td>
                             <td className="p-2 text-right text-red-600">{formatCurrency(exchange.liquidations24h)}</td>
                           </tr>
                         ))}
@@ -585,9 +589,9 @@ export default function DerivativesFuturesClient() {
             <TabsContent value="contracts" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Contract Types Distribution */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Contract Types</CardTitle>
+                    <CardTitle className="text-gray-300">Contract Types</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={300}>
@@ -621,9 +625,9 @@ export default function DerivativesFuturesClient() {
                 </Card>
 
                 {/* Top Movers */}
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle className="flex items-center">
+                    <CardTitle className="flex items-center text-gray-300">
                       <TrendingUp className="h-5 w-5 mr-2" />
                       Top Movers (24h)
                     </CardTitle>
@@ -631,13 +635,16 @@ export default function DerivativesFuturesClient() {
                   <CardContent>
                     <div className="space-y-3">
                       {(data.topMovers || []).map((mover) => (
-                        <div key={mover.symbol} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div
+                          key={mover.symbol}
+                          className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg"
+                        >
                           <div>
-                            <div className="font-medium">{mover.symbol}</div>
-                            <div className="text-sm text-gray-600">{formatCurrency(mover.volume)} volume</div>
+                            <div className="font-medium text-gray-200">{mover.symbol}</div>
+                            <div className="text-sm text-gray-400">{formatCurrency(mover.volume)} volume</div>
                           </div>
                           <div className={`text-right ${mover.change >= 0 ? "text-green-600" : "text-red-600"}`}>
-                            <div className="font-medium flex items-center">
+                            <div className="font-medium flex items-center text-gray-200">
                               {mover.change >= 0 ? (
                                 <TrendingUp className="h-4 w-4 mr-1" />
                               ) : (
@@ -654,50 +661,50 @@ export default function DerivativesFuturesClient() {
               </div>
 
               {/* Contracts Table */}
-              <Card>
+              <Card className="bg-gray-800/50">
                 <CardHeader>
-                  <CardTitle>All Contracts</CardTitle>
+                  <CardTitle className="text-gray-300">All Contracts</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b">
-                          <th className="text-left p-2">Symbol</th>
-                          <th className="text-left p-2">Type</th>
-                          <th className="text-right p-2">Price</th>
-                          <th className="text-right p-2">24h Change</th>
-                          <th className="text-right p-2">Open Interest</th>
-                          <th className="text-right p-2">24h Volume</th>
-                          <th className="text-right p-2">Funding/Basis</th>
-                          <th className="text-right p-2">Expiry</th>
+                        <tr className="border-b border-gray-700">
+                          <th className="text-left p-2 text-gray-300">Symbol</th>
+                          <th className="text-left p-2 text-gray-300">Type</th>
+                          <th className="text-right p-2 text-gray-300">Price</th>
+                          <th className="text-right p-2 text-gray-300">24h Change</th>
+                          <th className="text-right p-2 text-gray-300">Open Interest</th>
+                          <th className="text-right p-2 text-gray-300">24h Volume</th>
+                          <th className="text-right p-2 text-gray-300">Funding/Basis</th>
+                          <th className="text-right p-2 text-gray-300">Expiry</th>
                         </tr>
                       </thead>
                       <tbody>
                         {(data.contracts || []).map((contract) => (
-                          <tr key={contract.symbol} className="border-b hover:bg-gray-50">
-                            <td className="p-2 font-medium">{contract.symbol}</td>
+                          <tr key={contract.symbol} className="border-b border-gray-700 hover:bg-gray-700/50">
+                            <td className="p-2 font-medium text-gray-200">{contract.symbol}</td>
                             <td className="p-2">
                               <Badge variant={contract.type === "Perpetual" ? "default" : "secondary"}>
                                 {contract.type}
                               </Badge>
                             </td>
-                            <td className="p-2 text-right">${contract.price.toFixed(2)}</td>
+                            <td className="p-2 text-right text-gray-300">${contract.price.toFixed(2)}</td>
                             <td
                               className={`p-2 text-right ${contract.change24h >= 0 ? "text-green-600" : "text-red-600"}`}
                             >
                               {contract.change24h.toFixed(2)}%
                             </td>
-                            <td className="p-2 text-right">{formatCurrency(contract.openInterest)}</td>
-                            <td className="p-2 text-right">{formatCurrency(contract.volume24h)}</td>
-                            <td className="p-2 text-right">
+                            <td className="p-2 text-right text-gray-300">{formatCurrency(contract.openInterest)}</td>
+                            <td className="p-2 text-right text-gray-300">{formatCurrency(contract.volume24h)}</td>
+                            <td className="p-2 text-right text-gray-300">
                               {contract.fundingRate !== null
                                 ? formatPercentage(contract.fundingRate)
                                 : contract.basis !== null
                                   ? `$${contract.basis.toFixed(2)}`
                                   : "-"}
                             </td>
-                            <td className="p-2 text-right">{contract.expiry || "-"}</td>
+                            <td className="p-2 text-right text-gray-300">{contract.expiry || "-"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -710,9 +717,9 @@ export default function DerivativesFuturesClient() {
             {/* Options Tab */}
             <TabsContent value="options" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Total Volume (24h)</CardTitle>
+                    <CardTitle className="text-sm text-gray-300">Total Volume (24h)</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-blue-600">
@@ -721,9 +728,9 @@ export default function DerivativesFuturesClient() {
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Open Interest</CardTitle>
+                    <CardTitle className="text-sm text-gray-300">Open Interest</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-green-600">
@@ -732,18 +739,18 @@ export default function DerivativesFuturesClient() {
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Put/Call Ratio</CardTitle>
+                    <CardTitle className="text-sm text-gray-300">Put/Call Ratio</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-purple-600">{data.options.putCallRatio.toFixed(3)}</div>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Implied Volatility</CardTitle>
+                    <CardTitle className="text-sm text-gray-300">Implied Volatility</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-orange-600">
@@ -754,18 +761,18 @@ export default function DerivativesFuturesClient() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Options Greeks</CardTitle>
+                    <CardTitle className="text-gray-300">Options Greeks</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Max Pain</span>
-                        <span className="font-medium">${data.options.maxPain.toFixed(0)}</span>
+                        <span className="text-gray-300">Max Pain</span>
+                        <span className="font-medium text-gray-200">${data.options.maxPain.toFixed(0)}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Gamma Exposure</span>
+                        <span className="text-gray-300">Gamma Exposure</span>
                         <span
                           className={`font-medium ${data.options.gammaExposure >= 0 ? "text-green-600" : "text-red-600"}`}
                         >
@@ -773,23 +780,23 @@ export default function DerivativesFuturesClient() {
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Delta Hedging</span>
-                        <span className="font-medium">{formatCurrency(data.options.deltaHedging)}</span>
+                        <span className="text-gray-300">Delta Hedging</span>
+                        <span className="font-medium text-gray-200">{formatCurrency(data.options.deltaHedging)}</span>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Term Structure</CardTitle>
+                    <CardTitle className="text-gray-300">Term Structure</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={200}>
                       <LineChart data={data.termStructure || []}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="expiry" />
-                        <YAxis tickFormatter={formatPercentage} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                        <XAxis dataKey="expiry" stroke="#666" />
+                        <YAxis tickFormatter={formatPercentage} stroke="#666" />
                         <Tooltip formatter={(value) => [formatPercentage(Number(value)), "Rate"]} />
                         <Line type="monotone" dataKey="rate" stroke="#8B5CF6" strokeWidth={2} />
                       </LineChart>
@@ -801,20 +808,22 @@ export default function DerivativesFuturesClient() {
 
             {/* Liquidations Tab */}
             <TabsContent value="liquidations" className="space-y-6">
-              <Card>
+              <Card className="bg-gray-800/50">
                 <CardHeader>
-                  <CardTitle className="flex items-center">
+                  <CardTitle className="flex items-center text-gray-300">
                     <Flame className="h-5 w-5 mr-2" />
                     24h Liquidation Heatmap
                   </CardTitle>
-                  <CardDescription>Hourly liquidation data showing long vs short positions</CardDescription>
+                  <CardDescription className="text-gray-400">
+                    Hourly liquidation data showing long vs short positions
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={400}>
                     <ComposedChart data={data.liquidations || []}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="hour" />
-                      <YAxis tickFormatter={formatCurrency} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                      <XAxis dataKey="hour" stroke="#666" />
+                      <YAxis tickFormatter={formatCurrency} stroke="#666" />
                       <Tooltip formatter={(value, name) => [formatCurrency(Number(value)), name]} />
                       <Legend />
                       <Bar dataKey="longLiquidations" stackId="a" fill="#EF4444" name="Long Liquidations" />
@@ -826,20 +835,20 @@ export default function DerivativesFuturesClient() {
               </Card>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Liquidation Summary</CardTitle>
+                    <CardTitle className="text-gray-300">Liquidation Summary</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Total 24h Liquidations</span>
+                        <span className="text-gray-300">Total 24h Liquidations</span>
                         <span className="font-medium text-red-600">
                           {formatCurrency(data.summary.totalLiquidations24h)}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Long Liquidations</span>
+                        <span className="text-gray-300">Long Liquidations</span>
                         <span className="font-medium text-red-600">
                           {formatCurrency(
                             (data.liquidations || []).reduce((sum, item) => sum + item.longLiquidations, 0),
@@ -847,7 +856,7 @@ export default function DerivativesFuturesClient() {
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Short Liquidations</span>
+                        <span className="text-gray-300">Short Liquidations</span>
                         <span className="font-medium text-green-600">
                           {formatCurrency(
                             (data.liquidations || []).reduce((sum, item) => sum + item.shortLiquidations, 0),
@@ -858,9 +867,9 @@ export default function DerivativesFuturesClient() {
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Liquidation Distribution</CardTitle>
+                    <CardTitle className="text-gray-300">Liquidation Distribution</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={200}>
@@ -897,24 +906,26 @@ export default function DerivativesFuturesClient() {
 
             {/* Volatility Tab */}
             <TabsContent value="volatility" className="space-y-6">
-              <Card>
+              <Card className="bg-gray-800/50">
                 <CardHeader>
-                  <CardTitle className="flex items-center">
+                  <CardTitle className="flex items-center text-gray-300">
                     <Activity className="h-5 w-5 mr-2" />
                     Volatility Surface
                   </CardTitle>
-                  <CardDescription>Implied volatility across different strikes and expiries</CardDescription>
+                  <CardDescription className="text-gray-400">
+                    Implied volatility across different strikes and expiries
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
                     {(data.volatilitySurface || []).map((surface) => (
                       <div key={surface.expiry}>
-                        <h4 className="font-medium mb-3">{surface.expiry} Expiry</h4>
+                        <h4 className="font-medium mb-3 text-gray-200">{surface.expiry} Expiry</h4>
                         <ResponsiveContainer width="100%" height={200}>
                           <LineChart data={surface.data || []}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="strike" />
-                            <YAxis tickFormatter={formatPercentage} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                            <XAxis dataKey="strike" stroke="#666" />
+                            <YAxis tickFormatter={formatPercentage} stroke="#666" />
                             <Tooltip formatter={(value) => [formatPercentage(Number(value)), "IV"]} />
                             <Legend />
                             <Line type="monotone" dataKey="callIV" stroke="#3B82F6" name="Call IV" />
@@ -928,16 +939,16 @@ export default function DerivativesFuturesClient() {
               </Card>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Historical Volatility</CardTitle>
+                    <CardTitle className="text-gray-300">Historical Volatility</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={300}>
                       <AreaChart data={data.timeSeries || []}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis tickFormatter={formatPercentage} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#666" />
+                        <XAxis dataKey="date" stroke="#666" />
+                        <YAxis tickFormatter={formatPercentage} stroke="#666" />
                         <Tooltip formatter={(value) => [formatPercentage(Number(value)), "Volatility"]} />
                         <Area type="monotone" dataKey="volatility" stroke="#8B5CF6" fill="#8B5CF6" fillOpacity={0.3} />
                       </AreaChart>
@@ -945,27 +956,29 @@ export default function DerivativesFuturesClient() {
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="bg-gray-800/50">
                   <CardHeader>
-                    <CardTitle>Volatility Metrics</CardTitle>
+                    <CardTitle className="text-gray-300">Volatility Metrics</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Current IV</span>
-                        <span className="font-medium">{formatPercentage(data.options.impliedVolatility)}</span>
+                        <span className="text-gray-300">Current IV</span>
+                        <span className="font-medium text-gray-200">
+                          {formatPercentage(data.options.impliedVolatility)}
+                        </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">30D Realized Vol</span>
-                        <span className="font-medium">
+                        <span className="text-gray-300">30D Realized Vol</span>
+                        <span className="font-medium text-gray-200">
                           {formatPercentage(
                             (data.timeSeries || []).slice(-30).reduce((sum, item) => sum + item.volatility, 0) / 30,
                           )}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Vol of Vol</span>
-                        <span className="font-medium">
+                        <span className="text-gray-300">Vol of Vol</span>
+                        <span className="font-medium text-gray-200">
                           {formatPercentage(
                             Math.sqrt(
                               (data.timeSeries || []).slice(-30).reduce((sum, item, index, arr) => {
