@@ -817,38 +817,38 @@ export default function RetirementPlanningClient() {
                       </div>
 
                       {/* Professional Plan */}
-                      <div className="border-2 border-blue-500 rounded-lg p-6 relative bg-blue-50">
+                      <div className="border-2 border-blue-500 rounded-lg p-6 relative bg-gray-700">
                         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                           <Badge className="bg-blue-500 text-white">Most Popular</Badge>
                         </div>
                         <div className="text-center mb-6">
                           <h3 className="text-xl font-bold mb-2 text-white">Professional</h3>
-                          <div className="text-3xl font-bold text-blue-600 mb-1">0.50%</div>
+                          <div className="text-3xl font-bold text-blue-400 mb-1">0.50%</div>
                           <p className="text-sm text-gray-300">Annual management fee</p>
                         </div>
                         <ul className="space-y-3 mb-6">
-                          <li className="flex items-center text-sm">
+                          <li className="flex items-center text-sm text-white">
                             <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                             Everything in Starter
                           </li>
-                          <li className="flex items-center text-sm">
+                          <li className="flex items-center text-sm text-white">
                             <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                             Monthly rebalancing
                           </li>
-                          <li className="flex items-center text-sm">
+                          <li className="flex items-center text-sm text-white">
                             <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                             Tax optimization
                           </li>
-                          <li className="flex items-center text-sm">
+                          <li className="flex items-center text-sm text-white">
                             <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                             Advisor consultations
                           </li>
-                          <li className="flex items-center text-sm">
+                          <li className="flex items-center text-sm text-white">
                             <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                             Priority support
                           </li>
                         </ul>
-                        <p className="text-xs text-gray-500 text-center">Minimum: $50,000</p>
+                        <p className="text-xs text-gray-400 text-center">Minimum: $50,000</p>
                       </div>
 
                       {/* Premium Plan */}
@@ -901,7 +901,7 @@ export default function RetirementPlanningClient() {
                 </Card>
 
                 {/* Trust Indicators */}
-                <Card className="shadow-lg bg-gray-50">
+                <Card className="shadow-lg bg-gray-800 border-gray-700">
                   <CardContent className="p-6">
                     <div className="text-center mb-6">
                       <h3 className="text-2xl font-bold mb-2 text-white">Trusted by Thousands</h3>
@@ -1092,74 +1092,6 @@ export default function RetirementPlanningClient() {
           </div>
         </div>
       </div>
-
-      {/* ——— FOOTER ——— */}
-      <footer className="bg-gray-950 text-white py-8">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="space-y-4">
-              <h3 className="text-xl font-bold text-white mb-4">VP INVESTMENTS</h3>
-              <p className="text-gray-300 text-sm leading-relaxed">
-                Professional cryptocurrency trading and investment solutions with cutting-edge blockchain technology.
-              </p>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-lg font-semibold text-white mb-4">Quick Links</h4>
-              <ul className="space-y-2">
-                <li>
-                  <Link href="/" className="text-gray-300 hover:text-white transition-colors text-sm">
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/market-analysis" className="text-gray-300 hover:text-white transition-colors text-sm">
-                    Market Analysis
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/planning-advice" className="text-gray-300 hover:text-white transition-colors text-sm">
-                    Planning & Advice
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-lg font-semibold text-white mb-4">Tools</h4>
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    href="/portfolio-calculator"
-                    className="text-gray-300 hover:text-white transition-colors text-sm"
-                  >
-                    Portfolio Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/risk-assessment" className="text-gray-300 hover:text-white transition-colors text-sm">
-                    Risk Assessment
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dca-planner" className="text-gray-300 hover:text-white transition-colors text-sm">
-                    DCA Planner
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-lg font-semibold text-white mb-4">Contact</h4>
-              <div className="text-gray-300 text-sm space-y-1">
-                <p>support@vp-investments.eu</p>
-                <p>+40 750 228 948</p>
-                <p>Mon-Fri: 9:00 AM - 6:00 PM EST</p>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center">
-            <div className="text-gray-400 text-sm">© 2024 VP Investments. All rights reserved.</div>
-          </div>
-        </div>
-      </footer>
     </TooltipProvider>
   )
 }
