@@ -8,7 +8,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     const traderId = params.id
 
     // Get trader details
-    const trader = await sql`
+    const traders = await sql`
       SELECT 
         id,
         display_name,
@@ -37,11 +37,11 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       WHERE id = ${traderId} AND is_public = true
     `
 
-    if (trader.length === 0) {
+    if (traders.length === 0) {
       return NextResponse.json({ success: false, error: "Trader not found" }, { status: 404 })
     }
 
-    const traderData = trader[0]
+    const trader = traders[0]
 
     // Get portfolio
     const portfolio = await sql`
@@ -62,6 +62,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         trade_type,
         return_percentage,
         opened_at,
+        closed_at,
         status
       FROM trader_trades 
       WHERE trader_id = ${traderId}
@@ -81,31 +82,40 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       ORDER BY is_primary DESC
     `
 
-    // Format response
+    // Get performance history (mock data for now)
+    const performanceHistory = [
+      { date: "2024-01", return: 5.2 },
+      { date: "2024-02", return: 8.7 },
+      { date: "2024-03", return: -2.1 },
+      { date: "2024-04", return: 12.3 },
+      { date: "2024-05", return: 7.8 },
+      { date: "2024-06", return: 15.6 },
+    ]
+
     const formattedTrader = {
-      id: traderData.id,
-      name: traderData.display_name,
-      avatar: traderData.avatar_url || "/placeholder.svg?height=120&width=120",
-      badge: traderData.badge,
-      verified: traderData.verified,
-      platform: traderData.platform,
-      followers: traderData.followers_count,
-      copiers: traderData.copiers_count,
-      totalReturn: Number.parseFloat(traderData.total_return),
-      monthlyReturn: Number.parseFloat(traderData.monthly_return),
-      yearlyReturn: Number.parseFloat(traderData.yearly_return),
-      winRate: Number.parseFloat(traderData.win_rate),
-      maxDrawdown: Number.parseFloat(traderData.max_drawdown),
-      sharpeRatio: Number.parseFloat(traderData.sharpe_ratio),
-      totalTrades: traderData.total_trades,
-      avgHoldTime: `${Math.round((traderData.avg_hold_time_hours / 24) * 10) / 10} days`,
-      riskScore: traderData.risk_score,
-      description: traderData.bio,
-      experience: calculateExperience(traderData.created_at),
-      minCopyAmount: Number.parseFloat(traderData.min_copy_amount),
-      maxCopyAmount: Number.parseFloat(traderData.max_copy_amount),
-      copyFee: Number.parseFloat(traderData.copy_fee_percentage),
-      allowCopying: traderData.allow_copying,
+      id: trader.id,
+      name: trader.display_name,
+      avatar: trader.avatar_url || "/placeholder.svg?height=120&width=120",
+      badge: trader.badge,
+      verified: trader.verified,
+      platform: trader.platform,
+      followers: trader.followers_count,
+      copiers: trader.copiers_count,
+      totalReturn: Number.parseFloat(trader.total_return),
+      monthlyReturn: Number.parseFloat(trader.monthly_return),
+      yearlyReturn: Number.parseFloat(trader.yearly_return),
+      winRate: Number.parseFloat(trader.win_rate),
+      maxDrawdown: Number.parseFloat(trader.max_drawdown),
+      sharpeRatio: Number.parseFloat(trader.sharpe_ratio),
+      totalTrades: trader.total_trades,
+      avgHoldTime: `${Math.round((trader.avg_hold_time_hours / 24) * 10) / 10} days`,
+      riskScore: trader.risk_score,
+      description: trader.bio,
+      experience: calculateExperience(trader.created_at),
+      minCopyAmount: Number.parseFloat(trader.min_copy_amount),
+      maxCopyAmount: Number.parseFloat(trader.max_copy_amount),
+      copyFee: Number.parseFloat(trader.copy_fee_percentage),
+      allowCopying: trader.allow_copying,
       portfolio: portfolio.map((p: any) => ({
         asset: p.asset_symbol,
         name: p.asset_name,
@@ -116,7 +126,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         asset: t.asset_symbol,
         type: t.trade_type,
         return: Number.parseFloat(t.return_percentage) || 0,
-        date: formatTimeAgo(t.opened_at),
+        openedAt: t.opened_at,
+        closedAt: t.closed_at,
         status: t.status,
       })),
       strategies: strategies.map((s: any) => ({
@@ -125,6 +136,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         riskLevel: s.risk_level,
         isPrimary: s.is_primary,
       })),
+      performanceHistory,
     }
 
     return NextResponse.json({
@@ -135,18 +147,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     console.error("Get trader error:", error)
     return NextResponse.json({ success: false, error: "Failed to fetch trader details" }, { status: 500 })
   }
-}
-
-function formatTimeAgo(date: string): string {
-  const now = new Date()
-  const tradeDate = new Date(date)
-  const diffInHours = Math.floor((now.getTime() - tradeDate.getTime()) / (1000 * 60 * 60))
-
-  if (diffInHours < 1) return "Just now"
-  if (diffInHours < 24) return `${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`
-
-  const diffInDays = Math.floor(diffInHours / 24)
-  return `${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`
 }
 
 function calculateExperience(createdAt: string): string {

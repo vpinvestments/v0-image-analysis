@@ -1,15 +1,15 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import { neon } from "@neondatabase/serverless"
 
 const sql = neon(process.env.DATABASE_URL!)
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Get platform statistics
     const stats = await sql`
       SELECT 
         COUNT(*) as total_traders,
-        COUNT(*) FILTER (WHERE verified = true) as verified_traders,
+        COUNT(CASE WHEN verified = true THEN 1 END) as verified_traders,
         SUM(followers_count) as total_followers,
         SUM(copiers_count) as total_copiers,
         AVG(total_return) as avg_return,
@@ -24,17 +24,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       stats: {
-        totalTraders: Number(platformStats.total_traders),
-        verifiedTraders: Number(platformStats.verified_traders),
-        totalFollowers: Number(platformStats.total_followers),
-        totalCopiers: Number(platformStats.total_copiers),
-        avgReturn: Number(platformStats.avg_return) || 0,
-        avgWinRate: Number(platformStats.avg_win_rate) || 0,
-        totalTrades: Number(platformStats.total_trades) || 0,
+        totalTraders: Number.parseInt(platformStats.total_traders),
+        verifiedTraders: Number.parseInt(platformStats.verified_traders),
+        totalFollowers: Number.parseInt(platformStats.total_followers) || 0,
+        totalCopiers: Number.parseInt(platformStats.total_copiers) || 0,
+        avgReturn: Number.parseFloat(platformStats.avg_return) || 0,
+        avgWinRate: Number.parseFloat(platformStats.avg_win_rate) || 0,
+        totalTrades: Number.parseInt(platformStats.total_trades) || 0,
       },
     })
   } catch (error) {
-    console.error("Get stats error:", error)
-    return NextResponse.json({ success: false, error: "Failed to fetch statistics" }, { status: 500 })
+    console.error("Stats error:", error)
+    return NextResponse.json({ success: false, error: "Failed to fetch stats" }, { status: 500 })
   }
 }
