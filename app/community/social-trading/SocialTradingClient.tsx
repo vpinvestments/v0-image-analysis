@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress"
 import { Users, Copy, Star, Eye, BarChart3, Shield, Award, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import Link from "next/link"
 
 interface Trader {
   id: string
@@ -165,6 +166,7 @@ export default function SocialTradingClient() {
           traderId,
           copierId: "current-user-id", // Replace with actual user ID from auth
           copyAmount,
+          action: "start",
         }),
       })
 
@@ -172,9 +174,13 @@ export default function SocialTradingClient() {
       if (data.success) {
         setCopiedTraders((prev) => new Set(prev).add(traderId))
         fetchTraders() // Refresh to update copier counts
+        alert(`Successfully started copying trader with $${copyAmount.toLocaleString()}`)
+      } else {
+        alert(data.error || "Failed to start copy trading")
       }
     } catch (error) {
       console.error("Copy error:", error)
+      alert("Failed to start copy trading")
     }
   }
 
@@ -449,9 +455,11 @@ export default function SocialTradingClient() {
                                 {copiedTraders.has(trader.id) ? "Copying" : "Copy Trader"}
                               </Button>
                             )}
-                            <Button variant="outline" size="sm">
-                              <Eye className="h-4 w-4 mr-1" />
-                              View Profile
+                            <Button variant="outline" size="sm" asChild>
+                              <Link href={`/community/social-trading/trader/${trader.id}`}>
+                                <Eye className="h-4 w-4 mr-1" />
+                                View Profile
+                              </Link>
                             </Button>
                           </div>
 

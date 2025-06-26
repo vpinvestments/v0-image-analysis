@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "follow") {
-      // Add follower relationship
+      // Add follow relationship
       await sql`
         INSERT INTO trader_followers (trader_id, follower_id)
         VALUES (${traderId}, ${userId})
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
         WHERE id = ${traderId}
       `
     } else if (action === "unfollow") {
-      // Remove follower relationship
+      // Remove follow relationship
       await sql`
         DELETE FROM trader_followers 
         WHERE trader_id = ${traderId} AND follower_id = ${userId}
@@ -62,11 +62,9 @@ export async function GET(request: NextRequest) {
       WHERE follower_id = ${userId}
     `
 
-    const traderIds = followedTraders.map((f: any) => f.trader_id)
-
     return NextResponse.json({
       success: true,
-      followedTraders: traderIds,
+      followedTraders: followedTraders.map((f: any) => f.trader_id),
     })
   } catch (error) {
     console.error("Get followed traders error:", error)
