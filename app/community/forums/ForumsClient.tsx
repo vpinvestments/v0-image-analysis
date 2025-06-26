@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { MessageSquare, Plus, Search, Pin, Eye, ThumbsUp, MessageCircle } from "lucide-react"
+import { MessageSquare, Plus, Search, Pin, Eye, ThumbsUp, MessageCircle, AlertCircle } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 
 interface ForumPost {
@@ -50,6 +50,7 @@ export default function ForumsClient() {
   const [sortBy, setSortBy] = useState("recent")
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [newPost, setNewPost] = useState({
     title: "",
     content: "",
@@ -61,11 +62,20 @@ export default function ForumsClient() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
+        console.log("Fetching categories...")
         const response = await fetch("/api/forum/categories")
+        console.log("Categories response status:", response.status)
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+
         const data = await response.json()
+        console.log("Categories data:", data)
         setCategories(data.categories || [])
       } catch (error) {
         console.error("Failed to fetch categories:", error)
+        setError("Failed to load forum categories")
       }
     }
 
@@ -77,6 +87,8 @@ export default function ForumsClient() {
     const fetchPosts = async () => {
       try {
         setLoading(true)
+        setError(null)
+
         const params = new URLSearchParams({
           page: "1",
           limit: "20",
@@ -91,11 +103,20 @@ export default function ForumsClient() {
           params.append("search", searchQuery)
         }
 
+        console.log("Fetching posts with params:", params.toString())
         const response = await fetch(`/api/forum/posts?${params}`)
+        console.log("Posts response status:", response.status)
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+
         const data = await response.json()
+        console.log("Posts data:", data)
         setPosts(data.posts || [])
       } catch (error) {
         console.error("Failed to fetch posts:", error)
+        setError("Failed to load forum posts")
       } finally {
         setLoading(false)
       }
@@ -105,9 +126,18 @@ export default function ForumsClient() {
   }, [selectedCategory, searchQuery, sortBy])
 
   const handleCreatePost = async () => {
-    if (!isAuthenticated || !newPost.title || !newPost.content || !token) return
+    if (!newPost.title || !newPost.content) {
+      alert("Please fill in both title and content")
+      return
+    }
+
+    if (!isAuthenticated || !token) {
+      alert("Please log in to create a post")
+      return
+    }
 
     try {
+      console.log("Creating post:", newPost)
       const response = await fetch("/api/forum/posts", {
         method: "POST",
         headers: {
@@ -125,50 +155,21 @@ export default function ForumsClient() {
         }),
       })
 
+      console.log("Create post response status:", response.status)
+
       if (response.ok) {
         setNewPost({ title: "", content: "", categoryId: "", tags: "" })
         setIsCreatePostOpen(false)
         // Refresh posts
         window.location.reload()
+      } else {
+        const errorData = await response.json()
+        console.error("Create post error:", errorData)
+        alert(`Failed to create post: ${errorData.error || "Unknown error"}`)
       }
     } catch (error) {
       console.error("Failed to create post:", error)
-    }
-  }
-
-  const handleLikePost = async (postId: string) => {
-    if (!isAuthenticated || !token) return
-
-    try {
-      const response = await fetch(`/api/forum/posts/${postId}/like`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      if (response.ok) {
-        // Refresh posts to update like count
-        const params = new URLSearchParams({
-          page: "1",
-          limit: "20",
-          sort: sortBy,
-        })
-
-        if (selectedCategory !== "all") {
-          params.append("category", selectedCategory)
-        }
-
-        if (searchQuery) {
-          params.append("search", searchQuery)
-        }
-
-        const postsResponse = await fetch(`/api/forum/posts?${params}`)
-        const data = await postsResponse.json()
-        setPosts(data.posts || [])
-      }
-    } catch (error) {
-      console.error("Failed to like post:", error)
+      alert("Failed to create post. Please try again.")
     }
   }
 
@@ -177,10 +178,29 @@ export default function ForumsClient() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
         <div className="container mx-auto px-4">
           <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-64 mb-4"></div>
+            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-96 mb-8"></div>
             {[...Array(6)].map((_, i) => (
               <div key={i} className="h-24 bg-gray-200 dark:bg-gray-700 rounded-lg" />
             ))}
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+        <div className="container mx-auto px-4">
+          <Card className="text-center py-12 border-red-200 dark:border-red-800">
+            <CardContent>
+              <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Error Loading Forum</h3>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
+              <Button onClick={() => window.location.reload()}>Try Again</Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     )
@@ -191,77 +211,13 @@ export default function ForumsClient() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Community Forums</h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Join discussions on trading strategies, market analysis, and cryptocurrency insights
-          </p>
-        </div>
-
-        {/* Categories Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {categories.map((category) => (
-            <Card
-              key={category.id}
-              className="hover:shadow-lg transition-shadow cursor-pointer bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-xl dark:hover:shadow-gray-700/20"
-              onClick={() => setSelectedCategory(category.slug)}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center space-x-2">
-                    <span className="text-2xl">{category.icon}</span>
-                    <h3 className="font-semibold text-gray-900 dark:text-white">{category.name}</h3>
-                  </div>
-                  <Badge variant="secondary" className="dark:bg-gray-700 dark:text-gray-300">
-                    {category.post_count}
-                  </Badge>
-                </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{category.description}</p>
-                {category.last_post_date && (
-                  <div className="text-xs text-gray-500 dark:text-gray-500">
-                    Last activity: {new Date(category.last_post_date).toLocaleDateString()}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Forum Controls */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              placeholder="Search posts..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
-            />
-          </div>
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-full sm:w-48 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100">
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
-              <SelectItem value="all">All Categories</SelectItem>
-              {categories.map((category) => (
-                <SelectItem key={category.id} value={category.slug}>
-                  {category.icon} {category.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-full sm:w-48 dark:bg-gray-800 dark:border-gray-700">
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
-              <SelectItem value="recent">Most Recent</SelectItem>
-              <SelectItem value="popular">Most Popular</SelectItem>
-              <SelectItem value="replies">Most Replies</SelectItem>
-              <SelectItem value="views">Most Views</SelectItem>
-            </SelectContent>
-          </Select>
-          {isAuthenticated && (
+          <div className="flex justify-between items-start">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Community Forums</h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                Join discussions on trading strategies, market analysis, and cryptocurrency insights
+              </p>
+            </div>
             <Dialog open={isCreatePostOpen} onOpenChange={setIsCreatePostOpen}>
               <DialogTrigger asChild>
                 <Button className="whitespace-nowrap">
@@ -319,7 +275,75 @@ export default function ForumsClient() {
                 </div>
               </DialogContent>
             </Dialog>
-          )}
+          </div>
+        </div>
+
+        {/* Categories Overview */}
+        {categories.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            {categories.map((category) => (
+              <Card
+                key={category.id}
+                className="hover:shadow-lg transition-shadow cursor-pointer bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-xl dark:hover:shadow-gray-700/20"
+                onClick={() => setSelectedCategory(category.slug)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-2xl">{category.icon}</span>
+                      <h3 className="font-semibold text-gray-900 dark:text-white">{category.name}</h3>
+                    </div>
+                    <Badge variant="secondary" className="dark:bg-gray-700 dark:text-gray-300">
+                      {category.post_count}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{category.description}</p>
+                  {category.last_post_date && (
+                    <div className="text-xs text-gray-500 dark:text-gray-500">
+                      Last activity: {new Date(category.last_post_date).toLocaleDateString()}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Forum Controls */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input
+              placeholder="Search posts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+            />
+          </div>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <SelectTrigger className="w-full sm:w-48 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100">
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+              <SelectItem value="all">All Categories</SelectItem>
+              {categories.map((category) => (
+                <SelectItem key={category.id} value={category.slug}>
+                  {category.icon} {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-full sm:w-48 dark:bg-gray-800 dark:border-gray-700">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+              <SelectItem value="recent">Most Recent</SelectItem>
+              <SelectItem value="popular">Most Popular</SelectItem>
+              <SelectItem value="replies">Most Replies</SelectItem>
+              <SelectItem value="views">Most Views</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Posts List */}
@@ -346,7 +370,7 @@ export default function ForumsClient() {
                     </div>
                     <div className="flex items-center space-x-2 mb-2">
                       <span className="text-sm font-medium text-gray-900 dark:text-white">{post.author_name}</span>
-                      {post.author_badges.map((badge) => (
+                      {post.author_badges?.map((badge) => (
                         <Badge
                           key={badge.id}
                           variant="secondary"
@@ -364,14 +388,10 @@ export default function ForumsClient() {
                     </div>
                     <p className="text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">{post.content}</p>
                     <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-                      <button
-                        onClick={() => handleLikePost(post.id)}
-                        className="flex items-center space-x-1 hover:text-blue-600 dark:hover:text-blue-400"
-                        disabled={!isAuthenticated}
-                      >
+                      <div className="flex items-center space-x-1">
                         <ThumbsUp className="h-4 w-4" />
                         <span>{post.likes_count}</span>
-                      </button>
+                      </div>
                       <div className="flex items-center space-x-1">
                         <MessageCircle className="h-4 w-4" />
                         <span>{post.replies_count}</span>
@@ -381,7 +401,7 @@ export default function ForumsClient() {
                         <span>{post.views_count}</span>
                       </div>
                       <div className="flex space-x-1">
-                        {post.tags.map((tag) => (
+                        {post.tags?.map((tag) => (
                           <Badge
                             key={tag}
                             variant="outline"
@@ -399,7 +419,7 @@ export default function ForumsClient() {
           ))}
         </div>
 
-        {posts.length === 0 && (
+        {posts.length === 0 && !loading && (
           <Card className="text-center py-12 dark:bg-gray-800 dark:border-gray-700">
             <CardContent>
               <MessageSquare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -407,12 +427,10 @@ export default function ForumsClient() {
               <p className="text-gray-600 dark:text-gray-400 mb-4">
                 {searchQuery ? "Try adjusting your search terms" : "Be the first to start a discussion!"}
               </p>
-              {isAuthenticated && (
-                <Button onClick={() => setIsCreatePostOpen(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create First Post
-                </Button>
-              )}
+              <Button onClick={() => setIsCreatePostOpen(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Create First Post
+              </Button>
             </CardContent>
           </Card>
         )}
