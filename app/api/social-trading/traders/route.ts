@@ -14,26 +14,26 @@ export async function GET(request: NextRequest) {
 
     console.log("Fetching traders with params:", { search, platform, sortBy, limit, offset })
 
-    // Build the WHERE clause dynamically
-    let whereClause = "WHERE is_public = true"
+    // Build WHERE conditions
+    const whereConditions = ["is_public = true"]
     const queryParams: any[] = []
-    let paramIndex = 1
 
     // Add search filter
     if (search.trim()) {
-      whereClause += ` AND (display_name ILIKE $${paramIndex} OR bio ILIKE $${paramIndex + 1})`
+      whereConditions.push("(display_name ILIKE $1 OR bio ILIKE $2)")
       queryParams.push(`%${search}%`, `%${search}%`)
-      paramIndex += 2
     }
 
     // Add platform filter
     if (platform && platform !== "all") {
-      whereClause += ` AND platform = $${paramIndex}`
+      const platformIndex = queryParams.length + 1
+      whereConditions.push(`platform = $${platformIndex}`)
       queryParams.push(platform)
-      paramIndex += 1
     }
 
-    // Build the ORDER BY clause
+    const whereClause = whereConditions.join(" AND ")
+
+    // Build ORDER BY clause
     let orderClause = ""
     switch (sortBy) {
       case "total_return":
@@ -58,47 +58,76 @@ export async function GET(request: NextRequest) {
         orderClause = "ORDER BY total_return DESC"
     }
 
-    // Add limit and offset
-    const limitClause = `LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`
-    queryParams.push(limit, offset)
+    // Get traders with dynamic filtering
+    let traders
+    if (queryParams.length === 0) {
+      // No filters, simple query
+      traders = await sql`
+        SELECT 
+          id,
+          display_name,
+          bio,
+          badge,
+          verified,
+          platform,
+          avatar_url,
+          total_return,
+          monthly_return,
+          yearly_return,
+          win_rate,
+          max_drawdown,
+          sharpe_ratio,
+          total_trades,
+          avg_hold_time_hours,
+          risk_score,
+          followers_count,
+          copiers_count,
+          min_copy_amount,
+          max_copy_amount,
+          copy_fee_percentage,
+          allow_copying,
+          created_at
+        FROM social_traders 
+        WHERE is_public = true
+        ORDER BY total_return DESC
+        LIMIT ${limit} OFFSET ${offset}
+      `
+    } else {
+      // With filters, use dynamic query
+      const query = `
+        SELECT 
+          id,
+          display_name,
+          bio,
+          badge,
+          verified,
+          platform,
+          avatar_url,
+          total_return,
+          monthly_return,
+          yearly_return,
+          win_rate,
+          max_drawdown,
+          sharpe_ratio,
+          total_trades,
+          avg_hold_time_hours,
+          risk_score,
+          followers_count,
+          copiers_count,
+          min_copy_amount,
+          max_copy_amount,
+          copy_fee_percentage,
+          allow_copying,
+          created_at
+        FROM social_traders 
+        WHERE ${whereClause}
+        ${orderClause}
+        LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}
+      `
 
-    // Build the complete query
-    const query = `
-      SELECT 
-        id,
-        display_name,
-        bio,
-        badge,
-        verified,
-        platform,
-        avatar_url,
-        total_return,
-        monthly_return,
-        yearly_return,
-        win_rate,
-        max_drawdown,
-        sharpe_ratio,
-        total_trades,
-        avg_hold_time_hours,
-        risk_score,
-        followers_count,
-        copiers_count,
-        min_copy_amount,
-        max_copy_amount,
-        copy_fee_percentage,
-        allow_copying,
-        created_at
-      FROM social_traders 
-      ${whereClause}
-      ${orderClause}
-      ${limitClause}
-    `
-
-    console.log("Executing query:", query)
-    console.log("With params:", queryParams)
-
-    // Execute the query using neon's query method with parameters
-    const traders = await sql(query, queryParams)
+      queryParams.push(limit, offset)
+      traders = await sql(query, queryParams)
+    }
 
     console.log(`Found ${traders.length} traders`)
 
@@ -106,13 +135,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         success: true,
         traders: [],
-        message: "No traders found",
+        message: "No traders found matching your criteria",
       })
     }
 
-    // Get portfolios for each trader
+    // Get additional data for each trader
     const traderIds = traders.map((t: any) => t.id)
 
+    // Get portfolios
     const portfolios = await sql`
       SELECT 
         trader_id,
@@ -122,9 +152,10 @@ export async function GET(request: NextRequest) {
         color
       FROM trader_portfolios 
       WHERE trader_id = ANY(${traderIds})
-      ORDER BY percentage DESC
+      ORDER BY trader_id, percentage DESC
     `
 
+    // Get recent trades
     const recentTrades = await sql`
       SELECT 
         trader_id,
@@ -136,9 +167,10 @@ export async function GET(request: NextRequest) {
       FROM trader_trades 
       WHERE trader_id = ANY(${traderIds})
         AND opened_at >= NOW() - INTERVAL '7 days'
-      ORDER BY opened_at DESC
+      ORDER BY trader_id, opened_at DESC
     `
 
+    // Get primary strategies
     const strategies = await sql`
       SELECT 
         trader_id,
@@ -147,10 +179,11 @@ export async function GET(request: NextRequest) {
         risk_level,
         is_primary
       FROM trader_strategies 
-      WHERE trader_id = ANY(${traderIds}) AND is_primary = true
+      WHERE trader_id = ANY(${traderIds}) 
+        AND is_primary = true
     `
 
-    // Group data by trader
+    // Group data by trader ID
     const portfoliosByTrader = portfolios.reduce((acc: any, portfolio: any) => {
       if (!acc[portfolio.trader_id]) acc[portfolio.trader_id] = []
       acc[portfolio.trader_id].push({
@@ -217,6 +250,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       traders: formattedTraders,
+      total: formattedTraders.length,
     })
   } catch (error) {
     console.error("Get traders error:", error)
@@ -240,14 +274,25 @@ function formatTimeAgo(date: string): string {
   if (diffInHours < 24) return `${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`
 
   const diffInDays = Math.floor(diffInHours / 24)
-  return `${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`
+  if (diffInDays === 1) return "1 day ago"
+  if (diffInDays < 7) return `${diffInDays} days ago`
+
+  const diffInWeeks = Math.floor(diffInDays / 7)
+  if (diffInWeeks === 1) return "1 week ago"
+  if (diffInWeeks < 4) return `${diffInWeeks} weeks ago`
+
+  return "1+ month ago"
 }
 
 function calculateExperience(createdAt: string): string {
   const now = new Date()
   const startDate = new Date(createdAt)
-  const diffInYears = Math.floor((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 365))
+  const diffInMonths = Math.floor((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 30))
 
-  if (diffInYears < 1) return "< 1 year"
-  return `${diffInYears}+ year${diffInYears > 1 ? "s" : ""}`
+  if (diffInMonths < 1) return "< 1 month"
+  if (diffInMonths < 12) return `${diffInMonths} month${diffInMonths > 1 ? "s" : ""}`
+
+  const diffInYears = Math.floor(diffInMonths / 12)
+  if (diffInYears === 1) return "1 year"
+  return `${diffInYears}+ years`
 }
