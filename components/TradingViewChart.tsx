@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { useTheme } from "@/lib/theme-context"
 
 interface TradingViewChartProps {
   symbol: string
   containerId: string
   height?: number
   interval?: string
-  theme?: "light" | "dark"
   studies?: string[]
 }
 
@@ -16,11 +16,19 @@ export default function TradingViewChart({
   containerId,
   height = 320,
   interval = "1H",
-  theme = "light",
   studies = [],
 }: TradingViewChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetRef = useRef<any>(null)
+  const { theme } = useTheme()
+
+  // Determine the actual theme to use
+  const getActualTheme = () => {
+    if (theme === "system") {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+    }
+    return theme
+  }
 
   // Function to get the appropriate trading symbol
   const getTradingSymbol = (cryptoSymbol: string) => {
@@ -93,6 +101,7 @@ export default function TradingViewChart({
           containerRef.current.innerHTML = ""
 
           const tradingSymbol = getTradingSymbol(symbol)
+          const actualTheme = getActualTheme()
 
           widgetRef.current = new (window as any).TradingView.widget({
             width: "100%",
@@ -100,10 +109,10 @@ export default function TradingViewChart({
             symbol: tradingSymbol,
             interval: interval,
             timezone: "Etc/UTC",
-            theme: theme,
+            theme: actualTheme,
             style: "1",
             locale: "en",
-            toolbar_bg: "#f1f3f6",
+            toolbar_bg: actualTheme === "dark" ? "#1a1a1a" : "#f1f3f6",
             enable_publishing: false,
             hide_top_toolbar: false,
             hide_legend: false,
@@ -111,11 +120,18 @@ export default function TradingViewChart({
             container_id: containerId,
             studies: studies.length > 0 ? studies : undefined,
             overrides: {
-              "paneProperties.background": theme === "dark" ? "#1a1a1a" : "#ffffff",
-              "paneProperties.vertGridProperties.color": theme === "dark" ? "#2a2a2a" : "#f0f0f0",
-              "paneProperties.horzGridProperties.color": theme === "dark" ? "#2a2a2a" : "#f0f0f0",
+              "paneProperties.background": actualTheme === "dark" ? "#1a1a1a" : "#ffffff",
+              "paneProperties.vertGridProperties.color": actualTheme === "dark" ? "#2a2a2a" : "#f0f0f0",
+              "paneProperties.horzGridProperties.color": actualTheme === "dark" ? "#2a2a2a" : "#f0f0f0",
               "symbolWatermarkProperties.transparency": 90,
-              "scalesProperties.textColor": theme === "dark" ? "#d1d4dc" : "#131722",
+              "scalesProperties.textColor": actualTheme === "dark" ? "#d1d4dc" : "#131722",
+              "paneProperties.legendProperties.showLegend": true,
+              "mainSeriesProperties.candleStyle.upColor": actualTheme === "dark" ? "#26a69a" : "#089981",
+              "mainSeriesProperties.candleStyle.downColor": actualTheme === "dark" ? "#ef5350" : "#f23645",
+              "mainSeriesProperties.candleStyle.borderUpColor": actualTheme === "dark" ? "#26a69a" : "#089981",
+              "mainSeriesProperties.candleStyle.borderDownColor": actualTheme === "dark" ? "#ef5350" : "#f23645",
+              "mainSeriesProperties.candleStyle.wickUpColor": actualTheme === "dark" ? "#26a69a" : "#089981",
+              "mainSeriesProperties.candleStyle.wickDownColor": actualTheme === "dark" ? "#ef5350" : "#f23645",
             },
             disabled_features: ["use_localstorage_for_settings"],
             enabled_features: ["study_templates"],
@@ -139,7 +155,7 @@ export default function TradingViewChart({
             widgetRef.current.dispose()
           }
         } catch {
-          /* noop — ignore TradingView’s internal detach errors */
+          /* noop — ignore TradingView's internal detach errors */
         }
         widgetRef.current = null
       }
@@ -149,7 +165,7 @@ export default function TradingViewChart({
         containerRef.current.innerHTML = ""
       }
     }
-  }, [symbol, containerId, height, interval, theme, studies])
+  }, [symbol, containerId, height, interval, studies, theme]) // Added theme to dependencies
 
   return <div ref={containerRef} id={containerId} className="w-full" style={{ height: `${height}px` }} />
 }

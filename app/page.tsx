@@ -628,54 +628,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Market Stats Bar */}
-      {globalData && (
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 py-3">
-          <FluidContainer>
-            <div className="flex flex-wrap items-center justify-between text-sm">
-              <div className="flex items-center space-x-6">
-                <div className="flex items-center">
-                  <span className="text-gray-600 dark:text-gray-400 mr-2">Cryptos:</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">
-                    {globalData.active_cryptocurrencies.toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-gray-600 dark:text-gray-400 mr-2">Market Cap:</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">
-                    {formatMarketCap(globalData.total_market_cap)}
-                  </span>
-                  <span
-                    className={`ml-2 ${
-                      (globalData.market_cap_change_percentage_24h ?? 0) >= 0
-                        ? "text-green-600 dark:text-green-400"
-                        : "text-red-600 dark:text-red-400"
-                    }`}
-                  >
-                    {(globalData.market_cap_change_percentage_24h ?? 0) >= 0 ? "+" : ""}
-                    {(globalData.market_cap_change_percentage_24h ?? 0).toFixed(2)}%
-                  </span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-gray-600 dark:text-gray-400 mr-2">24h Vol:</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">
-                    {formatMarketCap(globalData.total_volume)}
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center space-x-4">
-                <Button size="sm" variant="outline" className="glass-button" asChild>
-                  <Link href="/portfolio-calculator">Portfolio</Link>
-                </Button>
-                <Button size="sm" variant="outline" className="glass-button" asChild>
-                  <Link href="/dashboard">Dashboard</Link>
-                </Button>
-              </div>
-            </div>
-          </FluidContainer>
-        </div>
-      )}
-
       <FluidContainer className="py-6 max-w-none px-6 md:px-12 lg:px-16">
         {/* Chart Controls */}
         <div className="glass-card rounded-lg shadow-sm border p-4 mb-6">
