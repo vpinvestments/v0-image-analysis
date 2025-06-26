@@ -36,6 +36,7 @@ import {
   Award,
   UserPlus2,
   Target,
+  Radio,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -229,6 +230,12 @@ export function Navigation() {
           href: "/vp-crypto-control",
           description: "Advanced trading tools",
           icon: <Zap className="h-5 w-5" />,
+        },
+        {
+          name: "Trading Signals",
+          href: "/trading-signals",
+          description: "Professional trading signals",
+          icon: <Radio className="h-5 w-5" />,
         },
         {
           name: "Retirement Planning",
