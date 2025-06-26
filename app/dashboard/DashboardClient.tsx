@@ -25,9 +25,19 @@ import {
   Clock,
   AlertTriangle,
   AwardIcon,
+  Plus,
+  RefreshCw,
+  CreditCard,
+  MessageSquare,
+  Crown,
+  Activity,
+  ArrowUpRight,
+  ArrowDownRight,
 } from "lucide-react"
 import WalletCreationModal from "@/components/wallet/WalletCreationModal"
+import WalletCard from "@/components/wallet/WalletCard"
 import SendTransactionModal from "@/components/wallet/SendTransactionModal"
+import KYCForm from "@/components/KYCForm"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { useRouter } from "next/navigation"
 
@@ -414,24 +424,91 @@ export default function DashboardClient() {
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-transparent">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-transparent">
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Welcome back, {user.name}!</h1>
-          <p className="text-gray-600 dark:text-gray-300">
-            Manage your investments and track your portfolio performance
-          </p>
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground text-glow">Welcome back, {user.name || "User"}!</h1>
+            <p className="text-muted-foreground mt-1">Manage your investments and track your portfolio performance</p>
+            {isAdmin && (
+              <Badge variant="secondary" className="mt-2">
+                <Crown className="h-3 w-3 mr-1" />
+                Administrator
+              </Badge>
+            )}
+          </div>
+          <Button onClick={handleRefresh} variant="outline" size="sm" className="glass-button bg-transparent">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Refresh
+          </Button>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8">
+        {/* Portfolio Overview Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="glass-card bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-blue-500/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-foreground">Total Portfolio</CardTitle>
+              <DollarSign className="h-4 w-4 text-blue-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">
+                ${portfolioStats.totalPortfolioValue.toLocaleString()}
+              </div>
+              <p className="text-xs text-muted-foreground flex items-center mt-1">
+                <ArrowUpRight className="h-3 w-3 mr-1 text-green-500" />+{portfolioStats.monthlyGrowth}% from last month
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-500/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-foreground">Active Subscriptions</CardTitle>
+              <CreditCard className="h-4 w-4 text-green-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">{portfolioStats.activeSubscriptions}</div>
+              <p className="text-xs text-muted-foreground">
+                ${portfolioStats.totalSubscriptionValue.toLocaleString()} total value
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-foreground">Crypto Wallets</CardTitle>
+              <Wallet className="h-4 w-4 text-purple-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">{portfolioStats.totalWallets}</div>
+              <p className="text-xs text-muted-foreground">
+                ${portfolioStats.totalWalletValue.toLocaleString()} total balance
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card bg-gradient-to-br from-orange-500/10 to-orange-600/10 border-orange-500/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-foreground">Performance</CardTitle>
+              <TrendingUp className="h-4 w-4 text-orange-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">+{portfolioStats.monthlyGrowth}%</div>
+              <p className="text-xs text-muted-foreground">Monthly growth rate</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className={`grid w-full ${isAdmin ? "grid-cols-9" : "grid-cols-8"} glass-card`}>
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Overview</span>
@@ -445,7 +522,7 @@ export default function DashboardClient() {
               <span className="hidden sm:inline">Wallets</span>
             </TabsTrigger>
             <TabsTrigger value="trading" className="flex items-center space-x-2">
-              <TrendingUp className="h-4 w-4" />
+              <Activity className="h-4 w-4" />
               <span className="hidden sm:inline">Trading</span>
             </TabsTrigger>
             <TabsTrigger value="referrals" className="flex items-center space-x-2">
@@ -464,7 +541,7 @@ export default function DashboardClient() {
               <Shield className="h-4 w-4" />
               <span className="hidden sm:inline">KYC</span>
             </TabsTrigger>
-            {user.isAdmin && (
+            {isAdmin && (
               <TabsTrigger value="admin" className="flex items-center space-x-2">
                 <Settings className="h-4 w-4" />
                 <span className="hidden sm:inline">Admin</span>
@@ -472,65 +549,100 @@ export default function DashboardClient() {
             )}
           </TabsList>
 
-          <TabsContent value="overview">
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-6">
             <div className="space-y-6">
-              <Card>
+              <Card className="glass-card">
                 <CardHeader>
-                  <CardTitle>Quick Stats</CardTitle>
+                  <CardTitle className="flex items-center">
+                    <BarChart3 className="h-5 w-5 mr-2" />
+                    Quick Stats
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div>
+                  <div className="space-y-2">
                     <p className="text-muted-foreground">Total Portfolio</p>
                     {isLoadingSubscriptions ? (
-                      <p className="animate-pulse bg-gray-200 h-4 w-20 rounded" />
+                      <div className="animate-pulse bg-muted h-4 w-20 rounded" />
                     ) : (
-                      <p className="font-semibold">${portfolioStats.totalPortfolioValue.toLocaleString()}</p>
+                      <p className="font-semibold text-lg">${portfolioStats.totalPortfolioValue.toLocaleString()}</p>
                     )}
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <p className="text-muted-foreground">Monthly Growth</p>
                     {isLoadingSubscriptions ? (
-                      <p className="animate-pulse bg-gray-200 h-4 w-16 rounded" />
+                      <div className="animate-pulse bg-muted h-4 w-16 rounded" />
                     ) : (
-                      <p className={portfolioStats.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}>
+                      <p
+                        className={`font-semibold text-lg flex items-center ${portfolioStats.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}`}
+                      >
+                        {portfolioStats.monthlyGrowth >= 0 ? (
+                          <ArrowUpRight className="h-4 w-4 mr-1" />
+                        ) : (
+                          <ArrowDownRight className="h-4 w-4 mr-1" />
+                        )}
                         {portfolioStats.monthlyGrowth.toFixed(2)}%
                       </p>
                     )}
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <p className="text-muted-foreground">Active Subs</p>
-                    <p className="font-semibold">{portfolioStats.activeSubscriptions}</p>
+                    <p className="font-semibold text-lg">{portfolioStats.activeSubscriptions}</p>
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <p className="text-muted-foreground">Wallets</p>
-                    <p className="font-semibold">{portfolioStats.totalWallets}</p>
+                    <p className="font-semibold text-lg">{portfolioStats.totalWallets}</p>
                   </div>
                 </CardContent>
               </Card>
 
               {subscriptions.length === 0 && (
-                <Card>
+                <Card className="glass-card bg-gradient-to-br from-blue-500/5 to-purple-500/5 border-blue-500/20">
                   <CardHeader>
-                    <CardTitle>No Active Subscription</CardTitle>
+                    <CardTitle className="flex items-center">
+                      <CreditCard className="h-5 w-5 mr-2" />
+                      No Active Subscription
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="mb-4 text-sm text-muted-foreground">Start your investment journey with VP Vault.</p>
-                    <Button onClick={handleNavigateToSubscription}>Subscribe to VP Vault</Button>
+                    <Button
+                      onClick={handleNavigateToSubscription}
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    >
+                      Subscribe to VP Vault
+                    </Button>
                   </CardContent>
                 </Card>
               )}
 
-              {/* Wallet preview grid (simple placeholder) */}
+              {/* Wallet preview grid */}
               {wallets.length > 0 && (
-                <Card>
+                <Card className="glass-card">
                   <CardHeader>
-                    <CardTitle>Your Wallets</CardTitle>
+                    <CardTitle className="flex items-center">
+                      <Wallet className="h-5 w-5 mr-2" />
+                      Your Wallets
+                    </CardTitle>
                   </CardHeader>
                   <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {wallets.slice(0, 2).map((w) => (
-                      <div key={w.id} className="border rounded p-3 text-xs flex justify-between">
-                        <span>{w.name}</span>
-                        <span>${Number.parseFloat(w.balance.usd).toLocaleString()}</span>
+                      <div
+                        key={w.id}
+                        className="glass-card p-4 rounded-lg border border-border/50 hover:border-border transition-colors"
+                      >
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="font-medium text-foreground">{w.name}</p>
+                            <p className="text-xs text-muted-foreground">{w.network}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-semibold text-foreground">
+                              ${Number.parseFloat(w.balance.usd).toLocaleString()}
+                            </p>
+                            <p className="text-xs text-muted-foreground">{w.balance.eth} ETH</p>
+                          </div>
+                        </div>
                       </div>
                     ))}
                   </CardContent>
@@ -539,87 +651,148 @@ export default function DashboardClient() {
             </div>
           </TabsContent>
 
-          <TabsContent value="portfolio">
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <CardTitle>Investment Portfolio</CardTitle>
-                <Button onClick={handleNavigateToPortfolio}>Open Tracker</Button>
+          {/* Portfolio Tab */}
+          <TabsContent value="portfolio" className="space-y-6">
+            <Card className="glass-card">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="flex items-center">
+                  <TrendingUp className="h-5 w-5 mr-2" />
+                  Investment Portfolio
+                </CardTitle>
+                <Button
+                  onClick={handleNavigateToPortfolio}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                >
+                  Open Tracker
+                </Button>
               </CardHeader>
               <CardContent>
                 {isLoadingSubscriptions ? (
-                  <p className="animate-pulse bg-gray-200 h-6 w-32 rounded" />
+                  <div className="animate-pulse bg-muted h-6 w-32 rounded" />
                 ) : subscriptions.length > 0 ? (
-                  <div className="space-y-2 text-sm">
-                    <p>
-                      Current Value:{" "}
-                      <span className="font-semibold">${portfolioStats.totalPortfolioValue.toLocaleString()}</span>
-                    </p>
-                    <p className={portfolioStats.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}>
-                      P/L: {portfolioStats.monthlyGrowth.toFixed(2)}%
-                    </p>
+                  <div className="space-y-4">
+                    {subscriptions.map((subscription) => (
+                      <div key={subscription.id} className="glass-card p-4 rounded-lg border border-border/50">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="font-semibold text-foreground">{subscription.planName}</h3>
+                            <p className="text-sm text-muted-foreground">
+                              Started: {new Date(subscription.startDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-semibold text-foreground">${subscription.amount.toLocaleString()}</p>
+                            <Badge variant={subscription.status === "active" ? "default" : "secondary"}>
+                              {subscription.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ) : (
-                  <p>No portfolio data.</p>
+                  <div className="text-center py-8">
+                    <TrendingUp className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-lg font-semibold text-foreground mb-2">No portfolio data.</h3>
+                    <p className="text-muted-foreground mb-4">Start your investment journey with VP Vault</p>
+                    <Button
+                      onClick={handleNavigateToSubscription}
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    >
+                      Start Investing
+                    </Button>
+                  </div>
                 )}
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="wallets">
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <CardTitle>Cryptocurrency Wallets</CardTitle>
-                <Button size="sm" onClick={handleOpenWalletModal}>
-                  <UserPlus className="h-4 w-4 mr-1" />
+          {/* Wallets Tab */}
+          <TabsContent value="wallets" className="space-y-6">
+            <Card className="glass-card">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="flex items-center">
+                  <Wallet className="h-5 w-5 mr-2" />
+                  Cryptocurrency Wallets
+                </CardTitle>
+                <Button
+                  size="sm"
+                  onClick={handleOpenWalletModal}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
                   Create Wallet
                 </Button>
               </CardHeader>
               <CardContent>
                 {isLoadingWallets ? (
-                  <p className="animate-pulse bg-gray-200 h-6 w-32 rounded" />
+                  <div className="animate-pulse bg-muted h-6 w-32 rounded" />
                 ) : wallets.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No wallets created yet.</p>
+                  <div className="text-center py-8">
+                    <Wallet className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-lg font-semibold text-foreground mb-2">No wallets created yet</h3>
+                    <p className="text-muted-foreground mb-4">Create your first crypto wallet to get started</p>
+                    <Button
+                      onClick={handleOpenWalletModal}
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    >
+                      <Plus className="h-4 w-4 mr-1" />
+                      Create Your First Wallet
+                    </Button>
+                  </div>
                 ) : (
-                  <ul className="space-y-2 text-sm">
-                    {wallets.map((w) => (
-                      <li
-                        key={w.id}
-                        className="border rounded p-3 flex justify-between hover:bg-muted cursor-pointer"
-                        onClick={() => handleWalletAction("viewTransactions", w)}
-                      >
-                        <span>{w.name}</span>
-                        <span>${Number.parseFloat(w.balance.usd).toLocaleString()}</span>
-                      </li>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {wallets.map((wallet) => (
+                      <WalletCard key={wallet.id} wallet={wallet} onUpdate={handleWalletAction} />
                     ))}
-                  </ul>
+                  </div>
                 )}
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="trading">
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <CardTitle>Trading APIs</CardTitle>
-                <Button onClick={handleNavigateToTradingAPIs}>
+          {/* Trading Tab */}
+          <TabsContent value="trading" className="space-y-6">
+            <Card className="glass-card">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="flex items-center">
+                  <Activity className="h-5 w-5 mr-2" />
+                  Trading APIs
+                </CardTitle>
+                <Button
+                  onClick={handleNavigateToTradingAPIs}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                >
                   <Settings className="h-4 w-4 mr-1" />
                   Manage APIs
                 </Button>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground">Connect Binance, KuCoin and OKX for automated trading.</p>
+                <div className="text-center py-8">
+                  <Activity className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-lg font-semibold text-foreground mb-2">Trading API Management</h3>
+                  <p className="text-muted-foreground mb-4">Connect Binance, KuCoin and OKX for automated trading.</p>
+                  <Button
+                    onClick={handleNavigateToTradingAPIs}
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  >
+                    <Settings className="h-4 w-4 mr-1" />
+                    Configure Trading APIs
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
+          {/* Referrals Tab */}
           <TabsContent value="referrals">
             <div className="space-y-6">
               {/* Referral Stats */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-blue-200 dark:border-blue-800">
+                <Card className="glass-card bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-blue-500/20">
                   <CardContent className="p-4">
                     <div className="flex items-center space-x-2">
-                      <Users className="h-5 w-5 text-blue-600" />
+                      <Users className="h-5 w-5 text-blue-500" />
                       <div>
                         <p className="text-sm text-blue-600 dark:text-blue-400">Total Referrals</p>
                         <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
@@ -630,10 +803,10 @@ export default function DashboardClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800">
+                <Card className="glass-card bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-500/20">
                   <CardContent className="p-4">
                     <div className="flex items-center space-x-2">
-                      <DollarSign className="h-5 w-5 text-green-600" />
+                      <DollarSign className="h-5 w-5 text-green-500" />
                       <div>
                         <p className="text-sm text-green-600 dark:text-green-400">Total Earnings</p>
                         <p className="text-2xl font-bold text-green-700 dark:text-green-300">
@@ -644,10 +817,10 @@ export default function DashboardClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-yellow-200 dark:border-yellow-800">
+                <Card className="glass-card bg-gradient-to-br from-yellow-500/10 to-yellow-600/10 border-yellow-500/20">
                   <CardContent className="p-4">
                     <div className="flex items-center space-x-2">
-                      <AwardIcon className="h-5 w-5 text-yellow-600" />
+                      <AwardIcon className="h-5 w-5 text-yellow-500" />
                       <div>
                         <p className="text-sm text-yellow-600 dark:text-yellow-400">Pending Earnings</p>
                         <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">
@@ -658,10 +831,10 @@ export default function DashboardClient() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-purple-200 dark:border-purple-800">
+                <Card className="glass-card bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20">
                   <CardContent className="p-4">
                     <div className="flex items-center space-x-2">
-                      <Target className="h-5 w-5 text-purple-600" />
+                      <Target className="h-5 w-5 text-purple-500" />
                       <div>
                         <p className="text-sm text-purple-600 dark:text-purple-400">Conversion Rate</p>
                         <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">
@@ -675,7 +848,7 @@ export default function DashboardClient() {
 
               {/* Referral Tools */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
+                <Card className="glass-card">
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <UserPlus className="h-5 w-5" />
@@ -684,27 +857,39 @@ export default function DashboardClient() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
-                        Referral Code
-                      </label>
+                      <label className="text-sm font-medium text-foreground mb-2 block">Referral Code</label>
                       <div className="flex space-x-2">
-                        <Input value={referralStats?.referralCode || "Loading..."} readOnly className="font-mono" />
-                        <Button variant="outline" onClick={handleCopyReferralCode}>
+                        <Input
+                          value={referralStats?.referralCode || "Loading..."}
+                          readOnly
+                          className="font-mono glass-input"
+                        />
+                        <Button
+                          variant="outline"
+                          onClick={handleCopyReferralCode}
+                          className="glass-button bg-transparent"
+                        >
                           <Copy className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
-                        Referral Link
-                      </label>
+                      <label className="text-sm font-medium text-foreground mb-2 block">Referral Link</label>
                       <div className="flex space-x-2">
-                        <Input value={referralStats?.referralLink || "Loading..."} readOnly className="text-sm" />
-                        <Button variant="outline" onClick={handleCopyReferralLink}>
+                        <Input
+                          value={referralStats?.referralLink || "Loading..."}
+                          readOnly
+                          className="text-sm glass-input"
+                        />
+                        <Button
+                          variant="outline"
+                          onClick={handleCopyReferralLink}
+                          className="glass-button bg-transparent"
+                        >
                           <Copy className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" onClick={shareReferralLink}>
+                        <Button variant="outline" onClick={shareReferralLink} className="glass-button bg-transparent">
                           <Share2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -712,23 +897,29 @@ export default function DashboardClient() {
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="glass-card">
                   <CardHeader>
                     <CardTitle>Commission Structure</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      <div className="flex justify-between items-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                      <div className="flex justify-between items-center p-3 glass-card rounded-lg border border-blue-500/20">
                         <span className="font-medium">Basic Services</span>
-                        <Badge variant="secondary">10% Commission</Badge>
+                        <Badge variant="secondary" className="bg-blue-500/20 text-blue-600">
+                          10% Commission
+                        </Badge>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                      <div className="flex justify-between items-center p-3 glass-card rounded-lg border border-green-500/20">
                         <span className="font-medium">Premium Services</span>
-                        <Badge variant="secondary">20% Commission</Badge>
+                        <Badge variant="secondary" className="bg-green-500/20 text-green-600">
+                          20% Commission
+                        </Badge>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                      <div className="flex justify-between items-center p-3 glass-card rounded-lg border border-purple-500/20">
                         <span className="font-medium">Elite Services</span>
-                        <Badge variant="secondary">30% Commission</Badge>
+                        <Badge variant="secondary" className="bg-purple-500/20 text-purple-600">
+                          30% Commission
+                        </Badge>
                       </div>
                     </div>
                   </CardContent>
@@ -736,38 +927,36 @@ export default function DashboardClient() {
               </div>
 
               {/* How It Works */}
-              <Card>
+              <Card className="glass-card">
                 <CardHeader>
                   <CardTitle>How It Works</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                         <span className="text-xl font-bold text-blue-600">1</span>
                       </div>
                       <h3 className="font-semibold mb-2">Share Your Link</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                      <p className="text-sm text-muted-foreground">
                         Share your unique referral link with friends and family
                       </p>
                     </div>
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                         <span className="text-xl font-bold text-green-600">2</span>
                       </div>
                       <h3 className="font-semibold mb-2">They Sign Up</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                      <p className="text-sm text-muted-foreground">
                         When someone registers using your link, they become your referral
                       </p>
                     </div>
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <div className="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                         <span className="text-xl font-bold text-purple-600">3</span>
                       </div>
                       <h3 className="font-semibold mb-2">Earn Commissions</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Earn commissions on all services they purchase
-                      </p>
+                      <p className="text-sm text-muted-foreground">Earn commissions on all services they purchase</p>
                     </div>
                   </div>
                 </CardContent>
@@ -775,56 +964,176 @@ export default function DashboardClient() {
             </div>
           </TabsContent>
 
-          <TabsContent value="analysis">
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <CardTitle>AI Technical Analysis</CardTitle>
-                <Button onClick={handleNavigateToTechnicalAnalysis}>
+          {/* Analysis Tab */}
+          <TabsContent value="analysis" className="space-y-6">
+            <Card className="glass-card">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="flex items-center">
+                  <BarChart3 className="h-5 w-5 mr-2" />
+                  AI Technical Analysis
+                </CardTitle>
+                <Button
+                  onClick={handleNavigateToTechnicalAnalysis}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                >
                   <TrendingUp className="h-4 w-4 mr-1" />
                   Open Tool
                 </Button>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  Get BUY/SELL signals with real-time market data and sentiment analysis.
-                </p>
+                <div className="text-center py-8">
+                  <BarChart3 className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-lg font-semibold text-foreground mb-2">AI-Powered Market Analysis</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Get BUY/SELL signals with real-time market data and sentiment analysis.
+                  </p>
+                  <Button
+                    onClick={handleNavigateToTechnicalAnalysis}
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  >
+                    <TrendingUp className="h-4 w-4 mr-1" />
+                    Start Analysis
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="support">
-            <Card>
+          {/* Support Tab */}
+          <TabsContent value="support" className="space-y-6">
+            <Card className="glass-card">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
-                  <HelpCircle className="h-4 w-4" />
+                  <HelpCircle className="h-5 w-5" />
                   <span>Support Center</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground">Manage your support tickets and get help from our team.</p>
+                <div className="text-center py-8">
+                  <MessageSquare className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-lg font-semibold text-foreground mb-2">Need Help?</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Our support team is here to assist you with any questions.
+                  </p>
+                  <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
+                    <MessageSquare className="h-4 w-4 mr-1" />
+                    Contact Support
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="kyc">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold">KYC Status</h2>
-              <Badge className={`inline-flex items-center space-x-1 ${currentKycConfig.color}`}>
-                <currentKycConfig.icon className="h-3 w-3" />
-                <span>{currentKycConfig.text}</span>
-              </Badge>
-            </div>
+          {/* KYC Tab */}
+          <TabsContent value="kyc" className="space-y-6">
+            <Card className="glass-card">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center">
+                    <Shield className="h-5 w-5 mr-2" />
+                    KYC Verification
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Complete your identity verification to unlock all features
+                  </p>
+                </div>
+                <Badge className={`${currentKycConfig.color} text-white`}>
+                  <currentKycConfig.icon className="h-3 w-3 mr-1" />
+                  {currentKycConfig.text}
+                </Badge>
+              </CardHeader>
+              <CardContent>
+                {kycStatus === "approved" ? (
+                  <div className="text-center py-8">
+                    <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-foreground mb-2">KYC Approved</h3>
+                    <p className="text-muted-foreground">Your identity has been verified successfully.</p>
+                  </div>
+                ) : kycStatus === "pending" ? (
+                  <div className="text-center py-8">
+                    <Clock className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-foreground mb-2">KYC Under Review</h3>
+                    <p className="text-muted-foreground">
+                      Your documents are being reviewed. This usually takes 1-3 business days.
+                    </p>
+                  </div>
+                ) : kycStatus === "rejected" ? (
+                  <div className="text-center py-8">
+                    <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-foreground mb-2">KYC Rejected</h3>
+                    <p className="text-muted-foreground mb-4">
+                      Your KYC application was rejected. Please submit new documents.
+                    </p>
+                    <KYCForm userId={user.id} />
+                  </div>
+                ) : (
+                  <div>
+                    <div className="text-center py-4 mb-6">
+                      <Shield className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+                      <h3 className="text-lg font-semibold text-foreground mb-2">Complete Your KYC</h3>
+                      <p className="text-muted-foreground">
+                        Verify your identity to access all platform features and higher limits.
+                      </p>
+                    </div>
+                    <KYCForm userId={user.id} />
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
-          {user.isAdmin && (
-            <TabsContent value="admin">
-              <div className="space-y-4">
-                <h2 className="text-xl font-semibold">Administrator Panel</h2>
-                <Button onClick={handleNavigateToAdmin}>
-                  <Settings className="h-4 w-4 mr-1" />
-                  Open Admin Dashboard
-                </Button>
-              </div>
+          {/* Admin Tab (only visible to admins) */}
+          {isAdmin && (
+            <TabsContent value="admin" className="space-y-6">
+              <Card className="glass-card">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center">
+                      <Crown className="h-5 w-5 mr-2" />
+                      Admin Dashboard
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1">Manage users, content, and platform settings</p>
+                  </div>
+                  <Badge variant="secondary">
+                    <Crown className="h-3 w-3 mr-1" />
+                    Administrator
+                  </Badge>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <Button
+                      variant="outline"
+                      className="h-20 flex flex-col items-center justify-center space-y-2 glass-button bg-transparent"
+                    >
+                      <BarChart3 className="h-6 w-6" />
+                      <span>Analytics</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="h-20 flex flex-col items-center justify-center space-y-2 glass-button bg-transparent"
+                    >
+                      <Users className="h-6 w-6" />
+                      <span>User Management</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="h-20 flex flex-col items-center justify-center space-y-2 glass-button bg-transparent"
+                    >
+                      <Settings className="h-6 w-6" />
+                      <span>System Settings</span>
+                    </Button>
+                  </div>
+                  <div className="mt-6">
+                    <Button
+                      onClick={handleNavigateToAdmin}
+                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    >
+                      <Crown className="h-4 w-4 mr-2" />
+                      Open Full Admin Panel
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </TabsContent>
           )}
         </Tabs>
@@ -848,22 +1157,22 @@ export default function DashboardClient() {
       )}
 
       {/* Transaction History Dialog */}
-      <Dialog open={showTransactionsDialog} onOpenChange={handleCloseTransactionsDialog}>
-        <DialogContent className="glass-card max-w-2xl">
+      <Dialog open={showTransactionsDialog} onOpenChange={setShowTransactionsDialog}>
+        <DialogContent className="max-w-4xl glass-card">
           <DialogHeader>
             <DialogTitle className="text-foreground">Transaction History</DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              {selectedWallet?.name} - {selectedWallet?.address}
+              Recent transactions for {selectedWallet?.name}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <p className="text-center text-muted-foreground">No transactions found for this wallet.</p>
+            <p className="text-sm text-muted-foreground text-center">No transactions found for this wallet.</p>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={showDeleteConfirm} onOpenChange={handleCloseDeleteConfirm}>
+      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <DialogContent className="glass-card">
           <DialogHeader>
             <DialogTitle className="text-foreground">Delete Wallet</DialogTitle>
@@ -871,7 +1180,7 @@ export default function DashboardClient() {
               Are you sure you want to delete "{selectedWallet?.name}"? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <div className="flex justify-end space-x-2 mt-4">
+          <div className="flex justify-end space-x-2 pt-4">
             <Button variant="outline" onClick={handleCloseDeleteConfirm} className="glass-button bg-transparent">
               Cancel
             </Button>

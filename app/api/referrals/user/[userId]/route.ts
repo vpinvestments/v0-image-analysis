@@ -2,48 +2,22 @@ import { type NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest, { params }: { params: { userId: string } }) {
   try {
-    const { userId } = params
+    const userId = params.userId
 
-    if (!userId) {
-      return NextResponse.json({ error: "User ID is required" }, { status: 400 })
-    }
-
-    // For now, return mock data
-    // In a real implementation, you would fetch from your database
-    const mockReferralData = {
+    // Mock user referral data
+    const mockUserReferralData = {
       referralCode: `VP${userId.slice(-6).toUpperCase()}`,
       stats: {
-        totalReferrals: Math.floor(Math.random() * 50),
-        totalEarnings: Math.floor(Math.random() * 5000),
-        pendingEarnings: Math.floor(Math.random() * 1000),
-        conversionRate: Math.floor(Math.random() * 30) + 5,
+        totalReferrals: 5,
+        totalEarnings: 750,
+        pendingEarnings: 150,
+        conversionRate: 12.5,
       },
     }
 
-    return NextResponse.json(mockReferralData)
+    return NextResponse.json(mockUserReferralData)
   } catch (error) {
-    console.error("Error fetching referral data:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
-  }
-}
-
-export async function POST(request: NextRequest, { params }: { params: { userId: string } }) {
-  try {
-    const { userId } = params
-    const body = await request.json()
-
-    if (!userId) {
-      return NextResponse.json({ error: "User ID is required" }, { status: 400 })
-    }
-
-    // Here you would create or update referral data in your database
-    // For now, just return success
-    return NextResponse.json({
-      success: true,
-      message: "Referral data updated successfully",
-    })
-  } catch (error) {
-    console.error("Error updating referral data:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    console.error("Error fetching user referral data:", error)
+    return NextResponse.json({ error: "Failed to fetch user referral data" }, { status: 500 })
   }
 }
