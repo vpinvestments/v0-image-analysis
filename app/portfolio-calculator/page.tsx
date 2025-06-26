@@ -658,20 +658,63 @@ export default function PortfolioCalculatorPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-3 gap-4">
-                      {Object.entries(calculateProjectedReturns()).map(([scenario, percentage]) => (
-                        <div key={scenario} className="text-center p-4 bg-gray-700 rounded-lg">
-                          <div className="text-2xl font-bold text-blue-600">{percentage}%</div>
-                          <div className="text-sm text-gray-400 capitalize">{scenario}</div>
-                          <div className="text-xs text-gray-500 mt-1">
-                            ${((inputs.investmentAmount * percentage) / 100).toLocaleString()}
+                      {Object.entries(calculateProjectedReturns()).map(([scenario, percentage]) => {
+                        // Define colors for each strategy type
+                        const getStrategyColors = (scenario: string) => {
+                          switch (scenario) {
+                            case "conservative":
+                              return {
+                                bg: "bg-gradient-to-br from-green-600 to-green-700",
+                                text: "text-white",
+                                accent: "text-green-100",
+                                icon: "🛡️",
+                              }
+                            case "moderate":
+                              return {
+                                bg: "bg-gradient-to-br from-yellow-600 to-orange-600",
+                                text: "text-white",
+                                accent: "text-yellow-100",
+                                icon: "⚖️",
+                              }
+                            case "aggressive":
+                              return {
+                                bg: "bg-gradient-to-br from-red-600 to-red-700",
+                                text: "text-white",
+                                accent: "text-red-100",
+                                icon: "🚀",
+                              }
+                            default:
+                              return {
+                                bg: "bg-gray-700",
+                                text: "text-gray-100",
+                                accent: "text-gray-400",
+                                icon: "📊",
+                              }
+                          }
+                        }
+
+                        const colors = getStrategyColors(scenario)
+
+                        return (
+                          <div
+                            key={scenario}
+                            className={`text-center p-6 rounded-lg ${colors.bg} shadow-lg transform hover:scale-105 transition-transform duration-200`}
+                          >
+                            <div className="text-3xl mb-2">{colors.icon}</div>
+                            <div className={`text-3xl font-bold ${colors.text} mb-1`}>{percentage}%</div>
+                            <div className={`text-sm ${colors.accent} capitalize font-medium mb-2`}>{scenario}</div>
+                            <div className={`text-xs ${colors.accent} font-semibold`}>
+                              ${((inputs.investmentAmount * percentage) / 100).toLocaleString()}
+                            </div>
+                            <div className={`text-xs ${colors.accent} mt-1 opacity-75`}>Annual Return</div>
                           </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
-                    <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                    <div className="mt-4 p-3 bg-blue-900/20 border border-blue-700 rounded-lg">
                       <div className="flex items-start space-x-2">
-                        <Info className="h-4 w-4 text-blue-600 mt-0.5" />
-                        <p className="text-sm text-blue-700">
+                        <Info className="h-4 w-4 text-blue-400 mt-0.5" />
+                        <p className="text-sm text-blue-300">
                           Projected returns are estimates based on historical data and market analysis. Actual returns
                           may vary significantly due to market volatility.
                         </p>
