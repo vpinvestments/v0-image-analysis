@@ -23,10 +23,9 @@ import {
   ExternalLink,
   Plus,
   Activity,
+  Target,
   Award,
   Gift,
-  LineChart,
-  Zap,
 } from "lucide-react"
 import { KYCForm } from "@/components/KYCForm"
 
@@ -122,7 +121,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
         {/* Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9 mb-8 bg-slate-800/50 backdrop-blur-sm">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8 bg-slate-800/50 backdrop-blur-sm">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
               Overview
@@ -143,13 +142,9 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               <Users className="w-4 h-4" />
               Referrals
             </TabsTrigger>
-            <TabsTrigger value="market-analysis" className="flex items-center gap-2">
-              <LineChart className="w-4 h-4" />
-              Market Analysis
-            </TabsTrigger>
-            <TabsTrigger value="ai-analysis" className="flex items-center gap-2">
-              <Zap className="w-4 h-4" />
-              AI Analysis
+            <TabsTrigger value="analysis" className="flex items-center gap-2">
+              <Target className="w-4 h-4" />
+              Analysis
             </TabsTrigger>
             <TabsTrigger value="support" className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4" />
@@ -223,64 +218,21 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </Card>
             </div>
 
-            {/* Quick Access Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* VP Vault Subscription */}
-              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-white">VP Vault</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-slate-300 mb-4">Start your investment journey with VP Vault.</p>
-                  <Button
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 w-full"
-                    onClick={() => router.push("/dashboard/vp-vault-subscription")}
-                  >
-                    Subscribe to VP Vault
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Market Analysis */}
-              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center gap-2">
-                    <LineChart className="w-5 h-5" />
-                    Market Analysis
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-slate-300 mb-4">Real-time market data and comprehensive analysis.</p>
-                  <Button
-                    className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 w-full"
-                    onClick={() => router.push("/market-analysis")}
-                  >
-                    View Market Analysis
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Market Analysis - Replace the existing AI Analysis card */}
-              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center gap-2">
-                    <LineChart className="w-5 h-5" />
-                    Market Analysis
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-slate-300 mb-4">
-                    Generate 3-month market analysis with CoinGecko data and PDF export.
-                  </p>
-                  <Button
-                    className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 w-full"
-                    onClick={() => router.push("/dashboard/ai-market-analysis")}
-                  >
-                    Generate Market Analysis
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+            {/* VP Vault Subscription */}
+            <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-white">No Active Subscription</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-300 mb-4">Start your investment journey with VP Vault.</p>
+                <Button
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  onClick={() => router.push("/dashboard/vp-vault-subscription")}
+                >
+                  Subscribe to VP Vault
+                </Button>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Portfolio Tab */}
@@ -514,52 +466,25 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             )}
           </TabsContent>
 
-          {/* Market Analysis Tab */}
-          <TabsContent value="market-analysis" className="space-y-6">
+          {/* Analysis Tab */}
+          <TabsContent value="analysis" className="space-y-6">
             <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-white flex items-center gap-2">
-                  <LineChart className="w-5 h-5" />
-                  AI Market Analysis
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <LineChart className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                  <p className="text-slate-400 mb-4">
-                    Generate comprehensive 3-month market analysis based on CoinGecko data with PDF export
-                  </p>
-                  <Button
-                    className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
-                    onClick={() => router.push("/dashboard/ai-market-analysis")}
-                  >
-                    <ExternalLink className="w-4 h-4 mr-2" />
-                    Generate Market Analysis
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* AI Analysis Tab */}
-          <TabsContent value="ai-analysis" className="space-y-6">
-            <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-              <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
-                  <Zap className="w-5 h-5" />
+                  <Target className="w-5 h-5" />
                   AI Technical Analysis
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-center py-12">
-                  <Zap className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <Target className="w-16 h-16 text-slate-600 mx-auto mb-4" />
                   <p className="text-slate-400 mb-4">Get AI-powered market analysis and trading insights</p>
                   <Button
                     className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
                     onClick={() => router.push("/dashboard/technical-analysis")}
                   >
                     <ExternalLink className="w-4 h-4 mr-2" />
-                    Open AI Analysis Center
+                    Open Analysis Center
                   </Button>
                 </div>
               </CardContent>

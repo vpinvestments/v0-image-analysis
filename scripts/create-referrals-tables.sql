@@ -1,15 +1,16 @@
 -- Create referrals table
 CREATE TABLE IF NOT EXISTS referrals (
     id SERIAL PRIMARY KEY,
-    referrer_user_id INTEGER NOT NULL,
-    referred_user_id INTEGER NOT NULL,
+    referrer_id VARCHAR(255) NOT NULL,
+    referred_user_id VARCHAR(255) NOT NULL,
     referral_code VARCHAR(50) NOT NULL,
-    status VARCHAR(20) DEFAULT 'active',
+    status VARCHAR(20) DEFAULT 'pending',
+    commission_rate DECIMAL(5,2) DEFAULT 10.00,
+    total_commission DECIMAL(10,2) DEFAULT 0.00,
+    pending_commission DECIMAL(10,2) DEFAULT 0.00,
+    paid_commission DECIMAL(10,2) DEFAULT 0.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (referrer_user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (referred_user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE(referred_user_id) -- Each user can only be referred once
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Create commissions table
@@ -17,7 +18,7 @@ CREATE TABLE IF NOT EXISTS commissions (
     id SERIAL PRIMARY KEY,
     referral_id INTEGER NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
-    type VARCHAR(50) NOT NULL, -- 'subscription', 'trading', 'signup_bonus'
+    type VARCHAR(50) NOT NULL, -- 'subscription', 'trading_fee', 'deposit'
     status VARCHAR(20) DEFAULT 'pending', -- 'pending', 'paid', 'cancelled'
     transaction_id VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -28,23 +29,40 @@ CREATE TABLE IF NOT EXISTS commissions (
 -- Create referral_tiers table
 CREATE TABLE IF NOT EXISTS referral_tiers (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL,
+    tier_name VARCHAR(50) NOT NULL,
     min_referrals INTEGER NOT NULL,
     max_referrals INTEGER,
-    commission_rate DECIMAL(5,2) NOT NULL, -- Percentage
-    bonus_amount DECIMAL(10,2) DEFAULT 0,
+    commission_rate DECIMAL(5,2) NOT NULL,
+    bonus_rate DECIMAL(5,2) DEFAULT 0.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Insert default referral tiers
-INSERT INTO referral_tiers (name, min_referrals, max_referrals, commission_rate, bonus_amount) VALUES
-('Basic', 0, 10, 10.00, 0.00),
-('Premium', 11, 50, 20.00, 100.00),
-('Elite', 51, NULL, 30.00, 500.00)
+INSERT INTO referral_tiers (tier_name, min_referrals, max_referrals, commission_rate) VALUES
+('Basic', 0, 10, 10.00),
+('Premium', 11, 50, 20.00),
+('Elite', 51, NULL, 30.00)
 ON CONFLICT DO NOTHING;
 
--- Add referral_code to users table if it doesn't exist
-ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code VARCHAR(50) UNIQUE;
+-- Create user referral codes table
+CREATE TABLE IF NOT EXISTS user_referral_codes (
+    id SERIAL PRIMARY KEY,
+    user_id VARCHAR(255) UNIQUE NOT NULL,
+    referral_code VARCHAR(50) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create referral transactions table
+CREATE TABLE IF NOT EXISTS referral_transactions (
+    id SERIAL PRIMARY KEY,
+    referral_id INTEGER REFERENCES referrals(id),
+    transaction_type VARCHAR(50) NOT NULL, -- 'subscription', 'trading_fee', 'deposit'
+    amount DECIMAL(10,2) NOT NULL,
+    commission_amount DECIMAL(10,2) NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending',
+    processed_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 -- Create function to generate referral code
 CREATE OR REPLACE FUNCTION generate_referral_code()
@@ -116,7 +134,7 @@ BEGIN
     SELECT * INTO referral_record
     FROM referrals
     WHERE referred_user_id = referred_user_id_param
-    AND status = 'active';
+    AND status = 'pending';
     
     IF FOUND THEN
         -- Calculate commission
@@ -143,12 +161,46 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Create indexes for better performance
-CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_user_id);
-CREATE INDEX IF NOT EXISTS idx_referrals_referred ON referrals(referred_user_id);
+CREATE INDEX IF NOT EXISTS idx_referrals_referrer_id ON referrals(referrer_id);
+CREATE INDEX IF NOT EXISTS idx_referrals_referred_user_id ON referrals(referred_user_id);
 CREATE INDEX IF NOT EXISTS idx_referrals_code ON referrals(referral_code);
-CREATE INDEX IF NOT EXISTS idx_commissions_referral ON commissions(referral_id);
-CREATE INDEX IF NOT EXISTS idx_commissions_status ON commissions(status);
-CREATE INDEX IF NOT EXISTS idx_users_referral_code ON users(referral_code);
+CREATE INDEX IF NOT EXISTS idx_user_referral_codes_user_id ON user_referral_codes(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_referral_codes_code ON user_referral_codes(referral_code);
+
+-- Create trigger to update referral stats
+CREATE OR REPLACE FUNCTION update_referral_stats()
+RETURNS TRIGGER AS $$
+BEGIN
+  -- Update commission based on tier
+  UPDATE referrals 
+  SET commission_rate = (
+    SELECT commission_rate 
+    FROM referral_tiers 
+    WHERE min_referrals <= (
+      SELECT COUNT(*) 
+      FROM referrals 
+      WHERE referrer_id = NEW.referrer_id AND status = 'active'
+    )
+    AND (max_referrals IS NULL OR max_referrals >= (
+      SELECT COUNT(*) 
+      FROM referrals 
+      WHERE referrer_id = NEW.referrer_id AND status = 'active'
+    ))
+    ORDER BY min_referrals DESC 
+    LIMIT 1
+  )
+  WHERE referrer_id = NEW.referrer_id;
+  
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create trigger
+DROP TRIGGER IF EXISTS trigger_update_referral_stats ON referrals;
+CREATE TRIGGER trigger_update_referral_stats
+  AFTER INSERT OR UPDATE ON referrals
+  FOR EACH ROW
+  EXECUTE FUNCTION update_referral_stats();
 
 -- Add updated_at trigger for referrals
 CREATE OR REPLACE FUNCTION update_updated_at_column()
