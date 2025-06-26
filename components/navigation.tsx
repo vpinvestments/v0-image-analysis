@@ -405,7 +405,9 @@ export function Navigation() {
                     )}
                     onMouseEnter={() => setOpenDropdown(category.name)}
                     onClick={(e) => {
-                      handleDropdownToggle(category.name, e)
+                      e.preventDefault()
+                      // Navigate to category page on click
+                      window.location.href = `/${category.name.toLowerCase().replace(/\s+/g, "-")}`
                     }}
                   >
                     <span className="flex items-center">
@@ -636,7 +638,17 @@ export function Navigation() {
                         ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
                         : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
                     )}
-                    onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      // For mobile, toggle dropdown OR navigate based on user preference
+                      if (openDropdown === `mobile-${category.name}`) {
+                        // If dropdown is open, navigate to page
+                        window.location.href = `/${category.name.toLowerCase().replace(/\s+/g, "-")}`
+                      } else {
+                        // If dropdown is closed, open it
+                        handleDropdownToggle(`mobile-${category.name}`, e)
+                      }
+                    }}
                     type="button"
                   >
                     <span className="flex items-center">
