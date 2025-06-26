@@ -1,19 +1,16 @@
 "use client"
 
-import dynamic from "next/dynamic"
-import { Suspense } from "react"
-import RetirementPlanningLoading from "./loading"
-
-/*  Dynamically load the heavy client bundle on the client only */
-const RetirementPlanningClient = dynamic(() => import("./RetirementPlanningClient"), {
-  ssr: false,
-  loading: () => <RetirementPlanningLoading />,
-})
+import { useTheme } from "@/lib/theme-context"
+import RetirementPlanningClient from "./RetirementPlanningClient"
 
 export default function RetirementPlanningWrapper() {
+  const { theme } = useTheme()
+
   return (
-    <Suspense fallback={<RetirementPlanningLoading />}>
+    <div
+      className={`min-h-screen ${theme === "dark" ? "bg-gray-900" : "bg-gradient-to-br from-blue-50 via-white to-purple-50"}`}
+    >
       <RetirementPlanningClient />
-    </Suspense>
+    </div>
   )
 }

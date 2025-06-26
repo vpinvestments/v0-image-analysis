@@ -10,27 +10,29 @@ export default function VPCryptoControlPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-900 dark:bg-gray-900">
       {/* Overview Section */}
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8">
         <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Your Funds, Our Expertise</h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-white dark:text-white mb-6">Your Funds, Our Expertise</h2>
+          <p className="text-xl text-gray-300 dark:text-gray-300 max-w-3xl mx-auto">
             VP Crypto Control allows you to benefit from our professional trading expertise while keeping your funds
             secure in your own exchange account. We trade on your behalf using API keys with trading permissions only.
           </p>
         </div>
 
         {/* How It Works */}
-        <div className="bg-white rounded-lg shadow-lg p-8 mb-8">
-          <h2 className="text-3xl font-bold text-center mb-8">How VP Crypto Control Works</h2>
+        <div className="bg-gray-800 dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8 border-gray-700 dark:border-gray-700">
+          <h2 className="text-3xl font-bold text-center mb-8 text-white dark:text-white">
+            How VP Crypto Control Works
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="text-center">
               <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-purple-600 font-bold text-xl">1</span>
               </div>
-              <h3 className="text-xl font-semibold mb-2">Setup Your Account</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-semibold mb-2 text-white dark:text-white">Setup Your Account</h3>
+              <p className="text-gray-300 dark:text-gray-300">
                 Open an account with a supported exchange and fund it with your desired trading capital.
               </p>
             </div>
@@ -38,8 +40,8 @@ export default function VPCryptoControlPage() {
               <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-purple-600 font-bold text-xl">2</span>
               </div>
-              <h3 className="text-xl font-semibold mb-2">Provide API Keys</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-semibold mb-2 text-white dark:text-white">Provide API Keys</h3>
+              <p className="text-gray-300 dark:text-gray-300">
                 Generate trading-only API keys (no withdrawal permissions) and securely share them with us.
               </p>
             </div>
@@ -47,8 +49,8 @@ export default function VPCryptoControlPage() {
               <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-purple-600 font-bold text-xl">3</span>
               </div>
-              <h3 className="text-xl font-semibold mb-2">We Trade for You</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-semibold mb-2 text-white dark:text-white">We Trade for You</h3>
+              <p className="text-gray-300 dark:text-gray-300">
                 Our expert traders execute strategies on your account using advanced algorithms and market analysis.
               </p>
             </div>
@@ -56,8 +58,8 @@ export default function VPCryptoControlPage() {
               <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-purple-600 font-bold text-xl">4</span>
               </div>
-              <h3 className="text-xl font-semibold mb-2">Profit Sharing</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-semibold mb-2 text-white dark:text-white">Profit Sharing</h3>
+              <p className="text-gray-300 dark:text-gray-300">
                 We charge quarterly fees only from the profits generated, ensuring our interests align with yours.
               </p>
             </div>
@@ -66,29 +68,31 @@ export default function VPCryptoControlPage() {
 
         {/* Trading Strategies */}
         <div className="mb-12">
-          <h2 className="text-3xl font-bold text-center mb-8">Advanced Trading Strategies</h2>
+          <h2 className="text-3xl font-bold text-center mb-8 text-white dark:text-white">
+            Advanced Trading Strategies
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="hover:shadow-lg transition-shadow bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
               <CardHeader>
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                   <TrendingUp className="h-6 w-6 text-blue-600" />
                 </div>
-                <CardTitle>Momentum Trading</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white dark:text-white">Momentum Trading</CardTitle>
+                <CardDescription className="text-gray-300 dark:text-gray-300">
                   Capitalize on strong price movements and market trends using advanced momentum indicators.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     RSI and MACD analysis
                   </li>
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Volume confirmation
                   </li>
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Breakout detection
                   </li>
@@ -96,27 +100,27 @@ export default function VPCryptoControlPage() {
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="hover:shadow-lg transition-shadow bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
               <CardHeader>
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
                   <BarChart3 className="h-6 w-6 text-purple-600" />
                 </div>
-                <CardTitle>Arbitrage Trading</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white dark:text-white">Arbitrage Trading</CardTitle>
+                <CardDescription className="text-gray-300 dark:text-gray-300">
                   Exploit price differences across multiple exchanges for risk-free profits.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Cross-exchange monitoring
                   </li>
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Automated execution
                   </li>
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Low-risk opportunities
                   </li>
@@ -124,27 +128,27 @@ export default function VPCryptoControlPage() {
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="hover:shadow-lg transition-shadow bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
               <CardHeader>
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
                   <Target className="h-6 w-6 text-green-600" />
                 </div>
-                <CardTitle>Mean Reversion</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white dark:text-white">Mean Reversion</CardTitle>
+                <CardDescription className="text-gray-300 dark:text-gray-300">
                   Identify oversold/overbought conditions and trade the return to average prices.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Bollinger Bands analysis
                   </li>
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Statistical modeling
                   </li>
-                  <li className="flex items-center">
+                  <li className="flex items-center text-gray-300 dark:text-gray-300">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                     Risk-adjusted entries
                   </li>
@@ -156,27 +160,27 @@ export default function VPCryptoControlPage() {
 
         {/* Key Features */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          <Card className="hover:shadow-lg transition-shadow">
+          <Card className="hover:shadow-lg transition-shadow bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
             <CardHeader>
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
                 <Shield className="h-6 w-6 text-green-600" />
               </div>
-              <CardTitle>Your Funds Stay Safe</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-white dark:text-white">Your Funds Stay Safe</CardTitle>
+              <CardDescription className="text-gray-300 dark:text-gray-300">
                 Your capital remains in your own exchange account. We cannot deposit or withdraw funds.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2 mb-6">
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   Trading-only API permissions
                 </li>
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   No withdrawal access
                 </li>
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   Full account control retained
                 </li>
@@ -184,27 +188,27 @@ export default function VPCryptoControlPage() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow">
+          <Card className="hover:shadow-lg transition-shadow bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
             <CardHeader>
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                 <TrendingUp className="h-6 w-6 text-blue-600" />
               </div>
-              <CardTitle>Professional Trading</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-white dark:text-white">Professional Trading</CardTitle>
+              <CardDescription className="text-gray-300 dark:text-gray-300">
                 Benefit from our team's expertise and advanced trading algorithms for optimal performance.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2 mb-6">
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   Expert trading strategies
                 </li>
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   Advanced algorithms
                 </li>
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   24/7 market monitoring
                 </li>
@@ -212,27 +216,27 @@ export default function VPCryptoControlPage() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow">
+          <Card className="hover:shadow-lg transition-shadow bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
             <CardHeader>
               <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
                 <DollarSign className="h-6 w-6 text-orange-600" />
               </div>
-              <CardTitle>Performance-Based Fees</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-white dark:text-white">Performance-Based Fees</CardTitle>
+              <CardDescription className="text-gray-300 dark:text-gray-300">
                 We only charge quarterly fees from the profits we generate, aligning our success with yours.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2 mb-6">
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   Quarterly profit sharing
                 </li>
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   No hidden fees
                 </li>
-                <li className="flex items-center text-sm">
+                <li className="flex items-center text-sm text-gray-300 dark:text-gray-300">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
                   Transparent reporting
                 </li>
@@ -243,11 +247,11 @@ export default function VPCryptoControlPage() {
 
         {/* Security & Trust */}
         <div className="mb-8">
-          <h2 className="text-3xl font-bold text-center mb-8">Security & Trust</h2>
+          <h2 className="text-3xl font-bold text-center mb-8 text-white dark:text-white">Security & Trust</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card>
+            <Card className="bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
               <CardHeader>
-                <CardTitle className="flex items-center">
+                <CardTitle className="flex items-center text-white dark:text-white">
                   <Lock className="h-5 w-5 mr-2" />
                   API Security
                 </CardTitle>
@@ -257,8 +261,8 @@ export default function VPCryptoControlPage() {
                   <li className="flex items-start">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
                     <div>
-                      <p className="font-medium">Trading-Only Permissions</p>
-                      <p className="text-gray-600 text-sm">
+                      <p className="font-medium text-white dark:text-white">Trading-Only Permissions</p>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
                         API keys are configured with trading permissions only - no deposit or withdrawal access.
                       </p>
                     </div>
@@ -266,8 +270,8 @@ export default function VPCryptoControlPage() {
                   <li className="flex items-start">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
                     <div>
-                      <p className="font-medium">IP Whitelisting</p>
-                      <p className="text-gray-600 text-sm">
+                      <p className="font-medium text-white dark:text-white">IP Whitelisting</p>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
                         API access is restricted to our secure trading servers with whitelisted IP addresses.
                       </p>
                     </div>
@@ -275,8 +279,8 @@ export default function VPCryptoControlPage() {
                   <li className="flex items-start">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
                     <div>
-                      <p className="font-medium">Encrypted Storage</p>
-                      <p className="text-gray-600 text-sm">
+                      <p className="font-medium text-white dark:text-white">Encrypted Storage</p>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
                         All API credentials are encrypted and stored in secure, isolated environments.
                       </p>
                     </div>
@@ -285,9 +289,9 @@ export default function VPCryptoControlPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-gray-800 dark:bg-gray-800 border-gray-700 dark:border-gray-700">
               <CardHeader>
-                <CardTitle className="flex items-center">
+                <CardTitle className="flex items-center text-white dark:text-white">
                   <Target className="h-5 w-5 mr-2" />
                   Performance Tracking
                 </CardTitle>
@@ -297,8 +301,8 @@ export default function VPCryptoControlPage() {
                   <li className="flex items-start">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
                     <div>
-                      <p className="font-medium">Real-Time Monitoring</p>
-                      <p className="text-gray-600 text-sm">
+                      <p className="font-medium text-white dark:text-white">Real-Time Monitoring</p>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
                         Track your account performance in real-time through our secure dashboard.
                       </p>
                     </div>
@@ -306,8 +310,8 @@ export default function VPCryptoControlPage() {
                   <li className="flex items-start">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
                     <div>
-                      <p className="font-medium">Detailed Reports</p>
-                      <p className="text-gray-600 text-sm">
+                      <p className="font-medium text-white dark:text-white">Detailed Reports</p>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
                         Receive comprehensive quarterly reports with detailed trade analysis and performance metrics.
                       </p>
                     </div>
@@ -315,8 +319,8 @@ export default function VPCryptoControlPage() {
                   <li className="flex items-start">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
                     <div>
-                      <p className="font-medium">Risk Management</p>
-                      <p className="text-gray-600 text-sm">
+                      <p className="font-medium text-white dark:text-white">Risk Management</p>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
                         Advanced risk management protocols protect your capital with stop-losses and position sizing.
                       </p>
                     </div>
@@ -329,32 +333,32 @@ export default function VPCryptoControlPage() {
 
         {/* Performance Metrics */}
         <div className="mb-12">
-          <h2 className="text-3xl font-bold text-center mb-8">Track Record & Performance</h2>
-          <div className="bg-white rounded-lg shadow-lg p-8">
+          <h2 className="text-3xl font-bold text-center mb-8 text-white dark:text-white">Track Record & Performance</h2>
+          <div className="bg-gray-800 dark:bg-gray-800 rounded-lg shadow-lg p-8 border-gray-700 dark:border-gray-700">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
               <div className="text-center">
                 <div className="text-3xl font-bold text-green-600 mb-2">87.3%</div>
-                <p className="text-gray-600">Win Rate</p>
+                <p className="text-gray-300 dark:text-gray-300">Win Rate</p>
                 <p className="text-sm text-gray-500 mt-1">Last 12 months</p>
               </div>
               <div className="text-center">
                 <div className="text-3xl font-bold text-blue-600 mb-2">+142%</div>
-                <p className="text-gray-600">Average Annual Return</p>
+                <p className="text-gray-300 dark:text-gray-300">Average Annual Return</p>
                 <p className="text-sm text-gray-500 mt-1">Since inception</p>
               </div>
               <div className="text-center">
                 <div className="text-3xl font-bold text-purple-600 mb-2">0.23</div>
-                <p className="text-gray-600">Sharpe Ratio</p>
+                <p className="text-gray-300 dark:text-gray-300">Sharpe Ratio</p>
                 <p className="text-sm text-gray-500 mt-1">Risk-adjusted returns</p>
               </div>
               <div className="text-center">
                 <div className="text-3xl font-bold text-orange-600 mb-2">-8.4%</div>
-                <p className="text-gray-600">Max Drawdown</p>
+                <p className="text-gray-300 dark:text-gray-300">Max Drawdown</p>
                 <p className="text-sm text-gray-500 mt-1">Worst period</p>
               </div>
             </div>
             <div className="border-t pt-6">
-              <h3 className="text-xl font-semibold mb-4">Monthly Performance Breakdown</h3>
+              <h3 className="text-xl font-semibold mb-4 text-white dark:text-white">Monthly Performance Breakdown</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                 {[
                   { month: "Jan 2024", return: "+12.3%", positive: true },
@@ -378,19 +382,19 @@ export default function VPCryptoControlPage() {
 
         {/* API Integration Guide */}
         <div className="mb-12">
-          <h2 className="text-3xl font-bold text-center mb-8">API Integration Process</h2>
-          <div className="bg-white rounded-lg shadow-lg p-8">
+          <h2 className="text-3xl font-bold text-center mb-8 text-white dark:text-white">API Integration Process</h2>
+          <div className="bg-gray-800 dark:bg-gray-800 rounded-lg shadow-lg p-8 border-gray-700 dark:border-gray-700">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div>
-                <h3 className="text-xl font-semibold mb-4">Step-by-Step Setup</h3>
+                <h3 className="text-xl font-semibold mb-4 text-white dark:text-white">Step-by-Step Setup</h3>
                 <div className="space-y-4">
                   <div className="flex items-start space-x-4">
                     <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
                       <span className="text-blue-600 font-bold text-sm">1</span>
                     </div>
                     <div>
-                      <h4 className="font-medium">Create Exchange Account</h4>
-                      <p className="text-gray-600 text-sm">
+                      <h4 className="font-medium text-white dark:text-white">Create Exchange Account</h4>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
                         Register with supported exchange and complete verification
                       </p>
                     </div>
@@ -400,8 +404,10 @@ export default function VPCryptoControlPage() {
                       <span className="text-blue-600 font-bold text-sm">2</span>
                     </div>
                     <div>
-                      <h4 className="font-medium">Generate API Keys</h4>
-                      <p className="text-gray-600 text-sm">Create trading-only API keys with proper permissions</p>
+                      <h4 className="font-medium text-white dark:text-white">Generate API Keys</h4>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
+                        Create trading-only API keys with proper permissions
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-4">
@@ -409,8 +415,10 @@ export default function VPCryptoControlPage() {
                       <span className="text-blue-600 font-bold text-sm">3</span>
                     </div>
                     <div>
-                      <h4 className="font-medium">Configure Security</h4>
-                      <p className="text-gray-600 text-sm">Set IP whitelisting and enable 2FA protection</p>
+                      <h4 className="font-medium text-white dark:text-white">Configure Security</h4>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
+                        Set IP whitelisting and enable 2FA protection
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-4">
@@ -418,30 +426,32 @@ export default function VPCryptoControlPage() {
                       <span className="text-blue-600 font-bold text-sm">4</span>
                     </div>
                     <div>
-                      <h4 className="font-medium">Submit to VP Team</h4>
-                      <p className="text-gray-600 text-sm">Securely share credentials through encrypted portal</p>
+                      <h4 className="font-medium text-white dark:text-white">Submit to VP Team</h4>
+                      <p className="text-gray-300 dark:text-gray-300 text-sm">
+                        Securely share credentials through encrypted portal
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
               <div>
-                <h3 className="text-xl font-semibold mb-4">Required Permissions</h3>
+                <h3 className="text-xl font-semibold mb-4 text-white dark:text-white">Required Permissions</h3>
                 <div className="bg-gray-50 rounded-lg p-6">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">Spot Trading</span>
+                      <span className="text-sm font-medium text-white dark:text-white">Spot Trading</span>
                       <CheckCircle className="h-5 w-5 text-green-500" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">Futures Trading</span>
+                      <span className="text-sm font-medium text-white dark:text-white">Futures Trading</span>
                       <CheckCircle className="h-5 w-5 text-green-500" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">Read Account Info</span>
+                      <span className="text-sm font-medium text-white dark:text-white">Read Account Info</span>
                       <CheckCircle className="h-5 w-5 text-green-500" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">Read Trading History</span>
+                      <span className="text-sm font-medium text-white dark:text-white">Read Trading History</span>
                       <CheckCircle className="h-5 w-5 text-green-500" />
                     </div>
                     <hr className="my-3" />
@@ -462,35 +472,41 @@ export default function VPCryptoControlPage() {
 
         {/* Supported Exchanges */}
         <div className="mb-8">
-          <h2 className="text-3xl font-bold text-center mb-8">Supported Exchanges</h2>
-          <div className="bg-white rounded-lg shadow-lg p-8">
+          <h2 className="text-3xl font-bold text-center mb-8 text-white dark:text-white">Supported Exchanges</h2>
+          <div className="bg-gray-800 dark:bg-gray-800 rounded-lg shadow-lg p-8 border-gray-700 dark:border-gray-700">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
               <div>
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="font-bold text-gray-600">B</span>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Binance</h3>
-                <p className="text-gray-600">World's largest cryptocurrency exchange with advanced API features</p>
+                <h3 className="text-xl font-semibold mb-2 text-white dark:text-white">Binance</h3>
+                <p className="text-gray-300 dark:text-gray-300">
+                  World's largest cryptocurrency exchange with advanced API features
+                </p>
               </div>
               <div>
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="font-bold text-gray-600">KC</span>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">KuCoin</h3>
-                <p className="text-gray-600">Global cryptocurrency exchange with comprehensive trading features</p>
+                <h3 className="text-xl font-semibold mb-2 text-white dark:text-white">KuCoin</h3>
+                <p className="text-gray-300 dark:text-gray-300">
+                  Global cryptocurrency exchange with comprehensive trading features
+                </p>
               </div>
               <div>
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="font-bold text-gray-600">OKX</span>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">OKX</h3>
-                <p className="text-gray-600">
+                <h3 className="text-xl font-semibold mb-2 text-white dark:text-white">OKX</h3>
+                <p className="text-gray-300 dark:text-gray-300">
                   Leading crypto exchange with advanced trading tools and API capabilities
                 </p>
               </div>
             </div>
             <div className="text-center mt-8">
-              <p className="text-gray-600 mb-4">More exchanges coming soon. Contact us for custom integrations.</p>
+              <p className="text-gray-300 dark:text-gray-300 mb-4">
+                More exchanges coming soon. Contact us for custom integrations.
+              </p>
               <Button variant="outline" asChild>
                 <Link href="/customer-service">Request Exchange Integration</Link>
               </Button>
@@ -556,7 +572,7 @@ export default function VPCryptoControlPage() {
                 <span className="font-bold text-xl">VP Investments</span>
               </div>
               <p className="text-gray-400 mb-4">
-                Professional cryptocurrency trading and investment solutions with institutional-grade security.
+                Professional cryptocurrency trading and investment solutions with institutional-grade security
               </p>
             </div>
 
