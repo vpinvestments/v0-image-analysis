@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Progress } from "@/components/ui/progress"
-import { Users, Copy, Star, Eye, BarChart3, Shield, Award, Filter, Search } from "lucide-react"
+import { Users, Copy, Star, Eye, BarChart3, Shield, Award, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useToast } from "@/hooks/use-toast"
 
 interface Trader {
   id: string
@@ -16,10 +18,12 @@ interface Trader {
   avatar: string
   badge: string
   verified: boolean
+  platform: string
   followers: number
   copiers: number
   totalReturn: number
   monthlyReturn: number
+  yearlyReturn: number
   winRate: number
   maxDrawdown: number
   sharpeRatio: number
@@ -36,171 +40,191 @@ interface Trader {
     type: "buy" | "sell"
     return: number
     date: string
+    status: string
   }[]
   description: string
   strategy: string
   experience: string
+  minCopyAmount: number
+  maxCopyAmount: number
+  copyFee: number
+  allowCopying: boolean
+}
+
+interface PlatformStats {
+  totalTraders: number
+  verifiedTraders: number
+  totalFollowers: number
+  totalCopiers: number
+  avgReturn: number
+  avgWinRate: number
+  totalTrades: number
 }
 
 export default function SocialTradingClient() {
   const [traders, setTraders] = useState<Trader[]>([])
+  const [stats, setStats] = useState<PlatformStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
-  const [sortBy, setSortBy] = useState("totalReturn")
+  const [sortBy, setSortBy] = useState("total_return")
+  const [platformFilter, setPlatformFilter] = useState("all")
+  const [followedTraders, setFollowedTraders] = useState<Set<string>>(new Set())
+  const [copiedTraders, setCopiedTraders] = useState<Set<string>>(new Set())
+  const { toast } = useToast()
 
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setTraders([
-        {
-          id: "1",
-          name: "Alex Chen",
-          avatar: "/placeholder.svg?height=60&width=60",
-          badge: "Elite Trader",
-          verified: true,
-          followers: 2847,
-          copiers: 456,
-          totalReturn: 127.5,
-          monthlyReturn: 12.3,
-          winRate: 78.5,
-          maxDrawdown: -8.2,
-          sharpeRatio: 2.1,
-          totalTrades: 234,
-          avgHoldTime: "3.2 days",
-          riskScore: 6,
-          portfolio: [
-            { asset: "BTC", percentage: 35, color: "#F7931A" },
-            { asset: "ETH", percentage: 25, color: "#627EEA" },
-            { asset: "SOL", percentage: 20, color: "#9945FF" },
-            { asset: "Others", percentage: 20, color: "#6B7280" },
-          ],
-          recentTrades: [
-            { asset: "BTC", type: "buy", return: 8.5, date: "2 hours ago" },
-            { asset: "ETH", type: "sell", return: 12.3, date: "1 day ago" },
-            { asset: "SOL", type: "buy", return: -2.1, date: "2 days ago" },
-          ],
-          description: "Experienced crypto trader specializing in swing trading and technical analysis.",
-          strategy: "Technical Analysis + Momentum",
-          experience: "5+ years",
-        },
-        {
-          id: "2",
-          name: "Sarah Johnson",
-          avatar: "/placeholder.svg?height=60&width=60",
-          badge: "Pro Trader",
-          verified: true,
-          followers: 1923,
-          copiers: 312,
-          totalReturn: 89.7,
-          monthlyReturn: 8.9,
-          winRate: 72.1,
-          maxDrawdown: -12.5,
-          sharpeRatio: 1.8,
-          totalTrades: 189,
-          avgHoldTime: "5.7 days",
-          riskScore: 7,
-          portfolio: [
-            { asset: "ETH", percentage: 40, color: "#627EEA" },
-            { asset: "BTC", percentage: 30, color: "#F7931A" },
-            { asset: "AVAX", percentage: 15, color: "#E84142" },
-            { asset: "Others", percentage: 15, color: "#6B7280" },
-          ],
-          recentTrades: [
-            { asset: "ETH", type: "buy", return: 15.2, date: "4 hours ago" },
-            { asset: "AVAX", type: "sell", return: 7.8, date: "1 day ago" },
-            { asset: "BTC", type: "buy", return: 3.4, date: "3 days ago" },
-          ],
-          description: "DeFi specialist with focus on yield farming and protocol analysis.",
-          strategy: "DeFi + Fundamental Analysis",
-          experience: "4+ years",
-        },
-        {
-          id: "3",
-          name: "Mike Rodriguez",
-          avatar: "/placeholder.svg?height=60&width=60",
-          badge: "Champion",
-          verified: true,
-          followers: 3456,
-          copiers: 678,
-          totalReturn: 156.3,
-          monthlyReturn: 15.6,
-          winRate: 81.2,
-          maxDrawdown: -6.8,
-          sharpeRatio: 2.4,
-          totalTrades: 345,
-          avgHoldTime: "2.1 days",
-          riskScore: 8,
-          portfolio: [
-            { asset: "BTC", percentage: 50, color: "#F7931A" },
-            { asset: "ETH", percentage: 30, color: "#627EEA" },
-            { asset: "ADA", percentage: 10, color: "#0033AD" },
-            { asset: "Others", percentage: 10, color: "#6B7280" },
-          ],
-          recentTrades: [
-            { asset: "BTC", type: "sell", return: 18.7, date: "1 hour ago" },
-            { asset: "ETH", type: "buy", return: 9.2, date: "6 hours ago" },
-            { asset: "ADA", type: "sell", return: 22.1, date: "1 day ago" },
-          ],
-          description: "Scalping expert with high-frequency trading strategies.",
-          strategy: "Scalping + Algorithmic",
-          experience: "7+ years",
-        },
-        {
-          id: "4",
-          name: "Emma Wilson",
-          avatar: "/placeholder.svg?height=60&width=60",
-          badge: "Expert",
-          verified: true,
-          followers: 1567,
-          copiers: 234,
-          totalReturn: 67.8,
-          monthlyReturn: 6.8,
-          winRate: 69.4,
-          maxDrawdown: -15.3,
-          sharpeRatio: 1.5,
-          totalTrades: 156,
-          avgHoldTime: "8.3 days",
-          riskScore: 5,
-          portfolio: [
-            { asset: "ETH", percentage: 35, color: "#627EEA" },
-            { asset: "DOT", percentage: 25, color: "#E6007A" },
-            { asset: "LINK", percentage: 20, color: "#375BD2" },
-            { asset: "Others", percentage: 20, color: "#6B7280" },
-          ],
-          recentTrades: [
-            { asset: "DOT", type: "buy", return: 11.5, date: "3 hours ago" },
-            { asset: "LINK", type: "sell", return: 5.7, date: "2 days ago" },
-            { asset: "ETH", type: "buy", return: -1.2, date: "4 days ago" },
-          ],
-          description: "Long-term investor focusing on fundamentally strong projects.",
-          strategy: "Fundamental Analysis + HODLing",
-          experience: "3+ years",
-        },
-      ])
+    fetchTraders()
+    fetchStats()
+  }, [sortBy, searchTerm, platformFilter])
+
+  const fetchTraders = async () => {
+    try {
+      setLoading(true)
+      const params = new URLSearchParams({
+        sortBy,
+        ...(searchTerm && { search: searchTerm }),
+        ...(platformFilter !== "all" && { platform: platformFilter }),
+        limit: "20",
+      })
+
+      const response = await fetch(`/api/social-trading/traders?${params}`)
+      const data = await response.json()
+
+      if (data.success) {
+        setTraders(data.traders)
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to load traders",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      console.error("Error fetching traders:", error)
+      toast({
+        title: "Error",
+        description: "Failed to load traders",
+        variant: "destructive",
+      })
+    } finally {
       setLoading(false)
-    }, 1000)
-  }, [])
-
-  const filteredTraders = traders.filter(
-    (trader) =>
-      trader.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      trader.strategy.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
-
-  const sortedTraders = [...filteredTraders].sort((a, b) => {
-    switch (sortBy) {
-      case "totalReturn":
-        return b.totalReturn - a.totalReturn
-      case "monthlyReturn":
-        return b.monthlyReturn - a.monthlyReturn
-      case "followers":
-        return b.followers - a.followers
-      case "winRate":
-        return b.winRate - a.winRate
-      default:
-        return 0
     }
-  })
+  }
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch("/api/social-trading/stats")
+      const data = await response.json()
+
+      if (data.success) {
+        setStats(data.stats)
+      }
+    } catch (error) {
+      console.error("Error fetching stats:", error)
+    }
+  }
+
+  const handleFollow = async (traderId: string) => {
+    try {
+      const isFollowing = followedTraders.has(traderId)
+      const response = await fetch("/api/social-trading/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          traderId,
+          userId: "current-user-id", // Replace with actual user ID from auth
+          action: isFollowing ? "unfollow" : "follow",
+        }),
+      })
+
+      const data = await response.json()
+      if (data.success) {
+        if (isFollowing) {
+          setFollowedTraders((prev) => {
+            const newSet = new Set(prev)
+            newSet.delete(traderId)
+            return newSet
+          })
+        } else {
+          setFollowedTraders((prev) => new Set(prev).add(traderId))
+        }
+
+        toast({
+          title: "Success",
+          description: data.message,
+        })
+
+        // Refresh traders to update follower counts
+        fetchTraders()
+      } else {
+        toast({
+          title: "Error",
+          description: data.error,
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to update follow status",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handleCopyTrader = async (traderId: string, copyAmount: number) => {
+    try {
+      const response = await fetch("/api/social-trading/copy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          traderId,
+          copierId: "current-user-id", // Replace with actual user ID from auth
+          copyAmount,
+        }),
+      })
+
+      const data = await response.json()
+      if (data.success) {
+        setCopiedTraders((prev) => new Set(prev).add(traderId))
+        toast({
+          title: "Success",
+          description: data.message,
+        })
+        fetchTraders()
+      } else {
+        toast({
+          title: "Error",
+          description: data.error,
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to start copy trading",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const getPlatformIcon = (platform: string) => {
+    const icons = {
+      binance: "🟡",
+      tradingview: "📊",
+      vp_investments: "💎",
+    }
+    return icons[platform as keyof typeof icons] || "📈"
+  }
+
+  const getPlatformColor = (platform: string) => {
+    const colors = {
+      binance: "bg-yellow-100 text-yellow-800",
+      tradingview: "bg-blue-100 text-blue-800",
+      vp_investments: "bg-purple-100 text-purple-800",
+    }
+    return colors[platform as keyof typeof colors] || "bg-gray-100 text-gray-800"
+  }
 
   if (loading) {
     return (
@@ -250,20 +274,29 @@ export default function SocialTradingClient() {
               />
             </div>
             <div className="flex gap-2">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="totalReturn">Total Return</option>
-                <option value="monthlyReturn">Monthly Return</option>
-                <option value="followers">Followers</option>
-                <option value="winRate">Win Rate</option>
-              </select>
-              <Button variant="outline">
-                <Filter className="h-4 w-4 mr-2" />
-                Filter
-              </Button>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="total_return">Total Return</SelectItem>
+                  <SelectItem value="monthly_return">Monthly Return</SelectItem>
+                  <SelectItem value="followers">Followers</SelectItem>
+                  <SelectItem value="win_rate">Win Rate</SelectItem>
+                  <SelectItem value="sharpe_ratio">Sharpe Ratio</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={platformFilter} onValueChange={setPlatformFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Platform" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Platforms</SelectItem>
+                  <SelectItem value="binance">Binance</SelectItem>
+                  <SelectItem value="tradingview">TradingView</SelectItem>
+                  <SelectItem value="vp_investments">VP Investments</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
@@ -271,7 +304,7 @@ export default function SocialTradingClient() {
             {/* Main Content */}
             <div className="lg:col-span-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {sortedTraders.map((trader) => (
+                {traders.map((trader) => (
                   <Card key={trader.id} className="hover:shadow-lg transition-shadow">
                     <CardHeader className="pb-4">
                       <div className="flex items-center space-x-3">
@@ -284,13 +317,22 @@ export default function SocialTradingClient() {
                             <h3 className="font-semibold text-gray-900">{trader.name}</h3>
                             {trader.verified && <Shield className="h-4 w-4 text-blue-600" />}
                           </div>
-                          <Badge variant="secondary" className="text-xs">
-                            {trader.badge}
-                          </Badge>
+                          <div className="flex items-center space-x-2">
+                            <Badge variant="secondary" className="text-xs">
+                              {trader.badge}
+                            </Badge>
+                            <Badge className={`text-xs ${getPlatformColor(trader.platform)}`}>
+                              {getPlatformIcon(trader.platform)} {trader.platform}
+                            </Badge>
+                          </div>
                         </div>
-                        <Button size="sm" variant="outline">
+                        <Button
+                          size="sm"
+                          variant={followedTraders.has(trader.id) ? "default" : "outline"}
+                          onClick={() => handleFollow(trader.id)}
+                        >
                           <Star className="h-4 w-4 mr-1" />
-                          Follow
+                          {followedTraders.has(trader.id) ? "Following" : "Follow"}
                         </Button>
                       </div>
                     </CardHeader>
@@ -299,11 +341,21 @@ export default function SocialTradingClient() {
                         {/* Performance Metrics */}
                         <div className="grid grid-cols-2 gap-4">
                           <div className="text-center">
-                            <p className="text-2xl font-bold text-green-600">+{trader.totalReturn}%</p>
+                            <p
+                              className={`text-2xl font-bold ${trader.totalReturn >= 0 ? "text-green-600" : "text-red-600"}`}
+                            >
+                              {trader.totalReturn >= 0 ? "+" : ""}
+                              {trader.totalReturn}%
+                            </p>
                             <p className="text-xs text-gray-500">Total Return</p>
                           </div>
                           <div className="text-center">
-                            <p className="text-2xl font-bold text-blue-600">+{trader.monthlyReturn}%</p>
+                            <p
+                              className={`text-2xl font-bold ${trader.monthlyReturn >= 0 ? "text-blue-600" : "text-red-600"}`}
+                            >
+                              {trader.monthlyReturn >= 0 ? "+" : ""}
+                              {trader.monthlyReturn}%
+                            </p>
                             <p className="text-xs text-gray-500">Monthly Return</p>
                           </div>
                         </div>
@@ -319,6 +371,11 @@ export default function SocialTradingClient() {
                           <div className="flex justify-between text-sm">
                             <span className="text-gray-600">Max Drawdown</span>
                             <span className="font-medium text-red-600">{trader.maxDrawdown}%</span>
+                          </div>
+
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Sharpe Ratio</span>
+                            <span className="font-medium">{trader.sharpeRatio}</span>
                           </div>
 
                           <div className="flex justify-between text-sm">
@@ -388,15 +445,33 @@ export default function SocialTradingClient() {
 
                         {/* Actions */}
                         <div className="flex space-x-2 pt-2">
-                          <Button className="flex-1" size="sm">
-                            <Copy className="h-4 w-4 mr-1" />
-                            Copy Trader
-                          </Button>
+                          {trader.allowCopying && (
+                            <Button
+                              className="flex-1"
+                              size="sm"
+                              onClick={() => handleCopyTrader(trader.id, trader.minCopyAmount)}
+                              disabled={copiedTraders.has(trader.id)}
+                            >
+                              <Copy className="h-4 w-4 mr-1" />
+                              {copiedTraders.has(trader.id) ? "Copying" : "Copy Trader"}
+                            </Button>
+                          )}
                           <Button variant="outline" size="sm">
                             <Eye className="h-4 w-4 mr-1" />
                             View Profile
                           </Button>
                         </div>
+
+                        {/* Copy Info */}
+                        {trader.allowCopying && (
+                          <div className="text-xs text-gray-500 pt-2 border-t">
+                            <div className="flex justify-between">
+                              <span>Min: ${trader.minCopyAmount.toLocaleString()}</span>
+                              <span>Max: ${trader.maxCopyAmount.toLocaleString()}</span>
+                              <span>Fee: {trader.copyFee}%</span>
+                            </div>
+                          </div>
+                        )}
 
                         {/* Followers */}
                         <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
@@ -418,6 +493,46 @@ export default function SocialTradingClient() {
 
             {/* Sidebar */}
             <div className="space-y-6">
+              {/* Platform Stats */}
+              {stats && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <BarChart3 className="h-5 w-5 mr-2" />
+                      Platform Stats
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Total Traders</span>
+                        <span className="font-semibold">{stats.totalTraders.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Verified Traders</span>
+                        <span className="font-semibold">{stats.verifiedTraders.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Total Followers</span>
+                        <span className="font-semibold">{stats.totalFollowers.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Active Copiers</span>
+                        <span className="font-semibold">{stats.totalCopiers.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Avg Return</span>
+                        <span className="font-semibold text-green-600">+{stats.avgReturn.toFixed(1)}%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Avg Win Rate</span>
+                        <span className="font-semibold">{stats.avgWinRate.toFixed(1)}%</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Top Performers */}
               <Card>
                 <CardHeader>
@@ -428,7 +543,7 @@ export default function SocialTradingClient() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {sortedTraders.slice(0, 5).map((trader, index) => (
+                    {traders.slice(0, 5).map((trader, index) => (
                       <div key={trader.id} className="flex items-center space-x-3">
                         <div className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold">
                           {index + 1}
@@ -443,36 +558,6 @@ export default function SocialTradingClient() {
                         </div>
                       </div>
                     ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Trading Stats */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <BarChart3 className="h-5 w-5 mr-2" />
-                    Platform Stats
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Total Traders</span>
-                      <span className="font-semibold">892</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Active Copiers</span>
-                      <span className="font-semibold">1,680</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Total AUM</span>
-                      <span className="font-semibold">$12.4M</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Avg Monthly Return</span>
-                      <span className="font-semibold text-green-600">+8.7%</span>
-                    </div>
                   </div>
                 </CardContent>
               </Card>
