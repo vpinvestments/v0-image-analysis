@@ -25,7 +25,7 @@ interface KYCFormProps {
   onKYCSubmitted: () => void
 }
 
-export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
+function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
   const [currentStep, setCurrentStep] = useState("personal")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState("")
@@ -882,3 +882,12 @@ export default function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     </Card>
   )
 }
+
+// ────────────────────────────────────────────────────────────
+// Exports
+// Provide both a named and default export so consumers can do either:
+//   import KYCForm from "…"           or
+//   import { KYCForm } from "…"
+// ────────────────────────────────────────────────────────────
+export { KYCForm }
+export default KYCForm
