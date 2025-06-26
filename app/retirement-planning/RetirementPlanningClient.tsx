@@ -962,8 +962,8 @@ export default function RetirementPlanningClient() {
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="text-center p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg">
-                        <div className="text-3xl font-bold text-green-600">{fmtCurr(results.projectedValue)}</div>
+                      <div className="text-center p-4 bg-gray-700 border border-gray-600 rounded-lg">
+                        <div className="text-3xl font-bold text-green-400">{fmtCurr(results.projectedValue)}</div>
                         <div className="text-sm text-gray-300">Projected Value</div>
                       </div>
 
@@ -987,23 +987,23 @@ export default function RetirementPlanningClient() {
                       </div>
 
                       {results.shortfall > 0 ? (
-                        <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                        <div className="p-3 bg-red-900/50 border border-red-700 rounded-lg">
                           <div className="flex items-center mb-1">
-                            <AlertTriangle className="h-4 w-4 text-red-600 mr-2" />
-                            <span className="font-medium text-red-800 text-sm">Shortfall</span>
+                            <AlertTriangle className="h-4 w-4 text-red-400 mr-2" />
+                            <span className="font-medium text-red-300 text-sm">Shortfall</span>
                           </div>
-                          <p className="text-sm text-red-700">{fmtCurr(results.shortfall)} short of goal</p>
-                          <p className="text-xs text-red-600 mt-1">
+                          <p className="text-sm text-red-200">{fmtCurr(results.shortfall)} short of goal</p>
+                          <p className="text-xs text-red-300 mt-1">
                             Increase monthly to {fmtCurr(results.requiredMonthlyContribution)}
                           </p>
                         </div>
                       ) : (
-                        <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <div className="p-3 bg-green-900/50 border border-green-700 rounded-lg">
                           <div className="flex items-center mb-1">
-                            <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                            <span className="font-medium text-green-800 text-sm">On Track!</span>
+                            <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+                            <span className="font-medium text-green-300 text-sm">On Track!</span>
                           </div>
-                          <p className="text-sm text-green-700">
+                          <p className="text-sm text-green-200">
                             Exceeding goal by {fmtCurr(results.projectedValue - inputs.targetAmount)}
                           </p>
                         </div>
@@ -1028,7 +1028,7 @@ export default function RetirementPlanningClient() {
                             ["aggressive", "Aggressive", "red"],
                           ] as const
                         ).map(([k, label, color]) => (
-                          <div key={k} className={`p-3 bg-${color}-50 rounded-lg border border-${color}-200`}>
+                          <div key={k} className={`p-3 bg-gray-700 border border-gray-600 rounded-lg`}>
                             <div className="flex justify-between items-center">
                               <span className="font-medium text-sm text-white">{label}</span>
                               <span className="font-bold text-sm text-white">
@@ -1064,7 +1064,7 @@ export default function RetirementPlanningClient() {
               )}
 
               {/* Tips Card */}
-              <Card className="shadow-lg bg-gradient-to-br from-blue-50 to-purple-50 bg-gray-800 border-gray-700">
+              <Card className="shadow-lg bg-gray-800 border-gray-700">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center text-lg text-white">
                     <Lightbulb className="h-5 w-5 mr-2 text-yellow-600" />
