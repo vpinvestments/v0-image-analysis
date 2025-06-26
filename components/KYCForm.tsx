@@ -1,17 +1,18 @@
 "use client"
 
+import { CardDescription } from "@/components/ui/card"
+
+import type React from "react"
+
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { AlertCircle, CheckCircle, FileText, Shield, User, Wallet, Upload } from "lucide-react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useToast } from "@/hooks/use-toast"
+import { Upload } from "lucide-react"
 import { countries } from "@/lib/countries"
 
 interface KYCFormProps {
@@ -19,13 +20,14 @@ interface KYCFormProps {
     id: string
     email: string
     name: string
-    kycStatus?: "not_started" | "pending" | "approved" | "rejected"
-    kycData?: any
+    kyc_status?: string
   }
   onKYCSubmitted: () => void
 }
 
-function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
+export function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
+  const { toast } = useToast()
+  const [loading, setLoading] = useState(false)
   const [currentStep, setCurrentStep] = useState("personal")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState("")
@@ -82,10 +84,29 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     termsAccepted: false,
     privacyPolicyAccepted: false,
     marketingConsent: false,
+
+    // Additional fields from updates
+    address: "",
+    phoneNumber: "",
+    investmentExperience: "",
+    riskTolerance: "",
+  })
+
+  const [documents, setDocuments] = useState({
+    idDocument: null as File | null,
+    proofOfAddress: null as File | null,
   })
 
   const updateFormData = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleFileChange = (field: string, file: File | null) => {
+    setDocuments((prev) => ({ ...prev, [field]: file }))
   }
 
   const handleFileUpload = async (file: File, fieldName: string) => {
@@ -142,7 +163,8 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
           formData.lastName &&
           formData.dateOfBirth &&
           formData.nationality &&
-          formData.countryOfResidence
+          formData.countryOfResidence &&
+          formData.phoneNumber
         )
       case "identity":
         return (
@@ -170,7 +192,8 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     }
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
     setIsSubmitting(true)
     setSubmitError("")
 
@@ -180,13 +203,27 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
         throw new Error("No authentication token found")
       }
 
+      const formDataToSend = new FormData()
+
+      // Add form fields
+      Object.entries(formData).forEach(([key, value]) => {
+        formDataToSend.append(key, value)
+      })
+
+      // Add files
+      if (documents.idDocument) {
+        formDataToSend.append("idDocument", documents.idDocument)
+      }
+      if (documents.proofOfAddress) {
+        formDataToSend.append("proofOfAddress", documents.proofOfAddress)
+      }
+
       const response = await fetch("/api/kyc/submit", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(formData),
+        body: formDataToSend,
       })
 
       if (!response.ok) {
@@ -205,43 +242,43 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
   }
 
   const getKYCStatusBadge = () => {
-    switch (user.kycStatus) {
+    switch (user.kyc_status) {
       case "approved":
         return (
-          <Badge className="bg-green-100 text-green-800">
-            <CheckCircle className="h-3 w-3 mr-1" />
+          <div className="bg-green-100 text-green-800 px-2 py-1 rounded">
+            <span className="mr-1">✓</span>
             Approved
-          </Badge>
+          </div>
         )
       case "pending":
         return (
-          <Badge className="bg-yellow-100 text-yellow-800">
-            <AlertCircle className="h-3 w-3 mr-1" />
+          <div className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+            <span className="mr-1">!</span>
             Pending Review
-          </Badge>
+          </div>
         )
       case "rejected":
         return (
-          <Badge className="bg-red-100 text-red-800">
-            <AlertCircle className="h-3 w-3 mr-1" />
+          <div className="bg-red-100 text-red-800 px-2 py-1 rounded">
+            <span className="mr-1">!</span>
             Rejected
-          </Badge>
+          </div>
         )
       case "not_started":
       default:
-        return <Badge variant="outline">Not Started</Badge>
+        return <div className="border border-gray-300 px-2 py-1 rounded">Not Started</div>
     }
   }
 
   // Remove the status display for "not_started" - go directly to the form
-  if (user.kycStatus === "approved") {
+  if (user.kyc_status === "approved") {
     return (
       <Card className="border-0 shadow-sm">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center">
-                <Shield className="h-5 w-5 mr-2" />
+                <span className="h-5 w-5 mr-2">🛡️</span>
                 KYC Verification
               </CardTitle>
               <CardDescription>Your identity has been verified</CardDescription>
@@ -251,7 +288,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2 text-green-600">
-            <CheckCircle className="h-5 w-5" />
+            <span className="mr-1">✓</span>
             <span>Your KYC verification is complete. You can now access all platform features.</span>
           </div>
         </CardContent>
@@ -259,14 +296,14 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     )
   }
 
-  if (user.kycStatus === "pending") {
+  if (user.kyc_status === "pending") {
     return (
       <Card className="border-0 shadow-sm">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center">
-                <Shield className="h-5 w-5 mr-2" />
+                <span className="h-5 w-5 mr-2">🛡️</span>
                 KYC Verification
               </CardTitle>
               <CardDescription>Your submission is under review</CardDescription>
@@ -276,7 +313,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2 text-yellow-600">
-            <AlertCircle className="h-5 w-5" />
+            <span className="mr-1">!</span>
             <span>Your KYC documents are being reviewed. This typically takes 1-3 business days.</span>
           </div>
         </CardContent>
@@ -284,14 +321,14 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     )
   }
 
-  if (user.kycStatus === "rejected") {
+  if (user.kyc_status === "rejected") {
     return (
       <Card className="border-0 shadow-sm">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center">
-                <Shield className="h-5 w-5 mr-2" />
+                <span className="h-5 w-5 mr-2">🛡️</span>
                 KYC Verification
               </CardTitle>
               <CardDescription>Your submission was rejected</CardDescription>
@@ -301,7 +338,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2 text-red-600">
-            <AlertCircle className="h-5 w-5" />
+            <span className="mr-1">!</span>
             <span>Your KYC documents were rejected. Please review and resubmit.</span>
           </div>
         </CardContent>
@@ -314,7 +351,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
       <Card className="border-0 shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center">
-            <CheckCircle className="h-5 w-5 mr-2 text-green-600" />
+            <span className="h-5 w-5 mr-2 text-green-600">✓</span>
             KYC Submitted Successfully
           </CardTitle>
         </CardHeader>
@@ -327,52 +364,22 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
 
   // For "not_started" or undefined, show the form directly without status display
   return (
-    <Card className="border-0 shadow-sm">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center">
-              <Shield className="h-5 w-5 mr-2" />
-              KYC Verification
-            </CardTitle>
-            <CardDescription>Complete your identity verification to access all features</CardDescription>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <Card className="border-0 shadow-sm">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center">
+                <span className="h-5 w-5 mr-2">🛡️</span>
+                KYC Verification
+              </CardTitle>
+              <CardDescription>Complete your identity verification to access all features</CardDescription>
+            </div>
+            {getKYCStatusBadge()}
           </div>
-          {getKYCStatusBadge()}
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Alert className="mb-6">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            This form complies with AMLD 5 (Anti-Money Laundering Directive 5) requirements. All information is
-            encrypted and stored securely.
-          </AlertDescription>
-        </Alert>
-
-        <Tabs value={currentStep} onValueChange={setCurrentStep} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="personal" className="text-xs">
-              <User className="h-3 w-3 mr-1" />
-              Personal
-            </TabsTrigger>
-            <TabsTrigger value="identity" className="text-xs">
-              <FileText className="h-3 w-3 mr-1" />
-              Identity
-            </TabsTrigger>
-            <TabsTrigger value="address" className="text-xs">
-              Address
-            </TabsTrigger>
-            <TabsTrigger value="financial" className="text-xs">
-              <Wallet className="h-3 w-3 mr-1" />
-              Financial
-            </TabsTrigger>
-            <TabsTrigger value="compliance" className="text-xs">
-              <Shield className="h-3 w-3 mr-1" />
-              Compliance
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="personal" className="space-y-4">
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
             <h3 className="text-lg font-medium">Personal Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -382,6 +389,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                   value={formData.firstName}
                   onChange={(e) => updateFormData("firstName", e.target.value)}
                   placeholder="Enter your first name"
+                  required
                 />
               </div>
               <div>
@@ -391,6 +399,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                   value={formData.lastName}
                   onChange={(e) => updateFormData("lastName", e.target.value)}
                   placeholder="Enter your last name"
+                  required
                 />
               </div>
               <div>
@@ -400,6 +409,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                   type="date"
                   value={formData.dateOfBirth}
                   onChange={(e) => updateFormData("dateOfBirth", e.target.value)}
+                  required
                 />
               </div>
               <div>
@@ -435,58 +445,55 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                   </SelectContent>
                 </Select>
               </div>
+              <div>
+                <Label htmlFor="phoneNumber">Phone Number *</Label>
+                <Input
+                  id="phoneNumber"
+                  value={formData.phoneNumber}
+                  onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
+                  required
+                  placeholder="Enter your phone number"
+                />
+              </div>
             </div>
-          </TabsContent>
+          </div>
 
-          <TabsContent value="identity" className="space-y-4">
-            <h3 className="text-lg font-medium">Identity Document</h3>
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Address Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="documentType">Document Type *</Label>
-                <Select value={formData.documentType} onValueChange={(value) => updateFormData("documentType", value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select document type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="passport">Passport</SelectItem>
-                    <SelectItem value="national_id">National ID Card</SelectItem>
-                    <SelectItem value="driving_license">Driving License</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="documentNumber">Document Number *</Label>
+              <div className="md:col-span-2">
+                <Label htmlFor="streetAddress">Street Address *</Label>
                 <Input
-                  id="documentNumber"
-                  value={formData.documentNumber}
-                  onChange={(e) => updateFormData("documentNumber", e.target.value)}
-                  placeholder="Enter document number"
+                  id="streetAddress"
+                  value={formData.streetAddress}
+                  onChange={(e) => updateFormData("streetAddress", e.target.value)}
+                  placeholder="Enter your street address"
+                  required
                 />
               </div>
               <div>
-                <Label htmlFor="documentIssueDate">Issue Date *</Label>
+                <Label htmlFor="city">City *</Label>
                 <Input
-                  id="documentIssueDate"
-                  type="date"
-                  value={formData.documentIssueDate}
-                  onChange={(e) => updateFormData("documentIssueDate", e.target.value)}
+                  id="city"
+                  value={formData.city}
+                  onChange={(e) => updateFormData("city", e.target.value)}
+                  placeholder="Enter city"
+                  required
                 />
               </div>
               <div>
-                <Label htmlFor="documentExpiryDate">Expiry Date *</Label>
+                <Label htmlFor="postalCode">Postal Code *</Label>
                 <Input
-                  id="documentExpiryDate"
-                  type="date"
-                  value={formData.documentExpiryDate}
-                  onChange={(e) => updateFormData("documentExpiryDate", e.target.value)}
+                  id="postalCode"
+                  value={formData.postalCode}
+                  onChange={(e) => updateFormData("postalCode", e.target.value)}
+                  placeholder="Enter postal code"
+                  required
                 />
               </div>
-              <div>
-                <Label htmlFor="documentIssuingCountry">Issuing Country *</Label>
-                <Select
-                  value={formData.documentIssuingCountry}
-                  onValueChange={(value) => updateFormData("documentIssuingCountry", value)}
-                >
+              <div className="md:col-span-2">
+                <Label htmlFor="country">Country *</Label>
+                <Select value={formData.country} onValueChange={(value) => updateFormData("country", value)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select country" />
                   </SelectTrigger>
@@ -500,119 +507,9 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                 </Select>
               </div>
             </div>
-          </TabsContent>
+          </div>
 
-          <TabsContent value="address" className="space-y-4">
-            <h3 className="text-lg font-medium">Address Information</h3>
-            <div className="grid grid-cols-1 gap-4">
-              <div>
-                <Label htmlFor="streetAddress">Street Address *</Label>
-                <Input
-                  id="streetAddress"
-                  value={formData.streetAddress}
-                  onChange={(e) => updateFormData("streetAddress", e.target.value)}
-                  placeholder="Enter your street address"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="city">City *</Label>
-                  <Input
-                    id="city"
-                    value={formData.city}
-                    onChange={(e) => updateFormData("city", e.target.value)}
-                    placeholder="Enter city"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="postalCode">Postal Code *</Label>
-                  <Input
-                    id="postalCode"
-                    value={formData.postalCode}
-                    onChange={(e) => updateFormData("postalCode", e.target.value)}
-                    placeholder="Enter postal code"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="country">Country *</Label>
-                  <Select value={formData.country} onValueChange={(value) => updateFormData("country", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {countries.map((country) => (
-                        <SelectItem key={country.code} value={country.code}>
-                          {country.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="addressProofType">Address Proof Type *</Label>
-                <Select
-                  value={formData.addressProofType}
-                  onValueChange={(value) => updateFormData("addressProofType", value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select proof type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="utility_bill">Utility Bill</SelectItem>
-                    <SelectItem value="bank_statement">Bank Statement</SelectItem>
-                    <SelectItem value="tax_document">Tax Document</SelectItem>
-                    <SelectItem value="rental_agreement">Rental Agreement</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="addressProofUpload">Upload Address Proof Document *</Label>
-                <div className="mt-2">
-                  <div className="flex items-center justify-center w-full">
-                    <label
-                      htmlFor="addressProofUpload"
-                      className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
-                    >
-                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                        <Upload className="w-8 h-8 mb-4 text-gray-500" />
-                        <p className="mb-2 text-sm text-gray-500">
-                          <span className="font-semibold">Click to upload</span> or drag and drop
-                        </p>
-                        <p className="text-xs text-gray-500">PDF, DOC, DOCX, JPG, PNG, GIF (MAX. 5MB)</p>
-                      </div>
-                      <input
-                        id="addressProofUpload"
-                        type="file"
-                        className="hidden"
-                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0]
-                          if (file) {
-                            handleFileUpload(file, "addressProof")
-                          }
-                        }}
-                      />
-                    </label>
-                  </div>
-                  {uploadingFiles.addressProof && (
-                    <div className="flex items-center mt-2 text-blue-600">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
-                      <span className="text-sm">Uploading...</span>
-                    </div>
-                  )}
-                  {uploadedFiles.addressProof && (
-                    <div className="flex items-center mt-2 text-green-600">
-                      <CheckCircle className="h-4 w-4 mr-2" />
-                      <span className="text-sm">✓ {uploadedFiles.addressProof.originalName} uploaded successfully</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="financial" className="space-y-4">
+          <div className="space-y-4">
             <h3 className="text-lg font-medium">Financial Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -640,6 +537,7 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                   value={formData.occupation}
                   onChange={(e) => updateFormData("occupation", e.target.value)}
                   placeholder="Enter your occupation"
+                  required
                 />
               </div>
               {formData.employmentStatus === "employed" && (
@@ -679,11 +577,11 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                     <SelectValue placeholder="Select source of funds" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="salary">Salary</SelectItem>
-                    <SelectItem value="business_income">Business Income</SelectItem>
-                    <SelectItem value="investments">Investments</SelectItem>
+                    <SelectItem value="salary">Salary/Employment</SelectItem>
+                    <SelectItem value="business">Business Income</SelectItem>
+                    <SelectItem value="investments">Investment Returns</SelectItem>
                     <SelectItem value="inheritance">Inheritance</SelectItem>
-                    <SelectItem value="savings">Savings</SelectItem>
+                    <SelectItem value="savings">Personal Savings</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
@@ -700,151 +598,136 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
                 </div>
               )}
               <div>
-                <Label htmlFor="investmentPurpose">Investment Purpose</Label>
+                <Label htmlFor="investmentExperience">Investment Experience</Label>
                 <Select
-                  value={formData.investmentPurpose}
-                  onValueChange={(value) => updateFormData("investmentPurpose", value)}
+                  value={formData.investmentExperience}
+                  onValueChange={(value) => updateFormData("investmentExperience", value)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select investment purpose" />
+                    <SelectValue placeholder="Select your experience level" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="long_term_growth">Long-term Growth</SelectItem>
-                    <SelectItem value="short_term_trading">Short-term Trading</SelectItem>
-                    <SelectItem value="retirement">Retirement</SelectItem>
-                    <SelectItem value="speculation">Speculation</SelectItem>
-                    <SelectItem value="diversification">Diversification</SelectItem>
+                    <SelectItem value="beginner">Beginner (0-1 years)</SelectItem>
+                    <SelectItem value="intermediate">Intermediate (1-5 years)</SelectItem>
+                    <SelectItem value="advanced">Advanced (5+ years)</SelectItem>
+                    <SelectItem value="expert">Expert (10+ years)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="expectedInvestmentAmount">Expected Investment Amount</Label>
+                <Label htmlFor="riskTolerance">Risk Tolerance</Label>
                 <Select
-                  value={formData.expectedInvestmentAmount}
-                  onValueChange={(value) => updateFormData("expectedInvestmentAmount", value)}
+                  value={formData.riskTolerance}
+                  onValueChange={(value) => updateFormData("riskTolerance", value)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select amount range" />
+                    <SelectValue placeholder="Select your risk tolerance" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="under_1k">Under $1,000</SelectItem>
-                    <SelectItem value="1k_5k">$1,000 - $5,000</SelectItem>
-                    <SelectItem value="5k_25k">$5,000 - $25,000</SelectItem>
-                    <SelectItem value="25k_100k">$25,000 - $100,000</SelectItem>
-                    <SelectItem value="over_100k">Over $100,000</SelectItem>
+                    <SelectItem value="low">Low - Conservative</SelectItem>
+                    <SelectItem value="medium">Medium - Moderate</SelectItem>
+                    <SelectItem value="high">High - Aggressive</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
+          </div>
 
-            <div className="space-y-4 pt-4 border-t">
-              <h4 className="font-medium">PEP (Politically Exposed Person) Declaration</h4>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="isPEP"
-                  checked={formData.isPEP}
-                  onCheckedChange={(checked) => updateFormData("isPEP", checked)}
-                />
-                <Label htmlFor="isPEP">
-                  I am a Politically Exposed Person (PEP) or have close associations with a PEP
-                </Label>
-              </div>
-              {formData.isPEP && (
-                <div>
-                  <Label htmlFor="pepDetails">PEP Details</Label>
-                  <Textarea
-                    id="pepDetails"
-                    value={formData.pepDetails}
-                    onChange={(e) => updateFormData("pepDetails", e.target.value)}
-                    placeholder="Please provide details about your PEP status"
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Document Upload</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="idDocument">Government-issued ID (Passport, Driver's License, etc.)</Label>
+                <div className="mt-2">
+                  <input
+                    id="idDocument"
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={(e) => handleFileChange("idDocument", e.target.files?.[0] || null)}
+                    className="hidden"
                   />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => document.getElementById("idDocument")?.click()}
+                    className="w-full"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {documents.idDocument ? documents.idDocument.name : "Upload ID Document"}
+                  </Button>
                 </div>
-              )}
+              </div>
+              <div>
+                <Label htmlFor="proofOfAddress">Proof of Address (Utility Bill, Bank Statement, etc.)</Label>
+                <div className="mt-2">
+                  <input
+                    id="proofOfAddress"
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={(e) => handleFileChange("proofOfAddress", e.target.files?.[0] || null)}
+                    className="hidden"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => document.getElementById("proofOfAddress")?.click()}
+                    className="w-full"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {documents.proofOfAddress ? documents.proofOfAddress.name : "Upload Proof of Address"}
+                  </Button>
+                </div>
+              </div>
             </div>
-          </TabsContent>
+          </div>
 
-          <TabsContent value="compliance" className="space-y-4">
+          <div className="space-y-4">
             <h3 className="text-lg font-medium">Compliance & Declarations</h3>
-
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-center space-x-2">
-                <Checkbox
+                <input
                   id="sanctionsCheck"
+                  type="checkbox"
                   checked={formData.sanctionsCheck}
-                  onCheckedChange={(checked) => updateFormData("sanctionsCheck", checked)}
+                  onChange={(e) => updateFormData("sanctionsCheck", e.target.checked)}
+                  className="form-checkbox"
                 />
                 <Label htmlFor="sanctionsCheck">
                   I confirm that I am not subject to any sanctions or restrictions *
                 </Label>
               </div>
-
               <div className="flex items-center space-x-2">
-                <Checkbox
+                <input
                   id="termsAccepted"
+                  type="checkbox"
                   checked={formData.termsAccepted}
-                  onCheckedChange={(checked) => updateFormData("termsAccepted", checked)}
+                  onChange={(e) => updateFormData("termsAccepted", e.target.checked)}
+                  className="form-checkbox"
                 />
                 <Label htmlFor="termsAccepted">I accept the Terms and Conditions *</Label>
               </div>
-
               <div className="flex items-center space-x-2">
-                <Checkbox
+                <input
                   id="privacyPolicyAccepted"
+                  type="checkbox"
                   checked={formData.privacyPolicyAccepted}
-                  onCheckedChange={(checked) => updateFormData("privacyPolicyAccepted", checked)}
+                  onChange={(e) => updateFormData("privacyPolicyAccepted", e.target.checked)}
+                  className="form-checkbox"
                 />
                 <Label htmlFor="privacyPolicyAccepted">I accept the Privacy Policy *</Label>
               </div>
-
               <div className="flex items-center space-x-2">
-                <Checkbox
+                <input
                   id="marketingConsent"
+                  type="checkbox"
                   checked={formData.marketingConsent}
-                  onCheckedChange={(checked) => updateFormData("marketingConsent", checked)}
+                  onChange={(e) => updateFormData("marketingConsent", e.target.checked)}
+                  className="form-checkbox"
                 />
                 <Label htmlFor="marketingConsent">I consent to receiving marketing communications (optional)</Label>
               </div>
             </div>
-
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                By submitting this form, you declare that all information provided is true and accurate. Providing false
-                information may result in account suspension or legal action.
-              </AlertDescription>
-            </Alert>
-
-            {submitError && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{submitError}</AlertDescription>
-              </Alert>
-            )}
-
-            <div className="flex justify-between pt-4">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const steps = ["personal", "identity", "address", "financial", "compliance"]
-                  const currentIndex = steps.indexOf(currentStep)
-                  if (currentIndex > 0) {
-                    setCurrentStep(steps[currentIndex - 1])
-                  }
-                }}
-                disabled={currentStep === "personal"}
-              >
-                Previous
-              </Button>
-
-              <Button
-                onClick={handleSubmit}
-                disabled={!validateStep("compliance") || isSubmitting}
-                className="bg-gradient-to-r from-blue-600 to-blue-700"
-              >
-                {isSubmitting ? "Submitting..." : "Submit KYC Application"}
-              </Button>
-            </div>
-          </TabsContent>
+          </div>
 
           {/* Navigation for other steps */}
           {currentStep !== "compliance" && (
@@ -877,17 +760,36 @@ function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
               </Button>
             </div>
           )}
-        </Tabs>
-      </CardContent>
-    </Card>
+
+          {currentStep === "compliance" && (
+            <div className="flex justify-between pt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const steps = ["personal", "identity", "address", "financial", "compliance"]
+                  const currentIndex = steps.indexOf(currentStep)
+                  if (currentIndex > 0) {
+                    setCurrentStep(steps[currentIndex - 1])
+                  }
+                }}
+                disabled={currentStep === "personal"}
+              >
+                Previous
+              </Button>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting || !validateStep("compliance")}
+                className="bg-gradient-to-r from-blue-600 to-blue-700"
+              >
+                {isSubmitting ? "Submitting..." : "Submit KYC Application"}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </form>
   )
 }
 
-// ────────────────────────────────────────────────────────────
-// Exports
-// Provide both a named and default export so consumers can do either:
-//   import KYCForm from "…"           or
-//   import { KYCForm } from "…"
-// ────────────────────────────────────────────────────────────
-export { KYCForm }
 export default KYCForm

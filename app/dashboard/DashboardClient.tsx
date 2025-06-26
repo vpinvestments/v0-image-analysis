@@ -23,9 +23,11 @@ import {
   ExternalLink,
   Plus,
   Activity,
-  Target,
   Award,
   Gift,
+  LineChart,
+  PieChart,
+  Zap,
 } from "lucide-react"
 import { KYCForm } from "@/components/KYCForm"
 
@@ -121,7 +123,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
         {/* Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8 bg-slate-800/50 backdrop-blur-sm">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9 mb-8 bg-slate-800/50 backdrop-blur-sm">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
               Overview
@@ -142,9 +144,13 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               <Users className="w-4 h-4" />
               Referrals
             </TabsTrigger>
-            <TabsTrigger value="analysis" className="flex items-center gap-2">
-              <Target className="w-4 h-4" />
-              Analysis
+            <TabsTrigger value="market-analysis" className="flex items-center gap-2">
+              <LineChart className="w-4 h-4" />
+              Market
+            </TabsTrigger>
+            <TabsTrigger value="ai-analysis" className="flex items-center gap-2">
+              <Zap className="w-4 h-4" />
+              AI Analysis
             </TabsTrigger>
             <TabsTrigger value="support" className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4" />
@@ -218,21 +224,62 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </Card>
             </div>
 
-            {/* VP Vault Subscription */}
-            <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-              <CardHeader>
-                <CardTitle className="text-white">No Active Subscription</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-slate-300 mb-4">Start your investment journey with VP Vault.</p>
-                <Button
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                  onClick={() => router.push("/dashboard/vp-vault-subscription")}
-                >
-                  Subscribe to VP Vault
-                </Button>
-              </CardContent>
-            </Card>
+            {/* Quick Access Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* VP Vault Subscription */}
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-white">VP Vault</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-300 mb-4">Start your investment journey with VP Vault.</p>
+                  <Button
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 w-full"
+                    onClick={() => router.push("/dashboard/vp-vault-subscription")}
+                  >
+                    Subscribe to VP Vault
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Market Analysis */}
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <LineChart className="w-5 h-5" />
+                    Market Analysis
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-300 mb-4">Real-time market data and comprehensive analysis.</p>
+                  <Button
+                    className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 w-full"
+                    onClick={() => router.push("/market-analysis")}
+                  >
+                    View Market Analysis
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* AI Analysis */}
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <Zap className="w-5 h-5" />
+                    AI Analysis
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-300 mb-4">AI-powered technical analysis and trading signals.</p>
+                  <Button
+                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 w-full"
+                    onClick={() => router.push("/dashboard/technical-analysis")}
+                  >
+                    Open AI Analysis
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Portfolio Tab */}
@@ -466,25 +513,122 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             )}
           </TabsContent>
 
-          {/* Analysis Tab */}
-          <TabsContent value="analysis" className="space-y-6">
+          {/* Market Analysis Tab */}
+          <TabsContent value="market-analysis" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Market Overview */}
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <LineChart className="w-5 h-5" />
+                    Market Overview
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <LineChart className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                    <p className="text-slate-400 mb-4">Real-time market data and comprehensive analysis</p>
+                    <Button
+                      className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
+                      onClick={() => router.push("/market-overview")}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      View Market Overview
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Market Data */}
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <PieChart className="w-5 h-5" />
+                    Market Data
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <PieChart className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                    <p className="text-slate-400 mb-4">Live cryptocurrency market data and charts</p>
+                    <Button
+                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                      onClick={() => router.push("/market-data")}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      View Market Data
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Crypto ETFs */}
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5" />
+                    Crypto ETFs
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <TrendingUp className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                    <p className="text-slate-400 mb-4">Track and analyze cryptocurrency ETF performance</p>
+                    <Button
+                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                      onClick={() => router.push("/crypto-etfs")}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      View Crypto ETFs
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* On-Chain Analytics */}
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5" />
+                    On-Chain Analytics
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <BarChart3 className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                    <p className="text-slate-400 mb-4">Deep blockchain analytics and metrics</p>
+                    <Button
+                      className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700"
+                      onClick={() => router.push("/on-chain-analytics")}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      View Analytics
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* AI Analysis Tab */}
+          <TabsContent value="ai-analysis" className="space-y-6">
             <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-white flex items-center gap-2">
-                  <Target className="w-5 h-5" />
+                  <Zap className="w-5 h-5" />
                   AI Technical Analysis
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-center py-12">
-                  <Target className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <Zap className="w-16 h-16 text-slate-600 mx-auto mb-4" />
                   <p className="text-slate-400 mb-4">Get AI-powered market analysis and trading insights</p>
                   <Button
                     className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
                     onClick={() => router.push("/dashboard/technical-analysis")}
                   >
                     <ExternalLink className="w-4 h-4 mr-2" />
-                    Open Analysis Center
+                    Open AI Analysis Center
                   </Button>
                 </div>
               </CardContent>

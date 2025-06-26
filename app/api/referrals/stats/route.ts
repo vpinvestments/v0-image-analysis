@@ -5,39 +5,48 @@ const sql = neon(process.env.DATABASE_URL!)
 
 export async function GET(request: NextRequest) {
   try {
-    // Get overall referral statistics
+    const { searchParams } = new URL(request.url)
+    const userId = searchParams.get("userId")
+
+    if (!userId) {
+      return NextResponse.json({ error: "User ID required" }, { status: 400 })
+    }
+
+    // Get referral stats for the user
     const stats = await sql`
       SELECT 
-        COUNT(DISTINCT r.id) as total_referrals,
+        COUNT(r.id) as total_referrals,
         COALESCE(SUM(r.commission_amount), 0) as total_commissions,
         COALESCE(SUM(CASE WHEN r.status = 'pending' THEN r.commission_amount ELSE 0 END), 0) as pending_commissions,
-        COUNT(DISTINCT r.referrer_id) as active_referrers
-      FROM referrals r
+        u.referral_code,
+        rt.name as tier,
+        rt.commission_rate
+      FROM users u
+      LEFT JOIN referrals r ON u.id = r.referrer_id
+      LEFT JOIN referral_tiers rt ON u.referral_tier_id = rt.id
+      WHERE u.id = ${userId}
+      GROUP BY u.id, u.referral_code, rt.name, rt.commission_rate
     `
 
-    const tierStats = await sql`
-      SELECT 
-        rt.name,
-        rt.commission_rate,
-        COUNT(r.id) as referral_count
-      FROM referral_tiers rt
-      LEFT JOIN referrals r ON r.tier_id = rt.id
-      GROUP BY rt.id, rt.name, rt.commission_rate
-      ORDER BY rt.commission_rate ASC
-    `
+    const result = stats[0] || {
+      total_referrals: 0,
+      total_commissions: 0,
+      pending_commissions: 0,
+      referral_code: `VP${userId.slice(-6)}`,
+      tier: "Basic",
+      commission_rate: 10,
+    }
 
     return NextResponse.json({
-      success: true,
-      data: {
-        totalReferrals: Number.parseInt(stats[0]?.total_referrals || "0"),
-        totalCommissions: Number.parseFloat(stats[0]?.total_commissions || "0"),
-        pendingCommissions: Number.parseFloat(stats[0]?.pending_commissions || "0"),
-        activeReferrers: Number.parseInt(stats[0]?.active_referrers || "0"),
-        tiers: tierStats,
-      },
+      totalReferrals: Number.parseInt(result.total_referrals),
+      totalCommissions: Number.parseFloat(result.total_commissions),
+      pendingCommissions: Number.parseFloat(result.pending_commissions),
+      referralCode: result.referral_code,
+      tier: result.tier,
+      commissionRate: Number.parseFloat(result.commission_rate),
     })
   } catch (error) {
     console.error("Error fetching referral stats:", error)
-    return NextResponse.json({ success: false, error: "Failed to fetch referral statistics" }, { status: 500 })
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
