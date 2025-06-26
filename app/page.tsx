@@ -270,7 +270,7 @@ export default function Home() {
                       </div>
                       <CardTitle className="text-xl font-bold text-gray-900 dark:text-white">Market Data</CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-200 text-base">
                       Real-time cryptocurrency market information and analysis
                     </CardDescription>
                   </CardHeader>
@@ -325,7 +325,7 @@ export default function Home() {
                         Investment Tools
                       </CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-200 text-base">
                       Professional calculators and planning tools
                     </CardDescription>
                   </CardHeader>
@@ -380,7 +380,7 @@ export default function Home() {
                         Premium Services
                       </CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-200 text-base">
                       Advanced trading and portfolio management solutions
                     </CardDescription>
                   </CardHeader>
@@ -435,7 +435,7 @@ export default function Home() {
                       </div>
                       <CardTitle className="text-xl font-bold text-gray-900 dark:text-white">Resources</CardTitle>
                     </div>
-                    <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
+                    <CardDescription className="text-gray-600 dark:text-gray-200 text-base">
                       Educational content and practical resources
                     </CardDescription>
                   </CardHeader>
@@ -488,7 +488,7 @@ export default function Home() {
                       <Repeat className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                     </div>
                     <CardTitle className="text-lg text-gray-900 dark:text-white">Crypto Converter</CardTitle>
-                    <CardDescription className="text-gray-600 dark:text-gray-300">
+                    <CardDescription className="text-gray-600 dark:text-gray-200">
                       Convert between cryptocurrencies and fiat currencies
                     </CardDescription>
                   </CardHeader>
@@ -505,7 +505,7 @@ export default function Home() {
                       <CalendarIcon className="h-6 w-6 text-green-600 dark:text-green-400" />
                     </div>
                     <CardTitle className="text-lg text-gray-900 dark:text-white">Crypto Events</CardTitle>
-                    <CardDescription className="text-gray-600 dark:text-gray-300">
+                    <CardDescription className="text-gray-600 dark:text-gray-200">
                       Stay updated with important cryptocurrency events
                     </CardDescription>
                   </CardHeader>
@@ -522,7 +522,7 @@ export default function Home() {
                       <Globe className="h-6 w-6 text-purple-600 dark:text-purple-400" />
                     </div>
                     <CardTitle className="text-lg text-gray-900 dark:text-white">All Pages</CardTitle>
-                    <CardDescription className="text-gray-600 dark:text-gray-300">
+                    <CardDescription className="text-gray-600 dark:text-gray-200">
                       Explore all available tools and resources
                     </CardDescription>
                   </CardHeader>
@@ -570,7 +570,7 @@ export default function Home() {
               <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
                 Ready to Start Your Crypto Investment Journey?
               </h2>
-              <p className="text-lg text-gray-600 dark:text-gray-300">
+              <p className="text-lg text-gray-600 dark:text-gray-200">
                 Join thousands of investors who trust VP Investments for their cryptocurrency portfolio management.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -636,7 +636,7 @@ export default function Home() {
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">Live Market Analysis</h2>
               <div className="flex items-center space-x-2">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-sm text-gray-600 dark:text-gray-400">Live Data</span>
+                <span className="text-sm text-gray-600 dark:text-gray-300">Live Data</span>
               </div>
             </div>
 
@@ -697,23 +697,23 @@ export default function Home() {
           {selectedCoin && (
             <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
-                <span className="text-gray-600 dark:text-gray-400">Price: </span>
+                <span className="text-gray-600 dark:text-gray-300">Price: </span>
                 <span className="font-medium text-gray-900 dark:text-white">
                   {formatPrice(selectedCoin.current_price)}
                 </span>
               </div>
               <div>
-                <span className="text-gray-600 dark:text-gray-400">24h Change: </span>
+                <span className="text-gray-600 dark:text-gray-300">24h Change: </span>
                 {formatPercentage(selectedCoin.price_change_percentage_24h)}
               </div>
               <div>
-                <span className="text-gray-600 dark:text-gray-400">Market Cap: </span>
+                <span className="text-gray-600 dark:text-gray-300">Market Cap: </span>
                 <span className="font-medium text-gray-900 dark:text-white">
                   {formatMarketCap(selectedCoin.market_cap)}
                 </span>
               </div>
               <div>
-                <span className="text-gray-600 dark:text-gray-400">Volume: </span>
+                <span className="text-gray-600 dark:text-gray-300">Volume: </span>
                 <span className="font-medium text-gray-900 dark:text-white">
                   {formatMarketCap(selectedCoin.total_volume)}
                 </span>

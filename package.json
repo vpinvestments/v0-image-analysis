@@ -9,6 +9,9 @@
     "start": "next start"
   },
   "dependencies": {
+    "@emotion/is-prop-valid": "latest",
+    "@headlessui/react": "latest",
+    "@heroicons/react": "latest",
     "@hookform/resolvers": "latest",
     "@neondatabase/serverless": "latest",
     "@radix-ui/react-accordion": "1.2.2",
@@ -49,6 +52,7 @@
     "date-fns": "4.1.0",
     "embla-carousel-react": "8.5.1",
     "ethers": "latest",
+    "framer-motion": "latest",
     "input-otp": "1.4.1",
     "jspdf": "latest",
     "lucide-react": "^0.454.0",
@@ -58,7 +62,9 @@
     "react-day-picker": "8.10.1",
     "react-dom": "^19",
     "react-hook-form": "latest",
+    "react-intersection-observer": "latest",
     "react-resizable-panels": "^2.1.7",
+    "react-router-dom": "latest",
     "recharts": "latest",
     "server-only": "latest",
     "sonner": "^1.7.1",
