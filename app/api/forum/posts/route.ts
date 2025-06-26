@@ -16,70 +16,436 @@ export async function GET(request: NextRequest) {
 
     console.log("Forum posts API called with params:", { page, limit, category, search, sort })
 
-    // Simple query without complex JOINs for better compatibility
-    let baseQuery = `
-      SELECT 
-        fp.id,
-        fp.title,
-        fp.content,
-        fp.created_at,
-        fp.updated_at,
-        fp.likes_count,
-        fp.replies_count,
-        fp.views_count,
-        fp.is_pinned,
-        fp.tags,
-        u.name as author_name,
-        u.avatar_url as author_avatar,
-        COALESCE(fc.name, 'General') as category_name,
-        COALESCE(fc.slug, 'general') as category_slug,
-        COALESCE(fc.icon, '💬') as category_icon
-      FROM forum_posts fp
-      JOIN users u ON fp.user_id = u.id
-      LEFT JOIN forum_categories fc ON fp.category_id = fc.id
-    `
+    // Build query using tagged template literals
+    let result
 
-    const conditions = []
-    const params = []
-
-    // Add category filter
-    if (category && category !== "all") {
-      conditions.push(`fc.slug = $${params.length + 1}`)
-      params.push(category)
+    if (category && category !== "all" && search) {
+      // Both category and search filters
+      const searchTerm = `%${search}%`
+      switch (sort) {
+        case "popular":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category} AND (fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm})
+            ORDER BY fp.likes_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "replies":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category} AND (fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm})
+            ORDER BY fp.replies_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "views":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category} AND (fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm})
+            ORDER BY fp.views_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        default:
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category} AND (fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm})
+            ORDER BY fp.is_pinned DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+      }
+    } else if (category && category !== "all") {
+      // Only category filter
+      switch (sort) {
+        case "popular":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category}
+            ORDER BY fp.likes_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "replies":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category}
+            ORDER BY fp.replies_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "views":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category}
+            ORDER BY fp.views_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        default:
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fc.slug = ${category}
+            ORDER BY fp.is_pinned DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+      }
+    } else if (search) {
+      // Only search filter
+      const searchTerm = `%${search}%`
+      switch (sort) {
+        case "popular":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm}
+            ORDER BY fp.likes_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "replies":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm}
+            ORDER BY fp.replies_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "views":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm}
+            ORDER BY fp.views_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        default:
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            WHERE fp.title ILIKE ${searchTerm} OR fp.content ILIKE ${searchTerm}
+            ORDER BY fp.is_pinned DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+      }
+    } else {
+      // No filters
+      switch (sort) {
+        case "popular":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            ORDER BY fp.likes_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "replies":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            ORDER BY fp.replies_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        case "views":
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            ORDER BY fp.views_count DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+          break
+        default:
+          result = await sql`
+            SELECT 
+              fp.id,
+              fp.title,
+              fp.content,
+              fp.created_at,
+              fp.updated_at,
+              fp.likes_count,
+              fp.replies_count,
+              fp.views_count,
+              fp.is_pinned,
+              fp.tags,
+              u.name as author_name,
+              u.avatar_url as author_avatar,
+              COALESCE(fc.name, 'General') as category_name,
+              COALESCE(fc.slug, 'general') as category_slug,
+              COALESCE(fc.icon, '💬') as category_icon
+            FROM forum_posts fp
+            JOIN users u ON fp.user_id = u.id
+            LEFT JOIN forum_categories fc ON fp.category_id = fc.id
+            ORDER BY fp.is_pinned DESC, fp.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          `
+      }
     }
-
-    // Add search filter
-    if (search) {
-      conditions.push(`(fp.title ILIKE $${params.length + 1} OR fp.content ILIKE $${params.length + 1})`)
-      params.push(`%${search}%`)
-    }
-
-    if (conditions.length > 0) {
-      baseQuery += ` WHERE ${conditions.join(" AND ")}`
-    }
-
-    // Add ordering
-    switch (sort) {
-      case "popular":
-        baseQuery += ` ORDER BY fp.likes_count DESC, fp.created_at DESC`
-        break
-      case "replies":
-        baseQuery += ` ORDER BY fp.replies_count DESC, fp.created_at DESC`
-        break
-      case "views":
-        baseQuery += ` ORDER BY fp.views_count DESC, fp.created_at DESC`
-        break
-      default:
-        baseQuery += ` ORDER BY fp.is_pinned DESC, fp.created_at DESC`
-    }
-
-    baseQuery += ` LIMIT $${params.length + 1} OFFSET $${params.length + 2}`
-    params.push(limit, offset)
-
-    console.log("Executing query:", baseQuery)
-    console.log("With params:", params)
-
-    const result = await sql(baseQuery, params)
 
     // Transform the result to match expected format
     const posts = result.map((row: any) => ({

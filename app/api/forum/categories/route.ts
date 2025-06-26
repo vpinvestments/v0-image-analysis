@@ -7,7 +7,7 @@ export async function GET() {
   try {
     console.log("Fetching forum categories...")
 
-    // Simple query to get categories with post counts
+    // Use tagged template literal syntax
     const categories = await sql`
       SELECT 
         fc.id,
@@ -20,7 +20,7 @@ export async function GET() {
       FROM forum_categories fc
       LEFT JOIN forum_posts fp ON fc.id = fp.category_id
       GROUP BY fc.id, fc.name, fc.description, fc.icon, fc.slug
-      ORDER BY fc.sort_order, fc.name
+      ORDER BY fc.name
     `
 
     console.log("Categories fetched:", categories.length)
@@ -68,5 +68,32 @@ export async function GET() {
       success: false,
       error: error instanceof Error ? error.message : "Unknown error",
     })
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const { name, description, icon, slug } = await request.json()
+
+    if (!name || !description || !icon || !slug) {
+      return NextResponse.json({ error: "All fields are required" }, { status: 400 })
+    }
+
+    const category = await sql`
+      INSERT INTO forum_categories (name, description, icon, slug)
+      VALUES (${name}, ${description}, ${icon}, ${slug})
+      RETURNING *
+    `
+
+    return NextResponse.json({ category: category[0] }, { status: 201 })
+  } catch (error) {
+    console.error("Create forum category error:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to create category",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
