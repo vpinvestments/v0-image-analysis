@@ -1,439 +1,486 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { FluidContainer } from "@/components/fluid-container"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Input } from "@/components/ui/input"
-import {
-  MessageSquare,
-  Users,
-  Clock,
-  Search,
-  TrendingUp,
-  Pin,
-  Eye,
-  ThumbsUp,
-  MessageCircle,
-  Filter,
-  Plus,
-} from "lucide-react"
-
-interface ForumCategory {
-  id: string
-  name: string
-  description: string
-  topics: number
-  posts: number
-  lastActivity: string
-  color: string
-}
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { MessageSquare, Plus, Search, Pin, Eye, ThumbsUp, MessageCircle } from "lucide-react"
+import { useAuth } from "@/lib/auth-context"
 
 interface ForumPost {
   id: string
   title: string
   content: string
   author: {
+    id: string
     name: string
-    avatar: string
-    badge?: string
+    avatar?: string
+    badges: string[]
   }
   category: string
-  timestamp: string
+  createdAt: string
+  updatedAt: string
+  likes: number
   replies: number
   views: number
-  likes: number
   isPinned: boolean
-  isHot: boolean
   tags: string[]
 }
 
+interface ForumCategory {
+  id: string
+  name: string
+  description: string
+  icon: string
+  postCount: number
+  lastPost?: {
+    title: string
+    author: string
+    timestamp: string
+  }
+}
+
 export default function ForumsClient() {
-  const [categories] = useState<ForumCategory[]>([
-    {
-      id: "general",
-      name: "General Discussion",
-      description: "General crypto and trading discussions",
-      topics: 1247,
-      posts: 8934,
-      lastActivity: "2 minutes ago",
-      color: "bg-blue-500",
-    },
-    {
-      id: "technical",
-      name: "Technical Analysis",
-      description: "Chart analysis, indicators, and trading strategies",
-      topics: 892,
-      posts: 5621,
-      lastActivity: "5 minutes ago",
-      color: "bg-green-500",
-    },
-    {
-      id: "altcoins",
-      name: "Altcoins",
-      description: "Discussion about alternative cryptocurrencies",
-      topics: 634,
-      posts: 3847,
-      lastActivity: "12 minutes ago",
-      color: "bg-purple-500",
-    },
-    {
-      id: "defi",
-      name: "DeFi & Yield Farming",
-      description: "Decentralized finance protocols and strategies",
-      topics: 423,
-      posts: 2156,
-      lastActivity: "18 minutes ago",
-      color: "bg-yellow-500",
-    },
-    {
-      id: "news",
-      name: "News & Events",
-      description: "Latest crypto news and market events",
-      topics: 756,
-      posts: 4329,
-      lastActivity: "1 hour ago",
-      color: "bg-red-500",
-    },
-    {
-      id: "beginners",
-      name: "Beginners Corner",
-      description: "Questions and guidance for new traders",
-      topics: 567,
-      posts: 3892,
-      lastActivity: "25 minutes ago",
-      color: "bg-orange-500",
-    },
-  ])
-
+  const { user, isAuthenticated } = useAuth()
   const [posts, setPosts] = useState<ForumPost[]>([])
+  const [categories, setCategories] = useState<ForumCategory[]>([])
+  const [selectedCategory, setSelectedCategory] = useState<string>("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [sortBy, setSortBy] = useState("recent")
+  const [isCreatePostOpen, setIsCreatePostOpen] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState("")
+  const [newPost, setNewPost] = useState({
+    title: "",
+    content: "",
+    category: "",
+    tags: "",
+  })
 
+  // Mock data - replace with actual API calls
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setPosts([
-        {
-          id: "1",
-          title: "Bitcoin Technical Analysis: Bullish Pennant Formation Spotted",
-          content:
-            "I've been analyzing BTC's price action over the past few weeks and noticed a clear bullish pennant formation. The volume profile suggests...",
-          author: {
-            name: "CryptoAnalyst_Pro",
-            avatar: "/placeholder.svg?height=40&width=40",
-            badge: "Expert",
-          },
-          category: "Technical Analysis",
-          timestamp: "2 minutes ago",
-          replies: 23,
-          views: 456,
-          likes: 67,
-          isPinned: true,
-          isHot: true,
-          tags: ["BTC", "Technical Analysis", "Bullish"],
-        },
-        {
-          id: "2",
-          title: "DeFi Yield Farming Strategy: 15% APY with Low Risk",
-          content:
-            "Found an interesting yield farming opportunity on Compound Finance. Here's my detailed analysis of the risk/reward ratio...",
-          author: {
-            name: "DeFiMaster",
-            avatar: "/placeholder.svg?height=40&width=40",
-            badge: "Pro",
-          },
-          category: "DeFi & Yield Farming",
-          timestamp: "15 minutes ago",
-          replies: 18,
-          views: 234,
-          likes: 45,
-          isPinned: false,
-          isHot: true,
-          tags: ["DeFi", "Yield Farming", "Compound"],
-        },
-        {
-          id: "3",
-          title: "Ethereum 2.0 Staking: Complete Guide for Beginners",
-          content:
-            "With the recent updates to Ethereum staking, I thought I'd share a comprehensive guide for those looking to start staking ETH...",
-          author: {
-            name: "ETH_Validator",
-            avatar: "/placeholder.svg?height=40&width=40",
-            badge: "Validator",
-          },
-          category: "Beginners Corner",
-          timestamp: "1 hour ago",
-          replies: 34,
-          views: 789,
-          likes: 89,
-          isPinned: false,
-          isHot: false,
-          tags: ["ETH", "Staking", "Guide"],
-        },
-        {
-          id: "4",
-          title: "Market Update: Fed Decision Impact on Crypto Markets",
-          content:
-            "The recent Federal Reserve decision has significant implications for crypto markets. Let's discuss the potential outcomes...",
-          author: {
-            name: "MarketWatcher",
-            avatar: "/placeholder.svg?height=40&width=40",
-            badge: "Analyst",
-          },
-          category: "News & Events",
+    const mockCategories: ForumCategory[] = [
+      {
+        id: "general",
+        name: "General Discussion",
+        description: "General crypto and investment discussions",
+        icon: "💬",
+        postCount: 1247,
+        lastPost: {
+          title: "Welcome to VP Investments Community!",
+          author: "Admin",
           timestamp: "2 hours ago",
-          replies: 56,
-          views: 1234,
-          likes: 123,
-          isPinned: false,
-          isHot: true,
-          tags: ["Fed", "Market Analysis", "News"],
         },
-        {
-          id: "5",
-          title: "Solana vs Ethereum: Performance Comparison 2024",
-          content:
-            "I've been comparing the performance metrics of Solana and Ethereum throughout 2024. Here are my findings...",
-          author: {
-            name: "BlockchainDev",
-            avatar: "/placeholder.svg?height=40&width=40",
-            badge: "Developer",
-          },
-          category: "Altcoins",
+      },
+      {
+        id: "trading",
+        name: "Trading Strategies",
+        description: "Share and discuss trading strategies",
+        icon: "📈",
+        postCount: 892,
+        lastPost: {
+          title: "DCA vs Lump Sum Investment",
+          author: "CryptoTrader",
+          timestamp: "1 hour ago",
+        },
+      },
+      {
+        id: "analysis",
+        name: "Market Analysis",
+        description: "Technical and fundamental analysis",
+        icon: "📊",
+        postCount: 634,
+        lastPost: {
+          title: "Bitcoin Weekly Analysis",
+          author: "AnalystPro",
           timestamp: "3 hours ago",
-          replies: 42,
-          views: 567,
-          likes: 78,
-          isPinned: false,
-          isHot: false,
-          tags: ["SOL", "ETH", "Comparison"],
         },
-      ])
-      setLoading(false)
-    }, 1000)
+      },
+      {
+        id: "news",
+        name: "Crypto News",
+        description: "Latest cryptocurrency news and updates",
+        icon: "📰",
+        postCount: 445,
+        lastPost: {
+          title: "SEC Approves New Bitcoin ETF",
+          author: "NewsBot",
+          timestamp: "30 minutes ago",
+        },
+      },
+      {
+        id: "support",
+        name: "Platform Support",
+        description: "Get help with VP Investments platform",
+        icon: "🛠️",
+        postCount: 234,
+        lastPost: {
+          title: "How to connect exchange API?",
+          author: "NewUser123",
+          timestamp: "4 hours ago",
+        },
+      },
+    ]
+
+    const mockPosts: ForumPost[] = [
+      {
+        id: "1",
+        title: "Bitcoin Price Prediction for 2024",
+        content: "What are your thoughts on Bitcoin reaching $100k in 2024? I've been analyzing the charts and...",
+        author: {
+          id: "1",
+          name: "CryptoAnalyst",
+          avatar: "/placeholder.svg?height=40&width=40",
+          badges: ["Expert", "Verified"],
+        },
+        category: "analysis",
+        createdAt: "2024-01-15T10:30:00Z",
+        updatedAt: "2024-01-15T10:30:00Z",
+        likes: 45,
+        replies: 23,
+        views: 1250,
+        isPinned: true,
+        tags: ["bitcoin", "prediction", "analysis"],
+      },
+      {
+        id: "2",
+        title: "Best DeFi Protocols for Yield Farming",
+        content: "I've been researching different DeFi protocols for yield farming. Here are my top picks...",
+        author: {
+          id: "2",
+          name: "DeFiMaster",
+          avatar: "/placeholder.svg?height=40&width=40",
+          badges: ["Pro Trader"],
+        },
+        category: "trading",
+        createdAt: "2024-01-15T09:15:00Z",
+        updatedAt: "2024-01-15T09:15:00Z",
+        likes: 32,
+        replies: 18,
+        views: 890,
+        isPinned: false,
+        tags: ["defi", "yield-farming", "protocols"],
+      },
+      {
+        id: "3",
+        title: "How to Set Up Your First Crypto Portfolio",
+        content: "New to crypto investing? Here's a comprehensive guide on setting up your first portfolio...",
+        author: {
+          id: "3",
+          name: "InvestmentGuru",
+          avatar: "/placeholder.svg?height=40&width=40",
+          badges: ["Mentor", "Top Contributor"],
+        },
+        category: "general",
+        createdAt: "2024-01-15T08:45:00Z",
+        updatedAt: "2024-01-15T08:45:00Z",
+        likes: 67,
+        replies: 34,
+        views: 2100,
+        isPinned: false,
+        tags: ["beginner", "portfolio", "guide"],
+      },
+    ]
+
+    setCategories(mockCategories)
+    setPosts(mockPosts)
+    setLoading(false)
   }, [])
 
-  const filteredPosts = posts.filter(
-    (post) =>
-      post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      post.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      post.tags.some((tag) => tag.toLowerCase().includes(searchTerm.toLowerCase())),
-  )
+  const handleCreatePost = async () => {
+    if (!isAuthenticated || !newPost.title || !newPost.content) return
+
+    const post: ForumPost = {
+      id: Date.now().toString(),
+      title: newPost.title,
+      content: newPost.content,
+      author: {
+        id: user?.id || "",
+        name: user?.name || "Anonymous",
+        avatar: user?.avatar,
+        badges: user?.badges || [],
+      },
+      category: newPost.category || "general",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      likes: 0,
+      replies: 0,
+      views: 0,
+      isPinned: false,
+      tags: newPost.tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+    }
+
+    setPosts((prev) => [post, ...prev])
+    setNewPost({ title: "", content: "", category: "", tags: "" })
+    setIsCreatePostOpen(false)
+  }
+
+  const filteredPosts = posts.filter((post) => {
+    const matchesCategory = selectedCategory === "all" || post.category === selectedCategory
+    const matchesSearch =
+      post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      post.content.toLowerCase().includes(searchQuery.toLowerCase())
+    return matchesCategory && matchesSearch
+  })
+
+  const sortedPosts = [...filteredPosts].sort((a, b) => {
+    switch (sortBy) {
+      case "popular":
+        return b.likes - a.likes
+      case "replies":
+        return b.replies - a.replies
+      case "views":
+        return b.views - a.views
+      default:
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    }
+  })
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <FluidContainer>
-          <div className="py-8">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded w-48 mb-4"></div>
-              <div className="h-4 bg-gray-200 rounded w-96 mb-8"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                <div className="lg:col-span-3 space-y-6">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="bg-white p-6 rounded-lg shadow-sm">
-                      <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-                      <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+        <div className="container mx-auto px-4">
+          <div className="animate-pulse space-y-4">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-24 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+            ))}
           </div>
-        </FluidContainer>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <FluidContainer>
-        <div className="py-8">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Trading Forums</h1>
-            <p className="text-gray-600">Join discussions, share insights, and learn from the community</p>
-          </div>
-
-          {/* Search and Actions */}
-          <div className="flex flex-col sm:flex-row gap-4 mb-8">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                placeholder="Search discussions, topics, or tags..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline">
-                <Filter className="h-4 w-4 mr-2" />
-                Filter
-              </Button>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                New Topic
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            {/* Main Content */}
-            <div className="lg:col-span-3">
-              {/* Forum Posts */}
-              <div className="space-y-4">
-                {filteredPosts.map((post) => (
-                  <Card key={post.id} className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-6">
-                      <div className="flex items-start space-x-4">
-                        <Avatar>
-                          <AvatarImage src={post.author.avatar || "/placeholder.svg"} alt={post.author.name} />
-                          <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2 mb-2">
-                            {post.isPinned && <Pin className="h-4 w-4 text-blue-600" />}
-                            {post.isHot && <TrendingUp className="h-4 w-4 text-red-500" />}
-                            <h3 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer">
-                              {post.title}
-                            </h3>
-                          </div>
-                          <div className="flex items-center space-x-2 mb-2">
-                            <span className="font-medium text-gray-700">{post.author.name}</span>
-                            {post.author.badge && (
-                              <Badge variant="secondary" className="text-xs">
-                                {post.author.badge}
-                              </Badge>
-                            )}
-                            <Badge variant="outline" className="text-xs">
-                              {post.category}
-                            </Badge>
-                            <span className="text-xs text-gray-500 flex items-center">
-                              <Clock className="h-3 w-3 mr-1" />
-                              {post.timestamp}
-                            </span>
-                          </div>
-                          <p className="text-gray-600 mb-3 line-clamp-2">{post.content}</p>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center space-x-4 text-sm text-gray-500">
-                              <div className="flex items-center space-x-1">
-                                <MessageCircle className="h-4 w-4" />
-                                <span>{post.replies}</span>
-                              </div>
-                              <div className="flex items-center space-x-1">
-                                <Eye className="h-4 w-4" />
-                                <span>{post.views}</span>
-                              </div>
-                              <div className="flex items-center space-x-1">
-                                <ThumbsUp className="h-4 w-4" />
-                                <span>{post.likes}</span>
-                              </div>
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {post.tags.map((tag, index) => (
-                                <Badge key={index} variant="outline" className="text-xs">
-                                  #{tag}
-                                </Badge>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {/* Load More */}
-              <div className="mt-8 text-center">
-                <Button variant="outline">Load More Discussions</Button>
-              </div>
-            </div>
-
-            {/* Sidebar */}
-            <div className="space-y-6">
-              {/* Categories */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <MessageSquare className="h-5 w-5 mr-2" />
-                    Categories
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {categories.map((category) => (
-                      <div
-                        key={category.id}
-                        className="flex items-center p-3 rounded-lg border hover:bg-gray-50 transition-colors cursor-pointer"
-                      >
-                        <div className={`${category.color} w-3 h-3 rounded-full mr-3`}></div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 text-sm">{category.name}</p>
-                          <p className="text-xs text-gray-500">{category.topics} topics</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Forum Stats */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Users className="h-5 w-5 mr-2" />
-                    Forum Stats
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Total Topics</span>
-                      <span className="font-semibold">4,519</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Total Posts</span>
-                      <span className="font-semibold">28,779</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Active Members</span>
-                      <span className="font-semibold">1,247</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Online Now</span>
-                      <span className="font-semibold text-green-600">89</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Popular Tags */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Popular Tags</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {["BTC", "ETH", "DeFi", "Technical Analysis", "Altcoins", "Trading", "News", "Staking"].map(
-                      (tag) => (
-                        <Badge key={tag} variant="outline" className="cursor-pointer hover:bg-blue-50">
-                          #{tag}
-                        </Badge>
-                      ),
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+      <div className="container mx-auto px-4">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Community Forums</h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            Join discussions on trading strategies, market analysis, and cryptocurrency insights
+          </p>
         </div>
-      </FluidContainer>
+
+        {/* Categories Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          {categories.map((category) => (
+            <Card
+              key={category.id}
+              className="hover:shadow-lg transition-shadow cursor-pointer bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-xl dark:hover:shadow-gray-700/20"
+            >
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-2xl">{category.icon}</span>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">{category.name}</h3>
+                  </div>
+                  <Badge variant="secondary" className="dark:bg-gray-700 dark:text-gray-300">
+                    {category.postCount}
+                  </Badge>
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{category.description}</p>
+                {category.lastPost && (
+                  <div className="text-xs text-gray-500 dark:text-gray-500">
+                    <div className="font-medium">{category.lastPost.title}</div>
+                    <div>
+                      by {category.lastPost.author} • {category.lastPost.timestamp}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Forum Controls */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input
+              placeholder="Search posts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+            />
+          </div>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <SelectTrigger className="w-full sm:w-48 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100">
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+              <SelectItem value="all">All Categories</SelectItem>
+              {categories.map((category) => (
+                <SelectItem key={category.id} value={category.id}>
+                  {category.icon} {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-full sm:w-48 dark:bg-gray-800 dark:border-gray-700">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+              <SelectItem value="recent">Most Recent</SelectItem>
+              <SelectItem value="popular">Most Popular</SelectItem>
+              <SelectItem value="replies">Most Replies</SelectItem>
+              <SelectItem value="views">Most Views</SelectItem>
+            </SelectContent>
+          </Select>
+          <Dialog open={isCreatePostOpen} onOpenChange={setIsCreatePostOpen}>
+            <DialogTrigger asChild>
+              <Button className="whitespace-nowrap">
+                <Plus className="h-4 w-4 mr-2" />
+                New Post
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+              <DialogHeader>
+                <DialogTitle className="dark:text-white">Create New Post</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <Input
+                  placeholder="Post title..."
+                  value={newPost.title}
+                  onChange={(e) => setNewPost((prev) => ({ ...prev, title: e.target.value }))}
+                  className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                />
+                <Select
+                  value={newPost.category}
+                  onValueChange={(value) => setNewPost((prev) => ({ ...prev, category: value }))}
+                >
+                  <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent className="dark:bg-gray-800 dark:border-gray-700">
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        {category.icon} {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Textarea
+                  placeholder="Write your post content..."
+                  value={newPost.content}
+                  onChange={(e) => setNewPost((prev) => ({ ...prev, content: e.target.value }))}
+                  rows={6}
+                  className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                />
+                <Input
+                  placeholder="Tags (comma separated)"
+                  value={newPost.tags}
+                  onChange={(e) => setNewPost((prev) => ({ ...prev, tags: e.target.value }))}
+                  className="dark:bg-gray-700 dark:border-gray-600"
+                />
+                <div className="flex justify-end space-x-2">
+                  <Button variant="outline" onClick={() => setIsCreatePostOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={handleCreatePost} disabled={!newPost.title || !newPost.content}>
+                    Create Post
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Posts List */}
+        <div className="space-y-4">
+          {sortedPosts.map((post) => (
+            <Card
+              key={post.id}
+              className="hover:shadow-lg transition-shadow bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-xl dark:hover:shadow-gray-700/20"
+            >
+              <CardContent className="p-6">
+                <div className="flex items-start space-x-4">
+                  <Avatar className="h-12 w-12">
+                    <AvatarImage src={post.author.avatar || "/placeholder.svg"} />
+                    <AvatarFallback className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                      {post.author.name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center space-x-2 mb-2">
+                      {post.isPinned && <Pin className="h-4 w-4 text-blue-500" />}
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer">
+                        {post.title}
+                      </h3>
+                    </div>
+                    <div className="flex items-center space-x-2 mb-2">
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">{post.author.name}</span>
+                      {post.author.badges.map((badge) => (
+                        <Badge
+                          key={badge}
+                          variant="secondary"
+                          className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800"
+                        >
+                          {badge}
+                        </Badge>
+                      ))}
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {new Date(post.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">{post.content}</p>
+                    <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                      <div className="flex items-center space-x-1">
+                        <ThumbsUp className="h-4 w-4" />
+                        <span>{post.likes}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <MessageCircle className="h-4 w-4" />
+                        <span>{post.replies}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Eye className="h-4 w-4" />
+                        <span>{post.views}</span>
+                      </div>
+                      <div className="flex space-x-1">
+                        {post.tags.map((tag) => (
+                          <Badge
+                            key={tag}
+                            variant="outline"
+                            className="text-xs dark:border-gray-600 dark:text-gray-400"
+                          >
+                            #{tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {sortedPosts.length === 0 && (
+          <Card className="text-center py-12 dark:bg-gray-800 dark:border-gray-700">
+            <CardContent>
+              <MessageSquare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No posts found</h3>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">
+                {searchQuery ? "Try adjusting your search terms" : "Be the first to start a discussion!"}
+              </p>
+              {isAuthenticated && (
+                <Button onClick={() => setIsCreatePostOpen(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create First Post
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   )
 }
