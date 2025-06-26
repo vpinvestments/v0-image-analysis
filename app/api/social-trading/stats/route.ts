@@ -24,17 +24,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       stats: {
-        totalTraders: Number.parseInt(platformStats.total_traders) || 0,
-        verifiedTraders: Number.parseInt(platformStats.verified_traders) || 0,
-        totalFollowers: Number.parseInt(platformStats.total_followers) || 0,
-        totalCopiers: Number.parseInt(platformStats.total_copiers) || 0,
+        totalTraders: Number(platformStats.total_traders) || 0,
+        verifiedTraders: Number(platformStats.verified_traders) || 0,
+        totalFollowers: Number(platformStats.total_followers) || 0,
+        totalCopiers: Number(platformStats.total_copiers) || 0,
         avgReturn: Number.parseFloat(platformStats.avg_return) || 0,
         avgWinRate: Number.parseFloat(platformStats.avg_win_rate) || 0,
-        totalTrades: Number.parseInt(platformStats.total_trades) || 0,
+        totalTrades: Number(platformStats.total_trades) || 0,
       },
     })
   } catch (error) {
     console.error("Get stats error:", error)
-    return NextResponse.json({ success: false, error: "Failed to fetch statistics" }, { status: 500 })
+    return NextResponse.json({ success: false, error: "Failed to fetch stats" }, { status: 500 })
   }
 }
