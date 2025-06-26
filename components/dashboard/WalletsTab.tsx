@@ -43,3 +43,5 @@ export function WalletsTab({ wallets, isLoadingWallets, handleOpenWalletModal, h
     </Card>
   )
 }
+
+export default WalletsTab

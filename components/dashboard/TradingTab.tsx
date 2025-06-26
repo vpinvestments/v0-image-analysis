@@ -23,3 +23,5 @@ export function TradingTab({
     </Card>
   )
 }
+
+export default TradingTab

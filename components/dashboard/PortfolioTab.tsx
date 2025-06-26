@@ -34,3 +34,5 @@ export function PortfolioTab({ portfolioData, isLoadingPortfolio, handleNavigate
     </Card>
   )
 }
+
+export default PortfolioTab

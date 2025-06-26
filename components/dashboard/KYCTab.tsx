@@ -19,3 +19,5 @@ export function KYCTab({
     </div>
   )
 }
+
+export default KYCTab

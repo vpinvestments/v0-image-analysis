@@ -17,3 +17,5 @@ export function AdminTab({
     </div>
   )
 }
+
+export default AdminTab

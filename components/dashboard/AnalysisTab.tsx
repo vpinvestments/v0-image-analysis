@@ -25,3 +25,5 @@ export function AnalysisTab({
     </Card>
   )
 }
+
+export default AnalysisTab

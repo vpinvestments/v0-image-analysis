@@ -17,3 +17,5 @@ export function SupportTab() {
     </Card>
   )
 }
+
+export default SupportTab
