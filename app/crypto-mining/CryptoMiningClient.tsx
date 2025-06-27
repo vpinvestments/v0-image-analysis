@@ -477,7 +477,7 @@ export default function CryptoMiningClient() {
           <TabsContent value="profitability" className="space-y-6">
             <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
               {/* Enhanced Calculator Inputs */}
-              <Card className="xl:col-span-1 bg-white/10 backdrop-blur-md border-white/20">
+              <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                 <CardHeader>
                   <CardTitle className="flex items-center text-white">
                     <Settings className="h-5 w-5 mr-2" />
@@ -725,7 +725,7 @@ export default function CryptoMiningClient() {
                   <>
                     {/* Enhanced Quick Stats Overview */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+                      <Card className="bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-700 p-4">
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="text-2xl font-bold text-green-700">
@@ -740,7 +740,7 @@ export default function CryptoMiningClient() {
                         </div>
                       </Card>
 
-                      <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+                      <Card className="bg-blue-100 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700 p-4">
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="text-2xl font-bold text-blue-700">{calculationResults.roi.toFixed(1)}%</div>
@@ -759,7 +759,7 @@ export default function CryptoMiningClient() {
                         </div>
                       </Card>
 
-                      <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200">
+                      <Card className="bg-orange-100 dark:bg-orange-900/30 border-orange-200 dark:border-orange-700 p-4">
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="text-2xl font-bold text-orange-700">
@@ -776,7 +776,7 @@ export default function CryptoMiningClient() {
                         </div>
                       </Card>
 
-                      <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+                      <Card className="bg-purple-100 dark:bg-purple-900/30 border-purple-200 dark:border-purple-700 p-4">
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="text-2xl font-bold text-purple-700">
@@ -792,7 +792,7 @@ export default function CryptoMiningClient() {
 
                     {/* Detailed Revenue & Cost Analysis */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                      <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                         <CardHeader>
                           <CardTitle className="flex items-center text-white">
                             <BarChart3 className="h-5 w-5 mr-2" />
@@ -805,10 +805,12 @@ export default function CryptoMiningClient() {
                         <CardContent className="space-y-4">
                           <div className="space-y-3">
                             {/* Revenue Section */}
-                            <div className="flex justify-between items-center p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg border border-green-200">
+                            <div className="bg-green-100 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-700 flex justify-between items-center p-4">
                               <div className="flex items-center">
                                 <div className="w-4 h-4 bg-green-500 rounded-full mr-3"></div>
-                                <span className="font-semibold text-green-800">Gross Daily Revenue</span>
+                                <span className="font-semibold text-green-800 dark:text-green-200">
+                                  Gross Daily Revenue
+                                </span>
                               </div>
                               <span className="font-bold text-green-700 text-lg">
                                 +{formatCurrency(calculationResults.grossRevenue)}
@@ -831,10 +833,10 @@ export default function CryptoMiningClient() {
                             <hr className="border-gray-300" />
 
                             {/* Costs Section */}
-                            <div className="flex justify-between items-center p-4 bg-gradient-to-r from-red-50 to-red-100 rounded-lg border border-red-200">
+                            <div className="bg-red-100 dark:bg-red-900/30 rounded-lg border border-red-200 dark:border-red-700 flex justify-between items-center p-4">
                               <div className="flex items-center">
                                 <div className="w-4 h-4 bg-red-500 rounded-full mr-3"></div>
-                                <span className="font-semibold text-red-800">Total Daily Costs</span>
+                                <span className="font-semibold text-red-800 dark:text-red-200">Total Daily Costs</span>
                               </div>
                               <span className="font-bold text-red-700 text-lg">
                                 -{formatCurrency(calculationResults.totalCosts)}
@@ -869,10 +871,10 @@ export default function CryptoMiningClient() {
                             <hr className="border-gray-300" />
 
                             {/* Net Profit */}
-                            <div className="flex justify-between items-center p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                            <div className="bg-blue-100 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-700 flex justify-between items-center p-4">
                               <div className="flex items-center">
                                 <div className="w-4 h-4 bg-blue-500 rounded-full mr-3"></div>
-                                <span className="font-semibold text-blue-800">Net Daily Profit</span>
+                                <span className="font-semibold text-blue-800 dark:text-blue-200">Net Daily Profit</span>
                               </div>
                               <span
                                 className={`font-bold text-lg ${
@@ -914,7 +916,7 @@ export default function CryptoMiningClient() {
                       </Card>
 
                       {/* Enhanced Time-based Projections */}
-                      <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                      <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                         <CardHeader>
                           <CardTitle className="flex items-center text-white">
                             <Clock className="h-5 w-5 mr-2" />
@@ -935,21 +937,21 @@ export default function CryptoMiningClient() {
                                 <div className="text-sm text-gray-100">📅 Daily</div>
                                 <div className="text-xs text-gray-300 mt-1">24 hours</div>
                               </div>
-                              <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                              <div className="text-center p-4 bg-blue-100 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-700">
                                 <div className="text-xl font-bold text-blue-700">
                                   {formatCurrency(calculationResults.weeklyProfit)}
                                 </div>
                                 <div className="text-sm text-blue-600">📊 Weekly</div>
                                 <div className="text-xs text-blue-500 mt-1">7 days</div>
                               </div>
-                              <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
+                              <div className="text-center p-4 bg-green-100 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-700">
                                 <div className="text-xl font-bold text-green-700">
                                   {formatCurrency(calculationResults.monthlyProfit)}
                                 </div>
                                 <div className="text-sm text-green-600">💰 Monthly</div>
                                 <div className="text-xs text-green-500 mt-1">30 days</div>
                               </div>
-                              <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200">
+                              <div className="text-center p-4 bg-purple-100 dark:bg-purple-900/30 rounded-lg border border-purple-200 dark:border-purple-700">
                                 <div className="text-xl font-bold text-purple-700">
                                   {formatCurrency(calculationResults.yearlyProfit)}
                                 </div>
@@ -959,27 +961,27 @@ export default function CryptoMiningClient() {
                             </div>
 
                             {/* Enhanced Break-even Analysis */}
-                            <div className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200">
-                              <h4 className="font-semibold text-orange-800 mb-3 flex items-center">
+                            <div className="bg-orange-100 dark:bg-orange-900/30 rounded-lg border border-orange-200 dark:border-orange-700 p-4">
+                              <h4 className="font-semibold text-orange-800 dark:text-orange-200 mb-3 flex items-center">
                                 <Clock className="h-4 w-4 mr-2" />
                                 Investment Recovery Analysis
                               </h4>
                               <div className="space-y-3 text-sm">
                                 <div className="flex justify-between">
                                   <span className="text-gray-200">💵 Total Initial Investment:</span>
-                                  <span className="font-semibold text-orange-800">
+                                  <span className="font-semibold text-orange-800 dark:text-orange-200">
                                     {formatCurrency(calculationResults.totalInvestment)}
                                   </span>
                                 </div>
                                 <div className="flex justify-between">
                                   <span className="text-gray-200">📈 Daily Net Profit:</span>
-                                  <span className="font-semibold text-orange-800">
+                                  <span className="font-semibold text-orange-800 dark:text-orange-200">
                                     {formatCurrency(calculationResults.dailyProfit)}
                                   </span>
                                 </div>
                                 <div className="flex justify-between">
                                   <span className="text-gray-200">⏰ Break-even Timeline:</span>
-                                  <span className="font-semibold text-orange-800">
+                                  <span className="font-semibold text-orange-800 dark:text-orange-200">
                                     {Math.round(calculationResults.breakEven)} days (
                                     {(calculationResults.breakEven / 30).toFixed(1)} months)
                                   </span>
@@ -1015,7 +1017,7 @@ export default function CryptoMiningClient() {
                     </div>
 
                     {/* Enhanced Scenario Analysis */}
-                    <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                       <CardHeader>
                         <CardTitle className="flex items-center text-white">
                           <TrendingUp className="h-5 w-5 mr-2" />
@@ -1028,11 +1030,11 @@ export default function CryptoMiningClient() {
                       <CardContent>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                           {/* Bearish Scenario */}
-                          <div className="p-5 border-2 border-red-200 rounded-xl bg-gradient-to-br from-red-50 to-red-100">
+                          <div className="p-5 border-2 border-red-200 dark:border-red-700 rounded-xl bg-red-50 dark:bg-red-900/20">
                             <div className="flex items-center mb-4">
                               <TrendingDown className="h-6 w-6 text-red-600 mr-3" />
                               <div>
-                                <h4 className="font-bold text-red-800">🐻 Bearish Scenario</h4>
+                                <h4 className="font-bold text-red-800 dark:text-red-200">🐻 Bearish Scenario</h4>
                                 <p className="text-xs text-red-600">30% price decline</p>
                               </div>
                             </div>
@@ -1070,7 +1072,7 @@ export default function CryptoMiningClient() {
                                 </span>
                               </div>
                               <div className="mt-3 p-2 bg-red-100 rounded text-center">
-                                <span className="text-xs font-medium text-red-800">
+                                <span className="text-xs font-medium text-red-800 dark:text-red-200">
                                   {calculationResults.bearishProfit > 0 ? "Still Profitable" : "Operating at Loss"}
                                 </span>
                               </div>
@@ -1078,11 +1080,11 @@ export default function CryptoMiningClient() {
                           </div>
 
                           {/* Current Scenario */}
-                          <div className="p-5 border-2 border-blue-200 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100">
+                          <div className="p-5 border-2 border-blue-200 dark:border-blue-700 rounded-xl bg-blue-50 dark:bg-blue-900/20">
                             <div className="flex items-center mb-4">
                               <Activity className="h-6 w-6 text-blue-600 mr-3" />
                               <div>
-                                <h4 className="font-bold text-blue-800">📊 Current Market</h4>
+                                <h4 className="font-bold text-blue-800 dark:text-blue-200">📊 Current Market</h4>
                                 <p className="text-xs text-blue-600">Present price levels</p>
                               </div>
                             </div>
@@ -1114,17 +1116,19 @@ export default function CryptoMiningClient() {
                                 <span className="font-semibold">{Math.round(calculationResults.breakEven)} days</span>
                               </div>
                               <div className="mt-3 p-2 bg-blue-100 rounded text-center">
-                                <span className="text-xs font-medium text-blue-800">Baseline Scenario</span>
+                                <span className="text-xs font-medium text-blue-800 dark:text-blue-200">
+                                  Baseline Scenario
+                                </span>
                               </div>
                             </div>
                           </div>
 
                           {/* Bullish Scenario */}
-                          <div className="p-5 border-2 border-green-200 rounded-xl bg-gradient-to-br from-green-50 to-green-100">
+                          <div className="p-5 border-2 border-green-200 dark:border-green-700 rounded-xl bg-green-50 dark:bg-green-900/20">
                             <div className="flex items-center mb-4">
                               <TrendingUp className="h-6 w-6 text-green-600 mr-3" />
                               <div>
-                                <h4 className="font-bold text-green-800">🚀 Bullish Scenario</h4>
+                                <h4 className="font-bold text-green-800 dark:text-green-200">🚀 Bullish Scenario</h4>
                                 <p className="text-xs text-green-600">50% price increase</p>
                               </div>
                             </div>
@@ -1155,7 +1159,9 @@ export default function CryptoMiningClient() {
                                 </span>
                               </div>
                               <div className="mt-3 p-2 bg-green-100 rounded text-center">
-                                <span className="text-xs font-medium text-green-800">High Profitability</span>
+                                <span className="text-xs font-medium text-green-800 dark:text-green-200">
+                                  High Profitability
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -1164,7 +1170,7 @@ export default function CryptoMiningClient() {
                     </Card>
 
                     {/* Enhanced Risk Assessment */}
-                    <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                       <CardHeader>
                         <CardTitle className="flex items-center text-white">
                           <AlertTriangle className="h-5 w-5 mr-2" />
@@ -1182,10 +1188,12 @@ export default function CryptoMiningClient() {
                               ⚠️ Critical Risk Factors
                             </h4>
                             <div className="space-y-4">
-                              <div className="flex items-start p-4 bg-gradient-to-r from-red-50 to-red-100 rounded-lg border border-red-200">
+                              <div className="flex items-start p-4 bg-red-100 dark:bg-red-900/30 rounded-lg border border-red-200 dark:border-red-700">
                                 <AlertTriangle className="h-5 w-5 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <div className="font-semibold text-red-800">Extreme Price Volatility</div>
+                                  <div className="font-semibold text-red-800 dark:text-red-200">
+                                    Extreme Price Volatility
+                                  </div>
                                   <div className="text-sm text-red-700 mt-1">
                                     Crypto prices can drop 50-80% in bear markets, severely impacting profitability
                                   </div>
@@ -1194,10 +1202,12 @@ export default function CryptoMiningClient() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-start p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg border border-orange-200">
+                              <div className="flex items-start p-4 bg-orange-100 dark:bg-orange-900/30 rounded-lg border border-orange-200 dark:border-orange-700">
                                 <AlertTriangle className="h-5 w-5 text-orange-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <div className="font-semibold text-orange-800">Network Difficulty Increases</div>
+                                  <div className="font-semibold text-orange-800 dark:text-orange-200">
+                                    Network Difficulty Increases
+                                  </div>
                                   <div className="text-sm text-orange-700 mt-1">
                                     Rising difficulty reduces mining rewards as more miners join the network
                                   </div>
@@ -1206,10 +1216,12 @@ export default function CryptoMiningClient() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-start p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200">
+                              <div className="flex items-start p-4 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg border border-yellow-200 dark:border-yellow-700">
                                 <AlertTriangle className="h-5 w-5 text-yellow-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <div className="font-semibold text-yellow-800">Hardware Obsolescence</div>
+                                  <div className="font-semibold text-yellow-800 dark:text-yellow-200">
+                                    Hardware Obsolescence
+                                  </div>
                                   <div className="text-sm text-yellow-700 mt-1">
                                     Newer, more efficient miners can make current hardware unprofitable
                                   </div>
@@ -1218,10 +1230,12 @@ export default function CryptoMiningClient() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-start p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg border border-purple-200">
+                              <div className="flex items-start p-4 bg-purple-100 dark:bg-purple-900/30 rounded-lg border border-purple-200 dark:border-purple-700">
                                 <AlertTriangle className="h-5 w-5 text-purple-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <div className="font-semibold text-purple-800">Regulatory Changes</div>
+                                  <div className="font-semibold text-purple-800 dark:text-purple-200">
+                                    Regulatory Changes
+                                  </div>
                                   <div className="text-sm text-purple-700 mt-1">
                                     Government regulations could ban or restrict mining operations
                                   </div>
@@ -1237,10 +1251,12 @@ export default function CryptoMiningClient() {
                               <CheckCircle className="h-5 w-5 mr-2" />✅ Proven Mitigation Strategies
                             </h4>
                             <div className="space-y-4">
-                              <div className="flex items-start p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg border border-green-200">
+                              <div className="flex items-start p-4 bg-green-100 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-700">
                                 <CheckCircle className="h-5 w-5 text-green-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <div className="font-semibold text-green-800">Diversified Mining Portfolio</div>
+                                  <div className="font-semibold text-green-800 dark:text-green-200">
+                                    Diversified Mining Portfolio
+                                  </div>
                                   <div className="text-sm text-green-700 mt-1">
                                     Mine multiple cryptocurrencies to spread risk across different algorithms
                                   </div>
@@ -1249,10 +1265,12 @@ export default function CryptoMiningClient() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-start p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                              <div className="flex items-start p-4 bg-blue-100 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-700">
                                 <CheckCircle className="h-5 w-5 text-blue-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <div className="font-semibold text-blue-800">Secure Low-Cost Electricity</div>
+                                  <div className="font-semibold text-blue-800 dark:text-blue-200">
+                                    Secure Low-Cost Electricity
+                                  </div>
                                   <div className="text-sm text-blue-700 mt-1">
                                     Lock in long-term contracts or use renewable energy sources
                                   </div>
@@ -1261,10 +1279,12 @@ export default function CryptoMiningClient() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-start p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg border border-purple-200">
+                              <div className="flex items-start p-4 bg-purple-100 dark:bg-purple-900/30 rounded-lg border border-purple-200 dark:border-purple-700">
                                 <CheckCircle className="h-5 w-5 text-purple-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <div className="font-semibold text-purple-800">Regular Profit Taking</div>
+                                  <div className="font-semibold text-purple-800 dark:text-purple-200">
+                                    Regular Profit Taking
+                                  </div>
                                   <div className="text-sm text-purple-700 mt-1">
                                     Convert mined coins to stable assets regularly to lock in profits
                                   </div>
@@ -1273,7 +1293,7 @@ export default function CryptoMiningClient() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-start p-4 bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-lg border border-indigo-200">
+                              <div className="flex items-start p-4 bg-indigo-50 rounded-lg border border-indigo-200">
                                 <CheckCircle className="h-5 w-5 text-indigo-600 mr-3 mt-0.5 flex-shrink-0" />
                                 <div>
                                   <div className="font-semibold text-indigo-800">Professional Monitoring</div>
@@ -1292,7 +1312,7 @@ export default function CryptoMiningClient() {
                     </Card>
 
                     {/* Enhanced Hardware Performance Analysis */}
-                    <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                       <CardHeader>
                         <CardTitle className="flex items-center text-white">
                           <Cpu className="h-5 w-5 mr-2" />
@@ -1306,7 +1326,7 @@ export default function CryptoMiningClient() {
                         <div className="space-y-6">
                           {/* Hardware Overview Stats */}
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                            <div className="text-center p-4 bg-blue-100 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-700">
                               <Activity className="h-8 w-8 text-blue-600 mx-auto mb-3" />
                               <div className="text-xl font-bold text-blue-700">
                                 {formatHashrate(
@@ -1319,7 +1339,7 @@ export default function CryptoMiningClient() {
                                 {calculationResults.hardware.hashrate} TH/s × {quantity}
                               </div>
                             </div>
-                            <div className="text-center p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200">
+                            <div className="text-center p-4 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg border border-yellow-200 dark:border-yellow-700">
                               <Zap className="h-8 w-8 text-yellow-600 mx-auto mb-3" />
                               <div className="text-xl font-bold text-yellow-700">
                                 {(calculationResults.hardware.power * Number.parseInt(quantity)).toLocaleString()}W
@@ -1329,7 +1349,7 @@ export default function CryptoMiningClient() {
                                 {calculationResults.hardware.power}W × {quantity}
                               </div>
                             </div>
-                            <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
+                            <div className="text-center p-4 bg-green-100 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-700">
                               <Thermometer className="h-8 w-8 text-green-600 mx-auto mb-3" />
                               <div className="text-xl font-bold text-green-700">
                                 {calculationResults.hardware.efficiency} J/TH
@@ -1343,7 +1363,7 @@ export default function CryptoMiningClient() {
                                     : "⚠️ Average"}
                               </div>
                             </div>
-                            <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200">
+                            <div className="text-center p-4 bg-purple-100 dark:bg-purple-900/30 rounded-lg border border-purple-200 dark:border-purple-700">
                               <DollarSign className="h-8 w-8 text-purple-600 mx-auto mb-3" />
                               <div className="text-xl font-bold text-purple-700">
                                 {formatCurrency(calculationResults.hardware.price * Number.parseInt(quantity))}
@@ -1491,7 +1511,7 @@ export default function CryptoMiningClient() {
               {miningData.map((coin) => (
                 <Card
                   key={coin.symbol}
-                  className="hover:shadow-lg transition-shadow bg-white/10 backdrop-blur-md border-white/20"
+                  className="hover:shadow-lg transition-shadow bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10"
                 >
                   <CardHeader>
                     <div className="flex items-center justify-between">
@@ -1545,7 +1565,7 @@ export default function CryptoMiningClient() {
                       <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
                         <div className="flex items-center">
                           <AlertTriangle className="h-4 w-4 text-yellow-600 mr-2" />
-                          <span className="text-sm text-yellow-800">
+                          <span className="text-sm text-yellow-800 dark:text-yellow-200">
                             Ethereum mining ended with The Merge (Sept 2022)
                           </span>
                         </div>
@@ -1563,7 +1583,7 @@ export default function CryptoMiningClient() {
               {hardwareData.map((hardware) => (
                 <Card
                   key={hardware.id}
-                  className="hover:shadow-lg transition-shadow bg-white/10 backdrop-blur-md border-white/20"
+                  className="hover:shadow-lg transition-shadow bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10"
                 >
                   <CardHeader>
                     <div className="flex items-center justify-between">
@@ -1646,7 +1666,7 @@ export default function CryptoMiningClient() {
           {/* Analytics */}
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card className="bg-white/10 backdrop-blur-md border-white/20">
+              <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg text-white">Total Network Hashrate</CardTitle>
                 </CardHeader>
@@ -1660,7 +1680,7 @@ export default function CryptoMiningClient() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/10 backdrop-blur-md border-white/20">
+              <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg text-white">Mining Difficulty</CardTitle>
                 </CardHeader>
@@ -1674,7 +1694,7 @@ export default function CryptoMiningClient() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/10 backdrop-blur-md border-white/20">
+              <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg text-white">Average ROI</CardTitle>
                 </CardHeader>
@@ -1688,7 +1708,7 @@ export default function CryptoMiningClient() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/10 backdrop-blur-md border-white/20">
+              <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg text-white">Break Even Time</CardTitle>
                 </CardHeader>
@@ -1704,7 +1724,7 @@ export default function CryptoMiningClient() {
             </div>
 
             {/* Mining Tips */}
-            <Card className="bg-white/10 backdrop-blur-md border-white/20">
+            <Card className="bg-white/10 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/10">
               <CardHeader>
                 <CardTitle className="flex items-center text-white">
                   <Info className="h-5 w-5 mr-2" />
