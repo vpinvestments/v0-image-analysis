@@ -2,245 +2,368 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { useAuth } from "@/lib/auth-context"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Progress } from "@/components/ui/progress"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
-  Wallet,
   TrendingUp,
-  Shield,
+  DollarSign,
   Users,
   BarChart3,
-  HeadphonesIcon,
-  CheckCircle,
-  AlertCircle,
-  Clock,
-  DollarSign,
-  PieChart,
-  Activity,
+  Wallet,
+  Shield,
+  HelpCircle,
   Settings,
-  Bell,
-  Star,
-  Award,
-  Zap,
   Crown,
+  Star,
+  Target,
+  Zap,
+  Gift,
+  Activity,
+  PieChart,
+  LineChart,
+  ArrowUpRight,
+  ArrowDownRight,
+  Plus,
+  Eye,
+  Send,
+  Download,
+  Upload,
+  Bell,
+  CheckCircle,
+  AlertTriangle,
+  Clock,
+  Mail,
+  Phone,
+  Calendar,
+  Copy,
+  MessageSquare,
+  Headphones,
+  BookOpen,
   Sparkles,
+  CandlestickChart,
+  PiggyBank,
+  CloudLightningIcon as Lightning,
+  Share2,
+  XCircle,
 } from "lucide-react"
-import { KYCForm } from "@/components/KYCForm"
-import { useAuth } from "@/lib/auth-context"
+import KYCForm from "@/components/KYCForm"
 
-interface DashboardStats {
-  totalUsers: number
-  totalVolume: string
-  activeTraders: number
-  portfolioValue: string
-  totalReferrals: number
-  pendingKYC: number
+interface DashboardUser {
+  id: string
+  email: string
+  name?: string
+  avatarUrl?: string
+  kycStatus?: "not_started" | "pending" | "approved" | "rejected"
+  isAdmin?: boolean
+  createdAt?: string
+  investmentExperience?: string
+  riskTolerance?: string
 }
 
-export default function DashboardClient() {
+interface DashboardClientProps {
+  user: DashboardUser
+}
+
+interface ReferralStats {
+  totalReferrals: number
+  activeReferrals: number
+  totalEarnings: number
+  pendingEarnings: number
+  conversionRate: number
+  tier: string
+  nextTierProgress: number
+}
+
+interface WalletData {
+  id: string
+  name: string
+  type: "custody" | "multisig" | "mpc"
+  balance: number
+  currency: string
+  status: "active" | "pending" | "locked"
+  lastActivity: string
+}
+
+interface PortfolioData {
+  totalValue: number
+  dayChange: number
+  dayChangePercent: number
+  assets: Array<{
+    symbol: string
+    name: string
+    value: number
+    change: number
+    changePercent: number
+    allocation: number
+  }>
+}
+
+interface TradingData {
+  totalTrades: number
+  successRate: number
+  totalPnL: number
+  bestTrade: number
+  worstTrade: number
+  avgTradeSize: number
+}
+
+export default function DashboardClient({ user }: DashboardClientProps) {
   const router = useRouter()
-  const { user, logout } = useAuth()
+  const { logout } = useAuth()
   const [activeTab, setActiveTab] = useState("overview")
-  const [stats, setStats] = useState<DashboardStats>({
-    totalUsers: 0,
-    totalVolume: "$0",
-    activeTraders: 0,
-    portfolioValue: "$0",
-    totalReferrals: 0,
-    pendingKYC: 0,
-  })
+  const [referralStats, setReferralStats] = useState<ReferralStats | null>(null)
+  const [wallets, setWallets] = useState<WalletData[]>([])
+  const [portfolio, setPortfolio] = useState<PortfolioData | null>(null)
+  const [trading, setTrading] = useState<TradingData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [kycStatus, setKycStatus] = useState<"pending" | "approved" | "rejected" | "not_submitted">("not_submitted")
 
   useEffect(() => {
-    const fetchDashboardData = async () => {
+    // Load dashboard data
+    const loadDashboardData = async () => {
       try {
         // Simulate API calls
         await new Promise((resolve) => setTimeout(resolve, 1000))
 
-        setStats({
-          totalUsers: 12543,
-          totalVolume: "$2.4M",
-          activeTraders: 1834,
-          portfolioValue: "$45,230.50",
-          totalReferrals: 23,
-          pendingKYC: 5,
+        // Mock data
+        setReferralStats({
+          totalReferrals: 12,
+          activeReferrals: 8,
+          totalEarnings: 2450.5,
+          pendingEarnings: 125.75,
+          conversionRate: 67,
+          tier: "Gold",
+          nextTierProgress: 75,
         })
 
-        setKycStatus("approved")
+        setWallets([
+          {
+            id: "1",
+            name: "Main Wallet",
+            type: "custody",
+            balance: 15420.5,
+            currency: "USD",
+            status: "active",
+            lastActivity: "2024-01-15T10:30:00Z",
+          },
+          {
+            id: "2",
+            name: "Trading Wallet",
+            type: "multisig",
+            balance: 8750.25,
+            currency: "USD",
+            status: "active",
+            lastActivity: "2024-01-15T09:15:00Z",
+          },
+        ])
+
+        setPortfolio({
+          totalValue: 24170.75,
+          dayChange: 1250.3,
+          dayChangePercent: 5.45,
+          assets: [
+            { symbol: "BTC", name: "Bitcoin", value: 12500, change: 850, changePercent: 7.3, allocation: 52 },
+            { symbol: "ETH", name: "Ethereum", value: 7200, change: 320, changePercent: 4.6, allocation: 30 },
+            { symbol: "SOL", name: "Solana", value: 3100, change: 65, changePercent: 2.1, allocation: 13 },
+            { symbol: "ADA", name: "Cardano", value: 1370.75, change: 15.3, changePercent: 1.1, allocation: 5 },
+          ],
+        })
+
+        setTrading({
+          totalTrades: 156,
+          successRate: 73.5,
+          totalPnL: 4250.8,
+          bestTrade: 850.5,
+          worstTrade: -125.3,
+          avgTradeSize: 1250,
+        })
       } catch (error) {
-        console.error("Error fetching dashboard data:", error)
+        console.error("Error loading dashboard data:", error)
       } finally {
         setLoading(false)
       }
     }
 
-    fetchDashboardData()
+    loadDashboardData()
   }, [])
 
-  const handleNavigation = (path: string) => {
-    router.push(path)
+  const handleLogout = () => {
+    logout()
+    router.push("/")
   }
 
-  const handleLogout = async () => {
-    try {
-      await logout()
-      router.push("/login")
-    } catch (error) {
-      console.error("Logout error:", error)
+  const getKycStatusColor = (status?: string) => {
+    switch (status) {
+      case "approved":
+        return "bg-green-500"
+      case "pending":
+        return "bg-yellow-500"
+      case "rejected":
+        return "bg-red-500"
+      default:
+        return "bg-gray-400"
+    }
+  }
+
+  const getKycStatusIcon = (status?: string) => {
+    switch (status) {
+      case "approved":
+        return <CheckCircle className="h-4 w-4" />
+      case "pending":
+        return <Clock className="h-4 w-4" />
+      case "rejected":
+        return <XCircle className="h-4 w-4" />
+      default:
+        return <AlertTriangle className="h-4 w-4" />
     }
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center relative overflow-hidden">
-        {/* Animated Background Elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-emerald-400/20 to-blue-600/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-60 h-60 bg-gradient-to-br from-purple-400/10 to-pink-600/10 rounded-full blur-3xl animate-pulse delay-500"></div>
-        </div>
-
-        <div className="text-center z-10">
-          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-lg font-medium bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Loading Dashboard...
-          </p>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="relative">
+            <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+            <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-r-purple-600 rounded-full animate-spin animation-delay-150"></div>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              Loading Dashboard
+            </h3>
+            <p className="text-gray-600">Preparing your personalized experience...</p>
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
       {/* Animated Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-emerald-400/20 to-blue-600/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-60 h-60 bg-gradient-to-br from-purple-400/10 to-pink-600/10 rounded-full blur-3xl animate-pulse delay-500"></div>
-        <div className="absolute top-20 right-20 w-32 h-32 bg-gradient-to-br from-yellow-400/15 to-orange-600/15 rounded-full blur-2xl animate-pulse delay-700"></div>
-        <div className="absolute bottom-20 left-20 w-40 h-40 bg-gradient-to-br from-green-400/15 to-teal-600/15 rounded-full blur-2xl animate-pulse delay-300"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-green-400/20 to-blue-600/20 rounded-full blur-3xl animate-pulse animation-delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-400/10 to-pink-600/10 rounded-full blur-3xl animate-pulse animation-delay-2000"></div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 relative z-10">
+      <div className="relative z-10 container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <Avatar className="h-16 w-16 ring-4 ring-gradient-to-r from-blue-500 to-purple-500 ring-offset-2 ring-offset-background">
-                <AvatarImage src="/placeholder.svg?height=64&width=64" alt="User Avatar" />
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xl font-bold">
-                  {user?.email?.charAt(0).toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
-                <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <Avatar className="h-16 w-16 ring-4 ring-white shadow-xl">
+                  <AvatarImage src={user.avatarUrl || "/placeholder.svg"} />
+                  <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xl font-bold">
+                    {user.name?.charAt(0) || user.email.charAt(0)}
+                  </AvatarFallback>
+                </Avatar>
+                <div
+                  className={`absolute -bottom-1 -right-1 w-6 h-6 ${getKycStatusColor(user.kycStatus)} rounded-full border-2 border-white flex items-center justify-center`}
+                >
+                  {getKycStatusIcon(user.kycStatus)}
+                </div>
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  Welcome back, {user.name || "Investor"}!
+                </h1>
+                <p className="text-gray-600 flex items-center space-x-2">
+                  <span>{user.email}</span>
+                  {user.isAdmin && (
+                    <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                      <Crown className="h-3 w-3 mr-1" />
+                      Admin
+                    </Badge>
+                  )}
+                </p>
               </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                Welcome back!
-              </h1>
-              <p className="text-slate-600 dark:text-slate-400 flex items-center gap-2">
-                <span>{user?.email || "user@example.com"}</span>
-                {kycStatus === "approved" && (
-                  <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 shadow-lg">
-                    <CheckCircle className="w-3 h-3 mr-1" />
-                    Verified
-                  </Badge>
-                )}
-              </p>
+            <div className="flex items-center space-x-3">
+              <Button variant="outline" className="hover:bg-white/80 backdrop-blur-sm bg-transparent">
+                <Bell className="h-4 w-4 mr-2" />
+                Notifications
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleLogout}
+                className="hover:bg-red-50 hover:text-red-600 hover:border-red-200 bg-transparent"
+              >
+                Logout
+              </Button>
             </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 transition-all duration-200 bg-transparent"
-            >
-              <Bell className="w-4 h-4 mr-2" />
-              Notifications
-            </Button>
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              size="sm"
-              className="border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:border-red-700 transition-all duration-200 bg-transparent"
-            >
-              Logout
-            </Button>
           </div>
         </div>
 
         {/* Main Dashboard */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 md:grid-cols-9 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 shadow-lg rounded-xl p-1">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8 bg-white/80 backdrop-blur-sm shadow-lg border-0 p-1">
             <TabsTrigger
               value="overview"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <BarChart3 className="w-4 h-4 mr-2" />
+              <BarChart3 className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Overview</span>
             </TabsTrigger>
             <TabsTrigger
               value="portfolio"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-blue-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <PieChart className="w-4 h-4 mr-2" />
+              <PieChart className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Portfolio</span>
             </TabsTrigger>
             <TabsTrigger
               value="wallets"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <Wallet className="w-4 h-4 mr-2" />
+              <Wallet className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Wallets</span>
             </TabsTrigger>
             <TabsTrigger
               value="trading"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <TrendingUp className="w-4 h-4 mr-2" />
+              <TrendingUp className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Trading</span>
             </TabsTrigger>
             <TabsTrigger
               value="referrals"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-orange-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-orange-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <Users className="w-4 h-4 mr-2" />
+              <Users className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Referrals</span>
             </TabsTrigger>
             <TabsTrigger
               value="analysis"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-blue-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-500 data-[state=active]:to-green-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <Activity className="w-4 h-4 mr-2" />
+              <LineChart className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Analysis</span>
             </TabsTrigger>
             <TabsTrigger
               value="support"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <HeadphonesIcon className="w-4 h-4 mr-2" />
+              <HelpCircle className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Support</span>
             </TabsTrigger>
             <TabsTrigger
               value="kyc"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all duration-300"
             >
-              <Shield className="w-4 h-4 mr-2" />
+              <Shield className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">KYC</span>
             </TabsTrigger>
-            {user?.email === "admin@vpinvestments.com" && (
+            {user.isAdmin && (
               <TabsTrigger
                 value="admin"
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-slate-700 data-[state=active]:to-slate-900 data-[state=active]:text-white transition-all duration-300 rounded-lg"
+                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-700 data-[state=active]:to-gray-900 data-[state=active]:text-white transition-all duration-300"
               >
-                <Settings className="w-4 h-4 mr-2" />
+                <Crown className="h-4 w-4 mr-2" />
                 <span className="hidden sm:inline">Admin</span>
               </TabsTrigger>
             )}
@@ -248,187 +371,401 @@ export default function DashboardClient() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            {/* Stats Grid */}
+            {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-                  <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                    Portfolio Value
-                  </CardTitle>
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg">
-                    <DollarSign className="h-5 w-5 text-white" />
-                  </div>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <div className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                    {stats.portfolioValue}
-                  </div>
-                  <div className="flex items-center gap-1 mt-2">
-                    <TrendingUp className="w-4 h-4 text-green-500" />
-                    <p className="text-xs text-green-600 font-medium">+12.5% from last month</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-teal-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-                  <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Volume</CardTitle>
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
-                    <BarChart3 className="h-5 w-5 text-white" />
-                  </div>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <div className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                    {stats.totalVolume}
-                  </div>
-                  <div className="flex items-center gap-1 mt-2">
-                    <Activity className="w-4 h-4 text-emerald-500" />
-                    <p className="text-xs text-emerald-600 font-medium">+8.2% this week</p>
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                        Total Portfolio
+                      </p>
+                      <p className="text-3xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+                        ${portfolio?.totalValue.toLocaleString() || "0"}
+                      </p>
+                      <div className="flex items-center mt-2">
+                        <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                        <span className="text-sm text-green-600 font-medium">
+                          +{portfolio?.dayChangePercent.toFixed(2) || "0"}% today
+                        </span>
+                      </div>
+                    </div>
+                    <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <DollarSign className="h-8 w-8 text-white" />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-red-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-                  <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                    Active Trades
-                  </CardTitle>
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-lg">
-                    <TrendingUp className="h-5 w-5 text-white" />
-                  </div>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <div className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                    {stats.activeTraders}
-                  </div>
-                  <div className="flex items-center gap-1 mt-2">
-                    <Zap className="w-4 h-4 text-orange-500" />
-                    <p className="text-xs text-orange-600 font-medium">24 active positions</p>
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                        Active Wallets
+                      </p>
+                      <p className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        {wallets.filter((w) => w.status === "active").length}
+                      </p>
+                      <p className="text-sm text-gray-500 mt-2">
+                        ${wallets.reduce((sum, w) => sum + w.balance, 0).toLocaleString()} total
+                      </p>
+                    </div>
+                    <div className="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Wallet className="h-8 w-8 text-white" />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-                  <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Referrals</CardTitle>
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg">
-                    <Users className="h-5 w-5 text-white" />
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                        Trading P&L
+                      </p>
+                      <p className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                        ${trading?.totalPnL.toLocaleString() || "0"}
+                      </p>
+                      <p className="text-sm text-green-600 mt-2 font-medium">
+                        {trading?.successRate || "0"}% success rate
+                      </p>
+                    </div>
+                    <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <TrendingUp className="h-8 w-8 text-white" />
+                    </div>
                   </div>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <div className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    {stats.totalReferrals}
-                  </div>
-                  <div className="flex items-center gap-1 mt-2">
-                    <Star className="w-4 h-4 text-purple-500" />
-                    <p className="text-xs text-purple-600 font-medium">$1,250 earned</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                        Referral Earnings
+                      </p>
+                      <p className="text-3xl font-bold bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent">
+                        ${referralStats?.totalEarnings.toLocaleString() || "0"}
+                      </p>
+                      <div className="flex items-center mt-2">
+                        <Star className="h-4 w-4 text-yellow-500 mr-1" />
+                        <span className="text-sm text-yellow-600 font-medium">
+                          {referralStats?.tier || "Bronze"} Tier
+                        </span>
+                      </div>
+                    </div>
+                    <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Users className="h-8 w-8 text-white" />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <Card
-                className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl cursor-pointer"
-                onClick={() => handleNavigation("/dashboard/portfolio")}
-              >
-                <CardHeader className="text-center pb-4">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow duration-300">
-                    <PieChart className="h-8 w-8 text-white" />
-                  </div>
-                  <CardTitle className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                    View Portfolio
-                  </CardTitle>
-                  <CardDescription>Manage your investments and track performance</CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card
-                className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl cursor-pointer"
-                onClick={() => handleNavigation("/dashboard/trading-apis")}
-              >
-                <CardHeader className="text-center pb-4">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow duration-300">
-                    <TrendingUp className="h-8 w-8 text-white" />
-                  </div>
-                  <CardTitle className="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                    Trading APIs
-                  </CardTitle>
-                  <CardDescription>Connect exchanges and automate trading</CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card
-                className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl cursor-pointer"
-                onClick={() => handleNavigation("/dashboard/ai-market-analysis")}
-              >
-                <CardHeader className="text-center pb-4">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow duration-300">
-                    <Sparkles className="h-8 w-8 text-white" />
-                  </div>
-                  <CardTitle className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    AI Analysis
-                  </CardTitle>
-                  <CardDescription>Get AI-powered market insights</CardDescription>
-                </CardHeader>
-              </Card>
-            </div>
-          </TabsContent>
-
-          {/* Portfolio Tab */}
-          <TabsContent value="portfolio" className="space-y-6">
-            <Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <PieChart className="w-5 h-5" />
-                  Portfolio Management
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  <Zap className="h-6 w-6 mr-3 text-yellow-500" />
+                  Quick Actions
                 </CardTitle>
-                <CardDescription>View and manage your investment portfolio</CardDescription>
+                <CardDescription>Access your most used features instantly</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button
-                  onClick={() => handleNavigation("/dashboard/portfolio")}
-                  className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  <PieChart className="w-4 h-4 mr-2" />
-                  Open Portfolio Dashboard
-                </Button>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <Button
+                    onClick={() => router.push("/dashboard/portfolio")}
+                    className="h-20 bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                  >
+                    <div className="text-center">
+                      <PieChart className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-sm font-medium">Portfolio</span>
+                    </div>
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/dashboard/trading-apis")}
+                    className="h-20 bg-gradient-to-br from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                  >
+                    <div className="text-center">
+                      <TrendingUp className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-sm font-medium">Trading</span>
+                    </div>
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/vp-vault")}
+                    className="h-20 bg-gradient-to-br from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                  >
+                    <div className="text-center">
+                      <Shield className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-sm font-medium">VP Vault</span>
+                    </div>
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/dashboard/ai-market-analysis")}
+                    className="h-20 bg-gradient-to-br from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                  >
+                    <div className="text-center">
+                      <BarChart3 className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-sm font-medium">AI Analysis</span>
+                    </div>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Recent Activity */}
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  <Activity className="h-6 w-6 mr-3 text-blue-500" />
+                  Recent Activity
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { icon: TrendingUp, text: "Executed BTC buy order", time: "2 hours ago", color: "text-green-600" },
+                    { icon: Wallet, text: "Wallet transaction completed", time: "4 hours ago", color: "text-blue-600" },
+                    { icon: Users, text: "New referral joined", time: "1 day ago", color: "text-purple-600" },
+                    { icon: Shield, text: "KYC verification updated", time: "2 days ago", color: "text-orange-600" },
+                  ].map((activity, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center space-x-4 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                    >
+                      <div
+                        className={`w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center ${activity.color}`}
+                      >
+                        <activity.icon className="h-5 w-5" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-gray-900">{activity.text}</p>
+                        <p className="text-sm text-gray-500">{activity.time}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
-          {/* Wallets Tab */}
-          <TabsContent value="wallets" className="space-y-6">
-            <Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Wallet className="w-5 h-5" />
-                  Wallet Management
-                </CardTitle>
-                <CardDescription>Create and manage your crypto wallets</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Portfolio Tab */}
+          <TabsContent value="portfolio" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Portfolio Overview */}
+              <Card className="lg:col-span-2 bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+                    <PieChart className="h-6 w-6 mr-3 text-green-500" />
+                    Portfolio Overview
+                  </CardTitle>
+                  <CardDescription>Your cryptocurrency holdings and performance</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div className="text-center p-6 bg-gradient-to-br from-green-50 to-blue-50 rounded-xl">
+                      <h3 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+                        ${portfolio?.totalValue.toLocaleString() || "0"}
+                      </h3>
+                      <div className="flex items-center justify-center mt-2">
+                        <ArrowUpRight className="h-5 w-5 text-green-500 mr-1" />
+                        <span className="text-green-600 font-semibold">
+                          +${portfolio?.dayChange.toLocaleString() || "0"} (
+                          {portfolio?.dayChangePercent.toFixed(2) || "0"}%)
+                        </span>
+                      </div>
+                      <p className="text-gray-600 mt-1">24h change</p>
+                    </div>
+
+                    <div className="space-y-4">
+                      {portfolio?.assets.map((asset, index) => (
+                        <div
+                          key={asset.symbol}
+                          className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg hover:shadow-md transition-all duration-300"
+                        >
+                          <div className="flex items-center space-x-4">
+                            <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                              <span className="text-white font-bold">{asset.symbol.slice(0, 2)}</span>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-gray-900">{asset.name}</h4>
+                              <p className="text-sm text-gray-500">{asset.symbol}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-semibold text-gray-900">${asset.value.toLocaleString()}</p>
+                            <div className="flex items-center">
+                              {asset.changePercent >= 0 ? (
+                                <ArrowUpRight className="h-4 w-4 text-green-500 mr-1" />
+                              ) : (
+                                <ArrowDownRight className="h-4 w-4 text-red-500 mr-1" />
+                              )}
+                              <span
+                                className={`text-sm font-medium ${asset.changePercent >= 0 ? "text-green-600" : "text-red-600"}`}
+                              >
+                                {asset.changePercent >= 0 ? "+" : ""}
+                                {asset.changePercent.toFixed(2)}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-16">
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div
+                                className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                                style={{ width: `${asset.allocation}%` }}
+                              ></div>
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1 text-center">{asset.allocation}%</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Portfolio Actions */}
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    <Target className="h-5 w-5 mr-2 text-purple-500" />
+                    Quick Actions
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
                   <Button
-                    onClick={() => handleNavigation("/dashboard/portfolio")}
-                    variant="outline"
-                    className="h-20 flex-col gap-2 border-2 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 transition-all duration-300"
+                    onClick={() => router.push("/dashboard/portfolio")}
+                    className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
                   >
-                    <Wallet className="w-6 h-6" />
-                    View Wallets
+                    <Eye className="h-4 w-4 mr-2" />
+                    View Full Portfolio
                   </Button>
                   <Button
-                    onClick={() => handleNavigation("/dashboard/portfolio")}
                     variant="outline"
-                    className="h-20 flex-col gap-2 border-2 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950 transition-all duration-300"
+                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
                   >
-                    <DollarSign className="w-6 h-6" />
-                    Create Wallet
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Transaction
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Export Report
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 bg-transparent"
+                  >
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    Analytics
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Wallets Tab */}
+          <TabsContent value="wallets" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {wallets.map((wallet) => (
+                <Card
+                  key={wallet.id}
+                  className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
+                >
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        <Wallet className="h-5 w-5 mr-2 text-purple-500" />
+                        {wallet.name}
+                      </CardTitle>
+                      <Badge className={`${wallet.status === "active" ? "bg-green-500" : "bg-yellow-500"} text-white`}>
+                        {wallet.status}
+                      </Badge>
+                    </div>
+                    <CardDescription className="capitalize">{wallet.type} wallet</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
+                      <h3 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        ${wallet.balance.toLocaleString()}
+                      </h3>
+                      <p className="text-gray-600 mt-1">{wallet.currency} Balance</p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600">Type</span>
+                        <Badge variant="outline" className="capitalize">
+                          {wallet.type}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600">Last Activity</span>
+                        <span className="text-sm font-medium">
+                          {new Date(wallet.lastActivity).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <Button
+                        variant="outline"
+                        className="hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                      >
+                        <Send className="h-4 w-4 mr-2" />
+                        Send
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        Receive
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Wallet Actions */}
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  <Plus className="h-6 w-6 mr-3 text-blue-500" />
+                  Wallet Management
+                </CardTitle>
+                <CardDescription>Create and manage your cryptocurrency wallets</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Button className="h-20 bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                    <div className="text-center">
+                      <Plus className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-sm font-medium">Create Wallet</span>
+                    </div>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="h-20 hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                  >
+                    <div className="text-center">
+                      <Upload className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-sm font-medium">Import Wallet</span>
+                    </div>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="h-20 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 bg-transparent"
+                  >
+                    <div className="text-center">
+                      <Settings className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-sm font-medium">Settings</span>
+                    </div>
                   </Button>
                 </div>
               </CardContent>
@@ -437,71 +774,313 @@ export default function DashboardClient() {
 
           {/* Trading Tab */}
           <TabsContent value="trading" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card
-                className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl cursor-pointer"
-                onClick={() => handleNavigation("/dashboard/trading-apis")}
-              >
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Trading Stats */}
+              <Card className="lg:col-span-2 bg-white/80 backdrop-blur-sm border-0 shadow-xl">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5" />
-                    Trading APIs
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                    <TrendingUp className="h-6 w-6 mr-3 text-orange-500" />
+                    Trading Performance
                   </CardTitle>
-                  <CardDescription>Connect and manage exchange APIs</CardDescription>
+                  <CardDescription>Your trading statistics and performance metrics</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white">
-                    Manage APIs
-                  </Button>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    <div className="text-center p-4 bg-gradient-to-br from-green-50 to-blue-50 rounded-xl">
+                      <h3 className="text-2xl font-bold text-green-600">{trading?.totalTrades || 0}</h3>
+                      <p className="text-gray-600 text-sm">Total Trades</p>
+                    </div>
+                    <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl">
+                      <h3 className="text-2xl font-bold text-blue-600">{trading?.successRate || 0}%</h3>
+                      <p className="text-gray-600 text-sm">Success Rate</p>
+                    </div>
+                    <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
+                      <h3 className="text-2xl font-bold text-purple-600">${trading?.totalPnL.toLocaleString() || 0}</h3>
+                      <p className="text-gray-600 text-sm">Total P&L</p>
+                    </div>
+                    <div className="text-center p-4 bg-gradient-to-br from-green-50 to-teal-50 rounded-xl">
+                      <h3 className="text-2xl font-bold text-green-600">${trading?.bestTrade.toLocaleString() || 0}</h3>
+                      <p className="text-gray-600 text-sm">Best Trade</p>
+                    </div>
+                    <div className="text-center p-4 bg-gradient-to-br from-red-50 to-orange-50 rounded-xl">
+                      <h3 className="text-2xl font-bold text-red-600">${trading?.worstTrade.toLocaleString() || 0}</h3>
+                      <p className="text-gray-600 text-sm">Worst Trade</p>
+                    </div>
+                    <div className="text-center p-4 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
+                      <h3 className="text-2xl font-bold text-yellow-600">
+                        ${trading?.avgTradeSize.toLocaleString() || 0}
+                      </h3>
+                      <p className="text-gray-600 text-sm">Avg Trade Size</p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
-              <Card
-                className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl cursor-pointer"
-                onClick={() => handleNavigation("/dashboard/trading-signals")}
-              >
+              {/* Trading Actions */}
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Activity className="w-5 h-5" />
-                    Trading Signals
+                  <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+                    <Lightning className="h-5 w-5 mr-2 text-green-500" />
+                    Quick Trade
                   </CardTitle>
-                  <CardDescription>Get real-time trading signals</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white">
-                    View Signals
+                <CardContent className="space-y-4">
+                  <Button
+                    onClick={() => router.push("/dashboard/trading-apis")}
+                    className="w-full bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    <TrendingUp className="h-4 w-4 mr-2" />
+                    Open Trading Platform
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/dashboard/trading-signals")}
+                    variant="outline"
+                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700"
+                  >
+                    <Target className="h-4 w-4 mr-2" />
+                    Trading Signals
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/dashboard/technical-analysis")}
+                    variant="outline"
+                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                  >
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    Technical Analysis
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 bg-transparent"
+                  >
+                    <Activity className="h-4 w-4 mr-2" />
+                    Trade History
                   </Button>
                 </CardContent>
               </Card>
             </div>
+
+            {/* Recent Trades */}
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  <Activity className="h-6 w-6 mr-3 text-blue-500" />
+                  Recent Trades
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    {
+                      pair: "BTC/USDT",
+                      side: "BUY",
+                      amount: "0.5",
+                      price: "45,230",
+                      pnl: "+$1,250",
+                      time: "2 hours ago",
+                    },
+                    {
+                      pair: "ETH/USDT",
+                      side: "SELL",
+                      amount: "2.5",
+                      price: "2,890",
+                      pnl: "+$450",
+                      time: "4 hours ago",
+                    },
+                    { pair: "SOL/USDT", side: "BUY", amount: "15", price: "98.50", pnl: "-$125", time: "1 day ago" },
+                  ].map((trade, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg hover:shadow-md transition-all duration-300"
+                    >
+                      <div className="flex items-center space-x-4">
+                        <Badge className={trade.side === "BUY" ? "bg-green-500" : "bg-red-500"}>{trade.side}</Badge>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">{trade.pair}</h4>
+                          <p className="text-sm text-gray-500">
+                            {trade.amount} @ ${trade.price}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className={`font-semibold ${trade.pnl.startsWith("+") ? "text-green-600" : "text-red-600"}`}>
+                          {trade.pnl}
+                        </p>
+                        <p className="text-sm text-gray-500">{trade.time}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Referrals Tab */}
           <TabsContent value="referrals" className="space-y-6">
-            <Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Referral Stats */}
+              <Card className="lg:col-span-2 bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent">
+                    <Users className="h-6 w-6 mr-3 text-yellow-500" />
+                    Referral Program
+                  </CardTitle>
+                  <CardDescription>Earn rewards by inviting friends to VP Investments</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="text-center p-4 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
+                        <h3 className="text-2xl font-bold text-yellow-600">{referralStats?.totalReferrals || 0}</h3>
+                        <p className="text-gray-600 text-sm">Total Referrals</p>
+                      </div>
+                      <div className="text-center p-4 bg-gradient-to-br from-green-50 to-teal-50 rounded-xl">
+                        <h3 className="text-2xl font-bold text-green-600">{referralStats?.activeReferrals || 0}</h3>
+                        <p className="text-gray-600 text-sm">Active</p>
+                      </div>
+                      <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl">
+                        <h3 className="text-2xl font-bold text-blue-600">
+                          ${referralStats?.totalEarnings.toLocaleString() || 0}
+                        </h3>
+                        <p className="text-gray-600 text-sm">Total Earned</p>
+                      </div>
+                      <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
+                        <h3 className="text-2xl font-bold text-purple-600">
+                          ${referralStats?.pendingEarnings.toLocaleString() || 0}
+                        </h3>
+                        <p className="text-gray-600 text-sm">Pending</p>
+                      </div>
+                    </div>
+
+                    <div className="p-6 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center space-x-2">
+                          <Star className="h-5 w-5 text-yellow-500" />
+                          <span className="font-semibold text-gray-900">
+                            Current Tier: {referralStats?.tier || "Bronze"}
+                          </span>
+                        </div>
+                        <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white">
+                          {referralStats?.conversionRate || 0}% conversion
+                        </Badge>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span>Progress to next tier</span>
+                          <span>{referralStats?.nextTierProgress || 0}%</span>
+                        </div>
+                        <Progress value={referralStats?.nextTierProgress || 0} className="h-2" />
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Referral Actions */}
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    <Gift className="h-5 w-5 mr-2 text-purple-500" />
+                    Share & Earn
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg">
+                    <p className="text-sm font-medium text-gray-700 mb-2">Your Referral Code</p>
+                    <div className="flex items-center space-x-2">
+                      <code className="flex-1 px-3 py-2 bg-white rounded border text-sm font-mono">
+                        VP{user.id.slice(-6).toUpperCase()}
+                      </code>
+                      <Button size="sm" variant="outline">
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={() => router.push("/community/referrals")}
+                    className="w-full bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    <Share2 className="h-4 w-4 mr-2" />
+                    View Full Program
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Materials
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                  >
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    View Analytics
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Referrals */}
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Referral Program
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  <Users className="h-6 w-6 mr-3 text-blue-500" />
+                  Recent Referrals
                 </CardTitle>
-                <CardDescription>Invite friends and earn rewards</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-950 dark:to-orange-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                    <div>
-                      <p className="font-medium">Total Referrals</p>
-                      <p className="text-2xl font-bold text-yellow-600">{stats.totalReferrals}</p>
+                  {[
+                    {
+                      name: "John D.",
+                      email: "john@example.com",
+                      status: "Active",
+                      earnings: "$125",
+                      date: "2 days ago",
+                    },
+                    {
+                      name: "Sarah M.",
+                      email: "sarah@example.com",
+                      status: "Pending",
+                      earnings: "$0",
+                      date: "5 days ago",
+                    },
+                    {
+                      name: "Mike R.",
+                      email: "mike@example.com",
+                      status: "Active",
+                      earnings: "$89",
+                      date: "1 week ago",
+                    },
+                  ].map((referral, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg hover:shadow-md transition-all duration-300"
+                    >
+                      <div className="flex items-center space-x-4">
+                        <Avatar className="h-10 w-10">
+                          <AvatarFallback className="bg-gradient-to-br from-blue-400 to-purple-500 text-white">
+                            {referral.name
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">{referral.name}</h4>
+                          <p className="text-sm text-gray-500">{referral.email}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <Badge className={referral.status === "Active" ? "bg-green-500" : "bg-yellow-500"}>
+                          {referral.status}
+                        </Badge>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {referral.earnings} • {referral.date}
+                        </p>
+                      </div>
                     </div>
-                    <Award className="w-8 h-8 text-yellow-500" />
-                  </div>
-                  <Button
-                    onClick={() => handleNavigation("/community/referrals")}
-                    className="w-full bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 text-white"
-                  >
-                    <Users className="w-4 h-4 mr-2" />
-                    Manage Referrals
-                  </Button>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -509,73 +1088,256 @@ export default function DashboardClient() {
 
           {/* Analysis Tab */}
           <TabsContent value="analysis" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card
-                className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl cursor-pointer"
-                onClick={() => handleNavigation("/dashboard/technical-analysis")}
-              >
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Market Analysis */}
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5" />
-                    Technical Analysis
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-teal-600 to-green-600 bg-clip-text text-transparent">
+                    <LineChart className="h-6 w-6 mr-3 text-teal-500" />
+                    Market Analysis
                   </CardTitle>
-                  <CardDescription>Advanced charting and indicators</CardDescription>
+                  <CardDescription>AI-powered insights and technical analysis</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <Button className="w-full bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white">
-                    Open Analysis
+                <CardContent className="space-y-4">
+                  <Button
+                    onClick={() => router.push("/dashboard/ai-market-analysis")}
+                    className="w-full bg-gradient-to-r from-teal-500 to-green-600 hover:from-teal-600 hover:to-green-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    AI Market Analysis
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/dashboard/technical-analysis")}
+                    variant="outline"
+                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                  >
+                    <CandlestickChart className="h-4 w-4 mr-2" />
+                    Technical Analysis
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/dashboard/trading-signals")}
+                    variant="outline"
+                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700"
+                  >
+                    <Target className="h-4 w-4 mr-2" />
+                    Trading Signals
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/on-chain-analytics")}
+                    variant="outline"
+                    className="w-full hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700"
+                  >
+                    <Activity className="h-4 w-4 mr-2" />
+                    On-Chain Analytics
                   </Button>
                 </CardContent>
               </Card>
 
-              <Card
-                className="group hover:scale-105 transition-all duration-300 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl cursor-pointer"
-                onClick={() => handleNavigation("/dashboard/ai-market-analysis")}
-              >
+              {/* Tools & Calculators */}
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5" />
-                    AI Market Analysis
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    <Target className="h-6 w-6 mr-3 text-blue-500" />
+                    Tools & Calculators
                   </CardTitle>
-                  <CardDescription>AI-powered market insights</CardDescription>
+                  <CardDescription>Professional trading and investment tools</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white">
-                    Get AI Insights
+                <CardContent className="space-y-4">
+                  <Button
+                    onClick={() => router.push("/portfolio-calculator")}
+                    variant="outline"
+                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700"
+                  >
+                    <PieChart className="h-4 w-4 mr-2" />
+                    Portfolio Calculator
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/risk-assessment")}
+                    variant="outline"
+                    className="w-full hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                  >
+                    <Shield className="h-4 w-4 mr-2" />
+                    Risk Assessment
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/dca-planner")}
+                    variant="outline"
+                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                  >
+                    <Calendar className="h-4 w-4 mr-2" />
+                    DCA Planner
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/retirement-planning")}
+                    variant="outline"
+                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700"
+                  >
+                    <PiggyBank className="h-4 w-4 mr-2" />
+                    Retirement Planning
                   </Button>
                 </CardContent>
               </Card>
             </div>
+
+            {/* Analysis Insights */}
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  <Sparkles className="h-6 w-6 mr-3 text-yellow-500" />
+                  Market Insights
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="text-center p-6 bg-gradient-to-br from-green-50 to-blue-50 rounded-xl">
+                    <TrendingUp className="h-8 w-8 text-green-500 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900 mb-2">Bullish Trend</h3>
+                    <p className="text-sm text-gray-600">Market showing strong upward momentum</p>
+                  </div>
+                  <div className="text-center p-6 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
+                    <Activity className="h-8 w-8 text-yellow-500 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900 mb-2">High Volume</h3>
+                    <p className="text-sm text-gray-600">Increased trading activity detected</p>
+                  </div>
+                  <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
+                    <Target className="h-8 w-8 text-purple-500 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900 mb-2">Key Levels</h3>
+                    <p className="text-sm text-gray-600">Important support and resistance identified</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Support Tab */}
           <TabsContent value="support" className="space-y-6">
-            <Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Support Center */}
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                    <HelpCircle className="h-6 w-6 mr-3 text-indigo-500" />
+                    Support Center
+                  </CardTitle>
+                  <CardDescription>Get help with your account and trading questions</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Button
+                    onClick={() => router.push("/dashboard/support")}
+                    className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    Create Support Ticket
+                  </Button>
+                  <Button
+                    onClick={() => router.push("/support")}
+                    variant="outline"
+                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                  >
+                    <Headphones className="h-4 w-4 mr-2" />
+                    Live Chat Support
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                  >
+                    <BookOpen className="h-4 w-4 mr-2" />
+                    Knowledge Base
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 bg-transparent"
+                  >
+                    <Phone className="h-4 w-4 mr-2" />
+                    Schedule Call
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Contact Information */}
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+                    <Phone className="h-6 w-6 mr-3 text-blue-500" />
+                    Contact Information
+                  </CardTitle>
+                  <CardDescription>Multiple ways to reach our support team</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
+                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <Mail className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-900">Email Support</p>
+                        <p className="text-sm text-gray-600">support@vp-investments.eu</p>
+                        <p className="text-xs text-gray-500">Response within 2-4 hours</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-green-50 to-teal-50 rounded-lg">
+                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <Phone className="h-5 w-5 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-900">Phone Support</p>
+                        <p className="text-sm text-gray-600">+1 (555) 123-4567</p>
+                        <p className="text-xs text-gray-500">Available 24/7</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg">
+                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                        <MessageSquare className="h-5 w-5 text-purple-600" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-900">Live Chat</p>
+                        <p className="text-sm text-gray-600">Instant messaging support</p>
+                        <p className="text-xs text-gray-500">Mon-Fri 9AM-6PM EST</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* FAQ Section */}
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <HeadphonesIcon className="w-5 h-5" />
-                  Customer Support
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  <BookOpen className="h-6 w-6 mr-3 text-orange-500" />
+                  Frequently Asked Questions
                 </CardTitle>
-                <CardDescription>Get help with your account and trading</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Button
-                    onClick={() => handleNavigation("/dashboard/support")}
-                    variant="outline"
-                    className="h-20 flex-col gap-2 border-2 hover:border-green-500 hover:bg-green-50 dark:hover:bg-green-950 transition-all duration-300"
-                  >
-                    <HeadphonesIcon className="w-6 h-6" />
-                    Open Support Ticket
-                  </Button>
-                  <Button
-                    onClick={() => handleNavigation("/support")}
-                    variant="outline"
-                    className="h-20 flex-col gap-2 border-2 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 transition-all duration-300"
-                  >
-                    <Bell className="w-6 h-6" />
-                    View Help Center
-                  </Button>
+                <div className="space-y-4">
+                  {[
+                    {
+                      question: "How do I reset my password?",
+                      answer: "Click 'Forgot Password' on the login page and follow the instructions.",
+                    },
+                    {
+                      question: "How long does KYC verification take?",
+                      answer: "KYC verification typically takes 1-3 business days to complete.",
+                    },
+                    {
+                      question: "What are the trading fees?",
+                      answer: "Trading fees vary by exchange and are displayed before each trade.",
+                    },
+                    {
+                      question: "How do I withdraw funds?",
+                      answer: "Go to your wallet, select the currency, and click 'Send' to withdraw.",
+                    },
+                  ].map((faq, index) => (
+                    <details key={index} className="group">
+                      <summary className="flex cursor-pointer items-center justify-between rounded-lg bg-gray-50 p-4 font-medium hover:bg-gray-100 transition-colors">
+                        {faq.question}
+                        <Plus className="h-4 w-4 group-open:rotate-45 transition-transform" />
+                      </summary>
+                      <div className="mt-3 px-4 pb-4">
+                        <p className="text-gray-600">{faq.answer}</p>
+                      </div>
+                    </details>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -583,72 +1345,61 @@ export default function DashboardClient() {
 
           {/* KYC Tab */}
           <TabsContent value="kyc" className="space-y-6">
-            <Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="w-5 h-5" />
-                  KYC Verification
-                  {kycStatus === "approved" && (
-                    <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 ml-2">
-                      <CheckCircle className="w-3 h-3 mr-1" />
-                      Verified
-                    </Badge>
-                  )}
-                  {kycStatus === "pending" && (
-                    <Badge className="bg-gradient-to-r from-yellow-500 to-orange-600 text-white border-0 ml-2">
-                      <Clock className="w-3 h-3 mr-1" />
-                      Pending
-                    </Badge>
-                  )}
-                  {kycStatus === "rejected" && (
-                    <Badge className="bg-gradient-to-r from-red-500 to-pink-600 text-white border-0 ml-2">
-                      <AlertCircle className="w-3 h-3 mr-1" />
-                      Rejected
-                    </Badge>
-                  )}
+                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-red-600 to-pink-600 bg-clip-text text-transparent">
+                  <Shield className="h-6 w-6 mr-3 text-red-500" />
+                  Know Your Customer (KYC) Verification
                 </CardTitle>
-                <CardDescription>Complete your identity verification to unlock all features</CardDescription>
+                <CardDescription>Complete your identity verification to unlock all platform features</CardDescription>
               </CardHeader>
               <CardContent>
-                {kycStatus === "approved" ? (
-                  <div className="text-center py-8">
-                    <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg mb-4">
-                      <CheckCircle className="h-8 w-8 text-white" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-green-600 mb-2">Verification Complete!</h3>
-                    <p className="text-slate-600 dark:text-slate-400">
-                      Your account is fully verified and ready to use.
-                    </p>
-                  </div>
-                ) : (
-                  <KYCForm />
-                )}
+                <KYCForm user={user} />
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Admin Tab */}
-          {user?.email === "admin@vpinvestments.com" && (
+          {user.isAdmin && (
             <TabsContent value="admin" className="space-y-6">
-              <Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Crown className="w-5 h-5" />
+                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
+                    <Crown className="h-6 w-6 mr-3 text-yellow-500" />
                     Admin Dashboard
-                    <Badge className="bg-gradient-to-r from-red-500 to-pink-600 text-white border-0 ml-2">
-                      Admin Access
-                    </Badge>
                   </CardTitle>
-                  <CardDescription>Administrative controls and system management</CardDescription>
+                  <CardDescription>Administrative tools and platform management</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button
-                    onClick={() => handleNavigation("/admin")}
-                    className="w-full bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-black text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                  >
-                    <Settings className="w-4 h-4 mr-2" />
-                    Open Admin Panel
-                  </Button>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Button
+                      onClick={() => router.push("/admin")}
+                      className="h-20 bg-gradient-to-br from-gray-700 to-gray-900 hover:from-gray-800 hover:to-black text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                    >
+                      <div className="text-center">
+                        <Settings className="h-6 w-6 mx-auto mb-1" />
+                        <span className="text-sm font-medium">Full Admin Panel</span>
+                      </div>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="h-20 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                    >
+                      <div className="text-center">
+                        <Users className="h-6 w-6 mx-auto mb-1" />
+                        <span className="text-sm font-medium">User Management</span>
+                      </div>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="h-20 hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                    >
+                      <div className="text-center">
+                        <BarChart3 className="h-6 w-6 mx-auto mb-1" />
+                        <span className="text-sm font-medium">Analytics</span>
+                      </div>
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>

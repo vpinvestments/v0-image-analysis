@@ -538,3 +538,5 @@ export function KYCForm({ user, onKYCSubmitted }: KYCFormProps) {
     </div>
   )
 }
+
+export default KYCForm
