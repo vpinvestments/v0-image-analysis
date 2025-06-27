@@ -224,17 +224,17 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="relative">
-            <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-            <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-r-purple-600 rounded-full animate-spin animation-delay-150"></div>
+            <div className="w-16 h-16 border-4 border-blue-400/30 border-t-blue-400 rounded-full animate-spin"></div>
+            <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-r-purple-400 rounded-full animate-spin animation-delay-150"></div>
           </div>
           <div className="space-y-2">
-            <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
               Loading Dashboard
             </h3>
-            <p className="text-gray-600">Preparing your personalized experience...</p>
+            <p className="text-slate-300">Preparing your personalized experience...</p>
           </div>
         </div>
       </div>
@@ -242,12 +242,12 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
       {/* Animated Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-green-400/20 to-blue-600/20 rounded-full blur-3xl animate-pulse animation-delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-400/10 to-pink-600/10 rounded-full blur-3xl animate-pulse animation-delay-2000"></div>
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/10 to-purple-600/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-green-400/10 to-blue-600/10 rounded-full blur-3xl animate-pulse animation-delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-400/5 to-pink-600/5 rounded-full blur-3xl animate-pulse animation-delay-2000"></div>
       </div>
 
       <div className="relative z-10 container mx-auto px-4 py-8">
@@ -256,26 +256,24 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-4">
               <div className="relative">
-                <Avatar className="h-16 w-16 ring-4 ring-white shadow-xl">
+                <Avatar className="h-16 w-16 ring-4 ring-white/20 shadow-xl">
                   <AvatarImage src={user.avatarUrl || "/placeholder.svg"} />
                   <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xl font-bold">
                     {user.name?.charAt(0) || user.email.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
                 <div
-                  className={`absolute -bottom-1 -right-1 w-6 h-6 ${getKycStatusColor(user.kycStatus)} rounded-full border-2 border-white flex items-center justify-center`}
+                  className={`absolute -bottom-1 -right-1 w-6 h-6 ${getKycStatusColor(user.kycStatus)} rounded-full border-2 border-slate-800 flex items-center justify-center`}
                 >
                   {getKycStatusIcon(user.kycStatus)}
                 </div>
               </div>
               <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
-                  Welcome back, {user.name || "Investor"}!
-                </h1>
-                <p className="text-gray-600 flex items-center space-x-2">
+                <h1 className="text-3xl font-bold text-white">Welcome back, {user.name || "Investor"}!</h1>
+                <p className="text-slate-300 flex items-center space-x-2">
                   <span>{user.email}</span>
                   {user.isAdmin && (
-                    <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                    <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0">
                       <Crown className="h-3 w-3 mr-1" />
                       Admin
                     </Badge>
@@ -284,14 +282,17 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </div>
             </div>
             <div className="flex items-center space-x-3">
-              <Button variant="outline" className="hover:bg-white/80 backdrop-blur-sm bg-transparent">
+              <Button
+                variant="outline"
+                className="glass-button border-white/20 text-white hover:bg-white/10 bg-transparent"
+              >
                 <Bell className="h-4 w-4 mr-2" />
                 Notifications
               </Button>
               <Button
                 variant="outline"
                 onClick={handleLogout}
-                className="hover:bg-red-50 hover:text-red-600 hover:border-red-200 bg-transparent"
+                className="glass-button border-red-400/30 text-red-300 hover:bg-red-500/10 hover:border-red-400/50 bg-transparent"
               >
                 Logout
               </Button>
@@ -301,59 +302,59 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
         {/* Main Dashboard */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8 bg-white/80 backdrop-blur-sm shadow-lg border-0 p-1">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8 glass-nav border-white/10 p-1">
             <TabsTrigger
               value="overview"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <BarChart3 className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Overview</span>
             </TabsTrigger>
             <TabsTrigger
               value="portfolio"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-blue-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-blue-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <PieChart className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Portfolio</span>
             </TabsTrigger>
             <TabsTrigger
               value="wallets"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <Wallet className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Wallets</span>
             </TabsTrigger>
             <TabsTrigger
               value="trading"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <TrendingUp className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Trading</span>
             </TabsTrigger>
             <TabsTrigger
               value="referrals"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-orange-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-orange-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <Users className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Referrals</span>
             </TabsTrigger>
             <TabsTrigger
               value="analysis"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-500 data-[state=active]:to-green-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-500 data-[state=active]:to-green-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <LineChart className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Analysis</span>
             </TabsTrigger>
             <TabsTrigger
               value="support"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <HelpCircle className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Support</span>
             </TabsTrigger>
             <TabsTrigger
               value="kyc"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all duration-300"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-pink-600 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
             >
               <Shield className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">KYC</span>
@@ -361,7 +362,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             {user.isAdmin && (
               <TabsTrigger
                 value="admin"
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-700 data-[state=active]:to-gray-900 data-[state=active]:text-white transition-all duration-300"
+                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-700 data-[state=active]:to-gray-900 data-[state=active]:text-white text-slate-300 hover:text-white transition-all duration-300"
               >
                 <Crown className="h-4 w-4 mr-2" />
                 <span className="hidden sm:inline">Admin</span>
@@ -373,19 +374,19 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <TabsContent value="overview" className="space-y-6">
             {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+              <Card className="glass-card border-white/10 hover:border-white/20 transition-all duration-300 hover:scale-105 group">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                      <p className="text-sm font-medium text-slate-400 group-hover:text-slate-300 transition-colors">
                         Total Portfolio
                       </p>
-                      <p className="text-3xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+                      <p className="text-3xl font-bold bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
                         ${portfolio?.totalValue.toLocaleString() || "0"}
                       </p>
                       <div className="flex items-center mt-2">
-                        <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
-                        <span className="text-sm text-green-600 font-medium">
+                        <TrendingUp className="h-4 w-4 text-green-400 mr-1" />
+                        <span className="text-sm text-green-400 font-medium">
                           +{portfolio?.dayChangePercent.toFixed(2) || "0"}% today
                         </span>
                       </div>
@@ -397,17 +398,17 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+              <Card className="glass-card border-white/10 hover:border-white/20 transition-all duration-300 hover:scale-105 group">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                      <p className="text-sm font-medium text-slate-400 group-hover:text-slate-300 transition-colors">
                         Active Wallets
                       </p>
-                      <p className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                      <p className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                         {wallets.filter((w) => w.status === "active").length}
                       </p>
-                      <p className="text-sm text-gray-500 mt-2">
+                      <p className="text-sm text-slate-400 mt-2">
                         ${wallets.reduce((sum, w) => sum + w.balance, 0).toLocaleString()} total
                       </p>
                     </div>
@@ -418,17 +419,17 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+              <Card className="glass-card border-white/10 hover:border-white/20 transition-all duration-300 hover:scale-105 group">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                      <p className="text-sm font-medium text-slate-400 group-hover:text-slate-300 transition-colors">
                         Trading P&L
                       </p>
-                      <p className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                      <p className="text-3xl font-bold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
                         ${trading?.totalPnL.toLocaleString() || "0"}
                       </p>
-                      <p className="text-sm text-green-600 mt-2 font-medium">
+                      <p className="text-sm text-green-400 mt-2 font-medium">
                         {trading?.successRate || "0"}% success rate
                       </p>
                     </div>
@@ -439,19 +440,19 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+              <Card className="glass-card border-white/10 hover:border-white/20 transition-all duration-300 hover:scale-105 group">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 group-hover:text-gray-700 transition-colors">
+                      <p className="text-sm font-medium text-slate-400 group-hover:text-slate-300 transition-colors">
                         Referral Earnings
                       </p>
-                      <p className="text-3xl font-bold bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent">
+                      <p className="text-3xl font-bold bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">
                         ${referralStats?.totalEarnings.toLocaleString() || "0"}
                       </p>
                       <div className="flex items-center mt-2">
-                        <Star className="h-4 w-4 text-yellow-500 mr-1" />
-                        <span className="text-sm text-yellow-600 font-medium">
+                        <Star className="h-4 w-4 text-yellow-400 mr-1" />
+                        <span className="text-sm text-yellow-400 font-medium">
                           {referralStats?.tier || "Bronze"} Tier
                         </span>
                       </div>
@@ -465,13 +466,13 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </div>
 
             {/* Quick Actions */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
-                  <Zap className="h-6 w-6 mr-3 text-yellow-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <Zap className="h-6 w-6 mr-3 text-yellow-400" />
                   Quick Actions
                 </CardTitle>
-                <CardDescription>Access your most used features instantly</CardDescription>
+                <CardDescription className="text-slate-400">Access your most used features instantly</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -516,33 +517,33 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </Card>
 
             {/* Recent Activity */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
-                  <Activity className="h-6 w-6 mr-3 text-blue-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <Activity className="h-6 w-6 mr-3 text-blue-400" />
                   Recent Activity
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {[
-                    { icon: TrendingUp, text: "Executed BTC buy order", time: "2 hours ago", color: "text-green-600" },
-                    { icon: Wallet, text: "Wallet transaction completed", time: "4 hours ago", color: "text-blue-600" },
-                    { icon: Users, text: "New referral joined", time: "1 day ago", color: "text-purple-600" },
-                    { icon: Shield, text: "KYC verification updated", time: "2 days ago", color: "text-orange-600" },
+                    { icon: TrendingUp, text: "Executed BTC buy order", time: "2 hours ago", color: "text-green-400" },
+                    { icon: Wallet, text: "Wallet transaction completed", time: "4 hours ago", color: "text-blue-400" },
+                    { icon: Users, text: "New referral joined", time: "1 day ago", color: "text-purple-400" },
+                    { icon: Shield, text: "KYC verification updated", time: "2 days ago", color: "text-orange-400" },
                   ].map((activity, index) => (
                     <div
                       key={index}
-                      className="flex items-center space-x-4 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                      className="flex items-center space-x-4 p-3 rounded-lg hover:bg-white/5 transition-colors"
                     >
                       <div
-                        className={`w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center ${activity.color}`}
+                        className={`w-10 h-10 rounded-full bg-white/10 flex items-center justify-center ${activity.color}`}
                       >
                         <activity.icon className="h-5 w-5" />
                       </div>
                       <div className="flex-1">
-                        <p className="font-medium text-gray-900">{activity.text}</p>
-                        <p className="text-sm text-gray-500">{activity.time}</p>
+                        <p className="font-medium text-white">{activity.text}</p>
+                        <p className="text-sm text-slate-400">{activity.time}</p>
                       </div>
                     </div>
                   ))}
@@ -555,55 +556,57 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <TabsContent value="portfolio" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Portfolio Overview */}
-              <Card className="lg:col-span-2 bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="lg:col-span-2 glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-                    <PieChart className="h-6 w-6 mr-3 text-green-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <PieChart className="h-6 w-6 mr-3 text-green-400" />
                     Portfolio Overview
                   </CardTitle>
-                  <CardDescription>Your cryptocurrency holdings and performance</CardDescription>
+                  <CardDescription className="text-slate-400">
+                    Your cryptocurrency holdings and performance
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
-                    <div className="text-center p-6 bg-gradient-to-br from-green-50 to-blue-50 rounded-xl">
-                      <h3 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+                    <div className="text-center p-6 bg-gradient-to-br from-green-500/10 to-blue-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-3xl font-bold bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
                         ${portfolio?.totalValue.toLocaleString() || "0"}
                       </h3>
                       <div className="flex items-center justify-center mt-2">
-                        <ArrowUpRight className="h-5 w-5 text-green-500 mr-1" />
-                        <span className="text-green-600 font-semibold">
+                        <ArrowUpRight className="h-5 w-5 text-green-400 mr-1" />
+                        <span className="text-green-400 font-semibold">
                           +${portfolio?.dayChange.toLocaleString() || "0"} (
                           {portfolio?.dayChangePercent.toFixed(2) || "0"}%)
                         </span>
                       </div>
-                      <p className="text-gray-600 mt-1">24h change</p>
+                      <p className="text-slate-400 mt-1">24h change</p>
                     </div>
 
                     <div className="space-y-4">
                       {portfolio?.assets.map((asset, index) => (
                         <div
                           key={asset.symbol}
-                          className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg hover:shadow-md transition-all duration-300"
+                          className="flex items-center justify-between p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-all duration-300 border border-white/10"
                         >
                           <div className="flex items-center space-x-4">
                             <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
                               <span className="text-white font-bold">{asset.symbol.slice(0, 2)}</span>
                             </div>
                             <div>
-                              <h4 className="font-semibold text-gray-900">{asset.name}</h4>
-                              <p className="text-sm text-gray-500">{asset.symbol}</p>
+                              <h4 className="font-semibold text-white">{asset.name}</h4>
+                              <p className="text-sm text-slate-400">{asset.symbol}</p>
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold text-gray-900">${asset.value.toLocaleString()}</p>
+                            <p className="font-semibold text-white">${asset.value.toLocaleString()}</p>
                             <div className="flex items-center">
                               {asset.changePercent >= 0 ? (
-                                <ArrowUpRight className="h-4 w-4 text-green-500 mr-1" />
+                                <ArrowUpRight className="h-4 w-4 text-green-400 mr-1" />
                               ) : (
-                                <ArrowDownRight className="h-4 w-4 text-red-500 mr-1" />
+                                <ArrowDownRight className="h-4 w-4 text-red-400 mr-1" />
                               )}
                               <span
-                                className={`text-sm font-medium ${asset.changePercent >= 0 ? "text-green-600" : "text-red-600"}`}
+                                className={`text-sm font-medium ${asset.changePercent >= 0 ? "text-green-400" : "text-red-400"}`}
                               >
                                 {asset.changePercent >= 0 ? "+" : ""}
                                 {asset.changePercent.toFixed(2)}%
@@ -611,13 +614,13 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                             </div>
                           </div>
                           <div className="w-16">
-                            <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="w-full bg-white/20 rounded-full h-2">
                               <div
-                                className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                                className="bg-gradient-to-r from-blue-400 to-purple-400 h-2 rounded-full transition-all duration-500"
                                 style={{ width: `${asset.allocation}%` }}
                               ></div>
                             </div>
-                            <p className="text-xs text-gray-500 mt-1 text-center">{asset.allocation}%</p>
+                            <p className="text-xs text-slate-400 mt-1 text-center">{asset.allocation}%</p>
                           </div>
                         </div>
                       ))}
@@ -627,10 +630,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </Card>
 
               {/* Portfolio Actions */}
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    <Target className="h-5 w-5 mr-2 text-purple-500" />
+                  <CardTitle className="flex items-center text-lg font-bold text-white">
+                    <Target className="h-5 w-5 mr-2 text-purple-400" />
                     Quick Actions
                   </CardTitle>
                 </CardHeader>
@@ -644,21 +647,21 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                    className="w-full glass-button border-green-400/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50 bg-transparent"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Transaction
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                    className="w-full glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50 bg-transparent"
                   >
                     <Download className="h-4 w-4 mr-2" />
                     Export Report
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 bg-transparent"
+                    className="w-full glass-button border-purple-400/30 text-purple-300 hover:bg-purple-500/10 hover:border-purple-400/50 bg-transparent"
                   >
                     <BarChart3 className="h-4 w-4 mr-2" />
                     Analytics
@@ -674,38 +677,40 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               {wallets.map((wallet) => (
                 <Card
                   key={wallet.id}
-                  className="bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
+                  className="glass-card border-white/10 hover:border-white/20 transition-all duration-300 hover:scale-105"
                 >
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                        <Wallet className="h-5 w-5 mr-2 text-purple-500" />
+                      <CardTitle className="flex items-center text-lg font-bold text-white">
+                        <Wallet className="h-5 w-5 mr-2 text-purple-400" />
                         {wallet.name}
                       </CardTitle>
-                      <Badge className={`${wallet.status === "active" ? "bg-green-500" : "bg-yellow-500"} text-white`}>
+                      <Badge
+                        className={`${wallet.status === "active" ? "bg-green-500" : "bg-yellow-500"} text-white border-0`}
+                      >
                         {wallet.status}
                       </Badge>
                     </div>
-                    <CardDescription className="capitalize">{wallet.type} wallet</CardDescription>
+                    <CardDescription className="capitalize text-slate-400">{wallet.type} wallet</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
-                      <h3 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    <div className="text-center p-6 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                         ${wallet.balance.toLocaleString()}
                       </h3>
-                      <p className="text-gray-600 mt-1">{wallet.currency} Balance</p>
+                      <p className="text-slate-400 mt-1">{wallet.currency} Balance</p>
                     </div>
 
                     <div className="space-y-3">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Type</span>
-                        <Badge variant="outline" className="capitalize">
+                        <span className="text-slate-400">Type</span>
+                        <Badge variant="outline" className="capitalize border-white/20 text-slate-300">
                           {wallet.type}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Last Activity</span>
-                        <span className="text-sm font-medium">
+                        <span className="text-slate-400">Last Activity</span>
+                        <span className="text-sm font-medium text-white">
                           {new Date(wallet.lastActivity).toLocaleDateString()}
                         </span>
                       </div>
@@ -714,14 +719,14 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     <div className="grid grid-cols-2 gap-3">
                       <Button
                         variant="outline"
-                        className="hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                        className="glass-button border-green-400/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50 bg-transparent"
                       >
                         <Send className="h-4 w-4 mr-2" />
                         Send
                       </Button>
                       <Button
                         variant="outline"
-                        className="hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                        className="glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50 bg-transparent"
                       >
                         <Download className="h-4 w-4 mr-2" />
                         Receive
@@ -733,13 +738,15 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </div>
 
             {/* Wallet Actions */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  <Plus className="h-6 w-6 mr-3 text-blue-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <Plus className="h-6 w-6 mr-3 text-blue-400" />
                   Wallet Management
                 </CardTitle>
-                <CardDescription>Create and manage your cryptocurrency wallets</CardDescription>
+                <CardDescription className="text-slate-400">
+                  Create and manage your cryptocurrency wallets
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -751,7 +758,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   </Button>
                   <Button
                     variant="outline"
-                    className="h-20 hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                    className="h-20 glass-button border-green-400/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50 bg-transparent"
                   >
                     <div className="text-center">
                       <Upload className="h-6 w-6 mx-auto mb-1" />
@@ -760,7 +767,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   </Button>
                   <Button
                     variant="outline"
-                    className="h-20 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 bg-transparent"
+                    className="h-20 glass-button border-purple-400/30 text-purple-300 hover:bg-purple-500/10 hover:border-purple-400/50 bg-transparent"
                   >
                     <div className="text-center">
                       <Settings className="h-6 w-6 mx-auto mb-1" />
@@ -776,51 +783,53 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <TabsContent value="trading" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Trading Stats */}
-              <Card className="lg:col-span-2 bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="lg:col-span-2 glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                    <TrendingUp className="h-6 w-6 mr-3 text-orange-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <TrendingUp className="h-6 w-6 mr-3 text-orange-400" />
                     Trading Performance
                   </CardTitle>
-                  <CardDescription>Your trading statistics and performance metrics</CardDescription>
+                  <CardDescription className="text-slate-400">
+                    Your trading statistics and performance metrics
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                    <div className="text-center p-4 bg-gradient-to-br from-green-50 to-blue-50 rounded-xl">
-                      <h3 className="text-2xl font-bold text-green-600">{trading?.totalTrades || 0}</h3>
-                      <p className="text-gray-600 text-sm">Total Trades</p>
+                    <div className="text-center p-4 bg-gradient-to-br from-green-500/10 to-blue-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-2xl font-bold text-green-400">{trading?.totalTrades || 0}</h3>
+                      <p className="text-slate-400 text-sm">Total Trades</p>
                     </div>
-                    <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl">
-                      <h3 className="text-2xl font-bold text-blue-600">{trading?.successRate || 0}%</h3>
-                      <p className="text-gray-600 text-sm">Success Rate</p>
+                    <div className="text-center p-4 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-2xl font-bold text-blue-400">{trading?.successRate || 0}%</h3>
+                      <p className="text-slate-400 text-sm">Success Rate</p>
                     </div>
-                    <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
-                      <h3 className="text-2xl font-bold text-purple-600">${trading?.totalPnL.toLocaleString() || 0}</h3>
-                      <p className="text-gray-600 text-sm">Total P&L</p>
+                    <div className="text-center p-4 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-2xl font-bold text-purple-400">${trading?.totalPnL.toLocaleString() || 0}</h3>
+                      <p className="text-slate-400 text-sm">Total P&L</p>
                     </div>
-                    <div className="text-center p-4 bg-gradient-to-br from-green-50 to-teal-50 rounded-xl">
-                      <h3 className="text-2xl font-bold text-green-600">${trading?.bestTrade.toLocaleString() || 0}</h3>
-                      <p className="text-gray-600 text-sm">Best Trade</p>
+                    <div className="text-center p-4 bg-gradient-to-br from-green-500/10 to-teal-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-2xl font-bold text-green-400">${trading?.bestTrade.toLocaleString() || 0}</h3>
+                      <p className="text-slate-400 text-sm">Best Trade</p>
                     </div>
-                    <div className="text-center p-4 bg-gradient-to-br from-red-50 to-orange-50 rounded-xl">
-                      <h3 className="text-2xl font-bold text-red-600">${trading?.worstTrade.toLocaleString() || 0}</h3>
-                      <p className="text-gray-600 text-sm">Worst Trade</p>
+                    <div className="text-center p-4 bg-gradient-to-br from-red-500/10 to-orange-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-2xl font-bold text-red-400">${trading?.worstTrade.toLocaleString() || 0}</h3>
+                      <p className="text-slate-400 text-sm">Worst Trade</p>
                     </div>
-                    <div className="text-center p-4 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
-                      <h3 className="text-2xl font-bold text-yellow-600">
+                    <div className="text-center p-4 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-xl border border-white/10">
+                      <h3 className="text-2xl font-bold text-yellow-400">
                         ${trading?.avgTradeSize.toLocaleString() || 0}
                       </h3>
-                      <p className="text-gray-600 text-sm">Avg Trade Size</p>
+                      <p className="text-slate-400 text-sm">Avg Trade Size</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
               {/* Trading Actions */}
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-                    <Lightning className="h-5 w-5 mr-2 text-green-500" />
+                  <CardTitle className="flex items-center text-lg font-bold text-white">
+                    <Lightning className="h-5 w-5 mr-2 text-green-400" />
                     Quick Trade
                   </CardTitle>
                 </CardHeader>
@@ -835,7 +844,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/dashboard/trading-signals")}
                     variant="outline"
-                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700"
+                    className="w-full glass-button border-purple-400/30 text-purple-300 hover:bg-purple-500/10 hover:border-purple-400/50"
                   >
                     <Target className="h-4 w-4 mr-2" />
                     Trading Signals
@@ -843,14 +852,14 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/dashboard/technical-analysis")}
                     variant="outline"
-                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                    className="w-full glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50"
                   >
                     <BarChart3 className="h-4 w-4 mr-2" />
                     Technical Analysis
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 bg-transparent"
+                    className="w-full glass-button border-orange-400/30 text-orange-300 hover:bg-orange-500/10 hover:border-orange-400/50 bg-transparent"
                   >
                     <Activity className="h-4 w-4 mr-2" />
                     Trade History
@@ -860,10 +869,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </div>
 
             {/* Recent Trades */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
-                  <Activity className="h-6 w-6 mr-3 text-blue-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <Activity className="h-6 w-6 mr-3 text-blue-400" />
                   Recent Trades
                 </CardTitle>
               </CardHeader>
@@ -890,22 +899,24 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   ].map((trade, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg hover:shadow-md transition-all duration-300"
+                      className="flex items-center justify-between p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-all duration-300 border border-white/10"
                     >
                       <div className="flex items-center space-x-4">
-                        <Badge className={trade.side === "BUY" ? "bg-green-500" : "bg-red-500"}>{trade.side}</Badge>
+                        <Badge className={`${trade.side === "BUY" ? "bg-green-500" : "bg-red-500"} border-0`}>
+                          {trade.side}
+                        </Badge>
                         <div>
-                          <h4 className="font-semibold text-gray-900">{trade.pair}</h4>
-                          <p className="text-sm text-gray-500">
+                          <h4 className="font-semibold text-white">{trade.pair}</h4>
+                          <p className="text-sm text-slate-400">
                             {trade.amount} @ ${trade.price}
                           </p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className={`font-semibold ${trade.pnl.startsWith("+") ? "text-green-600" : "text-red-600"}`}>
+                        <p className={`font-semibold ${trade.pnl.startsWith("+") ? "text-green-400" : "text-red-400"}`}>
                           {trade.pnl}
                         </p>
-                        <p className="text-sm text-gray-500">{trade.time}</p>
+                        <p className="text-sm text-slate-400">{trade.time}</p>
                       </div>
                     </div>
                   ))}
@@ -918,55 +929,57 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <TabsContent value="referrals" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Referral Stats */}
-              <Card className="lg:col-span-2 bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="lg:col-span-2 glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent">
-                    <Users className="h-6 w-6 mr-3 text-yellow-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <Users className="h-6 w-6 mr-3 text-yellow-400" />
                     Referral Program
                   </CardTitle>
-                  <CardDescription>Earn rewards by inviting friends to VP Investments</CardDescription>
+                  <CardDescription className="text-slate-400">
+                    Earn rewards by inviting friends to VP Investments
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      <div className="text-center p-4 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
-                        <h3 className="text-2xl font-bold text-yellow-600">{referralStats?.totalReferrals || 0}</h3>
-                        <p className="text-gray-600 text-sm">Total Referrals</p>
+                      <div className="text-center p-4 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-xl border border-white/10">
+                        <h3 className="text-2xl font-bold text-yellow-400">{referralStats?.totalReferrals || 0}</h3>
+                        <p className="text-slate-400 text-sm">Total Referrals</p>
                       </div>
-                      <div className="text-center p-4 bg-gradient-to-br from-green-50 to-teal-50 rounded-xl">
-                        <h3 className="text-2xl font-bold text-green-600">{referralStats?.activeReferrals || 0}</h3>
-                        <p className="text-gray-600 text-sm">Active</p>
+                      <div className="text-center p-4 bg-gradient-to-br from-green-500/10 to-teal-500/10 rounded-xl border border-white/10">
+                        <h3 className="text-2xl font-bold text-green-400">{referralStats?.activeReferrals || 0}</h3>
+                        <p className="text-slate-400 text-sm">Active</p>
                       </div>
-                      <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl">
-                        <h3 className="text-2xl font-bold text-blue-600">
+                      <div className="text-center p-4 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-xl border border-white/10">
+                        <h3 className="text-2xl font-bold text-blue-400">
                           ${referralStats?.totalEarnings.toLocaleString() || 0}
                         </h3>
-                        <p className="text-gray-600 text-sm">Total Earned</p>
+                        <p className="text-slate-400 text-sm">Total Earned</p>
                       </div>
-                      <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
-                        <h3 className="text-2xl font-bold text-purple-600">
+                      <div className="text-center p-4 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-xl border border-white/10">
+                        <h3 className="text-2xl font-bold text-purple-400">
                           ${referralStats?.pendingEarnings.toLocaleString() || 0}
                         </h3>
-                        <p className="text-gray-600 text-sm">Pending</p>
+                        <p className="text-slate-400 text-sm">Pending</p>
                       </div>
                     </div>
 
-                    <div className="p-6 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
+                    <div className="p-6 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-xl border border-white/10">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-2">
-                          <Star className="h-5 w-5 text-yellow-500" />
-                          <span className="font-semibold text-gray-900">
+                          <Star className="h-5 w-5 text-yellow-400" />
+                          <span className="font-semibold text-white">
                             Current Tier: {referralStats?.tier || "Bronze"}
                           </span>
                         </div>
-                        <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white">
+                        <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white border-0">
                           {referralStats?.conversionRate || 0}% conversion
                         </Badge>
                       </div>
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
-                          <span>Progress to next tier</span>
-                          <span>{referralStats?.nextTierProgress || 0}%</span>
+                          <span className="text-slate-300">Progress to next tier</span>
+                          <span className="text-white">{referralStats?.nextTierProgress || 0}%</span>
                         </div>
                         <Progress value={referralStats?.nextTierProgress || 0} className="h-2" />
                       </div>
@@ -976,21 +989,25 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </Card>
 
               {/* Referral Actions */}
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    <Gift className="h-5 w-5 mr-2 text-purple-500" />
+                  <CardTitle className="flex items-center text-lg font-bold text-white">
+                    <Gift className="h-5 w-5 mr-2 text-purple-400" />
                     Share & Earn
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg">
-                    <p className="text-sm font-medium text-gray-700 mb-2">Your Referral Code</p>
+                  <div className="p-4 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-lg border border-white/10">
+                    <p className="text-sm font-medium text-slate-300 mb-2">Your Referral Code</p>
                     <div className="flex items-center space-x-2">
-                      <code className="flex-1 px-3 py-2 bg-white rounded border text-sm font-mono">
+                      <code className="flex-1 px-3 py-2 bg-white/10 rounded border border-white/20 text-sm font-mono text-white">
                         VP{user.id.slice(-6).toUpperCase()}
                       </code>
-                      <Button size="sm" variant="outline">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="glass-button border-white/20 text-white bg-transparent"
+                      >
                         <Copy className="h-4 w-4" />
                       </Button>
                     </div>
@@ -1004,14 +1021,14 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                    className="w-full glass-button border-green-400/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50 bg-transparent"
                   >
                     <Download className="h-4 w-4 mr-2" />
                     Download Materials
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                    className="w-full glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50 bg-transparent"
                   >
                     <BarChart3 className="h-4 w-4 mr-2" />
                     View Analytics
@@ -1021,10 +1038,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </div>
 
             {/* Recent Referrals */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
-                  <Users className="h-6 w-6 mr-3 text-blue-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <Users className="h-6 w-6 mr-3 text-blue-400" />
                   Recent Referrals
                 </CardTitle>
               </CardHeader>
@@ -1055,7 +1072,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   ].map((referral, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg hover:shadow-md transition-all duration-300"
+                      className="flex items-center justify-between p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-all duration-300 border border-white/10"
                     >
                       <div className="flex items-center space-x-4">
                         <Avatar className="h-10 w-10">
@@ -1067,15 +1084,17 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <h4 className="font-semibold text-gray-900">{referral.name}</h4>
-                          <p className="text-sm text-gray-500">{referral.email}</p>
+                          <h4 className="font-semibold text-white">{referral.name}</h4>
+                          <p className="text-sm text-slate-400">{referral.email}</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <Badge className={referral.status === "Active" ? "bg-green-500" : "bg-yellow-500"}>
+                        <Badge
+                          className={`${referral.status === "Active" ? "bg-green-500" : "bg-yellow-500"} border-0`}
+                        >
                           {referral.status}
                         </Badge>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-sm text-slate-400 mt-1">
                           {referral.earnings} • {referral.date}
                         </p>
                       </div>
@@ -1090,13 +1109,15 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <TabsContent value="analysis" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Market Analysis */}
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-teal-600 to-green-600 bg-clip-text text-transparent">
-                    <LineChart className="h-6 w-6 mr-3 text-teal-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <LineChart className="h-6 w-6 mr-3 text-teal-400" />
                     Market Analysis
                   </CardTitle>
-                  <CardDescription>AI-powered insights and technical analysis</CardDescription>
+                  <CardDescription className="text-slate-400">
+                    AI-powered insights and technical analysis
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Button
@@ -1109,7 +1130,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/dashboard/technical-analysis")}
                     variant="outline"
-                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                    className="w-full glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50"
                   >
                     <CandlestickChart className="h-4 w-4 mr-2" />
                     Technical Analysis
@@ -1117,7 +1138,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/dashboard/trading-signals")}
                     variant="outline"
-                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700"
+                    className="w-full glass-button border-purple-400/30 text-purple-300 hover:bg-purple-500/10 hover:border-purple-400/50"
                   >
                     <Target className="h-4 w-4 mr-2" />
                     Trading Signals
@@ -1125,7 +1146,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/on-chain-analytics")}
                     variant="outline"
-                    className="w-full hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700"
+                    className="w-full glass-button border-orange-400/30 text-orange-300 hover:bg-orange-500/10 hover:border-orange-400/50"
                   >
                     <Activity className="h-4 w-4 mr-2" />
                     On-Chain Analytics
@@ -1134,19 +1155,21 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </Card>
 
               {/* Tools & Calculators */}
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                    <Target className="h-6 w-6 mr-3 text-blue-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <Target className="h-6 w-6 mr-3 text-blue-400" />
                     Tools & Calculators
                   </CardTitle>
-                  <CardDescription>Professional trading and investment tools</CardDescription>
+                  <CardDescription className="text-slate-400">
+                    Professional trading and investment tools
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Button
                     onClick={() => router.push("/portfolio-calculator")}
                     variant="outline"
-                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700"
+                    className="w-full glass-button border-green-400/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50"
                   >
                     <PieChart className="h-4 w-4 mr-2" />
                     Portfolio Calculator
@@ -1154,7 +1177,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/risk-assessment")}
                     variant="outline"
-                    className="w-full hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                    className="w-full glass-button border-red-400/30 text-red-300 hover:bg-red-500/10 hover:border-red-400/50"
                   >
                     <Shield className="h-4 w-4 mr-2" />
                     Risk Assessment
@@ -1162,7 +1185,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/dca-planner")}
                     variant="outline"
-                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                    className="w-full glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50"
                   >
                     <Calendar className="h-4 w-4 mr-2" />
                     DCA Planner
@@ -1170,7 +1193,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/retirement-planning")}
                     variant="outline"
-                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700"
+                    className="w-full glass-button border-purple-400/30 text-purple-300 hover:bg-purple-500/10 hover:border-purple-400/50"
                   >
                     <PiggyBank className="h-4 w-4 mr-2" />
                     Retirement Planning
@@ -1180,29 +1203,29 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </div>
 
             {/* Analysis Insights */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
-                  <Sparkles className="h-6 w-6 mr-3 text-yellow-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <Sparkles className="h-6 w-6 mr-3 text-yellow-400" />
                   Market Insights
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="text-center p-6 bg-gradient-to-br from-green-50 to-blue-50 rounded-xl">
-                    <TrendingUp className="h-8 w-8 text-green-500 mx-auto mb-3" />
-                    <h3 className="font-semibold text-gray-900 mb-2">Bullish Trend</h3>
-                    <p className="text-sm text-gray-600">Market showing strong upward momentum</p>
+                  <div className="text-center p-6 bg-gradient-to-br from-green-500/10 to-blue-500/10 rounded-xl border border-white/10">
+                    <TrendingUp className="h-8 w-8 text-green-400 mx-auto mb-3" />
+                    <h3 className="font-semibold text-white mb-2">Bullish Trend</h3>
+                    <p className="text-sm text-slate-400">Market showing strong upward momentum</p>
                   </div>
-                  <div className="text-center p-6 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
-                    <Activity className="h-8 w-8 text-yellow-500 mx-auto mb-3" />
-                    <h3 className="font-semibold text-gray-900 mb-2">High Volume</h3>
-                    <p className="text-sm text-gray-600">Increased trading activity detected</p>
+                  <div className="text-center p-6 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-xl border border-white/10">
+                    <Activity className="h-8 w-8 text-yellow-400 mx-auto mb-3" />
+                    <h3 className="font-semibold text-white mb-2">High Volume</h3>
+                    <p className="text-sm text-slate-400">Increased trading activity detected</p>
                   </div>
-                  <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
-                    <Target className="h-8 w-8 text-purple-500 mx-auto mb-3" />
-                    <h3 className="font-semibold text-gray-900 mb-2">Key Levels</h3>
-                    <p className="text-sm text-gray-600">Important support and resistance identified</p>
+                  <div className="text-center p-6 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-xl border border-white/10">
+                    <Target className="h-8 w-8 text-purple-400 mx-auto mb-3" />
+                    <h3 className="font-semibold text-white mb-2">Key Levels</h3>
+                    <p className="text-sm text-slate-400">Important support and resistance identified</p>
                   </div>
                 </div>
               </CardContent>
@@ -1213,13 +1236,15 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <TabsContent value="support" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Support Center */}
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                    <HelpCircle className="h-6 w-6 mr-3 text-indigo-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <HelpCircle className="h-6 w-6 mr-3 text-indigo-400" />
                     Support Center
                   </CardTitle>
-                  <CardDescription>Get help with your account and trading questions</CardDescription>
+                  <CardDescription className="text-slate-400">
+                    Get help with your account and trading questions
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Button
@@ -1232,21 +1257,21 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Button
                     onClick={() => router.push("/support")}
                     variant="outline"
-                    className="w-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                    className="w-full glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50"
                   >
                     <Headphones className="h-4 w-4 mr-2" />
                     Live Chat Support
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                    className="w-full glass-button border-green-400/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50 bg-transparent"
                   >
                     <BookOpen className="h-4 w-4 mr-2" />
                     Knowledge Base
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 bg-transparent"
+                    className="w-full glass-button border-purple-400/30 text-purple-300 hover:bg-purple-500/10 hover:border-purple-400/50 bg-transparent"
                   >
                     <Phone className="h-4 w-4 mr-2" />
                     Schedule Call
@@ -1255,44 +1280,44 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </Card>
 
               {/* Contact Information */}
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
-                    <Phone className="h-6 w-6 mr-3 text-blue-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <Phone className="h-6 w-6 mr-3 text-blue-400" />
                     Contact Information
                   </CardTitle>
-                  <CardDescription>Multiple ways to reach our support team</CardDescription>
+                  <CardDescription className="text-slate-400">Multiple ways to reach our support team</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="space-y-4">
-                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
-                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                        <Mail className="h-5 w-5 text-blue-600" />
+                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 rounded-lg border border-white/10">
+                      <div className="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
+                        <Mail className="h-5 w-5 text-blue-400" />
                       </div>
                       <div>
-                        <p className="font-semibold text-gray-900">Email Support</p>
-                        <p className="text-sm text-gray-600">support@vp-investments.eu</p>
-                        <p className="text-xs text-gray-500">Response within 2-4 hours</p>
+                        <p className="font-semibold text-white">Email Support</p>
+                        <p className="text-sm text-slate-300">support@vp-investments.eu</p>
+                        <p className="text-xs text-slate-400">Response within 2-4 hours</p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-green-50 to-teal-50 rounded-lg">
-                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                        <Phone className="h-5 w-5 text-green-600" />
+                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-green-500/10 to-teal-500/10 rounded-lg border border-white/10">
+                      <div className="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center">
+                        <Phone className="h-5 w-5 text-green-400" />
                       </div>
                       <div>
-                        <p className="font-semibold text-gray-900">Phone Support</p>
-                        <p className="text-sm text-gray-600">+1 (555) 123-4567</p>
-                        <p className="text-xs text-gray-500">Available 24/7</p>
+                        <p className="font-semibold text-white">Phone Support</p>
+                        <p className="text-sm text-slate-300">+1 (555) 123-4567</p>
+                        <p className="text-xs text-slate-400">Available 24/7</p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg">
-                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                        <MessageSquare className="h-5 w-5 text-purple-600" />
+                    <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg border border-white/10">
+                      <div className="w-10 h-10 bg-purple-500/20 rounded-full flex items-center justify-center">
+                        <MessageSquare className="h-5 w-5 text-purple-400" />
                       </div>
                       <div>
-                        <p className="font-semibold text-gray-900">Live Chat</p>
-                        <p className="text-sm text-gray-600">Instant messaging support</p>
-                        <p className="text-xs text-gray-500">Mon-Fri 9AM-6PM EST</p>
+                        <p className="font-semibold text-white">Live Chat</p>
+                        <p className="text-sm text-slate-300">Instant messaging support</p>
+                        <p className="text-xs text-slate-400">Mon-Fri 9AM-6PM EST</p>
                       </div>
                     </div>
                   </div>
@@ -1301,10 +1326,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             </div>
 
             {/* FAQ Section */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
-                  <BookOpen className="h-6 w-6 mr-3 text-orange-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <BookOpen className="h-6 w-6 mr-3 text-orange-400" />
                   Frequently Asked Questions
                 </CardTitle>
               </CardHeader>
@@ -1329,12 +1354,12 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     },
                   ].map((faq, index) => (
                     <details key={index} className="group">
-                      <summary className="flex cursor-pointer items-center justify-between rounded-lg bg-gray-50 p-4 font-medium hover:bg-gray-100 transition-colors">
+                      <summary className="flex cursor-pointer items-center justify-between rounded-lg bg-white/5 p-4 font-medium hover:bg-white/10 transition-colors text-white">
                         {faq.question}
-                        <Plus className="h-4 w-4 group-open:rotate-45 transition-transform" />
+                        <Plus className="h-4 w-4 group-open:rotate-45 transition-transform text-slate-400" />
                       </summary>
                       <div className="mt-3 px-4 pb-4">
-                        <p className="text-gray-600">{faq.answer}</p>
+                        <p className="text-slate-300">{faq.answer}</p>
                       </div>
                     </details>
                   ))}
@@ -1345,13 +1370,15 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
           {/* KYC Tab */}
           <TabsContent value="kyc" className="space-y-6">
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+            <Card className="glass-card border-white/10">
               <CardHeader>
-                <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-red-600 to-pink-600 bg-clip-text text-transparent">
-                  <Shield className="h-6 w-6 mr-3 text-red-500" />
+                <CardTitle className="flex items-center text-xl font-bold text-white">
+                  <Shield className="h-6 w-6 mr-3 text-red-400" />
                   Know Your Customer (KYC) Verification
                 </CardTitle>
-                <CardDescription>Complete your identity verification to unlock all platform features</CardDescription>
+                <CardDescription className="text-slate-400">
+                  Complete your identity verification to unlock all platform features
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <KYCForm user={user} />
@@ -1362,13 +1389,15 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           {/* Admin Tab */}
           {user.isAdmin && (
             <TabsContent value="admin" className="space-y-6">
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+              <Card className="glass-card border-white/10">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-xl font-bold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
-                    <Crown className="h-6 w-6 mr-3 text-yellow-500" />
+                  <CardTitle className="flex items-center text-xl font-bold text-white">
+                    <Crown className="h-6 w-6 mr-3 text-yellow-400" />
                     Admin Dashboard
                   </CardTitle>
-                  <CardDescription>Administrative tools and platform management</CardDescription>
+                  <CardDescription className="text-slate-400">
+                    Administrative tools and platform management
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1383,7 +1412,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     </Button>
                     <Button
                       variant="outline"
-                      className="h-20 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 bg-transparent"
+                      className="h-20 glass-button border-blue-400/30 text-blue-300 hover:bg-blue-500/10 hover:border-blue-400/50 bg-transparent"
                     >
                       <div className="text-center">
                         <Users className="h-6 w-6 mx-auto mb-1" />
@@ -1392,7 +1421,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     </Button>
                     <Button
                       variant="outline"
-                      className="h-20 hover:bg-green-50 hover:border-green-200 hover:text-green-700 bg-transparent"
+                      className="h-20 glass-button border-green-400/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50 bg-transparent"
                     >
                       <div className="text-center">
                         <BarChart3 className="h-6 w-6 mx-auto mb-1" />
