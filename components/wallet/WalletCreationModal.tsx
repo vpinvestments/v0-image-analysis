@@ -14,7 +14,7 @@ import { Wallet, Shield, Plus, Minus, Users, Lock, Info } from "lucide-react"
 interface WalletCreationModalProps {
   isOpen: boolean
   onClose: () => void
-  onSuccess: () => void // Changed from onWalletCreated to onSuccess to match usage
+  onSuccess: () => void
   userId: string
 }
 
@@ -125,7 +125,7 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
 
       if (response.ok && responseData.success) {
         console.log("Wallet created successfully:", responseData.wallet)
-        onSuccess() // Call onSuccess instead of onWalletCreated
+        onSuccess()
         onClose()
         resetForm()
         alert(
@@ -161,9 +161,9 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-slate-800 border-slate-700">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-2 text-white">
             <Wallet className="h-5 w-5" />
             Create New Cryptocurrency Wallet
           </DialogTitle>
@@ -171,9 +171,9 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
 
         {step === 1 && (
           <div className="space-y-6">
-            <Alert>
+            <Alert className="bg-blue-900/50 border-blue-500/50">
               <Info className="h-4 w-4" />
-              <AlertDescription>
+              <AlertDescription className="text-blue-100">
                 Choose between a standard single-signature wallet or a secure multi-signature wallet powered by Safe.
               </AlertDescription>
             </Alert>
@@ -181,16 +181,20 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card
                 className={`cursor-pointer transition-all ${
-                  walletType === "single" ? "ring-2 ring-blue-500 bg-blue-50" : "hover:shadow-md"
+                  walletType === "single"
+                    ? "ring-2 ring-blue-500 bg-blue-900/30 border-blue-500"
+                    : "hover:shadow-md bg-slate-700/50 border-slate-600"
                 }`}
-                onClick={() => handleSetWalletType("single")} // Updated onClick
+                onClick={() => handleSetWalletType("single")}
               >
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex items-center gap-2 text-white">
                     <Wallet className="h-5 w-5" />
                     Single Signature Wallet
                   </CardTitle>
-                  <CardDescription>Standard wallet controlled by one private key</CardDescription>
+                  <CardDescription className="text-gray-300">
+                    Standard wallet controlled by one private key
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
@@ -204,7 +208,7 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
                       Personal use
                     </Badge>
                   </div>
-                  <div className="mt-4 text-sm text-gray-600">
+                  <div className="mt-4 text-sm text-gray-300">
                     <p>• Instant transaction execution</p>
                     <p>• Lower gas costs</p>
                     <p>• Simple setup</p>
@@ -214,35 +218,37 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
 
               <Card
                 className={`cursor-pointer transition-all ${
-                  walletType === "multisig" ? "ring-2 ring-blue-500 bg-blue-50" : "hover:shadow-md"
+                  walletType === "multisig"
+                    ? "ring-2 ring-blue-500 bg-blue-900/30 border-blue-500"
+                    : "hover:shadow-md bg-slate-700/50 border-slate-600"
                 }`}
-                onClick={() => handleSetWalletType("multisig")} // Updated onClick
+                onClick={() => handleSetWalletType("multisig")}
               >
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex items-center gap-2 text-white">
                     <Shield className="h-5 w-5" />
-                    Double Signature Safe Wallet
+                    Multi-Signature Safe Wallet
                   </CardTitle>
-                  <CardDescription>
-                    Enhanced security with 2-of-2 approvals, powered by Safe.global. (Recommended)
+                  <CardDescription className="text-gray-300">
+                    Enhanced security with multiple approvals, powered by Safe.global
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
                     <Badge variant="secondary" className="bg-red-100 text-red-800">
-                      Maximum Security (2-of-2)
+                      Maximum Security
                     </Badge>
                     <Badge variant="secondary" className="bg-orange-100 text-orange-800">
                       Shared Control
                     </Badge>
                     <Badge variant="secondary" className="bg-indigo-100 text-indigo-800">
-                      Ideal for Joint Accounts
+                      Team Wallets
                     </Badge>
                   </div>
-                  <div className="mt-4 text-sm text-gray-600">
-                    <p>• Requires two approvals for transactions</p>
-                    <p>• Institutional-grade security via Safe.global</p>
-                    <p>• Perfect for partnerships or securing significant assets</p>
+                  <div className="mt-4 text-sm text-gray-300">
+                    <p>• Requires multiple approvals</p>
+                    <p>• Institutional-grade security</p>
+                    <p>• Perfect for organizations</p>
                   </div>
                 </CardContent>
               </Card>
@@ -250,23 +256,27 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
 
             <div className="space-y-4">
               <div>
-                <Label htmlFor="name">Wallet Name *</Label>
+                <Label htmlFor="name" className="text-white">
+                  Wallet Name *
+                </Label>
                 <Input
                   id="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter a descriptive name for your wallet"
-                  className="mt-1"
+                  className="mt-1 bg-slate-700 border-slate-600 text-white"
                 />
               </div>
 
               <div>
-                <Label htmlFor="network">Blockchain Network *</Label>
+                <Label htmlFor="network" className="text-white">
+                  Blockchain Network *
+                </Label>
                 <Select value={network} onValueChange={setNetwork}>
-                  <SelectTrigger className="mt-1">
+                  <SelectTrigger className="mt-1 bg-slate-700 border-slate-600 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-slate-700 border-slate-600">
                     <SelectItem value="mainnet">
                       <div className="flex items-center gap-2">
                         <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
@@ -303,10 +313,18 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={handleClose}>
+              <Button
+                variant="outline"
+                onClick={handleClose}
+                className="border-slate-600 text-white hover:bg-slate-700 bg-transparent"
+              >
                 Cancel
               </Button>
-              <Button onClick={() => (walletType === "single" ? handleCreate() : setStep(2))} disabled={!name.trim()}>
+              <Button
+                onClick={() => (walletType === "single" ? handleCreate() : setStep(2))}
+                disabled={!name.trim()}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
                 {walletType === "single" ? "Create Wallet" : "Configure Multisig"}
               </Button>
             </div>
@@ -315,17 +333,17 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
 
         {step === 2 && walletType === "multisig" && (
           <div className="space-y-6">
-            <Alert>
+            <Alert className="bg-blue-900/50 border-blue-500/50">
               <Users className="h-4 w-4" />
-              <AlertDescription>
+              <AlertDescription className="text-blue-100">
                 Configure your Safe multisig wallet. Add owner addresses and set the required number of signatures for
                 transactions.
               </AlertDescription>
             </Alert>
 
             <div>
-              <Label className="text-base font-medium">Wallet Owners *</Label>
-              <p className="text-sm text-gray-600 mb-4">
+              <Label className="text-base font-medium text-white">Wallet Owners *</Label>
+              <p className="text-sm text-gray-300 mb-4">
                 Add the Ethereum addresses that will control this multisig wallet. Each owner can propose and approve
                 transactions.
               </p>
@@ -338,14 +356,21 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
                         value={owner}
                         onChange={(e) => updateOwner(index, e.target.value)}
                         placeholder="0x1234567890123456789012345678901234567890"
-                        className={owner && !validateAddress(owner) ? "border-red-500" : ""}
+                        className={`bg-slate-700 border-slate-600 text-white ${
+                          owner && !validateAddress(owner) ? "border-red-500" : ""
+                        }`}
                       />
                       {owner && !validateAddress(owner) && (
-                        <p className="text-xs text-red-500 mt-1">Invalid Ethereum address</p>
+                        <p className="text-xs text-red-400 mt-1">Invalid Ethereum address</p>
                       )}
                     </div>
                     {owners.length > 1 && (
-                      <Button variant="outline" size="icon" onClick={() => removeOwner(index)}>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => removeOwner(index)}
+                        className="border-slate-600 text-white hover:bg-slate-700"
+                      >
                         <Minus className="h-4 w-4" />
                       </Button>
                     )}
@@ -355,7 +380,7 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
                 <Button
                   variant="outline"
                   onClick={addOwner}
-                  className="w-full"
+                  className="w-full border-slate-600 text-white hover:bg-slate-700 bg-transparent"
                   disabled={owners.length >= 10}
                   type="button"
                 >
@@ -366,18 +391,18 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
             </div>
 
             <div>
-              <Label htmlFor="threshold" className="text-base font-medium">
+              <Label htmlFor="threshold" className="text-base font-medium text-white">
                 Required Signatures *
               </Label>
-              <p className="text-sm text-gray-600 mb-2">
+              <p className="text-sm text-gray-300 mb-2">
                 Number of owner signatures required to execute transactions. Higher numbers mean more security but
                 slower execution.
               </p>
               <Select value={threshold.toString()} onValueChange={(value) => setThreshold(Number.parseInt(value))}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-slate-700 border-slate-600">
                   {Array.from({ length: Math.max(1, owners.length) }, (_, i) => {
                     const numSigs = i + 1
                     return (
@@ -393,11 +418,11 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
               </Select>
             </div>
 
-            <Card className="bg-blue-50 border-blue-200">
+            <Card className="bg-blue-900/30 border-blue-500/50">
               <CardHeader>
-                <CardTitle className="text-sm">Security Summary</CardTitle>
+                <CardTitle className="text-sm text-white">Security Summary</CardTitle>
               </CardHeader>
-              <CardContent className="text-sm">
+              <CardContent className="text-sm text-gray-300">
                 <div className="space-y-2">
                   <p>
                     <strong>Owners:</strong> {owners.filter((o) => o.trim() && validateAddress(o)).length} valid
@@ -415,14 +440,26 @@ export default function WalletCreationModal({ isOpen, onClose, onSuccess, userId
             </Card>
 
             <div className="flex justify-between">
-              <Button variant="outline" onClick={() => setStep(1)}>
+              <Button
+                variant="outline"
+                onClick={() => setStep(1)}
+                className="border-slate-600 text-white hover:bg-slate-700"
+              >
                 Back
               </Button>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={handleClose}>
+                <Button
+                  variant="outline"
+                  onClick={handleClose}
+                  className="border-slate-600 text-white hover:bg-slate-700 bg-transparent"
+                >
                   Cancel
                 </Button>
-                <Button onClick={handleCreate} disabled={!validateForm() || isCreating}>
+                <Button
+                  onClick={handleCreate}
+                  disabled={!validateForm() || isCreating}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
                   {isCreating ? "Creating Safe Wallet..." : "Create Multisig Wallet"}
                 </Button>
               </div>
