@@ -9,8 +9,10 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    // Get ticket details
-    const ticket = await db.getSupportTicketById(params.id)
+    const ticketId = params.id
+    console.log("📋 API: Getting ticket details for:", ticketId)
+
+    const ticket = await db.getSupportTicketById(ticketId)
     if (!ticket) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
@@ -20,17 +22,13 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    // Get ticket messages
-    const messages = await db.getSupportTicketMessages(params.id)
-    // Filter out internal messages for regular users
-    const publicMessages = messages.filter((msg) => !msg.is_internal)
+    const messages = await db.getSupportTicketMessages(ticketId)
 
-    return NextResponse.json({
-      ticket,
-      messages: publicMessages,
-    })
+    console.log("📋 API: Found ticket:", ticket.ticket_number, "with", messages.length, "messages")
+
+    return NextResponse.json({ ticket, messages })
   } catch (error) {
-    console.error("Error fetching ticket details:", error)
+    console.error("📋 API: Error fetching ticket details:", error)
     return NextResponse.json({ error: "Failed to fetch ticket details" }, { status: 500 })
   }
 }

@@ -5,34 +5,38 @@ import { getUserFromSession } from "@/lib/auth"
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const user = await getUserFromSession()
-    if (!user || !(await db.isAdmin(user.id))) {
+    if (!user || !user.isAdmin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    const ticketId = params.id
     const body = await request.json()
     const { message, isInternal = false } = body
 
-    if (!message?.trim()) {
+    console.log("🔧 Admin API: Adding admin message to ticket:", ticketId)
+
+    if (!message || !message.trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
     }
 
-    const newMessage = await db.addSupportTicketMessage(
-      params.id,
-      null, // Admin messages don't have user_id
-      message,
-      isInternal,
-      user.name || user.email,
-    )
-
-    // Update ticket status to in_progress if it was open
-    const ticket = await db.getSupportTicketById(params.id)
-    if (ticket?.status === "open") {
-      await db.updateSupportTicket(params.id, { status: "in_progress" })
+    const ticket = await db.getSupportTicketById(ticketId)
+    if (!ticket) {
+      return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    return NextResponse.json({ message: newMessage })
+    const ticketMessage = await db.addSupportTicketMessage(
+      ticketId,
+      null, // Admin messages don't have user_id
+      message.trim(),
+      isInternal,
+      user.name || "Admin",
+    )
+
+    console.log("🔧 Admin API: ✅ Admin message added to ticket:", ticketId)
+
+    return NextResponse.json({ message: ticketMessage })
   } catch (error) {
-    console.error("Error adding admin message:", error)
+    console.error("🔧 Admin API: Error adding admin message:", error)
     return NextResponse.json({ error: "Failed to add message" }, { status: 500 })
   }
 }

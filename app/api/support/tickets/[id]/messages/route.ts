@@ -9,30 +9,33 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    const ticketId = params.id
     const body = await request.json()
     const { message } = body
 
-    if (!message?.trim()) {
+    console.log("📋 API: Adding message to ticket:", ticketId)
+
+    if (!message || !message.trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
     }
 
     // Verify user owns this ticket
-    const ticket = await db.getSupportTicketById(params.id)
-    if (!ticket || (ticket.user_id !== user.id && ticket.email !== user.email)) {
+    const ticket = await db.getSupportTicketById(ticketId)
+    if (!ticket) {
+      return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+    }
+
+    if (ticket.user_id !== user.id && ticket.email !== user.email) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    // Add message (not internal since it's from user)
-    const newMessage = await db.addSupportTicketMessage(params.id, user.id, message, false)
+    const ticketMessage = await db.addSupportTicketMessage(ticketId, user.id, message.trim())
 
-    // Update ticket status to open if it was resolved
-    if (ticket.status === "resolved" || ticket.status === "closed") {
-      await db.updateSupportTicket(params.id, { status: "open" })
-    }
+    console.log("📋 API: ✅ Message added to ticket:", ticketId)
 
-    return NextResponse.json({ message: newMessage })
+    return NextResponse.json({ message: ticketMessage })
   } catch (error) {
-    console.error("Error adding message:", error)
+    console.error("📋 API: Error adding ticket message:", error)
     return NextResponse.json({ error: "Failed to add message" }, { status: 500 })
   }
 }
