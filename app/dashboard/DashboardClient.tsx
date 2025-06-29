@@ -334,12 +334,16 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
       if (response.ok) {
         const data = await response.json()
-        console.log("🎫 Dashboard: ✅ Support ticket created:", data.ticket.ticket_number)
+        const createdTicket = data.ticket
+        console.log("🎫 Dashboard: ✅ Support ticket created:", createdTicket.ticket_number)
 
         toast({
           title: "Success",
           description: "Support ticket submitted successfully",
         })
+
+        // Update local state immediately for better UX
+        setTickets((prevTickets) => [createdTicket, ...prevTickets])
 
         setNewTicket({
           subject: "",
@@ -350,7 +354,8 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           email: safeUser.email,
         })
 
-        fetchTickets()
+        // Optionally, you can still refetch to ensure consistency
+        // fetchTickets();
       } else {
         const errorData = await response.json()
         console.error("🎫 Dashboard: Failed to submit ticket:", errorData)

@@ -58,7 +58,7 @@ export interface CreateSupportMessageData {
   adminName?: string
 }
 
-// Mock data for fallback
+// Module-level mock data to simulate persistence across requests in a serverless environment
 const mockUsers: User[] = [
   {
     id: "1",
@@ -221,14 +221,7 @@ export class Database {
       }
 
       console.log("🗄️ DB: ✅ Found", result.length, "support tickets in database")
-
-      // Combine with mock tickets for the specific user
-      const userMockTickets = mockTickets.filter((ticket) => ticket.user_id === userId || ticket.email === email)
-
-      const allTickets = [...(result as SupportTicket[]), ...userMockTickets]
-      console.log("🗄️ DB: Total tickets (including mock):", allTickets.length)
-
-      return allTickets
+      return result as SupportTicket[]
     } catch (error) {
       console.error("🗄️ DB: Error getting user support tickets:", error)
       console.log("🗄️ DB: Falling back to mock tickets...")
@@ -304,8 +297,8 @@ export class Database {
         updated_at: new Date().toISOString(),
       }
 
-      mockTickets.push(mockTicket)
-      console.log("🗄️ DB: ✅ Mock support ticket created:", mockTicket.ticket_number)
+      mockTickets.unshift(mockTicket) // Add to the beginning of the array
+      console.log("🗄️ DB: ✅ Mock support ticket created and added to mock store:", mockTicket.ticket_number)
       return mockTicket
     }
   }
@@ -320,13 +313,7 @@ export class Database {
       `
 
       console.log("🗄️ DB: ✅ Found", result.length, "messages for ticket in database")
-
-      // Combine with mock messages
-      const ticketMockMessages = mockMessages.filter((message) => message.ticket_id === ticketId)
-      const allMessages = [...(result as SupportMessage[]), ...ticketMockMessages]
-
-      console.log("🗄️ DB: Total messages (including mock):", allMessages.length)
-      return allMessages
+      return result as SupportMessage[]
     } catch (error) {
       console.error("🗄️ DB: Error getting support ticket messages:", error)
       console.log("🗄️ DB: Falling back to mock messages...")

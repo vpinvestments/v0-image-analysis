@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FluidContainer } from "@/components/fluid-container"
 import { useAuth } from "@/lib/auth-context"
-import { toast } from "@/hooks/use-toast"
+import { useToast } from "@/hooks/use-toast"
 import {
   MessageSquare,
   RefreshCw,
@@ -61,6 +61,7 @@ interface SupportCategory {
 
 export default function SupportClient() {
   const { user } = useAuth()
+  const { toast } = useToast()
   const [tickets, setTickets] = useState<SupportTicket[]>([])
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null)
   const [ticketMessages, setTicketMessages] = useState<SupportMessage[]>([])
@@ -96,8 +97,6 @@ export default function SupportClient() {
   ]
 
   const fetchTickets = async () => {
-    if (!user) return
-
     try {
       setLoading(true)
       const response = await fetch("/api/support/tickets")
@@ -156,10 +155,17 @@ export default function SupportClient() {
       })
 
       if (response.ok) {
+        const data = await response.json()
+        const createdTicket = data.ticket
+
         toast({
           title: "Success",
           description: "Support ticket submitted successfully",
         })
+
+        // Update local state immediately
+        setTickets((prevTickets) => [createdTicket, ...prevTickets])
+
         setNewTicket({
           subject: "",
           message: "",
@@ -168,7 +174,6 @@ export default function SupportClient() {
           name: user?.name || "",
           email: user?.email || "",
         })
-        fetchTickets()
       } else {
         throw new Error("Failed to submit ticket")
       }
@@ -214,8 +219,12 @@ export default function SupportClient() {
   }
 
   useEffect(() => {
+    fetchTickets()
+  }, [])
+
+  useEffect(() => {
     if (user) {
-      fetchTickets()
+      setNewTicket((prev) => ({ ...prev, name: user.name, email: user.email }))
     }
   }, [user])
 
@@ -252,38 +261,18 @@ export default function SupportClient() {
     return iconMap[category] || <HelpCircle className="h-4 w-4" />
   }
 
-  if (!user) {
-    return (
-      <FluidContainer>
-        <div className="min-h-screen flex items-center justify-center">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <CardTitle>Sign In Required</CardTitle>
-              <CardDescription>Please sign in to access support</CardDescription>
-            </CardHeader>
-            <CardContent className="text-center">
-              <Button asChild>
-                <a href="/login">Sign In</a>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </FluidContainer>
-    )
-  }
-
   return (
     <FluidContainer>
       <div className="py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-gray-900">Support Center</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white">Support Center</h1>
+          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             Get help with your account, trading, and technical issues. Our support team is here to assist you.
           </p>
         </div>
 
-        <Tabs defaultValue="tickets" className="space-y-6">
+        <Tabs defaultValue="new" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="tickets">My Tickets</TabsTrigger>
             <TabsTrigger value="new">Submit Ticket</TabsTrigger>
@@ -361,7 +350,7 @@ export default function SupportClient() {
               {categories.map((category) => (
                 <Card
                   key={category.id}
-                  className={`cursor-pointer transition-colors hover:bg-gray-50 ${
+                  className={`cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-800 ${
                     newTicket.category === category.id ? "ring-2 ring-blue-500" : ""
                   }`}
                   onClick={() => setNewTicket({ ...newTicket, category: category.id })}
@@ -371,7 +360,7 @@ export default function SupportClient() {
                       {getCategoryIcon(category.id)}
                       <h3 className="font-semibold">{category.name}</h3>
                     </div>
-                    <p className="text-sm text-gray-600">{category.description}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{category.description}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -480,19 +469,19 @@ export default function SupportClient() {
                 <CardContent className="space-y-4">
                   <div>
                     <h4 className="font-semibold">How do I reset my password?</h4>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
                       Go to the login page and click "Forgot Password" to receive a reset link via email.
                     </p>
                   </div>
                   <div>
                     <h4 className="font-semibold">How do I deposit funds?</h4>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
                       Navigate to your dashboard and click on "Deposit" to see available payment methods.
                     </p>
                   </div>
                   <div>
                     <h4 className="font-semibold">Is my data secure?</h4>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
                       Yes, we use industry-standard encryption and security measures to protect your data.
                     </p>
                   </div>
@@ -511,21 +500,21 @@ export default function SupportClient() {
                     <Mail className="h-4 w-4 text-gray-500" />
                     <div>
                       <p className="font-medium">Email Support</p>
-                      <p className="text-sm text-gray-600">support@vpinvestments.com</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">support@vpinvestments.com</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <Phone className="h-4 w-4 text-gray-500" />
                     <div>
                       <p className="font-medium">Phone Support</p>
-                      <p className="text-sm text-gray-600">+1 (555) 123-4567</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">+1 (555) 123-4567</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <Clock className="h-4 w-4 text-gray-500" />
                     <div>
                       <p className="font-medium">Business Hours</p>
-                      <p className="text-sm text-gray-600">Mon-Fri: 9AM-6PM EST</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Mon-Fri: 9AM-6PM EST</p>
                     </div>
                   </div>
                 </CardContent>
@@ -568,7 +557,7 @@ export default function SupportClient() {
                   <Label>Conversation</Label>
                   <div className="space-y-3 max-h-96 overflow-y-auto">
                     {/* Original message */}
-                    <div className="p-3 rounded-lg bg-gray-50">
+                    <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <User className="h-4 w-4" />
@@ -586,7 +575,9 @@ export default function SupportClient() {
                       <div
                         key={message.id}
                         className={`p-3 rounded-lg ${
-                          message.admin_name ? "bg-blue-50 border-l-4 border-blue-400" : "bg-gray-50"
+                          message.admin_name
+                            ? "bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400"
+                            : "bg-gray-50 dark:bg-gray-800"
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
