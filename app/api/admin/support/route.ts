@@ -1,31 +1,68 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getUserFromSession } from "@/lib/auth"
+import { db } from "@/lib/database"
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await getUserFromSession()
-    if (!user || !user.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
+    console.log("🎫 Admin: Fetching all support tickets...")
+
+    // Get all support tickets for admin view
+    const tickets = await db.getAllSupportTickets()
+
+    console.log("🎫 Admin: Found", tickets?.length || 0, "tickets")
+
+    return NextResponse.json({
+      success: true,
+      tickets: tickets || [],
+    })
+  } catch (error) {
+    console.error("🎫 Admin: Error fetching support tickets:", error)
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Failed to fetch support tickets",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    console.log("🎫 Admin: Creating support ticket:", body)
+
+    const { subject, message, category, priority, name, email, user_id } = body
+
+    if (!subject || !message || !category || !name || !email) {
+      return NextResponse.json({ success: false, error: "Missing required fields" }, { status: 400 })
     }
 
-    const { searchParams } = new URL(request.url)
-    const status = searchParams.get("status")
-    const priority = searchParams.get("priority")
-    const limit = Number.parseInt(searchParams.get("limit") || "50")
-    const offset = Number.parseInt(searchParams.get("offset") || "0")
+    const ticket = await db.createSupportTicket({
+      subject,
+      message,
+      category,
+      priority: priority || "medium",
+      name,
+      email,
+      user_id,
+    })
 
-    console.log("🎫 Admin API: Getting all support tickets with filters:", { status, priority, limit, offset })
+    console.log("🎫 Admin: ✅ Support ticket created:", ticket.ticket_number)
 
-    // This would need to be implemented in the database class
-    // For now, return empty array
-    const tickets: any[] = []
-    const total = 0
-
-    console.log("🎫 Admin API: Found", tickets.length, "tickets")
-
-    return NextResponse.json({ tickets, total, limit, offset })
+    return NextResponse.json({
+      success: true,
+      ticket,
+    })
   } catch (error) {
-    console.error("🎫 Admin API: Error fetching support tickets:", error)
-    return NextResponse.json({ error: "Failed to fetch tickets" }, { status: 500 })
+    console.error("🎫 Admin: Error creating support ticket:", error)
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Failed to create support ticket",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
