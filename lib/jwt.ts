@@ -6,17 +6,14 @@ const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
 export interface JWTPayload {
   userId: string
   email: string
-  name?: string
   isAdmin?: boolean
-  iat?: number
-  exp?: number
 }
 
-export const createToken = (payload: Omit<JWTPayload, "iat" | "exp">) => {
+export function createToken(payload: JWTPayload): string {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" })
 }
 
-export const verifyToken = (token: string): JWTPayload | null => {
+export function verifyToken(token: string): JWTPayload | null {
   try {
     return jwt.verify(token, JWT_SECRET) as JWTPayload
   } catch (error) {
@@ -25,15 +22,15 @@ export const verifyToken = (token: string): JWTPayload | null => {
   }
 }
 
-export const verifyAdminToken = (token: string): JWTPayload | null => {
+export function verifyAdminToken(token: string): JWTPayload | null {
   const payload = verifyToken(token)
-  if (!payload || !payload.isAdmin) {
-    return null
+  if (payload && payload.isAdmin) {
+    return payload
   }
-  return payload
+  return null
 }
 
-export const getUserFromRequest = async (request: NextRequest): Promise<JWTPayload | null> => {
+export async function getUserFromRequest(request: NextRequest): Promise<JWTPayload | null> {
   try {
     const authHeader = request.headers.get("authorization")
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -48,10 +45,10 @@ export const getUserFromRequest = async (request: NextRequest): Promise<JWTPaylo
   }
 }
 
-export const getAdminFromRequest = async (request: NextRequest): Promise<JWTPayload | null> => {
+export async function getAdminFromRequest(request: NextRequest): Promise<JWTPayload | null> {
   const user = await getUserFromRequest(request)
-  if (!user || !user.isAdmin) {
-    return null
+  if (user && user.isAdmin) {
+    return user
   }
-  return user
+  return null
 }

@@ -1,56 +1,56 @@
 import { neon } from "@neondatabase/serverless"
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL environment variable is not set")
-}
-
-const sql = neon(process.env.DATABASE_URL)
+const sql = neon(process.env.DATABASE_URL!)
 
 export interface Database {
   query: (text: string, params?: any[]) => Promise<any[]>
 }
 
-export const db: Database = {
-  query: async (text: string, params?: any[]) => {
+class DatabaseConnection implements Database {
+  async query(text: string, params: any[] = []): Promise<any[]> {
     try {
-      const result = await sql(text, params || [])
+      const result = await sql(text, params)
       return result
     } catch (error) {
       console.error("Database query error:", error)
       throw error
     }
-  },
+  }
 }
 
-export const getDatabase = () => db
+export const db = new DatabaseConnection()
+
+export function getDatabase(): Database {
+  return db
+}
 
 // Support ticket functions
-export const getSupportTickets = async (userId?: string) => {
+export async function getSupportTickets(userId?: string): Promise<any[]> {
   if (userId) {
     return await db.query("SELECT * FROM support_tickets WHERE user_id = $1 ORDER BY created_at DESC", [userId])
   }
   return await db.query("SELECT * FROM support_tickets ORDER BY created_at DESC")
 }
 
-export const createSupportTicket = async (ticketData: {
-  user_id: string
+export async function createSupportTicket(data: {
+  userId: string
   subject: string
   description: string
   priority: string
   category: string
-}) => {
+}): Promise<any> {
   const result = await db.query(
     `INSERT INTO support_tickets (user_id, subject, description, priority, category, status)
      VALUES ($1, $2, $3, $4, $5, 'open')
      RETURNING *`,
-    [ticketData.user_id, ticketData.subject, ticketData.description, ticketData.priority, ticketData.category],
+    [data.userId, data.subject, data.description, data.priority, data.category],
   )
   return result[0]
 }
 
-export const getSupportTicketById = async (ticketId: string, userId?: string) => {
+export async function getSupportTicketById(id: string, userId?: string): Promise<any> {
   let query = "SELECT * FROM support_tickets WHERE id = $1"
-  const params = [ticketId]
+  const params = [id]
 
   if (userId) {
     query += " AND user_id = $2"
@@ -61,39 +61,39 @@ export const getSupportTicketById = async (ticketId: string, userId?: string) =>
   return result[0]
 }
 
-export const updateSupportTicket = async (ticketId: string, updates: any) => {
-  const setClause = Object.keys(updates)
+export async function updateSupportTicket(id: string, data: any): Promise<any> {
+  const fields = Object.keys(data)
     .map((key, index) => `${key} = $${index + 2}`)
     .join(", ")
-  const values = [ticketId, ...Object.values(updates)]
+  const values = Object.values(data)
 
-  const result = await db.query(
-    `UPDATE support_tickets SET ${setClause}, updated_at = NOW() WHERE id = $1 RETURNING *`,
-    values,
-  )
+  const result = await db.query(`UPDATE support_tickets SET ${fields}, updated_at = NOW() WHERE id = $1 RETURNING *`, [
+    id,
+    ...values,
+  ])
   return result[0]
 }
 
-export const deleteSupportTicket = async (ticketId: string) => {
-  await db.query("DELETE FROM support_messages WHERE ticket_id = $1", [ticketId])
-  await db.query("DELETE FROM support_tickets WHERE id = $1", [ticketId])
+export async function deleteSupportTicket(id: string): Promise<boolean> {
+  const result = await db.query("DELETE FROM support_tickets WHERE id = $1", [id])
+  return result.length > 0
 }
 
-export const getSupportMessages = async (ticketId: string) => {
+export async function getSupportMessages(ticketId: string): Promise<any[]> {
   return await db.query("SELECT * FROM support_messages WHERE ticket_id = $1 ORDER BY created_at ASC", [ticketId])
 }
 
-export const createSupportMessage = async (messageData: {
-  ticket_id: string
-  user_id: string
+export async function createSupportMessage(data: {
+  ticketId: string
+  userId: string
   message: string
-  is_internal?: boolean
-}) => {
+  isInternal?: boolean
+}): Promise<any> {
   const result = await db.query(
     `INSERT INTO support_messages (ticket_id, user_id, message, is_internal)
      VALUES ($1, $2, $3, $4)
      RETURNING *`,
-    [messageData.ticket_id, messageData.user_id, messageData.message, messageData.is_internal || false],
+    [data.ticketId, data.userId, data.message, data.isInternal || false],
   )
   return result[0]
 }
