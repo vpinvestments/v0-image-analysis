@@ -1,19 +1,20 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verifyAuth } from "@/lib/auth"
 import { portfolioStorageService } from "@/lib/portfolio-storage"
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await verifyAuth(request)
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    const { searchParams } = new URL(request.url)
+    const userId = searchParams.get("userId")
+
+    if (!userId) {
+      return NextResponse.json({ error: "User ID is required" }, { status: 400 })
     }
 
     // Get portfolio data to calculate stats
-    const portfolioData = await portfolioStorageService.calculatePortfolio(user.id)
+    const portfolioData = await portfolioStorageService.calculatePortfolio(userId)
 
     // Calculate dashboard stats
-    const stats = {
+    const dashboardStats = {
       totalPortfolioValue: portfolioData.totalValue || 0,
       totalChange24h: portfolioData.dayChange || 0,
       changePercentage: portfolioData.dayChangePercent || 0,
@@ -23,9 +24,15 @@ export async function GET(request: NextRequest) {
       referralCount: 0, // TODO: Implement referral count
     }
 
-    return NextResponse.json(stats)
+    return NextResponse.json(dashboardStats)
   } catch (error) {
-    console.error("Dashboard stats API error:", error)
-    return NextResponse.json({ error: "Failed to fetch dashboard stats" }, { status: 500 })
+    console.error("Error fetching dashboard stats:", error)
+    return NextResponse.json(
+      {
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }

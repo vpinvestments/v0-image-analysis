@@ -40,6 +40,7 @@ import {
 } from "lucide-react"
 import { KYCForm } from "@/components/KYCForm"
 import { AddTransactionModal } from "@/components/portfolio/AddTransactionModal"
+import { useToast } from "@/hooks/use-toast"
 
 interface UserType {
   id: string
@@ -57,7 +58,7 @@ interface Transaction {
   id: string
   type: "buy" | "sell"
   symbol: string
-  amount: number
+  quantity: number
   price: number
   total: number
   date: string
@@ -68,10 +69,14 @@ interface Transaction {
 interface PortfolioAsset {
   symbol: string
   name: string
-  amount: number
+  holdings: number
+  avgBuyPrice: number
+  currentPrice: number
   value: number
-  price: number
+  profitLoss: number
+  profitLossPercent: number
   change24h: number
+  change7d: number
   allocation: number
 }
 
@@ -87,6 +92,7 @@ interface DashboardStats {
 
 export default function DashboardClient({ user }: DashboardClientProps) {
   const router = useRouter()
+  const { toast } = useToast()
   const [activeTab, setActiveTab] = useState("overview")
   const [showAddTransaction, setShowAddTransaction] = useState(false)
   const [portfolioData, setPortfolioData] = useState<PortfolioAsset[]>([])
@@ -106,17 +112,28 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     kycStatus: user?.kycStatus || "not_started",
   }
 
+  // Get auth token from localStorage or context
+  const getAuthToken = () => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("token") || localStorage.getItem("authToken")
+    }
+    return null
+  }
+
   // Fetch portfolio data
   const fetchPortfolioData = async () => {
     try {
-      const response = await fetch("/api/portfolio", {
+      const token = getAuthToken()
+      const response = await fetch(`/api/portfolio?userId=${safeUser.id}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          ...(token && { Authorization: `Bearer ${token}` }),
+          "Content-Type": "application/json",
         },
       })
 
       if (!response.ok) {
-        throw new Error("Failed to fetch portfolio data")
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || `HTTP ${response.status}: Failed to fetch portfolio data`)
       }
 
       const data = await response.json()
@@ -130,14 +147,17 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   // Fetch transactions
   const fetchTransactions = async () => {
     try {
-      const response = await fetch("/api/portfolio/transactions", {
+      const token = getAuthToken()
+      const response = await fetch(`/api/portfolio/transactions?userId=${safeUser.id}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          ...(token && { Authorization: `Bearer ${token}` }),
+          "Content-Type": "application/json",
         },
       })
 
       if (!response.ok) {
-        throw new Error("Failed to fetch transactions")
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || `HTTP ${response.status}: Failed to fetch transactions`)
       }
 
       const data = await response.json()
@@ -151,14 +171,25 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   // Fetch dashboard stats
   const fetchDashboardStats = async () => {
     try {
-      const response = await fetch("/api/dashboard/stats", {
+      const token = getAuthToken()
+      const response = await fetch(`/api/dashboard/stats?userId=${safeUser.id}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          ...(token && { Authorization: `Bearer ${token}` }),
+          "Content-Type": "application/json",
         },
       })
 
       if (!response.ok) {
-        throw new Error("Failed to fetch dashboard stats")
+        console.warn("Dashboard stats API not available, using defaults")
+        return {
+          totalPortfolioValue: 0,
+          totalChange24h: 0,
+          changePercentage: 0,
+          activeWallets: 0,
+          tradingPnL: 0,
+          referralEarnings: 0,
+          referralCount: 0,
+        }
       }
 
       const data = await response.json()
@@ -193,6 +224,19 @@ export default function DashboardClient({ user }: DashboardClientProps) {
       // Handle portfolio data
       if (portfolioResult.status === "fulfilled" && portfolioResult.value) {
         setPortfolioData(portfolioResult.value.assets || [])
+        // Update dashboard stats from portfolio data if available
+        if (portfolioResult.value.totalValue !== undefined) {
+          setDashboardStats((prev) => ({
+            ...prev,
+            totalPortfolioValue: portfolioResult.value.totalValue,
+            totalChange24h: portfolioResult.value.dayChange || 0,
+            changePercentage: portfolioResult.value.dayChangePercent || 0,
+            activeWallets: prev?.activeWallets || 0,
+            tradingPnL: prev?.tradingPnL || 0,
+            referralEarnings: prev?.referralEarnings || 0,
+            referralCount: prev?.referralCount || 0,
+          }))
+        }
       } else {
         console.warn("Portfolio data not available")
         setPortfolioData([])
@@ -206,20 +250,9 @@ export default function DashboardClient({ user }: DashboardClientProps) {
         setTransactions([])
       }
 
-      // Handle dashboard stats
-      if (statsResult.status === "fulfilled") {
+      // Handle dashboard stats (if not already set from portfolio)
+      if (statsResult.status === "fulfilled" && !dashboardStats) {
         setDashboardStats(statsResult.value)
-      } else {
-        console.warn("Dashboard stats not available")
-        setDashboardStats({
-          totalPortfolioValue: 0,
-          totalChange24h: 0,
-          changePercentage: 0,
-          activeWallets: 0,
-          tradingPnL: 0,
-          referralEarnings: 0,
-          referralCount: 0,
-        })
       }
     } catch (error) {
       console.error("Error loading dashboard data:", error)
@@ -230,39 +263,90 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   }
 
   useEffect(() => {
-    loadDashboardData()
-  }, [])
+    if (safeUser.id) {
+      loadDashboardData()
+    }
+  }, [safeUser.id])
 
   const handleAddTransaction = async (transaction: Omit<Transaction, "id">) => {
     try {
+      const token = getAuthToken()
+
+      const requestBody = {
+        userId: safeUser.id,
+        symbol: transaction.symbol,
+        type: transaction.type,
+        quantity: transaction.quantity,
+        price: transaction.price,
+        date: transaction.date,
+        exchange: transaction.exchange,
+        fees: transaction.fees,
+      }
+
+      console.log("Sending transaction request:", requestBody)
+
       const response = await fetch("/api/portfolio/transactions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          ...(token && { Authorization: `Bearer ${token}` }),
         },
-        body: JSON.stringify(transaction),
+        body: JSON.stringify(requestBody),
       })
 
       if (!response.ok) {
-        throw new Error("Failed to add transaction")
+        const errorData = await response.json().catch(() => ({}))
+        console.error("Transaction API error:", errorData)
+        throw new Error(errorData.error || errorData.details || `HTTP ${response.status}: Failed to add transaction`)
       }
 
-      const newTransaction = await response.json()
+      const result = await response.json()
+      console.log("Transaction added successfully:", result)
+
+      // Add the new transaction to the list
+      const newTransaction: Transaction = {
+        id: result.transaction.id,
+        type: result.transaction.type,
+        symbol: result.transaction.symbol,
+        quantity: result.transaction.quantity,
+        price: result.transaction.price,
+        total: result.transaction.total,
+        date: result.transaction.date,
+        exchange: result.transaction.exchange,
+        fees: result.transaction.fees,
+      }
+
       setTransactions((prev) => [newTransaction, ...prev])
       setShowAddTransaction(false)
+
+      // Show success message
+      toast({
+        title: "Transaction Added",
+        description: `Successfully added ${transaction.type} transaction for ${transaction.symbol}`,
+      })
 
       // Refresh portfolio data after adding transaction
       await loadDashboardData()
     } catch (error) {
       console.error("Error adding transaction:", error)
-      setError("Failed to add transaction. Please try again.")
+      const errorMessage = error instanceof Error ? error.message : "Failed to add transaction. Please try again."
+      setError(errorMessage)
+
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      })
     }
   }
 
   const exportPortfolio = (format: "csv" | "json") => {
     if (portfolioData.length === 0) {
-      setError("No portfolio data to export")
+      toast({
+        title: "No Data",
+        description: "No portfolio data to export",
+        variant: "destructive",
+      })
       return
     }
 
@@ -271,7 +355,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
         ? portfolioData
             .map(
               (asset) =>
-                `${asset.symbol},${asset.name},${asset.amount},${asset.value},${asset.price},${asset.change24h}%`,
+                `${asset.symbol},${asset.name},${asset.holdings},${asset.value},${asset.currentPrice},${asset.change24h}%`,
             )
             .join("\n")
         : JSON.stringify(portfolioData, null, 2)
@@ -283,10 +367,19 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     a.download = `portfolio-${new Date().toISOString().split("T")[0]}.${format}`
     a.click()
     URL.revokeObjectURL(url)
+
+    toast({
+      title: "Export Complete",
+      description: `Portfolio exported as ${format.toUpperCase()}`,
+    })
   }
 
   const refreshData = async () => {
     await loadDashboardData()
+    toast({
+      title: "Data Refreshed",
+      description: "Dashboard data has been updated",
+    })
   }
 
   const faqData = [
@@ -549,7 +642,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                         <div className="text-right">
                           <p className="text-white font-medium">${transaction.total.toLocaleString()}</p>
                           <p className="text-slate-300 text-sm">
-                            {transaction.amount} {transaction.symbol}
+                            {transaction.quantity} {transaction.symbol}
                           </p>
                         </div>
                       </div>
@@ -735,9 +828,9 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                                 </div>
                               </TableCell>
                               <TableCell className="text-white">
-                                {showBalance ? asset.amount.toLocaleString() : "••••"}
+                                {showBalance ? asset.holdings.toLocaleString() : "••••"}
                               </TableCell>
-                              <TableCell className="text-white">${asset.price.toLocaleString()}</TableCell>
+                              <TableCell className="text-white">${asset.currentPrice.toLocaleString()}</TableCell>
                               <TableCell className="text-white font-medium">
                                 {showBalance ? `$${asset.value.toLocaleString()}` : "••••••"}
                               </TableCell>
@@ -969,6 +1062,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           isOpen={showAddTransaction}
           onClose={() => setShowAddTransaction(false)}
           onSubmit={handleAddTransaction}
+          userId={safeUser.id}
         />
       </div>
     </div>

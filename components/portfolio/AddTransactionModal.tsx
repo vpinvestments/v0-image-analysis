@@ -20,7 +20,7 @@ import { DollarSign } from "lucide-react"
 interface Transaction {
   type: "buy" | "sell"
   symbol: string
-  amount: number
+  quantity: number
   price: number
   total: number
   date: string
@@ -32,68 +32,80 @@ interface AddTransactionModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (transaction: Transaction) => void
+  userId: string
 }
 
-export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactionModalProps) {
+export function AddTransactionModal({ isOpen, onClose, onSubmit, userId }: AddTransactionModalProps) {
   const [formData, setFormData] = useState({
     type: "buy" as "buy" | "sell",
     symbol: "",
-    amount: "",
+    quantity: "",
     price: "",
     date: new Date().toISOString().split("T")[0],
     exchange: "",
     fees: "",
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setIsSubmitting(true)
 
-    const amount = Number.parseFloat(formData.amount)
-    const price = Number.parseFloat(formData.price)
-    const fees = formData.fees ? Number.parseFloat(formData.fees) : 0
+    try {
+      const quantity = Number.parseFloat(formData.quantity)
+      const price = Number.parseFloat(formData.price)
+      const fees = formData.fees ? Number.parseFloat(formData.fees) : 0
 
-    const transaction: Transaction = {
-      type: formData.type,
-      symbol: formData.symbol.toUpperCase(),
-      amount,
-      price,
-      total: amount * price,
-      date: formData.date,
-      exchange: formData.exchange || undefined,
-      fees: fees || undefined,
+      const transaction: Transaction = {
+        type: formData.type,
+        symbol: formData.symbol.toUpperCase(),
+        quantity,
+        price,
+        total: quantity * price,
+        date: formData.date,
+        exchange: formData.exchange || undefined,
+        fees: fees || undefined,
+      }
+
+      await onSubmit(transaction)
+
+      // Reset form
+      setFormData({
+        type: "buy",
+        symbol: "",
+        quantity: "",
+        price: "",
+        date: new Date().toISOString().split("T")[0],
+        exchange: "",
+        fees: "",
+      })
+    } catch (error) {
+      console.error("Error submitting transaction:", error)
+    } finally {
+      setIsSubmitting(false)
     }
-
-    onSubmit(transaction)
-
-    // Reset form
-    setFormData({
-      type: "buy",
-      symbol: "",
-      amount: "",
-      price: "",
-      date: new Date().toISOString().split("T")[0],
-      exchange: "",
-      fees: "",
-    })
   }
 
   const handleClose = () => {
-    onClose()
-    // Reset form when closing
-    setFormData({
-      type: "buy",
-      symbol: "",
-      amount: "",
-      price: "",
-      date: new Date().toISOString().split("T")[0],
-      exchange: "",
-      fees: "",
-    })
+    if (!isSubmitting) {
+      onClose()
+      // Reset form when closing
+      setFormData({
+        type: "buy",
+        symbol: "",
+        quantity: "",
+        price: "",
+        date: new Date().toISOString().split("T")[0],
+        exchange: "",
+        fees: "",
+      })
+    }
   }
 
   const total =
-    formData.amount && formData.price
-      ? (Number.parseFloat(formData.amount) * Number.parseFloat(formData.price)).toFixed(2)
+    formData.quantity && formData.price
+      ? (Number.parseFloat(formData.quantity) * Number.parseFloat(formData.price)).toFixed(2)
       : "0.00"
 
   return (
@@ -114,6 +126,7 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
               <Select
                 value={formData.type}
                 onValueChange={(value: "buy" | "sell") => setFormData({ ...formData, type: value })}
+                disabled={isSubmitting}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -132,6 +145,7 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
                 value={formData.symbol}
                 onChange={(e) => setFormData({ ...formData, symbol: e.target.value })}
                 placeholder="BTC, ETH, etc."
+                disabled={isSubmitting}
                 required
               />
             </div>
@@ -139,14 +153,15 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="amount">Amount</Label>
+              <Label htmlFor="quantity">Quantity</Label>
               <Input
-                id="amount"
+                id="quantity"
                 type="number"
                 step="any"
-                value={formData.amount}
-                onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                value={formData.quantity}
+                onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
                 placeholder="0.00"
+                disabled={isSubmitting}
                 required
               />
             </div>
@@ -160,6 +175,7 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                 placeholder="0.00"
+                disabled={isSubmitting}
                 required
               />
             </div>
@@ -172,6 +188,7 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
               type="date"
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              disabled={isSubmitting}
               required
             />
           </div>
@@ -184,6 +201,7 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
                 value={formData.exchange}
                 onChange={(e) => setFormData({ ...formData, exchange: e.target.value })}
                 placeholder="Binance, Coinbase, etc."
+                disabled={isSubmitting}
               />
             </div>
 
@@ -196,6 +214,7 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
                 value={formData.fees}
                 onChange={(e) => setFormData({ ...formData, fees: e.target.value })}
                 placeholder="0.00"
+                disabled={isSubmitting}
               />
             </div>
           </div>
@@ -209,10 +228,12 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit }: AddTransactio
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={handleClose}>
+            <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button type="submit">Add Transaction</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Adding..." : "Add Transaction"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
