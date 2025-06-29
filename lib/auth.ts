@@ -14,11 +14,13 @@ export interface AuthUser {
 
 export async function getUserFromSession(): Promise<AuthUser | null> {
   try {
+    console.log("🔐 Auth: Getting user from session...")
     const cookieStore = cookies()
     const token = cookieStore.get("token")?.value
 
     if (!token) {
       console.log("🔐 Auth: No token found in cookies")
+      // Check for token in Authorization header as fallback
       return null
     }
 
@@ -84,19 +86,11 @@ export async function verifyToken(token: string): Promise<AuthUser | null> {
   }
 }
 
-/**
- * Convenience helper that simply returns the current authenticated user,
- * or null if the session is invalid.
- */
 export async function verifyAuth(): Promise<AuthUser | null> {
   return getUserFromSession()
 }
 
-/**
- * Deletes the JWT cookie, effectively logging the user out on the server.
- */
 export function destroySession() {
-  // `cookies()` is mutable in the server-side runtime
   const cookieStore = cookies()
   cookieStore.set({
     name: "token",
