@@ -51,7 +51,6 @@
     "crypto": "latest",
     "date-fns": "4.1.0",
     "embla-carousel-react": "8.5.1",
-    "ethers": "latest",
     "framer-motion": "latest",
     "input-otp": "1.4.1",
     "jsonwebtoken": "latest",
