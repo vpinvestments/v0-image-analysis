@@ -11,7 +11,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   TrendingUp,
   TrendingDown,
-  Wallet,
   DollarSign,
   Users,
   Activity,
@@ -80,6 +79,17 @@ interface PortfolioAsset {
   allocation: number
 }
 
+interface PortfolioData {
+  totalValue: number
+  totalCost: number
+  totalProfitLoss: number
+  totalProfitLossPercent: number
+  dayChange: number
+  dayChangePercent: number
+  assets: PortfolioAsset[]
+  transactions: Transaction[]
+}
+
 interface DashboardStats {
   totalPortfolioValue: number
   totalChange24h: number
@@ -95,8 +105,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState("overview")
   const [showAddTransaction, setShowAddTransaction] = useState(false)
-  const [portfolioData, setPortfolioData] = useState<PortfolioAsset[]>([])
-  const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [portfolioData, setPortfolioData] = useState<PortfolioData | null>(null)
   const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -120,7 +129,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     return null
   }
 
-  // Fetch portfolio data
+  // Fetch complete portfolio data with real prices
   const fetchPortfolioData = async () => {
     try {
       const token = getAuthToken()
@@ -137,33 +146,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
       }
 
       const data = await response.json()
+      console.log("Portfolio data received:", data)
       return data
     } catch (error) {
       console.error("Error fetching portfolio:", error)
-      throw error
-    }
-  }
-
-  // Fetch transactions
-  const fetchTransactions = async () => {
-    try {
-      const token = getAuthToken()
-      const response = await fetch(`/api/portfolio/transactions?userId=${safeUser.id}`, {
-        headers: {
-          ...(token && { Authorization: `Bearer ${token}` }),
-          "Content-Type": "application/json",
-        },
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.error || `HTTP ${response.status}: Failed to fetch transactions`)
-      }
-
-      const data = await response.json()
-      return data.transactions || []
-    } catch (error) {
-      console.error("Error fetching transactions:", error)
       throw error
     }
   }
@@ -215,48 +201,53 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     setError(null)
 
     try {
-      const [portfolioResult, transactionsResult, statsResult] = await Promise.allSettled([
-        fetchPortfolioData(),
-        fetchTransactions(),
-        fetchDashboardStats(),
-      ])
+      console.log("Loading dashboard data for user:", safeUser.id)
 
-      // Handle portfolio data
-      if (portfolioResult.status === "fulfilled" && portfolioResult.value) {
-        setPortfolioData(portfolioResult.value.assets || [])
-        // Update dashboard stats from portfolio data if available
-        if (portfolioResult.value.totalValue !== undefined) {
-          setDashboardStats((prev) => ({
-            ...prev,
-            totalPortfolioValue: portfolioResult.value.totalValue,
-            totalChange24h: portfolioResult.value.dayChange || 0,
-            changePercentage: portfolioResult.value.dayChangePercent || 0,
-            activeWallets: prev?.activeWallets || 0,
-            tradingPnL: prev?.tradingPnL || 0,
-            referralEarnings: prev?.referralEarnings || 0,
-            referralCount: prev?.referralCount || 0,
-          }))
-        }
-      } else {
-        console.warn("Portfolio data not available")
-        setPortfolioData([])
+      // Fetch portfolio data with real prices
+      const portfolioResult = await fetchPortfolioData()
+      console.log("Portfolio result:", portfolioResult)
+
+      setPortfolioData(portfolioResult)
+
+      // Update dashboard stats from portfolio data
+      if (portfolioResult) {
+        setDashboardStats({
+          totalPortfolioValue: portfolioResult.totalValue || 0,
+          totalChange24h: portfolioResult.dayChange || 0,
+          changePercentage: portfolioResult.dayChangePercent || 0,
+          activeWallets: 0, // This would come from wallet API
+          tradingPnL: 0, // This would come from trading API
+          referralEarnings: 0, // This would come from referral API
+          referralCount: 0, // This would come from referral API
+        })
       }
 
-      // Handle transactions
-      if (transactionsResult.status === "fulfilled") {
-        setTransactions(transactionsResult.value)
-      } else {
-        console.warn("Transactions data not available")
-        setTransactions([])
-      }
-
-      // Handle dashboard stats (if not already set from portfolio)
-      if (statsResult.status === "fulfilled" && !dashboardStats) {
-        setDashboardStats(statsResult.value)
-      }
+      console.log("Dashboard data loaded successfully")
     } catch (error) {
       console.error("Error loading dashboard data:", error)
       setError("Failed to load dashboard data. Please try again.")
+
+      // Set empty portfolio data on error
+      setPortfolioData({
+        totalValue: 0,
+        totalCost: 0,
+        totalProfitLoss: 0,
+        totalProfitLossPercent: 0,
+        dayChange: 0,
+        dayChangePercent: 0,
+        assets: [],
+        transactions: [],
+      })
+
+      setDashboardStats({
+        totalPortfolioValue: 0,
+        totalChange24h: 0,
+        changePercentage: 0,
+        activeWallets: 0,
+        tradingPnL: 0,
+        referralEarnings: 0,
+        referralCount: 0,
+      })
     } finally {
       setLoading(false)
     }
@@ -303,29 +294,17 @@ export default function DashboardClient({ user }: DashboardClientProps) {
       const result = await response.json()
       console.log("Transaction added successfully:", result)
 
-      // Add the new transaction to the list
-      const newTransaction: Transaction = {
-        id: result.transaction.id,
-        type: result.transaction.type,
-        symbol: result.transaction.symbol,
-        quantity: result.transaction.quantity,
-        price: result.transaction.price,
-        total: result.transaction.total,
-        date: result.transaction.date,
-        exchange: result.transaction.exchange,
-        fees: result.transaction.fees,
-      }
-
-      setTransactions((prev) => [newTransaction, ...prev])
-      setShowAddTransaction(false)
-
       // Show success message
       toast({
         title: "Transaction Added",
         description: `Successfully added ${transaction.type} transaction for ${transaction.symbol}`,
       })
 
-      // Refresh portfolio data after adding transaction
+      // Close modal
+      setShowAddTransaction(false)
+
+      // Refresh all portfolio data to get updated calculations with real prices
+      console.log("Refreshing portfolio data after transaction...")
       await loadDashboardData()
     } catch (error) {
       console.error("Error adding transaction:", error)
@@ -341,7 +320,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   }
 
   const exportPortfolio = (format: "csv" | "json") => {
-    if (portfolioData.length === 0) {
+    if (!portfolioData || portfolioData.assets.length === 0) {
       toast({
         title: "No Data",
         description: "No portfolio data to export",
@@ -352,13 +331,13 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
     const data =
       format === "csv"
-        ? portfolioData
+        ? portfolioData.assets
             .map(
               (asset) =>
                 `${asset.symbol},${asset.name},${asset.holdings},${asset.value},${asset.currentPrice},${asset.change24h}%`,
             )
             .join("\n")
-        : JSON.stringify(portfolioData, null, 2)
+        : JSON.stringify(portfolioData.assets, null, 2)
 
     const blob = new Blob([data], { type: format === "csv" ? "text/csv" : "application/json" })
     const url = URL.createObjectURL(blob)
@@ -378,7 +357,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     await loadDashboardData()
     toast({
       title: "Data Refreshed",
-      description: "Dashboard data has been updated",
+      description: "Dashboard data has been updated with real-time prices",
     })
   }
 
@@ -391,7 +370,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     {
       question: "How is my portfolio value calculated?",
       answer:
-        "Your portfolio value is calculated using real-time market prices multiplied by your holdings for each asset.",
+        "Your portfolio value is calculated using real-time market prices from TradingView multiplied by your holdings for each asset.",
     },
     {
       question: "Can I export my portfolio data?",
@@ -411,6 +390,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
           <div className="text-white text-xl">Loading dashboard...</div>
+          <div className="text-slate-300 text-sm mt-2">Fetching real-time portfolio data...</div>
         </div>
       </div>
     )
@@ -423,7 +403,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-white mb-2">Welcome back, {safeUser.name}!</h1>
-              <p className="text-slate-300">Manage your cryptocurrency portfolio and trading activities</p>
+              <p className="text-slate-300">Manage your cryptocurrency portfolio with real-time TradingView data</p>
             </div>
             <Button
               onClick={refreshData}
@@ -488,71 +468,110 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
+            {/* Real-Time Portfolio Value Banner */}
+            <Card className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 backdrop-blur-md border-white/30">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-medium text-white mb-1">Real-Time Portfolio Value</h2>
+                    <p className="text-slate-300 text-sm">Powered by TradingView data</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-3xl font-bold text-white mb-1">
+                      {showBalance
+                        ? `$${(portfolioData?.totalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : "••••••"}
+                    </div>
+                    <div
+                      className={`text-sm flex items-center justify-end ${
+                        (portfolioData?.dayChangePercent || 0) >= 0 ? "text-green-400" : "text-red-400"
+                      }`}
+                    >
+                      {(portfolioData?.dayChangePercent || 0) >= 0 ? (
+                        <TrendingUp className="h-4 w-4 mr-1" />
+                      ) : (
+                        <TrendingDown className="h-4 w-4 mr-1" />
+                      )}
+                      {showBalance ? (
+                        <>
+                          ${Math.abs(portfolioData?.dayChange || 0).toFixed(2)} (
+                          {Math.abs(portfolioData?.dayChangePercent || 0).toFixed(2)}%)
+                        </>
+                      ) : (
+                        "••••"
+                      )}
+                      <span className="ml-1 text-slate-400">24h</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <Card className="bg-white/10 backdrop-blur-md border-white/20 text-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Portfolio</CardTitle>
-                  <DollarSign className="h-4 w-4 text-green-400" />
+                  <CardTitle className="text-sm font-medium">Total Cost Basis</CardTitle>
+                  <DollarSign className="h-4 w-4 text-blue-400" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    {showBalance ? `$${(dashboardStats?.totalPortfolioValue || 0).toLocaleString()}` : "••••••"}
+                    {showBalance ? `$${(portfolioData?.totalCost || 0).toLocaleString()}` : "••••••"}
                   </div>
-                  <div
-                    className={`text-xs flex items-center ${
-                      (dashboardStats?.changePercentage || 0) >= 0 ? "text-green-400" : "text-red-400"
-                    }`}
-                  >
-                    {(dashboardStats?.changePercentage || 0) >= 0 ? (
-                      <TrendingUp className="h-3 w-3 mr-1" />
-                    ) : (
-                      <TrendingDown className="h-3 w-3 mr-1" />
-                    )}
-                    {Math.abs(dashboardStats?.changePercentage || 0).toFixed(2)}% (24h)
-                  </div>
+                  <p className="text-xs text-slate-300">Amount invested</p>
                 </CardContent>
               </Card>
 
               <Card className="bg-white/10 backdrop-blur-md border-white/20 text-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Active Wallets</CardTitle>
-                  <Wallet className="h-4 w-4 text-blue-400" />
+                  <CardTitle className="text-sm font-medium">Total P&L</CardTitle>
+                  <Activity className="h-4 w-4 text-purple-400" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{dashboardStats?.activeWallets || 0}</div>
+                  <div
+                    className={`text-2xl font-bold ${(portfolioData?.totalProfitLoss || 0) >= 0 ? "text-green-400" : "text-red-400"}`}
+                  >
+                    {showBalance ? (
+                      <>
+                        {(portfolioData?.totalProfitLoss || 0) >= 0 ? "+" : ""}$
+                        {Math.abs(portfolioData?.totalProfitLoss || 0).toLocaleString()}
+                      </>
+                    ) : (
+                      "••••••"
+                    )}
+                  </div>
                   <p className="text-xs text-slate-300">
-                    {dashboardStats?.activeWallets ? "Connected wallets" : "No wallets connected"}
+                    {showBalance ? (
+                      <>
+                        {(portfolioData?.totalProfitLossPercent || 0) >= 0 ? "+" : ""}
+                        {(portfolioData?.totalProfitLossPercent || 0).toFixed(2)}% total
+                      </>
+                    ) : (
+                      "••••"
+                    )}
                   </p>
                 </CardContent>
               </Card>
 
               <Card className="bg-white/10 backdrop-blur-md border-white/20 text-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Trading P&L</CardTitle>
-                  <Activity className="h-4 w-4 text-purple-400" />
+                  <CardTitle className="text-sm font-medium">Assets</CardTitle>
+                  <PieChart className="h-4 w-4 text-green-400" />
                 </CardHeader>
                 <CardContent>
-                  <div
-                    className={`text-2xl font-bold ${
-                      (dashboardStats?.tradingPnL || 0) >= 0 ? "text-green-400" : "text-red-400"
-                    }`}
-                  >
-                    {(dashboardStats?.tradingPnL || 0) >= 0 ? "+" : ""}$
-                    {Math.abs(dashboardStats?.tradingPnL || 0).toLocaleString()}
-                  </div>
-                  <p className="text-xs text-slate-300">This month</p>
+                  <div className="text-2xl font-bold">{portfolioData?.assets.length || 0}</div>
+                  <p className="text-xs text-slate-300">Different cryptocurrencies</p>
                 </CardContent>
               </Card>
 
               <Card className="bg-white/10 backdrop-blur-md border-white/20 text-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Referral Earnings</CardTitle>
-                  <Users className="h-4 w-4 text-yellow-400" />
+                  <CardTitle className="text-sm font-medium">Transactions</CardTitle>
+                  <Activity className="h-4 w-4 text-yellow-400" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">${(dashboardStats?.referralEarnings || 0).toLocaleString()}</div>
-                  <p className="text-xs text-slate-300">{dashboardStats?.referralCount || 0} referrals</p>
+                  <div className="text-2xl font-bold">{portfolioData?.transactions.length || 0}</div>
+                  <p className="text-xs text-slate-300">Total transactions</p>
                 </CardContent>
               </Card>
             </div>
@@ -564,7 +583,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </CardHeader>
               <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Button
-                  onClick={() => setActiveTab("portfolio")}
+                  onClick={() => setShowAddTransaction(true)}
                   className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
                 >
                   <Plus className="h-4 w-4 mr-2" />
@@ -587,12 +606,12 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   VP Vault
                 </Button>
                 <Button
-                  onClick={() => setActiveTab("analysis")}
+                  onClick={() => setActiveTab("portfolio")}
                   variant="outline"
                   className="border-white/20 text-white hover:bg-white/10"
                 >
                   <LineChart className="h-4 w-4 mr-2" />
-                  Analyze
+                  View Portfolio
                 </Button>
               </CardContent>
             </Card>
@@ -603,7 +622,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 <CardTitle className="text-white">Recent Activity</CardTitle>
               </CardHeader>
               <CardContent>
-                {transactions.length === 0 ? (
+                {!portfolioData || portfolioData.transactions.length === 0 ? (
                   <div className="text-center py-8">
                     <Activity className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-white mb-2">No Recent Activity</h3>
@@ -618,7 +637,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {transactions.slice(0, 5).map((transaction) => (
+                    {portfolioData.transactions.slice(0, 5).map((transaction) => (
                       <div key={transaction.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5">
                         <div className="flex items-center space-x-3">
                           <div
@@ -636,7 +655,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                             <p className="text-white font-medium">
                               {transaction.type === "buy" ? "Bought" : "Sold"} {transaction.symbol}
                             </p>
-                            <p className="text-slate-300 text-sm">{transaction.date}</p>
+                            <p className="text-slate-300 text-sm">{new Date(transaction.date).toLocaleDateString()}</p>
                           </div>
                         </div>
                         <div className="text-right">
@@ -647,7 +666,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                         </div>
                       </div>
                     ))}
-                    {transactions.length > 5 && (
+                    {portfolioData.transactions.length > 5 && (
                       <div className="text-center pt-4">
                         <Button
                           onClick={() => setActiveTab("portfolio")}
@@ -670,7 +689,9 @@ export default function DashboardClient({ user }: DashboardClientProps) {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div>
                 <h2 className="text-2xl font-bold text-white">Portfolio Overview</h2>
-                <p className="text-slate-300">Track and manage your cryptocurrency holdings</p>
+                <p className="text-slate-300">
+                  Track and manage your cryptocurrency holdings with real-time TradingView prices
+                </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -690,7 +711,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Plus className="h-4 w-4 mr-2" />
                   Add Transaction
                 </Button>
-                {portfolioData.length > 0 && (
+                {portfolioData && portfolioData.assets.length > 0 && (
                   <Select onValueChange={(value) => exportPortfolio(value as "csv" | "json")}>
                     <SelectTrigger className="w-[140px] border-white/20 text-white bg-white/10">
                       <Download className="h-4 w-4 mr-2" />
@@ -705,7 +726,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </div>
             </div>
 
-            {portfolioData.length === 0 ? (
+            {!portfolioData || portfolioData.assets.length === 0 ? (
               <Card className="bg-white/10 backdrop-blur-md border-white/20">
                 <CardContent className="text-center py-12">
                   <PieChart className="h-16 w-16 text-slate-400 mx-auto mb-4" />
@@ -728,38 +749,34 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     <CardHeader>
                       <CardTitle className="text-white flex items-center">
                         <DollarSign className="h-5 w-5 mr-2 text-green-400" />
-                        Total Value
+                        Current Value
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="text-3xl font-bold text-white">
-                        {showBalance ? `$${(dashboardStats?.totalPortfolioValue || 0).toLocaleString()}` : "••••••"}
+                        {showBalance
+                          ? `$${portfolioData.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                          : "••••••"}
                       </div>
                       <div
                         className={`text-sm flex items-center mt-2 ${
-                          (dashboardStats?.changePercentage || 0) >= 0 ? "text-green-400" : "text-red-400"
+                          portfolioData.dayChangePercent >= 0 ? "text-green-400" : "text-red-400"
                         }`}
                       >
-                        {(dashboardStats?.changePercentage || 0) >= 0 ? (
+                        {portfolioData.dayChangePercent >= 0 ? (
                           <TrendingUp className="h-4 w-4 mr-1" />
                         ) : (
                           <TrendingDown className="h-4 w-4 mr-1" />
                         )}
-                        {Math.abs(dashboardStats?.changePercentage || 0).toFixed(2)}% (24h)
+                        {showBalance ? (
+                          <>
+                            ${Math.abs(portfolioData.dayChange).toFixed(2)} (
+                            {Math.abs(portfolioData.dayChangePercent).toFixed(2)}%) 24h
+                          </>
+                        ) : (
+                          "•••• (••••%) 24h"
+                        )}
                       </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-white/10 backdrop-blur-md border-white/20">
-                    <CardHeader>
-                      <CardTitle className="text-white flex items-center">
-                        <PieChart className="h-5 w-5 mr-2 text-blue-400" />
-                        Assets
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-white">{portfolioData.length}</div>
-                      <p className="text-slate-300 text-sm mt-2">Different cryptocurrencies</p>
                     </CardContent>
                   </Card>
 
@@ -767,22 +784,55 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     <CardHeader>
                       <CardTitle className="text-white flex items-center">
                         <Activity className="h-5 w-5 mr-2 text-purple-400" />
+                        Total P&L
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div
+                        className={`text-3xl font-bold ${portfolioData.totalProfitLoss >= 0 ? "text-green-400" : "text-red-400"}`}
+                      >
+                        {showBalance ? (
+                          <>
+                            {portfolioData.totalProfitLoss >= 0 ? "+" : ""}$
+                            {Math.abs(portfolioData.totalProfitLoss).toLocaleString()}
+                          </>
+                        ) : (
+                          "••••••"
+                        )}
+                      </div>
+                      <p className="text-slate-300 text-sm mt-2">
+                        {showBalance ? (
+                          <>
+                            {portfolioData.totalProfitLossPercent >= 0 ? "+" : ""}
+                            {portfolioData.totalProfitLossPercent.toFixed(2)}% total return
+                          </>
+                        ) : (
+                          "••••% total return"
+                        )}
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <CardHeader>
+                      <CardTitle className="text-white flex items-center">
+                        <PieChart className="h-5 w-5 mr-2 text-blue-400" />
                         Best Performer
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {portfolioData.length > 0 ? (
+                      {portfolioData.assets.length > 0 ? (
                         <>
                           <div className="text-2xl font-bold text-white">
                             {
-                              portfolioData.reduce((best, current) =>
+                              portfolioData.assets.reduce((best, current) =>
                                 current.change24h > best.change24h ? current : best,
                               ).symbol
                             }
                           </div>
                           <div className="text-green-400 text-sm mt-2 flex items-center">
                             <TrendingUp className="h-4 w-4 mr-1" />+
-                            {portfolioData
+                            {portfolioData.assets
                               .reduce((best, current) => (current.change24h > best.change24h ? current : best))
                               .change24h.toFixed(2)}
                             % (24h)
@@ -798,7 +848,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 {/* Assets Table */}
                 <Card className="bg-white/10 backdrop-blur-md border-white/20">
                   <CardHeader>
-                    <CardTitle className="text-white">Your Assets</CardTitle>
+                    <CardTitle className="text-white">Your Assets (Real-Time Prices)</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="overflow-x-auto">
@@ -807,14 +857,16 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                           <TableRow className="border-white/20">
                             <TableHead className="text-slate-300">Asset</TableHead>
                             <TableHead className="text-slate-300">Holdings</TableHead>
-                            <TableHead className="text-slate-300">Price</TableHead>
+                            <TableHead className="text-slate-300">Avg Buy Price</TableHead>
+                            <TableHead className="text-slate-300">Current Price</TableHead>
                             <TableHead className="text-slate-300">Value</TableHead>
+                            <TableHead className="text-slate-300">P&L</TableHead>
                             <TableHead className="text-slate-300">24h Change</TableHead>
                             <TableHead className="text-slate-300">Allocation</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {portfolioData.map((asset) => (
+                          {portfolioData.assets.map((asset) => (
                             <TableRow key={asset.symbol} className="border-white/10">
                               <TableCell className="text-white font-medium">
                                 <div className="flex items-center space-x-2">
@@ -828,11 +880,60 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                                 </div>
                               </TableCell>
                               <TableCell className="text-white">
-                                {showBalance ? asset.holdings.toLocaleString() : "••••"}
+                                {showBalance ? asset.holdings.toFixed(6) : "••••••"}
                               </TableCell>
-                              <TableCell className="text-white">${asset.currentPrice.toLocaleString()}</TableCell>
+                              <TableCell className="text-white">
+                                $
+                                {asset.avgBuyPrice.toLocaleString(undefined, {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}
+                              </TableCell>
                               <TableCell className="text-white font-medium">
-                                {showBalance ? `$${asset.value.toLocaleString()}` : "••••••"}
+                                $
+                                {asset.currentPrice.toLocaleString(undefined, {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}
+                              </TableCell>
+                              <TableCell className="text-white font-medium">
+                                {showBalance
+                                  ? `$${asset.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                                  : "••••••"}
+                              </TableCell>
+                              <TableCell>
+                                <div
+                                  className={`flex items-center ${
+                                    asset.profitLoss >= 0 ? "text-green-400" : "text-red-400"
+                                  }`}
+                                >
+                                  {asset.profitLoss >= 0 ? (
+                                    <TrendingUp className="h-4 w-4 mr-1" />
+                                  ) : (
+                                    <TrendingDown className="h-4 w-4 mr-1" />
+                                  )}
+                                  <div>
+                                    <div className="font-medium">
+                                      {showBalance ? (
+                                        <>
+                                          {asset.profitLoss >= 0 ? "+" : ""}${Math.abs(asset.profitLoss).toFixed(2)}
+                                        </>
+                                      ) : (
+                                        "••••"
+                                      )}
+                                    </div>
+                                    <div className="text-xs">
+                                      {showBalance ? (
+                                        <>
+                                          {asset.profitLossPercent >= 0 ? "+" : ""}
+                                          {asset.profitLossPercent.toFixed(2)}%
+                                        </>
+                                      ) : (
+                                        "••••%"
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
                               </TableCell>
                               <TableCell>
                                 <div
@@ -856,7 +957,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                                       style={{ width: `${asset.allocation}%` }}
                                     />
                                   </div>
-                                  <span className="text-sm">{asset.allocation}%</span>
+                                  <span className="text-sm">{asset.allocation.toFixed(1)}%</span>
                                 </div>
                               </TableCell>
                             </TableRow>
