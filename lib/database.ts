@@ -7,11 +7,8 @@ export interface User {
   email: string
   name: string
   password?: string
-  is_admin?: boolean
   isAdmin?: boolean
-  kyc_status?: string
   kycStatus?: string
-  created_at?: string
   createdAt?: string
 }
 
@@ -57,7 +54,7 @@ export interface CreateSupportTicketData {
 export interface CreateSupportMessageData {
   ticketId: string
   message: string
-  isInternal?: boolean
+  isInternal: boolean
   userId?: string
   userName?: string
   adminName?: string
@@ -309,7 +306,7 @@ export class Database {
         VALUES (
           ${data.ticketId}, 
           ${data.message}, 
-          ${data.isInternal || false}, 
+          ${data.isInternal}, 
           ${data.userId || null}, 
           ${data.userName || null}, 
           ${data.adminName || null}
@@ -398,15 +395,3 @@ export class Database {
 
 export const db = new Database()
 export const getDatabase = () => db
-
-// Backwards compatibility exports
-export const getSupportTickets = (userId?: string) => db.getUserSupportTickets(userId)
-export const createSupportTicket = (data: CreateSupportTicketData) => db.createSupportTicket(data)
-export const getSupportTicketById = (id: string) => db.getSupportTicketById(id)
-export const updateSupportTicket = (id: string, status: string) => db.updateSupportTicketStatus(id, status)
-export const deleteSupportTicket = async (id: string) => {
-  await sql`DELETE FROM support_tickets WHERE id = ${id}`
-  return true
-}
-export const getSupportMessages = (ticketId: string) => db.getSupportMessages(ticketId)
-export const createSupportMessage = (data: CreateSupportMessageData) => db.createSupportMessage(data)
