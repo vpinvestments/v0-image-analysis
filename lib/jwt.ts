@@ -1,14 +1,10 @@
 import jwt from "jsonwebtoken"
-import { randomUUID } from "crypto"
+import type { NextRequest } from "next/server"
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
 
-/* ------------------------------------------------------------------ */
-/*  Types                                                              */
-/* ------------------------------------------------------------------ */
-
 export interface JWTPayload {
-  id: string
+  userId: string
   email: string
   name?: string
   isAdmin?: boolean
@@ -16,41 +12,46 @@ export interface JWTPayload {
   exp?: number
 }
 
-/* ------------------------------------------------------------------ */
-/*  Helpers                                                            */
-/* ------------------------------------------------------------------ */
-
-export function createToken(payload: Omit<JWTPayload, "iat" | "exp">, expiresIn: string | number = "7d"): string {
-  return jwt.sign({ jti: randomUUID(), ...payload }, JWT_SECRET, { expiresIn })
+export const createToken = (payload: Omit<JWTPayload, "iat" | "exp">) => {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" })
 }
 
-export function verifyToken(token: string): JWTPayload | null {
+export const verifyToken = (token: string): JWTPayload | null => {
   try {
     return jwt.verify(token, JWT_SECRET) as JWTPayload
   } catch (error) {
-    console.error("JWT verification failed:", error)
+    console.error("JWT verification error:", error)
     return null
   }
 }
 
-export function verifyAdminToken(token: string): JWTPayload | null {
+export const verifyAdminToken = (token: string): JWTPayload | null => {
   const payload = verifyToken(token)
-  if (!payload?.isAdmin) return null
+  if (!payload || !payload.isAdmin) {
+    return null
+  }
   return payload
 }
 
-/* Convenience wrappers kept for backwards compatibility */
-export const signToken = createToken
-export const extractTokenFromRequest = (request: Request): string | null => {
-  const auth = request.headers.get("authorization")
-  return auth?.startsWith("Bearer ") ? auth.slice(7) : null
+export const getUserFromRequest = async (request: NextRequest): Promise<JWTPayload | null> => {
+  try {
+    const authHeader = request.headers.get("authorization")
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return null
+    }
+
+    const token = authHeader.substring(7)
+    return verifyToken(token)
+  } catch (error) {
+    console.error("Error getting user from request:", error)
+    return null
+  }
 }
 
-/* ------------------------------------------------------------------ */
-/*  Request helper exported for convenience                            */
-/* ------------------------------------------------------------------ */
-
-export function getUserFromRequest(request: Request): JWTPayload | null {
-  const token = extractTokenFromRequest(request)
-  return token ? verifyToken(token) : null
+export const getAdminFromRequest = async (request: NextRequest): Promise<JWTPayload | null> => {
+  const user = await getUserFromRequest(request)
+  if (!user || !user.isAdmin) {
+    return null
+  }
+  return user
 }
