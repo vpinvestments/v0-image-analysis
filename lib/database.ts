@@ -9,8 +9,48 @@ export interface User {
   password?: string
   isAdmin?: boolean
   kycStatus?: string
+  kycData?: KYCData
   avatar?: string
   createdAt?: Date
+}
+
+export interface KYCData {
+  firstName: string
+  lastName: string
+  dateOfBirth: string
+  nationality: string
+  countryOfResidence: string
+  documentType: string
+  documentNumber: string
+  documentIssueDate: string
+  documentExpiryDate: string
+  documentIssuingCountry: string
+  streetAddress: string
+  city: string
+  postalCode: string
+  country: string
+  addressProofType: string
+  addressProofFile?: string
+  employmentStatus: string
+  occupation: string
+  employer?: string
+  annualIncome: string
+  sourceOfFunds: string
+  sourceOfFundsDetails?: string
+  investmentPurpose: string
+  expectedInvestmentAmount: string
+  isPEP: boolean
+  pepDetails?: string
+  isBeneficialOwner: boolean
+  beneficialOwnerDetails?: string
+  sanctionsCheck: boolean
+  termsAccepted: boolean
+  privacyPolicyAccepted: boolean
+  marketingConsent: boolean
+  submittedAt: Date
+  reviewedAt?: Date
+  reviewedBy?: string
+  rejectionReason?: string
 }
 
 export interface NewsArticle {
@@ -58,7 +98,7 @@ class Database {
           name: "Test User",
           password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
           isAdmin: false,
-          kycStatus: "pending",
+          kycStatus: "not_started",
           createdAt: new Date(),
         },
         {
@@ -78,7 +118,17 @@ class Database {
   async getUserById(id: string): Promise<User | null> {
     try {
       const result = await sql`SELECT * FROM users WHERE id = ${id} LIMIT 1`
-      return result[0] || null
+      if (result[0]) {
+        // Parse KYC data if it exists
+        const user = result[0]
+        if (user.kyc_data) {
+          user.kycData = typeof user.kyc_data === "string" ? JSON.parse(user.kyc_data) : user.kyc_data
+        }
+        user.kycStatus = user.kyc_status
+        user.isAdmin = user.is_admin
+        return user
+      }
+      return null
     } catch (error) {
       console.error("Error getting user by ID:", error)
       return {
@@ -86,7 +136,7 @@ class Database {
         email: "test@example.com",
         name: "Test User",
         isAdmin: false,
-        kycStatus: "pending",
+        kycStatus: "not_started",
         createdAt: new Date(),
       }
     }
@@ -96,7 +146,7 @@ class Database {
     try {
       const result = await sql`
         INSERT INTO users (email, name, password, kyc_status)
-        VALUES (${userData.email}, ${userData.name}, ${userData.password}, 'pending')
+        VALUES (${userData.email}, ${userData.name}, ${userData.password}, 'not_started')
         RETURNING *
       `
       return result[0]
@@ -107,16 +157,104 @@ class Database {
         email: userData.email!,
         name: userData.name!,
         isAdmin: false,
-        kycStatus: "pending",
+        kycStatus: "not_started",
         createdAt: new Date(),
       }
+    }
+  }
+
+  async updateUserKYC(userId: string, kycData: KYCData): Promise<User | null> {
+    try {
+      const result = await sql`
+        UPDATE users 
+        SET kyc_data = ${JSON.stringify(kycData)}, 
+            kyc_status = 'pending',
+            updated_at = NOW()
+        WHERE id = ${userId}
+        RETURNING *
+      `
+
+      if (result[0]) {
+        const user = result[0]
+        user.kycData = typeof user.kyc_data === "string" ? JSON.parse(user.kyc_data) : user.kyc_data
+        user.kycStatus = user.kyc_status
+        user.isAdmin = user.is_admin
+        return user
+      }
+      return null
+    } catch (error) {
+      console.error("Error updating user KYC:", error)
+      // Return mock updated user for testing
+      return {
+        id: userId,
+        email: "test@example.com",
+        name: "Test User",
+        isAdmin: false,
+        kycStatus: "pending",
+        kycData,
+        createdAt: new Date(),
+      }
+    }
+  }
+
+  async updateKYCStatus(
+    userId: string,
+    status: "approved" | "rejected",
+    reviewedBy: string,
+    rejectionReason?: string,
+  ): Promise<User | null> {
+    try {
+      const updateData: any = {
+        kyc_status: status,
+        reviewed_by: reviewedBy,
+        reviewed_at: new Date(),
+      }
+
+      if (status === "rejected" && rejectionReason) {
+        // Update the KYC data to include rejection reason
+        const user = await this.getUserById(userId)
+        if (user?.kycData) {
+          const updatedKycData = {
+            ...user.kycData,
+            rejectionReason,
+          }
+          updateData.kyc_data = JSON.stringify(updatedKycData)
+        }
+      }
+
+      const result = await sql`
+        UPDATE users 
+        SET kyc_status = ${status},
+            reviewed_by = ${reviewedBy},
+            reviewed_at = NOW(),
+            kyc_data = COALESCE(${updateData.kyc_data || null}, kyc_data)
+        WHERE id = ${userId}
+        RETURNING *
+      `
+
+      if (result[0]) {
+        const user = result[0]
+        user.kycData = typeof user.kyc_data === "string" ? JSON.parse(user.kyc_data) : user.kyc_data
+        user.kycStatus = user.kyc_status
+        user.isAdmin = user.is_admin
+        return user
+      }
+      return null
+    } catch (error) {
+      console.error("Error updating KYC status:", error)
+      return null
     }
   }
 
   async getAllUsersAsync(): Promise<User[]> {
     try {
       const result = await sql`SELECT id, email, name, kyc_status, is_admin, created_at FROM users`
-      return result
+      return result.map((user: any) => ({
+        ...user,
+        kycStatus: user.kyc_status,
+        isAdmin: user.is_admin,
+        createdAt: user.created_at,
+      }))
     } catch (error) {
       console.error("Error getting all users:", error)
       return []
