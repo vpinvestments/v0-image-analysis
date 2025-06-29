@@ -35,6 +35,8 @@ import {
   LineChart,
   Eye,
   EyeOff,
+  RefreshCw,
+  AlertTriangle,
 } from "lucide-react"
 import { KYCForm } from "@/components/KYCForm"
 import { AddTransactionModal } from "@/components/portfolio/AddTransactionModal"
@@ -73,13 +75,25 @@ interface PortfolioAsset {
   allocation: number
 }
 
+interface DashboardStats {
+  totalPortfolioValue: number
+  totalChange24h: number
+  changePercentage: number
+  activeWallets: number
+  tradingPnL: number
+  referralEarnings: number
+  referralCount: number
+}
+
 export default function DashboardClient({ user }: DashboardClientProps) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState("overview")
   const [showAddTransaction, setShowAddTransaction] = useState(false)
   const [portfolioData, setPortfolioData] = useState<PortfolioAsset[]>([])
   const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [expandedFAQ, setExpandedFAQ] = useState<number | null>(null)
   const [showBalance, setShowBalance] = useState(true)
 
@@ -92,74 +106,166 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     kycStatus: user?.kycStatus || "not_started",
   }
 
-  // Mock data - in real app, this would come from APIs
-  const mockPortfolioData: PortfolioAsset[] = [
-    { symbol: "BTC", name: "Bitcoin", amount: 0.5, value: 21500, price: 43000, change24h: 2.5, allocation: 45 },
-    { symbol: "ETH", name: "Ethereum", amount: 8.2, value: 18040, price: 2200, change24h: -1.2, allocation: 38 },
-    { symbol: "ADA", name: "Cardano", amount: 5000, value: 2500, price: 0.5, change24h: 3.8, allocation: 5 },
-    { symbol: "DOT", name: "Polkadot", amount: 400, value: 2800, price: 7, change24h: -0.5, allocation: 6 },
-    { symbol: "LINK", name: "Chainlink", amount: 200, value: 2900, price: 14.5, change24h: 1.8, allocation: 6 },
-  ]
+  // Fetch portfolio data
+  const fetchPortfolioData = async () => {
+    try {
+      const response = await fetch("/api/portfolio", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
 
-  const mockTransactions: Transaction[] = [
-    {
-      id: "1",
-      type: "buy",
-      symbol: "BTC",
-      amount: 0.1,
-      price: 42000,
-      total: 4200,
-      date: "2024-01-15",
-      exchange: "Binance",
-      fees: 21,
-    },
-    {
-      id: "2",
-      type: "sell",
-      symbol: "ETH",
-      amount: 2,
-      price: 2300,
-      total: 4600,
-      date: "2024-01-14",
-      exchange: "Coinbase",
-      fees: 23,
-    },
-    {
-      id: "3",
-      type: "buy",
-      symbol: "ADA",
-      amount: 1000,
-      price: 0.48,
-      total: 480,
-      date: "2024-01-13",
-      exchange: "Kraken",
-      fees: 2.4,
-    },
-  ]
+      if (!response.ok) {
+        throw new Error("Failed to fetch portfolio data")
+      }
+
+      const data = await response.json()
+      return data
+    } catch (error) {
+      console.error("Error fetching portfolio:", error)
+      throw error
+    }
+  }
+
+  // Fetch transactions
+  const fetchTransactions = async () => {
+    try {
+      const response = await fetch("/api/portfolio/transactions", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch transactions")
+      }
+
+      const data = await response.json()
+      return data.transactions || []
+    } catch (error) {
+      console.error("Error fetching transactions:", error)
+      throw error
+    }
+  }
+
+  // Fetch dashboard stats
+  const fetchDashboardStats = async () => {
+    try {
+      const response = await fetch("/api/dashboard/stats", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch dashboard stats")
+      }
+
+      const data = await response.json()
+      return data
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error)
+      // Return default stats if API fails
+      return {
+        totalPortfolioValue: 0,
+        totalChange24h: 0,
+        changePercentage: 0,
+        activeWallets: 0,
+        tradingPnL: 0,
+        referralEarnings: 0,
+        referralCount: 0,
+      }
+    }
+  }
+
+  // Load all dashboard data
+  const loadDashboardData = async () => {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const [portfolioResult, transactionsResult, statsResult] = await Promise.allSettled([
+        fetchPortfolioData(),
+        fetchTransactions(),
+        fetchDashboardStats(),
+      ])
+
+      // Handle portfolio data
+      if (portfolioResult.status === "fulfilled" && portfolioResult.value) {
+        setPortfolioData(portfolioResult.value.assets || [])
+      } else {
+        console.warn("Portfolio data not available")
+        setPortfolioData([])
+      }
+
+      // Handle transactions
+      if (transactionsResult.status === "fulfilled") {
+        setTransactions(transactionsResult.value)
+      } else {
+        console.warn("Transactions data not available")
+        setTransactions([])
+      }
+
+      // Handle dashboard stats
+      if (statsResult.status === "fulfilled") {
+        setDashboardStats(statsResult.value)
+      } else {
+        console.warn("Dashboard stats not available")
+        setDashboardStats({
+          totalPortfolioValue: 0,
+          totalChange24h: 0,
+          changePercentage: 0,
+          activeWallets: 0,
+          tradingPnL: 0,
+          referralEarnings: 0,
+          referralCount: 0,
+        })
+      }
+    } catch (error) {
+      console.error("Error loading dashboard data:", error)
+      setError("Failed to load dashboard data. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    // Simulate loading
-    setTimeout(() => {
-      setPortfolioData(mockPortfolioData)
-      setTransactions(mockTransactions)
-      setLoading(false)
-    }, 1000)
+    loadDashboardData()
   }, [])
 
-  const totalPortfolioValue = portfolioData.reduce((sum, asset) => sum + asset.value, 0)
-  const totalChange24h = portfolioData.reduce((sum, asset) => sum + (asset.value * asset.change24h) / 100, 0)
-  const changePercentage = totalPortfolioValue > 0 ? (totalChange24h / totalPortfolioValue) * 100 : 0
+  const handleAddTransaction = async (transaction: Omit<Transaction, "id">) => {
+    try {
+      const response = await fetch("/api/portfolio/transactions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify(transaction),
+      })
 
-  const handleAddTransaction = (transaction: Omit<Transaction, "id">) => {
-    const newTransaction: Transaction = {
-      ...transaction,
-      id: Date.now().toString(),
+      if (!response.ok) {
+        throw new Error("Failed to add transaction")
+      }
+
+      const newTransaction = await response.json()
+      setTransactions((prev) => [newTransaction, ...prev])
+      setShowAddTransaction(false)
+
+      // Refresh portfolio data after adding transaction
+      await loadDashboardData()
+    } catch (error) {
+      console.error("Error adding transaction:", error)
+      setError("Failed to add transaction. Please try again.")
     }
-    setTransactions((prev) => [newTransaction, ...prev])
-    setShowAddTransaction(false)
   }
 
   const exportPortfolio = (format: "csv" | "json") => {
+    if (portfolioData.length === 0) {
+      setError("No portfolio data to export")
+      return
+    }
+
     const data =
       format === "csv"
         ? portfolioData
@@ -174,9 +280,13 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `portfolio.${format}`
+    a.download = `portfolio-${new Date().toISOString().split("T")[0]}.${format}`
     a.click()
     URL.revokeObjectURL(url)
+  }
+
+  const refreshData = async () => {
+    await loadDashboardData()
   }
 
   const faqData = [
@@ -205,7 +315,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-white text-xl">Loading dashboard...</div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+          <div className="text-white text-xl">Loading dashboard...</div>
+        </div>
       </div>
     )
   }
@@ -214,8 +327,37 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Welcome back, {safeUser.name}!</h1>
-          <p className="text-slate-300">Manage your cryptocurrency portfolio and trading activities</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-white mb-2">Welcome back, {safeUser.name}!</h1>
+              <p className="text-slate-300">Manage your cryptocurrency portfolio and trading activities</p>
+            </div>
+            <Button
+              onClick={refreshData}
+              variant="outline"
+              size="sm"
+              className="border-white/20 text-white hover:bg-white/10 bg-transparent"
+              disabled={loading}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </div>
+
+          {error && (
+            <div className="mt-4 p-4 bg-red-500/20 border border-red-500/30 rounded-lg flex items-center">
+              <AlertTriangle className="h-5 w-5 text-red-400 mr-2" />
+              <span className="text-red-400">{error}</span>
+              <Button
+                onClick={() => setError(null)}
+                variant="ghost"
+                size="sm"
+                className="ml-auto text-red-400 hover:bg-red-500/20"
+              >
+                ×
+              </Button>
+            </div>
+          )}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -262,17 +404,19 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    {showBalance ? `$${totalPortfolioValue.toLocaleString()}` : "••••••"}
+                    {showBalance ? `$${(dashboardStats?.totalPortfolioValue || 0).toLocaleString()}` : "••••••"}
                   </div>
                   <div
-                    className={`text-xs flex items-center ${changePercentage >= 0 ? "text-green-400" : "text-red-400"}`}
+                    className={`text-xs flex items-center ${
+                      (dashboardStats?.changePercentage || 0) >= 0 ? "text-green-400" : "text-red-400"
+                    }`}
                   >
-                    {changePercentage >= 0 ? (
+                    {(dashboardStats?.changePercentage || 0) >= 0 ? (
                       <TrendingUp className="h-3 w-3 mr-1" />
                     ) : (
                       <TrendingDown className="h-3 w-3 mr-1" />
                     )}
-                    {Math.abs(changePercentage).toFixed(2)}% (24h)
+                    {Math.abs(dashboardStats?.changePercentage || 0).toFixed(2)}% (24h)
                   </div>
                 </CardContent>
               </Card>
@@ -283,8 +427,10 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Wallet className="h-4 w-4 text-blue-400" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">3</div>
-                  <p className="text-xs text-slate-300">2 Hot, 1 Cold</p>
+                  <div className="text-2xl font-bold">{dashboardStats?.activeWallets || 0}</div>
+                  <p className="text-xs text-slate-300">
+                    {dashboardStats?.activeWallets ? "Connected wallets" : "No wallets connected"}
+                  </p>
                 </CardContent>
               </Card>
 
@@ -294,7 +440,14 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Activity className="h-4 w-4 text-purple-400" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-green-400">+$2,847</div>
+                  <div
+                    className={`text-2xl font-bold ${
+                      (dashboardStats?.tradingPnL || 0) >= 0 ? "text-green-400" : "text-red-400"
+                    }`}
+                  >
+                    {(dashboardStats?.tradingPnL || 0) >= 0 ? "+" : ""}$
+                    {Math.abs(dashboardStats?.tradingPnL || 0).toLocaleString()}
+                  </div>
                   <p className="text-xs text-slate-300">This month</p>
                 </CardContent>
               </Card>
@@ -305,8 +458,8 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Users className="h-4 w-4 text-yellow-400" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">$156</div>
-                  <p className="text-xs text-slate-300">5 referrals</p>
+                  <div className="text-2xl font-bold">${(dashboardStats?.referralEarnings || 0).toLocaleString()}</div>
+                  <p className="text-xs text-slate-300">{dashboardStats?.referralCount || 0} referrals</p>
                 </CardContent>
               </Card>
             </div>
@@ -356,34 +509,65 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               <CardHeader>
                 <CardTitle className="text-white">Recent Activity</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {transactions.slice(0, 5).map((transaction) => (
-                  <div key={transaction.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5">
-                    <div className="flex items-center space-x-3">
-                      <div
-                        className={`p-2 rounded-full ${transaction.type === "buy" ? "bg-green-500/20" : "bg-red-500/20"}`}
-                      >
-                        {transaction.type === "buy" ? (
-                          <ArrowUpRight className="h-4 w-4 text-green-400" />
-                        ) : (
-                          <ArrowDownRight className="h-4 w-4 text-red-400" />
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-white font-medium">
-                          {transaction.type === "buy" ? "Bought" : "Sold"} {transaction.symbol}
-                        </p>
-                        <p className="text-slate-300 text-sm">{transaction.date}</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-white font-medium">${transaction.total.toLocaleString()}</p>
-                      <p className="text-slate-300 text-sm">
-                        {transaction.amount} {transaction.symbol}
-                      </p>
-                    </div>
+              <CardContent>
+                {transactions.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Activity className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-white mb-2">No Recent Activity</h3>
+                    <p className="text-slate-300 mb-4">Start by adding your first transaction</p>
+                    <Button
+                      onClick={() => setShowAddTransaction(true)}
+                      className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Transaction
+                    </Button>
                   </div>
-                ))}
+                ) : (
+                  <div className="space-y-4">
+                    {transactions.slice(0, 5).map((transaction) => (
+                      <div key={transaction.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5">
+                        <div className="flex items-center space-x-3">
+                          <div
+                            className={`p-2 rounded-full ${
+                              transaction.type === "buy" ? "bg-green-500/20" : "bg-red-500/20"
+                            }`}
+                          >
+                            {transaction.type === "buy" ? (
+                              <ArrowUpRight className="h-4 w-4 text-green-400" />
+                            ) : (
+                              <ArrowDownRight className="h-4 w-4 text-red-400" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-white font-medium">
+                              {transaction.type === "buy" ? "Bought" : "Sold"} {transaction.symbol}
+                            </p>
+                            <p className="text-slate-300 text-sm">{transaction.date}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-white font-medium">${transaction.total.toLocaleString()}</p>
+                          <p className="text-slate-300 text-sm">
+                            {transaction.amount} {transaction.symbol}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                    {transactions.length > 5 && (
+                      <div className="text-center pt-4">
+                        <Button
+                          onClick={() => setActiveTab("portfolio")}
+                          variant="outline"
+                          size="sm"
+                          className="border-white/20 text-white hover:bg-white/10"
+                        >
+                          View All Transactions
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -413,144 +597,184 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                   <Plus className="h-4 w-4 mr-2" />
                   Add Transaction
                 </Button>
-                <Select onValueChange={(value) => exportPortfolio(value as "csv" | "json")}>
-                  <SelectTrigger className="w-[140px] border-white/20 text-white bg-white/10">
-                    <Download className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="Export" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="csv">Export CSV</SelectItem>
-                    <SelectItem value="json">Export JSON</SelectItem>
-                  </SelectContent>
-                </Select>
+                {portfolioData.length > 0 && (
+                  <Select onValueChange={(value) => exportPortfolio(value as "csv" | "json")}>
+                    <SelectTrigger className="w-[140px] border-white/20 text-white bg-white/10">
+                      <Download className="h-4 w-4 mr-2" />
+                      <SelectValue placeholder="Export" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="csv">Export CSV</SelectItem>
+                      <SelectItem value="json">Export JSON</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
             </div>
 
-            {/* Portfolio Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {portfolioData.length === 0 ? (
               <Card className="bg-white/10 backdrop-blur-md border-white/20">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <DollarSign className="h-5 w-5 mr-2 text-green-400" />
-                    Total Value
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-white">
-                    {showBalance ? `$${totalPortfolioValue.toLocaleString()}` : "••••••"}
-                  </div>
-                  <div
-                    className={`text-sm flex items-center mt-2 ${changePercentage >= 0 ? "text-green-400" : "text-red-400"}`}
+                <CardContent className="text-center py-12">
+                  <PieChart className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+                  <h3 className="text-xl font-bold text-white mb-2">No Portfolio Data</h3>
+                  <p className="text-slate-300 mb-6">Start building your portfolio by adding your first transaction</p>
+                  <Button
+                    onClick={() => setShowAddTransaction(true)}
+                    className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
                   >
-                    {changePercentage >= 0 ? (
-                      <TrendingUp className="h-4 w-4 mr-1" />
-                    ) : (
-                      <TrendingDown className="h-4 w-4 mr-1" />
-                    )}
-                    {Math.abs(changePercentage).toFixed(2)}% (24h)
-                  </div>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add First Transaction
+                  </Button>
                 </CardContent>
               </Card>
+            ) : (
+              <>
+                {/* Portfolio Summary */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <CardHeader>
+                      <CardTitle className="text-white flex items-center">
+                        <DollarSign className="h-5 w-5 mr-2 text-green-400" />
+                        Total Value
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-3xl font-bold text-white">
+                        {showBalance ? `$${(dashboardStats?.totalPortfolioValue || 0).toLocaleString()}` : "••••••"}
+                      </div>
+                      <div
+                        className={`text-sm flex items-center mt-2 ${
+                          (dashboardStats?.changePercentage || 0) >= 0 ? "text-green-400" : "text-red-400"
+                        }`}
+                      >
+                        {(dashboardStats?.changePercentage || 0) >= 0 ? (
+                          <TrendingUp className="h-4 w-4 mr-1" />
+                        ) : (
+                          <TrendingDown className="h-4 w-4 mr-1" />
+                        )}
+                        {Math.abs(dashboardStats?.changePercentage || 0).toFixed(2)}% (24h)
+                      </div>
+                    </CardContent>
+                  </Card>
 
-              <Card className="bg-white/10 backdrop-blur-md border-white/20">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <PieChart className="h-5 w-5 mr-2 text-blue-400" />
-                    Assets
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-white">{portfolioData.length}</div>
-                  <p className="text-slate-300 text-sm mt-2">Different cryptocurrencies</p>
-                </CardContent>
-              </Card>
+                  <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <CardHeader>
+                      <CardTitle className="text-white flex items-center">
+                        <PieChart className="h-5 w-5 mr-2 text-blue-400" />
+                        Assets
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-3xl font-bold text-white">{portfolioData.length}</div>
+                      <p className="text-slate-300 text-sm mt-2">Different cryptocurrencies</p>
+                    </CardContent>
+                  </Card>
 
-              <Card className="bg-white/10 backdrop-blur-md border-white/20">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <Activity className="h-5 w-5 mr-2 text-purple-400" />
-                    Best Performer
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-white">ADA</div>
-                  <div className="text-green-400 text-sm mt-2 flex items-center">
-                    <TrendingUp className="h-4 w-4 mr-1" />
-                    +3.8% (24h)
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Assets Table */}
-            <Card className="bg-white/10 backdrop-blur-md border-white/20">
-              <CardHeader>
-                <CardTitle className="text-white">Your Assets</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-white/20">
-                        <TableHead className="text-slate-300">Asset</TableHead>
-                        <TableHead className="text-slate-300">Holdings</TableHead>
-                        <TableHead className="text-slate-300">Price</TableHead>
-                        <TableHead className="text-slate-300">Value</TableHead>
-                        <TableHead className="text-slate-300">24h Change</TableHead>
-                        <TableHead className="text-slate-300">Allocation</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {portfolioData.map((asset) => (
-                        <TableRow key={asset.symbol} className="border-white/10">
-                          <TableCell className="text-white font-medium">
-                            <div className="flex items-center space-x-2">
-                              <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                                {asset.symbol.slice(0, 2)}
-                              </div>
-                              <div>
-                                <div className="font-medium">{asset.symbol}</div>
-                                <div className="text-slate-400 text-sm">{asset.name}</div>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-white">
-                            {showBalance ? asset.amount.toLocaleString() : "••••"}
-                          </TableCell>
-                          <TableCell className="text-white">${asset.price.toLocaleString()}</TableCell>
-                          <TableCell className="text-white font-medium">
-                            {showBalance ? `$${asset.value.toLocaleString()}` : "••••••"}
-                          </TableCell>
-                          <TableCell>
-                            <div
-                              className={`flex items-center ${asset.change24h >= 0 ? "text-green-400" : "text-red-400"}`}
-                            >
-                              {asset.change24h >= 0 ? (
-                                <TrendingUp className="h-4 w-4 mr-1" />
-                              ) : (
-                                <TrendingDown className="h-4 w-4 mr-1" />
-                              )}
-                              {Math.abs(asset.change24h).toFixed(2)}%
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-white">
-                            <div className="flex items-center space-x-2">
-                              <div className="w-16 bg-white/20 rounded-full h-2">
-                                <div
-                                  className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full"
-                                  style={{ width: `${asset.allocation}%` }}
-                                />
-                              </div>
-                              <span className="text-sm">{asset.allocation}%</span>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <CardHeader>
+                      <CardTitle className="text-white flex items-center">
+                        <Activity className="h-5 w-5 mr-2 text-purple-400" />
+                        Best Performer
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {portfolioData.length > 0 ? (
+                        <>
+                          <div className="text-2xl font-bold text-white">
+                            {
+                              portfolioData.reduce((best, current) =>
+                                current.change24h > best.change24h ? current : best,
+                              ).symbol
+                            }
+                          </div>
+                          <div className="text-green-400 text-sm mt-2 flex items-center">
+                            <TrendingUp className="h-4 w-4 mr-1" />+
+                            {portfolioData
+                              .reduce((best, current) => (current.change24h > best.change24h ? current : best))
+                              .change24h.toFixed(2)}
+                            % (24h)
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-slate-400">No data</div>
+                      )}
+                    </CardContent>
+                  </Card>
                 </div>
-              </CardContent>
-            </Card>
+
+                {/* Assets Table */}
+                <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                  <CardHeader>
+                    <CardTitle className="text-white">Your Assets</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="border-white/20">
+                            <TableHead className="text-slate-300">Asset</TableHead>
+                            <TableHead className="text-slate-300">Holdings</TableHead>
+                            <TableHead className="text-slate-300">Price</TableHead>
+                            <TableHead className="text-slate-300">Value</TableHead>
+                            <TableHead className="text-slate-300">24h Change</TableHead>
+                            <TableHead className="text-slate-300">Allocation</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {portfolioData.map((asset) => (
+                            <TableRow key={asset.symbol} className="border-white/10">
+                              <TableCell className="text-white font-medium">
+                                <div className="flex items-center space-x-2">
+                                  <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                    {asset.symbol.slice(0, 2)}
+                                  </div>
+                                  <div>
+                                    <div className="font-medium">{asset.symbol}</div>
+                                    <div className="text-slate-400 text-sm">{asset.name}</div>
+                                  </div>
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-white">
+                                {showBalance ? asset.amount.toLocaleString() : "••••"}
+                              </TableCell>
+                              <TableCell className="text-white">${asset.price.toLocaleString()}</TableCell>
+                              <TableCell className="text-white font-medium">
+                                {showBalance ? `$${asset.value.toLocaleString()}` : "••••••"}
+                              </TableCell>
+                              <TableCell>
+                                <div
+                                  className={`flex items-center ${
+                                    asset.change24h >= 0 ? "text-green-400" : "text-red-400"
+                                  }`}
+                                >
+                                  {asset.change24h >= 0 ? (
+                                    <TrendingUp className="h-4 w-4 mr-1" />
+                                  ) : (
+                                    <TrendingDown className="h-4 w-4 mr-1" />
+                                  )}
+                                  {Math.abs(asset.change24h).toFixed(2)}%
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-white">
+                                <div className="flex items-center space-x-2">
+                                  <div className="w-16 bg-white/20 rounded-full h-2">
+                                    <div
+                                      className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full"
+                                      style={{ width: `${asset.allocation}%` }}
+                                    />
+                                  </div>
+                                  <span className="text-sm">{asset.allocation}%</span>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            )}
           </TabsContent>
 
           {/* KYC Tab */}
