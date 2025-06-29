@@ -1,120 +1,68 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/database"
-import { verifyToken } from "@/lib/jwt"
-
-async function getAuthenticatedUser(request: NextRequest) {
-  try {
-    const cookieToken = request.cookies.get("token")?.value
-    const authHeader = request.headers.get("authorization")
-    const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null
-    const token = cookieToken || headerToken
-
-    if (!token) return null
-
-    const payload = await verifyToken(token)
-    if (!payload) return null
-
-    const user = await db.getUserById(payload.id)
-    return user
-  } catch (error) {
-    console.error("🎫 API: Auth error:", error)
-    return null
-  }
-}
+import { getSupportMessages, createSupportMessage, getSupportTicketById } from "@/lib/database"
+import { getUserFromRequest } from "@/lib/jwt"
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const ticketId = params.id
-    console.log("🎫 API: Getting messages for ticket:", ticketId)
+    const user = getUserFromRequest(request)
 
-    const user = await getAuthenticatedUser(request)
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    const ticket = await db.getSupportTicketById(ticketId)
+    // Check if user has access to this ticket
+    const ticket = await getSupportTicketById(params.id)
     if (!ticket) {
-      console.log("🎫 API: Ticket not found:", ticketId)
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    if (ticket.user_id !== user.id && ticket.email !== user.email && !user.isAdmin) {
-      console.log("🎫 API: Access denied for ticket:", ticketId, "User:", user.email)
+    if (!user?.isAdmin && ticket.user_id !== user?.userId) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    const messages = await db.getSupportTicketMessages(ticketId)
-    console.log("🎫 API: ✅ Returning", messages.length, "messages for ticket:", ticketId)
+    const messages = await getSupportMessages(params.id)
 
-    return NextResponse.json({
-      success: true,
-      messages: messages || [],
-    })
+    // Filter internal messages for non-admin users
+    const filteredMessages = user?.isAdmin ? messages : messages.filter((msg) => !msg.is_internal)
+
+    return NextResponse.json({ messages: filteredMessages })
   } catch (error) {
-    console.error("🎫 API: Error fetching ticket messages:", error)
-    return NextResponse.json(
-      {
-        error: "Failed to fetch messages",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 },
-    )
+    console.error("Error fetching support messages:", error)
+    return NextResponse.json({ error: "Failed to fetch support messages" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const ticketId = params.id
+    const user = getUserFromRequest(request)
     const body = await request.json()
-    const { message } = body
+    const { message, is_internal } = body
 
-    console.log("🎫 API: Adding message to ticket:", ticketId)
-
-    const user = await getAuthenticatedUser(request)
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    if (!message || !message.trim()) {
-      console.log("🎫 API: Empty message")
+    if (!message) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
     }
 
-    const ticket = await db.getSupportTicketById(ticketId)
+    // Check if user has access to this ticket
+    const ticket = await getSupportTicketById(params.id)
     if (!ticket) {
-      console.log("🎫 API: Ticket not found:", ticketId)
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    if (ticket.user_id !== user.id && ticket.email !== user.email && !user.isAdmin) {
-      console.log("🎫 API: Access denied for ticket:", ticketId, "User:", user.email)
+    if (!user?.isAdmin && ticket.user_id !== user?.userId) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    const messageData = {
-      ticketId,
-      message: message.trim(),
-      isInternal: false,
-      userId: user.id,
-      userName: user.name,
-    }
+    // Only admins can create internal messages
+    const isInternal = user?.isAdmin ? is_internal || false : false
 
-    const newMessage = await db.createSupportMessage(messageData)
-
-    console.log("🎫 API: ✅ Message added to ticket:", ticket.ticket_number)
-
-    return NextResponse.json({
-      success: true,
-      message: newMessage,
+    const newMessage = await createSupportMessage({
+      ticket_id: params.id,
+      message,
+      is_internal: isInternal,
+      user_id: user?.userId,
+      user_name: user?.isAdmin ? undefined : ticket.name,
+      admin_name: user?.isAdmin ? "Support Team" : undefined,
     })
+
+    return NextResponse.json({ message: newMessage }, { status: 201 })
   } catch (error) {
-    console.error("🎫 API: Error adding message to ticket:", error)
-    return NextResponse.json(
-      {
-        error: "Failed to add message",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 },
-    )
+    console.error("Error creating support message:", error)
+    return NextResponse.json({ error: "Failed to create support message" }, { status: 500 })
   }
 }

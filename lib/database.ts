@@ -1,6 +1,20 @@
 import { neon } from "@neondatabase/serverless"
 
+/**
+ * A typed, thin wrapper around the Neon SQL client that centralises
+ * every DB interaction in one place so it can be swapped or mocked.
+ *
+ * ‼️  NOTE:
+ *      – If you add new tables, keep all queries in this class.
+ *      – ALWAYS use parameterised SQL (the template-tagged literals
+ *        provided by Neon keep you safe from injection).
+ */
+
 const sql = neon(process.env.DATABASE_URL!)
+
+/* ------------------------------------------------------------------ */
+/*  Domain types                                                       */
+/* ------------------------------------------------------------------ */
 
 export interface User {
   id: string
@@ -54,344 +68,251 @@ export interface CreateSupportTicketData {
 export interface CreateSupportMessageData {
   ticketId: string
   message: string
-  isInternal: boolean
+  isInternal?: boolean
   userId?: string
   userName?: string
   adminName?: string
 }
 
+/* ------------------------------------------------------------------ */
+/*  Main DB façade                                                     */
+/* ------------------------------------------------------------------ */
+
 export class Database {
+  /* --------------------   USERS   -------------------- */
+
   async getUserById(id: string): Promise<User | null> {
-    try {
-      console.log("🗄️ DB: Getting user by ID:", id)
-      const result = await sql`
-        SELECT id, email, name, is_admin as "isAdmin", kyc_status as "kycStatus", created_at as "createdAt"
-        FROM users 
-        WHERE id = ${id}
-      `
-
-      if (result.length === 0) {
-        console.log("🗄️ DB: User not found:", id)
-        return null
-      }
-
-      const user = result[0] as User
-      console.log("🗄️ DB: ✅ User found:", user.email)
-      return user
-    } catch (error) {
-      console.error("🗄️ DB: Error getting user by ID:", error)
-      return null
-    }
+    const result = await sql`
+      SELECT id,
+             email,
+             name,
+             is_admin  AS "isAdmin",
+             kyc_status AS "kycStatus",
+             created_at AS "createdAt"
+      FROM   users
+      WHERE  id = ${id}
+    `
+    return (result[0] as User) ?? null
   }
 
   async getUserByEmail(email: string): Promise<User | null> {
-    try {
-      console.log("🗄️ DB: Getting user by email:", email)
-      const result = await sql`
-        SELECT id, email, name, password, is_admin as "isAdmin", kyc_status as "kycStatus", created_at as "createdAt"
-        FROM users 
-        WHERE email = ${email}
-      `
-
-      if (result.length === 0) {
-        console.log("🗄️ DB: User not found:", email)
-        return null
-      }
-
-      const user = result[0] as User
-      console.log("🗄️ DB: ✅ User found:", user.email)
-      return user
-    } catch (error) {
-      console.error("🗄️ DB: Error getting user by email:", error)
-      return null
-    }
+    const result = await sql`
+      SELECT id,
+             email,
+             name,
+             password,
+             is_admin  AS "isAdmin",
+             kyc_status AS "kycStatus",
+             created_at AS "createdAt"
+      FROM   users
+      WHERE  email = ${email}
+    `
+    return (result[0] as User) ?? null
   }
 
   async createUser(userData: { email: string; name: string; password: string }): Promise<User> {
-    try {
-      console.log("🗄️ DB: Creating user:", userData.email)
-      const result = await sql`
-        INSERT INTO users (email, name, password, is_admin, kyc_status)
-        VALUES (${userData.email}, ${userData.name}, ${userData.password}, false, 'not_started')
-        RETURNING id, email, name, is_admin as "isAdmin", kyc_status as "kycStatus", created_at as "createdAt"
-      `
-
-      const user = result[0] as User
-      console.log("🗄️ DB: ✅ User created:", user.email)
-      return user
-    } catch (error) {
-      console.error("🗄️ DB: Error creating user:", error)
-      throw error
-    }
+    const result = await sql`
+      INSERT INTO users (email, name, password, is_admin, kyc_status)
+      VALUES (${userData.email}, ${userData.name}, ${userData.password}, false, 'not_started')
+      RETURNING id,
+                email,
+                name,
+                is_admin  AS "isAdmin",
+                kyc_status AS "kycStatus",
+                created_at AS "createdAt"
+    `
+    return result[0] as User
   }
 
+  /* -------------------- SUPPORT  TICKETS -------------------- */
+
   async getUserSupportTickets(userId?: string, email?: string): Promise<SupportTicket[]> {
-    try {
-      console.log("🗄️ DB: Getting support tickets for user:", userId, email)
+    if (!userId && !email) return []
 
-      if (!userId && !email) {
-        console.log("🗄️ DB: No user ID or email provided")
-        return []
-      }
-
-      let result
-      if (userId && email) {
-        result = await sql`
-          SELECT 
-            id, ticket_number, user_id, email, name,
-            email as user_email, name as user_name,
-            subject, message, category, priority, status,
-            assigned_to, created_at, updated_at
-          FROM support_tickets 
-          WHERE user_id = ${userId} OR email = ${email}
-          ORDER BY created_at DESC
-        `
-      } else if (userId) {
-        result = await sql`
-          SELECT 
-            id, ticket_number, user_id, email, name,
-            email as user_email, name as user_name,
-            subject, message, category, priority, status,
-            assigned_to, created_at, updated_at
-          FROM support_tickets 
-          WHERE user_id = ${userId}
-          ORDER BY created_at DESC
-        `
-      } else {
-        result = await sql`
-          SELECT 
-            id, ticket_number, user_id, email, name,
-            email as user_email, name as user_name,
-            subject, message, category, priority, status,
-            assigned_to, created_at, updated_at
-          FROM support_tickets 
-          WHERE email = ${email}
-          ORDER BY created_at DESC
-        `
-      }
-
-      console.log("🗄️ DB: ✅ Found", result.length, "support tickets")
-      return result as SupportTicket[]
-    } catch (error) {
-      console.error("🗄️ DB: Error getting user support tickets:", error)
-      throw error
-    }
+    const result = await sql`
+      SELECT id,
+             ticket_number,
+             user_id,
+             email,
+             name,
+             email          AS user_email,
+             name           AS user_name,
+             subject,
+             message,
+             category,
+             priority,
+             status,
+             assigned_to,
+             created_at,
+             updated_at
+      FROM   support_tickets
+      WHERE  ${userId ? sql`user_id = ${userId}` : sql`email = ${email}`}
+      ORDER  BY created_at DESC
+    `
+    return result as SupportTicket[]
   }
 
   async getAllSupportTickets(): Promise<SupportTicket[]> {
-    try {
-      console.log("🗄️ DB: Getting all support tickets")
-      const result = await sql`
-        SELECT 
-          id, ticket_number, user_id, email, name,
-          email as user_email, name as user_name,
-          subject, message, category, priority, status,
-          assigned_to, created_at, updated_at
-        FROM support_tickets 
-        ORDER BY created_at DESC
-      `
-
-      console.log("🗄️ DB: ✅ Found", result.length, "support tickets")
-      return result as SupportTicket[]
-    } catch (error) {
-      console.error("🗄️ DB: Error getting all support tickets:", error)
-      throw error
-    }
+    const result = await sql`
+      SELECT *
+      FROM   support_tickets
+      ORDER  BY created_at DESC
+    `
+    return result as SupportTicket[]
   }
 
   async getSupportTicketById(ticketId: string): Promise<SupportTicket | null> {
-    try {
-      console.log("🗄️ DB: Getting support ticket by ID:", ticketId)
-      const result = await sql`
-        SELECT 
-          id, ticket_number, user_id, email, name,
-          email as user_email, name as user_name,
-          subject, message, category, priority, status,
-          assigned_to, created_at, updated_at
-        FROM support_tickets 
-        WHERE id = ${ticketId}
-      `
-
-      if (result.length === 0) {
-        console.log("🗄️ DB: Support ticket not found:", ticketId)
-        return null
-      }
-
-      const ticket = result[0] as SupportTicket
-      console.log("🗄️ DB: ✅ Support ticket found:", ticket.ticket_number)
-      return ticket
-    } catch (error) {
-      console.error("🗄️ DB: Error getting support ticket by ID:", error)
-      throw error
-    }
+    const result = await sql`
+      SELECT *
+      FROM   support_tickets
+      WHERE  id = ${ticketId}
+    `
+    return (result[0] as SupportTicket) ?? null
   }
 
   async createSupportTicket(data: CreateSupportTicketData): Promise<SupportTicket> {
-    try {
-      console.log("🗄️ DB: Creating support ticket:", data.subject)
-
-      // Generate unique ticket number
-      const timestamp = Date.now()
-      const ticketNumber = `TK-${new Date().getFullYear()}-${timestamp.toString().slice(-6)}`
-
-      const result = await sql`
-        INSERT INTO support_tickets (
-          ticket_number, user_id, email, name, subject, message, category, priority, status
-        )
-        VALUES (
-          ${ticketNumber}, 
-          ${data.userId || null}, 
-          ${data.email}, 
-          ${data.name}, 
-          ${data.subject}, 
-          ${data.message}, 
-          ${data.category}, 
-          ${data.priority}, 
-          'open'
-        )
-        RETURNING 
-          id, ticket_number, user_id, email, name,
-          email as user_email, name as user_name,
-          subject, message, category, priority, status,
-          assigned_to, created_at, updated_at
-      `
-
-      const ticket = result[0] as SupportTicket
-      console.log("🗄️ DB: ✅ Support ticket created:", ticket.ticket_number)
-      return ticket
-    } catch (error) {
-      console.error("🗄️ DB: Error creating support ticket:", error)
-      throw error
-    }
-  }
-
-  async getSupportTicketMessages(ticketId: string): Promise<SupportMessage[]> {
-    try {
-      console.log("🗄️ DB: Getting messages for ticket:", ticketId)
-      const result = await sql`
-        SELECT 
-          id, ticket_id, message, is_internal, user_id, user_name, admin_name, created_at
-        FROM support_messages 
-        WHERE ticket_id = ${ticketId}
-        ORDER BY created_at ASC
-      `
-
-      console.log("🗄️ DB: ✅ Found", result.length, "messages for ticket")
-      return result as SupportMessage[]
-    } catch (error) {
-      console.error("🗄️ DB: Error getting support ticket messages:", error)
-      throw error
-    }
-  }
-
-  async getSupportMessages(ticketId: string): Promise<SupportMessage[]> {
-    return this.getSupportTicketMessages(ticketId)
-  }
-
-  async createSupportMessage(data: CreateSupportMessageData): Promise<SupportMessage> {
-    try {
-      console.log("🗄️ DB: Creating support message for ticket:", data.ticketId)
-      console.log("🗄️ DB: Message data:", {
-        ticketId: data.ticketId,
-        isInternal: data.isInternal,
-        userName: data.userName,
-        adminName: data.adminName,
-        messageLength: data.message.length,
-      })
-
-      const result = await sql`
-        INSERT INTO support_messages (
-          ticket_id, message, is_internal, user_id, user_name, admin_name
-        )
-        VALUES (
-          ${data.ticketId}, 
-          ${data.message}, 
-          ${data.isInternal}, 
-          ${data.userId || null}, 
-          ${data.userName || null}, 
-          ${data.adminName || null}
-        )
-        RETURNING id, ticket_id, message, is_internal, user_id, user_name, admin_name, created_at
-      `
-
-      const message = result[0] as SupportMessage
-      console.log("🗄️ DB: ✅ Support message created:", message.id)
-
-      // Update ticket's updated_at timestamp
-      await sql`
-        UPDATE support_tickets 
-        SET updated_at = NOW() 
-        WHERE id = ${data.ticketId}
-      `
-
-      return message
-    } catch (error) {
-      console.error("🗄️ DB: Error creating support message:", error)
-      throw error
-    }
+    const ticketNumber = `TK-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`
+    const result = await sql`
+      INSERT INTO support_tickets (
+        ticket_number,
+        user_id,
+        email,
+        name,
+        subject,
+        message,
+        category,
+        priority,
+        status
+      )
+      VALUES (
+        ${ticketNumber},
+        ${data.userId || null},
+        ${data.email},
+        ${data.name},
+        ${data.subject},
+        ${data.message},
+        ${data.category},
+        ${data.priority},
+        'open'
+      )
+      RETURNING *
+    `
+    return result[0] as SupportTicket
   }
 
   async updateSupportTicketStatus(ticketId: string, status: string): Promise<SupportTicket | null> {
-    try {
-      console.log("🗄️ DB: Updating ticket status:", ticketId, "to", status)
-      const result = await sql`
-        UPDATE support_tickets 
-        SET status = ${status}, updated_at = NOW()
-        WHERE id = ${ticketId}
-        RETURNING 
-          id, ticket_number, user_id, email, name,
-          email as user_email, name as user_name,
-          subject, message, category, priority, status,
-          assigned_to, created_at, updated_at
-      `
-
-      if (result.length === 0) {
-        console.log("🗄️ DB: Ticket not found for status update:", ticketId)
-        return null
-      }
-
-      const ticket = result[0] as SupportTicket
-      console.log("🗄️ DB: ✅ Ticket status updated:", ticket.ticket_number)
-      return ticket
-    } catch (error) {
-      console.error("🗄️ DB: Error updating ticket status:", error)
-      throw error
-    }
+    const result = await sql`
+      UPDATE support_tickets
+      SET    status     = ${status},
+             updated_at = NOW()
+      WHERE  id = ${ticketId}
+      RETURNING *
+    `
+    return (result[0] as SupportTicket) ?? null
   }
 
+  /* -------------------- SUPPORT  MESSAGES -------------------- */
+
+  async getSupportTicketMessages(ticketId: string): Promise<SupportMessage[]> {
+    const result = await sql`
+      SELECT *
+      FROM   support_messages
+      WHERE  ticket_id = ${ticketId}
+      ORDER  BY created_at ASC
+    `
+    return result as SupportMessage[]
+  }
+
+  async createSupportMessage(data: CreateSupportMessageData): Promise<SupportMessage> {
+    const result = await sql`
+      INSERT INTO support_messages (
+        ticket_id,
+        message,
+        is_internal,
+        user_id,
+        user_name,
+        admin_name
+      )
+      VALUES (
+        ${data.ticketId},
+        ${data.message},
+        ${data.isInternal ?? false},
+        ${data.userId || null},
+        ${data.userName || null},
+        ${data.adminName || null}
+      )
+      RETURNING *
+    `
+    // Bump the ticket’s updated_at timestamp
+    await sql`UPDATE support_tickets SET updated_at = NOW() WHERE id = ${data.ticketId}`
+
+    return result[0] as SupportMessage
+  }
+
+  /* -------------------- Example  Portfolio helpers (abridged) -- */
+
   async getPortfolioTransactions(userId: string): Promise<any[]> {
-    try {
-      console.log("🗄️ DB: Getting portfolio transactions for user:", userId)
-      const result = await sql`
-        SELECT * FROM portfolio_transactions 
-        WHERE user_id = ${userId}
-        ORDER BY date DESC
-      `
-      console.log("🗄️ DB: ✅ Found", result.length, "transactions")
-      return result
-    } catch (error) {
-      console.error("🗄️ DB: Error getting portfolio transactions:", error)
-      return []
-    }
+    const result = await sql`
+      SELECT *
+      FROM   portfolio_transactions
+      WHERE  user_id = ${userId}
+      ORDER  BY date DESC
+    `
+    return result
   }
 
   async addPortfolioTransaction(data: any): Promise<any> {
-    try {
-      console.log("🗄️ DB: Adding portfolio transaction:", data.symbol, data.type)
-      const result = await sql`
-        INSERT INTO portfolio_transactions (user_id, symbol, type, quantity, price, total, date, exchange, fees)
-        VALUES (${data.userId}, ${data.symbol}, ${data.type}, ${data.quantity}, ${data.price}, ${data.total}, ${data.date}, ${data.exchange || null}, ${data.fees || 0})
-        RETURNING *
-      `
-      const transaction = result[0]
-      console.log("🗄️ DB: ✅ Transaction added:", transaction.id)
-      return transaction
-    } catch (error) {
-      console.error("🗄️ DB: Error adding portfolio transaction:", error)
-      throw error
-    }
+    const result = await sql`
+      INSERT INTO portfolio_transactions (
+        user_id,
+        symbol,
+        type,
+        quantity,
+        price,
+        total,
+        date,
+        exchange,
+        fees
+      )
+      VALUES (
+        ${data.userId},
+        ${data.symbol},
+        ${data.type},
+        ${data.quantity},
+        ${data.price},
+        ${data.total},
+        ${data.date},
+        ${data.exchange || null},
+        ${data.fees || 0}
+      )
+      RETURNING *
+    `
+    return result[0]
   }
 }
 
+/* ------------------------------------------------------------------ */
+/*  Export a singleton so every import shares the same pool            */
+/* ------------------------------------------------------------------ */
+
 export const db = new Database()
 export const getDatabase = () => db
+
+/* ------------------------------------------------------------------ */
+/*  Backwards-compat named helpers - delegating to the singleton       */
+/* ------------------------------------------------------------------ */
+
+export const getSupportTickets = db.getUserSupportTickets.bind(db)
+export const createSupportTicket = db.createSupportTicket.bind(db)
+export const getSupportTicketById = db.getSupportTicketById.bind(db)
+export const updateSupportTicket = db.updateSupportTicketStatus.bind(db) // same underlying fn
+export const deleteSupportTicket = async (id: string) => {
+  // simple helper that calls the underlying SQL directly
+  await neon(process.env.DATABASE_URL!)`
+    DELETE FROM support_tickets
+    WHERE id = ${id}
+  `
+  return true
+}
+export const getSupportMessages = db.getSupportTicketMessages.bind(db)
+export const createSupportMessage = db.createSupportMessage.bind(db)
