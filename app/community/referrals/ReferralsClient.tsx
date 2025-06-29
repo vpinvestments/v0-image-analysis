@@ -1,586 +1,552 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { FluidContainer } from "@/components/fluid-container"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Progress } from "@/components/ui/progress"
-import {
-  DollarSign,
-  Users,
-  Gift,
-  Copy,
-  Mail,
-  MessageSquare,
-  Twitter,
-  Facebook,
-  Link2,
-  TrendingUp,
-  Award,
-  Calendar,
-  Check,
-  Star,
-} from "lucide-react"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useToast } from "@/hooks/use-toast"
+import { Copy, Users, DollarSign, TrendingUp, Gift, Crown, Star, Diamond, ArrowLeft } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 interface ReferralStats {
   totalReferrals: number
   activeReferrals: number
   totalEarnings: number
-  monthlyEarnings: number
   pendingEarnings: number
-  conversionRate: number
-  tier: string
-  nextTierProgress: number
+  availableBalance: number
+  currentTier: string
+  nextTierRequirement: number
+  referralCode: string
 }
 
-interface Referral {
+interface ReferralUser {
   id: string
-  name: string
   email: string
-  status: "pending" | "active" | "inactive"
-  joinDate: string
+  name: string
+  joinedAt: string
+  status: "active" | "inactive"
   earnings: number
-  trades: number
-  lastActive: string
 }
 
-interface CommissionTier {
-  name: string
-  minReferrals: number
-  commission: number
-  bonuses: string[]
-  color: string
+interface PayoutRequest {
+  id: string
+  amount: number
+  status: "pending" | "approved" | "paid" | "rejected"
+  requestedAt: string
+  processedAt?: string
+  notes?: string
+}
+
+const TIER_CONFIG = {
+  Bronze: { min: 0, commission: 0.1, icon: Gift, color: "text-orange-600" },
+  Silver: { min: 5, commission: 0.15, icon: Star, color: "text-gray-500" },
+  Gold: { min: 15, commission: 0.2, icon: Crown, color: "text-yellow-500" },
+  Platinum: { min: 30, commission: 0.25, icon: TrendingUp, color: "text-purple-500" },
+  Diamond: { min: 50, commission: 0.3, icon: Diamond, color: "text-blue-500" },
 }
 
 export default function ReferralsClient() {
-  const [stats, setStats] = useState<ReferralStats>({
-    totalReferrals: 0,
-    activeReferrals: 0,
-    totalEarnings: 0,
-    monthlyEarnings: 0,
-    pendingEarnings: 0,
-    conversionRate: 0,
-    tier: "Bronze",
-    nextTierProgress: 0,
-  })
-  const [referrals, setReferrals] = useState<Referral[]>([])
+  const [stats, setStats] = useState<ReferralStats | null>(null)
+  const [referrals, setReferrals] = useState<ReferralUser[]>([])
+  const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([])
   const [loading, setLoading] = useState(true)
-  const [referralCode] = useState("VP2024-CRYPTO-MASTER")
-  const [copied, setCopied] = useState(false)
-
-  const tiers: CommissionTier[] = [
-    {
-      name: "Bronze",
-      minReferrals: 0,
-      commission: 10,
-      bonuses: ["Basic support", "Monthly reports"],
-      color: "bg-amber-600",
-    },
-    {
-      name: "Silver",
-      minReferrals: 10,
-      commission: 15,
-      bonuses: ["Priority support", "Weekly reports", "Exclusive webinars"],
-      color: "bg-gray-400",
-    },
-    {
-      name: "Gold",
-      minReferrals: 25,
-      commission: 20,
-      bonuses: ["VIP support", "Daily reports", "Private community", "Trading signals"],
-      color: "bg-yellow-500",
-    },
-    {
-      name: "Platinum",
-      minReferrals: 50,
-      commission: 25,
-      bonuses: ["Dedicated manager", "Real-time analytics", "Custom tools", "Revenue sharing"],
-      color: "bg-purple-600",
-    },
-    {
-      name: "Diamond",
-      minReferrals: 100,
-      commission: 30,
-      bonuses: ["White-label options", "API access", "Co-marketing", "Partnership benefits"],
-      color: "bg-blue-600",
-    },
-  ]
+  const [payoutAmount, setPayoutAmount] = useState("")
+  const [paymentMethod, setPaymentMethod] = useState("")
+  const [paymentDetails, setPaymentDetails] = useState("")
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const { toast } = useToast()
+  const router = useRouter()
 
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setStats({
-        totalReferrals: 23,
-        activeReferrals: 18,
-        totalEarnings: 4567.89,
-        monthlyEarnings: 892.34,
-        pendingEarnings: 234.56,
-        conversionRate: 78.3,
-        tier: "Silver",
-        nextTierProgress: 92, // 23/25 * 100 for Gold tier
-      })
-
-      setReferrals([
-        {
-          id: "1",
-          name: "John Smith",
-          email: "john.smith@email.com",
-          status: "active",
-          joinDate: "2024-01-15",
-          earnings: 456.78,
-          trades: 89,
-          lastActive: "2 hours ago",
-        },
-        {
-          id: "2",
-          name: "Sarah Johnson",
-          email: "sarah.j@email.com",
-          status: "active",
-          joinDate: "2024-01-10",
-          earnings: 623.45,
-          trades: 134,
-          lastActive: "1 day ago",
-        },
-        {
-          id: "3",
-          name: "Mike Chen",
-          email: "mike.chen@email.com",
-          status: "pending",
-          joinDate: "2024-01-20",
-          earnings: 0,
-          trades: 0,
-          lastActive: "Never",
-        },
-        {
-          id: "4",
-          name: "Emma Wilson",
-          email: "emma.w@email.com",
-          status: "active",
-          joinDate: "2024-01-08",
-          earnings: 789.12,
-          trades: 156,
-          lastActive: "3 hours ago",
-        },
-        {
-          id: "5",
-          name: "David Park",
-          email: "david.park@email.com",
-          status: "inactive",
-          joinDate: "2023-12-28",
-          earnings: 123.45,
-          trades: 23,
-          lastActive: "2 weeks ago",
-        },
-      ])
-      setLoading(false)
-    }, 1000)
+    checkAuthAndLoadData()
   }, [])
 
-  const copyReferralLink = () => {
-    const referralLink = `https://vpinvestments.com/register?ref=${referralCode}`
-    navigator.clipboard.writeText(referralLink)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+  const checkAuthAndLoadData = async () => {
+    try {
+      const authResponse = await fetch("/api/auth/verify")
+      if (!authResponse.ok) {
+        router.push("/login")
+        return
+      }
 
-  const shareViaEmail = () => {
-    const subject = "Join VP Investments - Exclusive Invitation"
-    const body = `Hi there!\n\nI'd like to invite you to join VP Investments, an amazing crypto trading platform.\n\nUse my referral link: https://vpinvestments.com/register?ref=${referralCode}\n\nYou'll get access to advanced trading tools, educational resources, and a supportive community.\n\nBest regards!`
-    window.open(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`)
-  }
-
-  const shareViaSocial = (platform: string) => {
-    const referralLink = `https://vpinvestments.com/register?ref=${referralCode}`
-    const text = "Join me on VP Investments - the best crypto trading platform!"
-
-    switch (platform) {
-      case "twitter":
-        window.open(
-          `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(referralLink)}`,
-        )
-        break
-      case "facebook":
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(referralLink)}`)
-        break
-      case "whatsapp":
-        window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + referralLink)}`)
-        break
+      setIsAuthenticated(true)
+      await Promise.all([loadReferralStats(), loadReferrals(), loadPayoutRequests()])
+    } catch (error) {
+      console.error("Auth check failed:", error)
+      router.push("/login")
+    } finally {
+      setLoading(false)
     }
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active":
-        return "bg-green-100 text-green-800"
-      case "pending":
-        return "bg-yellow-100 text-yellow-800"
-      case "inactive":
-        return "bg-gray-100 text-gray-800"
-      default:
-        return "bg-gray-100 text-gray-800"
+  const loadReferralStats = async () => {
+    try {
+      const response = await fetch("/api/referrals/stats")
+      if (response.ok) {
+        const data = await response.json()
+        setStats(data)
+      }
+    } catch (error) {
+      console.error("Failed to load referral stats:", error)
     }
   }
 
-  const getCurrentTier = () => {
-    return tiers.find((tier) => tier.name === stats.tier) || tiers[0]
+  const loadReferrals = async () => {
+    try {
+      const response = await fetch("/api/referrals/user-referrals")
+      if (response.ok) {
+        const data = await response.json()
+        setReferrals(data)
+      }
+    } catch (error) {
+      console.error("Failed to load referrals:", error)
+    }
   }
 
-  const getNextTier = () => {
-    const currentIndex = tiers.findIndex((tier) => tier.name === stats.tier)
-    return currentIndex < tiers.length - 1 ? tiers[currentIndex + 1] : null
+  const loadPayoutRequests = async () => {
+    try {
+      const response = await fetch("/api/referrals/payout-requests")
+      if (response.ok) {
+        const data = await response.json()
+        setPayoutRequests(data)
+      }
+    } catch (error) {
+      console.error("Failed to load payout requests:", error)
+    }
+  }
+
+  const copyReferralLink = async () => {
+    if (!stats) return
+
+    const referralLink = `${window.location.origin}/register?ref=${stats.referralCode}`
+    try {
+      await navigator.clipboard.writeText(referralLink)
+      toast({
+        title: "Copied!",
+        description: "Referral link copied to clipboard",
+      })
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to copy referral link",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const requestPayout = async () => {
+    if (!payoutAmount || !paymentMethod) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      })
+      return
+    }
+
+    const amount = Number.parseFloat(payoutAmount)
+    if (amount < 50) {
+      toast({
+        title: "Error",
+        description: "Minimum payout amount is $50",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (!stats || amount > stats.availableBalance) {
+      toast({
+        title: "Error",
+        description: "Insufficient balance",
+        variant: "destructive",
+      })
+      return
+    }
+
+    try {
+      const response = await fetch("/api/referrals/request-payout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount,
+          paymentMethod,
+          paymentDetails,
+        }),
+      })
+
+      if (response.ok) {
+        toast({
+          title: "Success",
+          description: "Payout request submitted successfully",
+        })
+        setPayoutAmount("")
+        setPaymentMethod("")
+        setPaymentDetails("")
+        await Promise.all([loadReferralStats(), loadPayoutRequests()])
+      } else {
+        const error = await response.json()
+        toast({
+          title: "Error",
+          description: error.message || "Failed to submit payout request",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to submit payout request",
+        variant: "destructive",
+      })
+    }
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <FluidContainer>
-          <div className="py-8">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded w-48 mb-4"></div>
-              <div className="h-4 bg-gray-200 rounded w-96 mb-8"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="bg-white p-6 rounded-lg shadow-sm">
-                    <div className="h-6 bg-gray-200 rounded w-48 mb-4"></div>
-                    <div className="grid grid-cols-3 gap-4">
-                      {[...Array(3)].map((_, i) => (
-                        <div key={i} className="text-center">
-                          <div className="h-12 bg-gray-200 rounded w-16 mx-auto mb-2"></div>
-                          <div className="h-4 bg-gray-200 rounded w-20 mx-auto"></div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </FluidContainer>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-white"></div>
       </div>
     )
   }
 
-  const currentTier = getCurrentTier()
-  const nextTier = getNextTier()
+  if (!isAuthenticated || !stats) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Authentication Required</CardTitle>
+            <CardDescription>Please log in to access the referral program</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={() => router.push("/login")} className="w-full">
+              Go to Login
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  const currentTierConfig = TIER_CONFIG[stats.currentTier as keyof typeof TIER_CONFIG]
+  const TierIcon = currentTierConfig?.icon || Gift
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <FluidContainer>
-        <div className="py-8">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Referral Program</h1>
-            <p className="text-gray-600">
-              Earn rewards by inviting friends to join VP Investments. Get up to 30% commission on referrals.
-            </p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <Button
+              variant="ghost"
+              onClick={() => router.push("/community")}
+              className="text-white hover:bg-white/10 mb-4"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Community
+            </Button>
+            <h1 className="text-4xl font-bold text-white mb-2">Referral Program</h1>
+            <p className="text-gray-300">Earn commissions by referring new users to VP Investments</p>
           </div>
+          <Badge variant="secondary" className="flex items-center gap-2 bg-white/10 text-white border-white/20">
+            <TierIcon className={`h-4 w-4 ${currentTierConfig.color}`} />
+            {stats.currentTier} Tier ({(currentTierConfig.commission * 100).toFixed(0)}% Commission)
+          </Badge>
+        </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Main Content */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Stats Overview */}
-              <Card>
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-white">Total Referrals</CardTitle>
+              <Users className="h-4 w-4 text-blue-400" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">{stats.totalReferrals}</div>
+              <p className="text-xs text-gray-300">{stats.activeReferrals} active</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-white">Total Earnings</CardTitle>
+              <DollarSign className="h-4 w-4 text-green-400" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">${stats.totalEarnings.toFixed(2)}</div>
+              <p className="text-xs text-gray-300">${stats.pendingEarnings.toFixed(2)} pending</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-white">Available Balance</CardTitle>
+              <TrendingUp className="h-4 w-4 text-purple-400" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">${stats.availableBalance.toFixed(2)}</div>
+              <p className="text-xs text-gray-300">Ready for withdrawal</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-white">Next Tier</CardTitle>
+              <Gift className="h-4 w-4 text-yellow-400" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">
+                {stats.nextTierRequirement > 0 ? stats.nextTierRequirement : "Max Tier"}
+              </div>
+              <p className="text-xs text-gray-300">{stats.nextTierRequirement > 0 ? "referrals needed" : "achieved"}</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="bg-white/10 backdrop-blur-sm border-white/20">
+            <TabsTrigger value="overview" className="text-white data-[state=active]:bg-white/20">
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="referrals" className="text-white data-[state=active]:bg-white/20">
+              My Referrals
+            </TabsTrigger>
+            <TabsTrigger value="payouts" className="text-white data-[state=active]:bg-white/20">
+              Payouts
+            </TabsTrigger>
+            <TabsTrigger value="tiers" className="text-white data-[state=active]:bg-white/20">
+              Tiers
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20">
                 <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <TrendingUp className="h-5 w-5 mr-2" />
-                    Your Referral Performance
-                  </CardTitle>
+                  <CardTitle className="text-white">Your Referral Link</CardTitle>
+                  <CardDescription className="text-gray-300">Share this link to earn commissions</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-blue-600 mb-2">{stats.totalReferrals}</div>
-                      <p className="text-sm text-gray-600">Total Referrals</p>
-                      <p className="text-xs text-green-600">{stats.activeReferrals} active</p>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-green-600 mb-2">${stats.totalEarnings.toFixed(2)}</div>
-                      <p className="text-sm text-gray-600">Total Earnings</p>
-                      <p className="text-xs text-blue-600">${stats.monthlyEarnings.toFixed(2)} this month</p>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-purple-600 mb-2">{stats.conversionRate}%</div>
-                      <p className="text-sm text-gray-600">Conversion Rate</p>
-                      <p className="text-xs text-gray-500">Above average</p>
-                    </div>
+                <CardContent className="space-y-4">
+                  <div className="flex space-x-2">
+                    <Input
+                      value={`${typeof window !== "undefined" ? window.location.origin : ""}/register?ref=${stats.referralCode}`}
+                      readOnly
+                      className="flex-1 bg-white/5 border-white/20 text-white"
+                    />
+                    <Button onClick={copyReferralLink} size="icon" className="bg-white/10 hover:bg-white/20">
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="text-sm text-gray-300">
+                    Your referral code:{" "}
+                    <code className="bg-white/10 px-2 py-1 rounded text-white">{stats.referralCode}</code>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Current Tier & Progress */}
-              <Card>
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20">
                 <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Award className="h-5 w-5 mr-2" />
-                    Your Tier: {currentTier.name}
-                  </CardTitle>
+                  <CardTitle className="text-white">Request Payout</CardTitle>
+                  <CardDescription className="text-gray-300">Minimum payout amount is $50</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="amount" className="text-white">
+                      Amount ($)
+                    </Label>
+                    <Input
+                      id="amount"
+                      type="number"
+                      placeholder="50.00"
+                      value={payoutAmount}
+                      onChange={(e) => setPayoutAmount(e.target.value)}
+                      min="50"
+                      max={stats.availableBalance}
+                      className="bg-white/5 border-white/20 text-white"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="method" className="text-white">
+                      Payment Method
+                    </Label>
+                    <Select value={paymentMethod} onValueChange={setPaymentMethod}>
+                      <SelectTrigger className="bg-white/5 border-white/20 text-white">
+                        <SelectValue placeholder="Select payment method" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="paypal">PayPal</SelectItem>
+                        <SelectItem value="bank">Bank Transfer</SelectItem>
+                        <SelectItem value="crypto">Cryptocurrency</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="details" className="text-white">
+                      Payment Details
+                    </Label>
+                    <Input
+                      id="details"
+                      placeholder="Email, account number, or wallet address"
+                      value={paymentDetails}
+                      onChange={(e) => setPaymentDetails(e.target.value)}
+                      className="bg-white/5 border-white/20 text-white"
+                    />
+                  </div>
+                  <Button
+                    onClick={requestPayout}
+                    className="w-full bg-green-600 hover:bg-green-700"
+                    disabled={!payoutAmount || !paymentMethod || Number.parseFloat(payoutAmount) < 50}
+                  >
+                    Request Payout
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="referrals" className="space-y-6">
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+              <CardHeader>
+                <CardTitle className="text-white">Your Referrals ({referrals.length})</CardTitle>
+                <CardDescription className="text-gray-300">Users you've referred to VP Investments</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {referrals.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-white mb-2">No referrals yet</h3>
+                    <p className="text-gray-300">Start sharing your referral link to earn commissions!</p>
+                  </div>
+                ) : (
                   <div className="space-y-4">
-                    <div className="flex items-center space-x-4">
-                      <div className={`w-4 h-4 rounded-full ${currentTier.color}`}></div>
-                      <div className="flex-1">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="font-medium">{currentTier.commission}% Commission Rate</span>
-                          {nextTier && (
-                            <span className="text-sm text-gray-500">
-                              Next: {nextTier.name} ({nextTier.commission}%)
-                            </span>
-                          )}
+                    {referrals.map((referral) => (
+                      <div key={referral.id} className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                        <div>
+                          <div className="font-medium text-white">{referral.name || referral.email}</div>
+                          <div className="text-sm text-gray-300">
+                            Joined {new Date(referral.joinedAt).toLocaleDateString()}
+                          </div>
                         </div>
-                        {nextTier && (
-                          <>
-                            <Progress value={stats.nextTierProgress} className="h-2 mb-2" />
-                            <p className="text-sm text-gray-600">
-                              {nextTier.minReferrals - stats.totalReferrals} more referrals to reach {nextTier.name}
-                            </p>
-                          </>
+                        <div className="flex items-center space-x-4">
+                          <Badge variant={referral.status === "active" ? "default" : "secondary"}>
+                            {referral.status}
+                          </Badge>
+                          <div className="text-right">
+                            <div className="font-medium text-white">${referral.earnings.toFixed(2)}</div>
+                            <div className="text-sm text-gray-300">earned</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="payouts" className="space-y-6">
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+              <CardHeader>
+                <CardTitle className="text-white">Payout History</CardTitle>
+                <CardDescription className="text-gray-300">Your payout requests and their status</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {payoutRequests.length === 0 ? (
+                  <div className="text-center py-8">
+                    <DollarSign className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-white mb-2">No payout requests</h3>
+                    <p className="text-gray-300">Your payout requests will appear here</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {payoutRequests.map((request) => (
+                      <div key={request.id} className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                        <div>
+                          <div className="font-medium text-white">${request.amount.toFixed(2)}</div>
+                          <div className="text-sm text-gray-300">
+                            Requested {new Date(request.requestedAt).toLocaleDateString()}
+                          </div>
+                          {request.notes && <div className="text-sm text-gray-400 mt-1">{request.notes}</div>}
+                        </div>
+                        <Badge
+                          variant={
+                            request.status === "paid"
+                              ? "default"
+                              : request.status === "approved"
+                                ? "secondary"
+                                : request.status === "rejected"
+                                  ? "destructive"
+                                  : "outline"
+                          }
+                          className={
+                            request.status === "paid"
+                              ? "bg-green-100 text-green-800"
+                              : request.status === "approved"
+                                ? "bg-blue-100 text-blue-800"
+                                : request.status === "rejected"
+                                  ? "bg-red-100 text-red-800"
+                                  : "bg-yellow-100 text-yellow-800"
+                          }
+                        >
+                          {request.status}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="tiers" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Object.entries(TIER_CONFIG).map(([tier, config]) => {
+                const TierIcon = config.icon
+                const isCurrentTier = tier === stats.currentTier
+                const isUnlocked = stats.totalReferrals >= config.min
+
+                return (
+                  <Card
+                    key={tier}
+                    className={`bg-white/10 backdrop-blur-sm border-white/20 ${isCurrentTier ? "ring-2 ring-blue-500" : ""}`}
+                  >
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="flex items-center space-x-2 text-white">
+                          <TierIcon className={`h-5 w-5 ${config.color}`} />
+                          <span>{tier}</span>
+                        </CardTitle>
+                        {isCurrentTier && (
+                          <Badge variant="default" className="bg-blue-600">
+                            Current
+                          </Badge>
                         )}
                       </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-2">Current Benefits:</h4>
-                        <ul className="space-y-1">
-                          {currentTier.bonuses.map((bonus, index) => (
-                            <li key={index} className="flex items-center text-sm text-gray-600">
-                              <Check className="h-4 w-4 text-green-600 mr-2" />
-                              {bonus}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      {nextTier && (
-                        <div>
-                          <h4 className="font-medium text-gray-900 mb-2">Unlock at {nextTier.name}:</h4>
-                          <ul className="space-y-1">
-                            {nextTier.bonuses.slice(currentTier.bonuses.length).map((bonus, index) => (
-                              <li key={index} className="flex items-center text-sm text-gray-500">
-                                <Star className="h-4 w-4 text-yellow-500 mr-2" />
-                                {bonus}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Referral Link */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Link2 className="h-5 w-5 mr-2" />
-                    Your Referral Link
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex space-x-2">
-                      <Input
-                        value={`https://vpinvestments.com/register?ref=${referralCode}`}
-                        readOnly
-                        className="flex-1"
-                      />
-                      <Button onClick={copyReferralLink} variant="outline">
-                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button onClick={shareViaEmail} variant="outline" size="sm">
-                        <Mail className="h-4 w-4 mr-2" />
-                        Email
-                      </Button>
-                      <Button onClick={() => shareViaSocial("twitter")} variant="outline" size="sm">
-                        <Twitter className="h-4 w-4 mr-2" />
-                        Twitter
-                      </Button>
-                      <Button onClick={() => shareViaSocial("facebook")} variant="outline" size="sm">
-                        <Facebook className="h-4 w-4 mr-2" />
-                        Facebook
-                      </Button>
-                      <Button onClick={() => shareViaSocial("whatsapp")} variant="outline" size="sm">
-                        <MessageSquare className="h-4 w-4 mr-2" />
-                        WhatsApp
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Referrals List */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Users className="h-5 w-5 mr-2" />
-                    Your Referrals ({referrals.length})
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {referrals.map((referral) => (
-                      <div key={referral.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-3">
-                            <div>
-                              <h4 className="font-medium text-gray-900">{referral.name}</h4>
-                              <p className="text-sm text-gray-500">{referral.email}</p>
-                            </div>
-                            <Badge className={getStatusColor(referral.status)} variant="secondary">
-                              {referral.status}
-                            </Badge>
+                      <CardDescription className="text-gray-300">
+                        {config.min === 0 ? "Starting tier" : `${config.min}+ referrals required`}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="text-2xl font-bold text-green-400">{(config.commission * 100).toFixed(0)}%</div>
+                        <div className="text-sm text-gray-300">Commission rate</div>
+                        {!isUnlocked && (
+                          <div className="text-sm text-gray-400">
+                            {config.min - stats.totalReferrals} more referrals needed
                           </div>
-                          <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
-                            <span className="flex items-center">
-                              <Calendar className="h-4 w-4 mr-1" />
-                              Joined {new Date(referral.joinDate).toLocaleDateString()}
-                            </span>
-                            <span>{referral.trades} trades</span>
-                            <span>Last active: {referral.lastActive}</span>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-lg font-bold text-green-600">${referral.earnings.toFixed(2)}</div>
-                          <div className="text-sm text-gray-500">earned</div>
-                        </div>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                )
+              })}
             </div>
-
-            {/* Sidebar */}
-            <div className="space-y-6">
-              {/* Earnings Summary */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <DollarSign className="h-5 w-5 mr-2" />
-                    Earnings Summary
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Available Balance</span>
-                      <span className="font-semibold text-green-600">
-                        ${(stats.totalEarnings - stats.pendingEarnings).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Pending Earnings</span>
-                      <span className="font-semibold text-yellow-600">${stats.pendingEarnings.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">This Month</span>
-                      <span className="font-semibold">${stats.monthlyEarnings.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between border-t pt-2">
-                      <span className="text-sm font-medium">Total Earned</span>
-                      <span className="font-bold text-lg">${stats.totalEarnings.toFixed(2)}</span>
-                    </div>
-                    <Button className="w-full">
-                      <DollarSign className="h-4 w-4 mr-2" />
-                      Withdraw Earnings
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Commission Tiers */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Award className="h-5 w-5 mr-2" />
-                    Commission Tiers
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {tiers.map((tier, index) => (
-                      <div
-                        key={tier.name}
-                        className={`p-3 rounded-lg border ${
-                          tier.name === stats.tier ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center space-x-2">
-                            <div className={`w-3 h-3 rounded-full ${tier.color}`}></div>
-                            <span className="font-medium">{tier.name}</span>
-                            {tier.name === stats.tier && (
-                              <Badge variant="secondary" className="text-xs">
-                                Current
-                              </Badge>
-                            )}
-                          </div>
-                          <span className="font-bold">{tier.commission}%</span>
-                        </div>
-                        <p className="text-xs text-gray-500">
-                          {tier.minReferrals === 0 ? "No minimum" : `${tier.minReferrals}+ referrals`}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* How It Works */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Gift className="h-5 w-5 mr-2" />
-                    How It Works
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3 text-sm text-gray-600">
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <p>Share your unique referral link with friends</p>
-                    </div>
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <p>They sign up and start trading using your link</p>
-                    </div>
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <p>You earn commission on their trading fees</p>
-                    </div>
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <p>Withdraw your earnings anytime</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Terms & Conditions */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Terms & Conditions</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2 text-xs text-gray-600">
-                    <p>• Minimum withdrawal amount: $50</p>
-                    <p>• Commissions paid monthly</p>
-                    <p>• Self-referrals not allowed</p>
-                    <p>• Fraudulent activity will result in account suspension</p>
-                    <Button variant="outline" size="sm" className="w-full mt-3">
-                      Read Full Terms
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </FluidContainer>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   )
 }

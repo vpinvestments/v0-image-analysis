@@ -5,12 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Plus, TrendingUp, AlertTriangle, Trash2, Eye, EyeOff } from "lucide-react"
+import { Plus, TrendingUp, AlertTriangle, Trash2, Eye, EyeOff, ArrowLeft } from "lucide-react"
 import { FluidContainer } from "@/components/fluid-container"
 import { ExchangeConnectionModal } from "@/components/trading/ExchangeConnectionModal"
 import { TradingInterface } from "@/components/trading/TradingInterface"
 import { PositionsTable } from "@/components/trading/PositionsTable"
 import type { User } from "@/lib/database"
+import { useRouter } from "next/navigation"
 
 type ExchangeCredentials = {
   id: string
@@ -50,6 +51,8 @@ export default function TradingAPIsClient({ user }: TradingAPIsClientProps) {
   const [isConnectionModalOpen, setIsConnectionModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [showApiKeys, setShowApiKeys] = useState<Record<string, boolean>>({})
+
+  const router = useRouter()
 
   useEffect(() => {
     fetchCredentials()
@@ -128,6 +131,17 @@ export default function TradingAPIsClient({ user }: TradingAPIsClientProps) {
     <FluidContainer>
       <div className="py-8">
         <div className="mb-8">
+          <div className="flex items-center gap-4 mb-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => router.push("/dashboard")}
+              className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Dashboard
+            </Button>
+          </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Trading APIs</h1>
           <p className="text-gray-600">
             Connect your exchange accounts to trade Bitcoin and Ethereum futures across multiple platforms
