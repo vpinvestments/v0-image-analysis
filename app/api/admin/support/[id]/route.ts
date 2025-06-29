@@ -6,19 +6,22 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     const ticketId = params.id
     console.log("🎫 Admin API: Getting ticket details for:", ticketId)
 
+    // Get ticket details
     const ticket = await db.getSupportTicketById(ticketId)
     if (!ticket) {
+      console.log("🎫 Admin API: Ticket not found:", ticketId)
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
+    // Get ticket messages
     const messages = await db.getSupportTicketMessages(ticketId)
 
-    console.log("🎫 Admin API: ✅ Ticket details retrieved:", ticket.ticket_number)
-    console.log("🎫 Admin API: ✅ Found", messages.length, "messages")
+    console.log("🎫 Admin API: ✅ Returning ticket details and", messages.length, "messages")
 
     return NextResponse.json({
+      success: true,
       ticket,
-      messages,
+      messages: messages || [],
     })
   } catch (error) {
     console.error("🎫 Admin API: Error getting ticket details:", error)
@@ -45,7 +48,6 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     }
 
     const updatedTicket = await db.updateSupportTicketStatus(ticketId, status)
-
     if (!updatedTicket) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }

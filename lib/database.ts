@@ -142,6 +142,7 @@ const mockTickets: SupportTicket[] = [
   },
 ]
 
+// Global message store that persists across requests
 const mockMessages: SupportMessage[] = [
   {
     id: "msg-1",
@@ -417,7 +418,7 @@ export class Database {
       console.log("🗄️ DB: Falling back to mock messages...")
 
       const ticketMockMessages = mockMessages.filter((message) => message.ticket_id === ticketId)
-      console.log("🗄️ DB: ✅ Returning", ticketMockMessages.length, "mock messages")
+      console.log("🗄️ DB: ✅ Returning", ticketMockMessages.length, "mock messages for ticket:", ticketId)
       return ticketMockMessages
     }
   }
@@ -429,6 +430,14 @@ export class Database {
   async createSupportMessage(data: CreateSupportMessageData): Promise<SupportMessage> {
     try {
       console.log("🗄️ DB: Creating support message for ticket:", data.ticketId)
+      console.log("🗄️ DB: Message data:", {
+        ticketId: data.ticketId,
+        isInternal: data.isInternal,
+        userName: data.userName,
+        adminName: data.adminName,
+        messageLength: data.message.length,
+      })
+
       const result = await sql`
         INSERT INTO support_messages (ticket_id, message, is_internal, user_id, user_name, admin_name, created_at)
         VALUES (${data.ticketId}, ${data.message}, ${data.isInternal}, ${data.userId || null}, ${data.userName || null}, ${data.adminName || null}, NOW())
@@ -436,7 +445,7 @@ export class Database {
       `
 
       const message = result[0] as SupportMessage
-      console.log("🗄️ DB: ✅ Support message created")
+      console.log("🗄️ DB: ✅ Support message created in database:", message.id)
       return message
     } catch (error) {
       console.error("🗄️ DB: Error creating support message:", error)
@@ -453,8 +462,10 @@ export class Database {
         created_at: new Date().toISOString(),
       }
 
+      // Add to global mock messages array
       mockMessages.push(mockMessage)
-      console.log("🗄️ DB: ✅ Mock support message created and added to store")
+      console.log("🗄️ DB: ✅ Mock support message created and added to global store:", mockMessage.id)
+      console.log("🗄️ DB: Total mock messages now:", mockMessages.length)
       return mockMessage
     }
   }

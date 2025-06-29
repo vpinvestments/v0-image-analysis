@@ -7,10 +7,11 @@ export async function GET(request: NextRequest) {
 
     const tickets = await db.getAllSupportTickets()
 
-    console.log("🎫 Admin API: ✅ Found", tickets.length, "support tickets")
+    console.log("🎫 Admin API: ✅ Returning", tickets.length, "tickets")
 
     return NextResponse.json({
-      tickets,
+      success: true,
+      tickets: tickets || [],
     })
   } catch (error) {
     console.error("🎫 Admin API: Error getting support tickets:", error)

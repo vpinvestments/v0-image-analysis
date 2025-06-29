@@ -20,12 +20,14 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    const newMessage = await db.createSupportMessage({
+    const messageData = {
       ticketId: ticketId,
       message: message.trim(),
       isInternal: is_internal,
       adminName: admin_name,
-    })
+    }
+
+    const newMessage = await db.createSupportMessage(messageData)
 
     console.log("🎫 Admin API: ✅ Admin message added to ticket:", newMessage.id)
 
