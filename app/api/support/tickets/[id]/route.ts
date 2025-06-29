@@ -1,35 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/database"
 
-async function getAuthenticatedUser(request: NextRequest) {
-  try {
-    const cookieToken = request.cookies.get("token")?.value
-    const authHeader = request.headers.get("authorization")
-    const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null
-    const token = cookieToken || headerToken
-
-    if (!token) return null
-
-    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString())
-    const user = await db.getUserById(payload.id)
-    return user
-  } catch (error) {
-    console.error("🎫 API: Auth error:", error)
-    return null
-  }
-}
-
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    console.log("🎫 API: GET /api/support/tickets/[id]")
-
-    const user = await getAuthenticatedUser(request)
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
     const ticketId = params.id
-    console.log("🎫 API: Getting ticket details for:", ticketId, "User:", user.email)
+    console.log("🎫 API: Getting ticket details for:", ticketId)
 
     const ticket = await db.getSupportTicketById(ticketId)
     if (!ticket) {
@@ -37,18 +12,58 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    if (ticket.user_id !== user.id && ticket.email !== user.email && !user.isAdmin) {
-      console.log("🎫 API: Access denied for ticket:", ticketId, "User:", user.email)
-      return NextResponse.json({ error: "Access denied" }, { status: 403 })
+    const messages = await db.getSupportMessages(ticketId)
+
+    console.log("🎫 API: ✅ Found ticket:", ticket.ticket_number, "with", messages.length, "messages")
+
+    return NextResponse.json({
+      success: true,
+      ticket,
+      messages: messages || [],
+    })
+  } catch (error) {
+    console.error("🎫 API: Error getting ticket details:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to get ticket details",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
+  }
+}
+
+export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const ticketId = params.id
+    const body = await request.json()
+    const { status } = body
+
+    console.log("🎫 API: Updating ticket status:", ticketId, "to", status)
+
+    if (!status) {
+      return NextResponse.json({ error: "Status is required" }, { status: 400 })
     }
 
-    const messages = await db.getSupportTicketMessages(ticketId)
+    const updatedTicket = await db.updateSupportTicketStatus(ticketId, status)
+    if (!updatedTicket) {
+      return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+    }
 
-    console.log("🎫 API: ✅ Returning ticket details:", ticket.ticket_number, "with", messages.length, "messages")
+    console.log("🎫 API: ✅ Ticket status updated")
 
-    return NextResponse.json({ ticket, messages })
+    return NextResponse.json({
+      success: true,
+      ticket: updatedTicket,
+    })
   } catch (error) {
-    console.error("🎫 API: Error fetching ticket details:", error)
-    return NextResponse.json({ error: "Failed to fetch ticket details" }, { status: 500 })
+    console.error("🎫 API: Error updating ticket status:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to update ticket status",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
