@@ -4,6 +4,8 @@ import { db } from "@/lib/database"
 
 export async function GET(request: NextRequest, { params }: { params: { userId: string } }) {
   try {
+    console.log("🔐 ADMIN KYC GET: Starting KYC fetch for user:", params.userId)
+
     const authHeader = request.headers.get("authorization")
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -20,6 +22,7 @@ export async function GET(request: NextRequest, { params }: { params: { userId: 
     const admin = await db.getUserById(payload.userId)
 
     if (!admin || !admin.isAdmin) {
+      console.log("🔐 ADMIN KYC GET: User is not admin:", admin?.email)
       return NextResponse.json({ error: "Not an admin" }, { status: 403 })
     }
 
@@ -30,6 +33,8 @@ export async function GET(request: NextRequest, { params }: { params: { userId: 
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
+    console.log("🔐 ADMIN KYC GET: ✅ Returning KYC data for user:", user.email, "Status:", user.kycStatus)
+
     // Return user KYC data
     return NextResponse.json({
       userId: user.id,
@@ -39,13 +44,15 @@ export async function GET(request: NextRequest, { params }: { params: { userId: 
       kycData: user.kycData,
     })
   } catch (error) {
-    console.error("Error fetching user KYC:", error)
+    console.error("🔐 ADMIN KYC GET: ❌ Error fetching user KYC:", error)
     return NextResponse.json({ error: "Failed to fetch user KYC data" }, { status: 500 })
   }
 }
 
 export async function PUT(request: NextRequest, { params }: { params: { userId: string } }) {
   try {
+    console.log("🔐 ADMIN KYC PUT: Starting KYC status update for user:", params.userId)
+
     const authHeader = request.headers.get("authorization")
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -68,6 +75,8 @@ export async function PUT(request: NextRequest, { params }: { params: { userId: 
     const userId = params.userId
     const { status, rejectionReason } = await request.json()
 
+    console.log("🔐 ADMIN KYC PUT: Updating status to:", status, "Reason:", rejectionReason)
+
     if (!status || !["approved", "rejected"].includes(status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 })
     }
@@ -82,13 +91,20 @@ export async function PUT(request: NextRequest, { params }: { params: { userId: 
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
+    console.log(
+      "🔐 ADMIN KYC PUT: ✅ KYC status updated for user:",
+      updatedUser.email,
+      "New status:",
+      updatedUser.kycStatus,
+    )
+
     return NextResponse.json({
       success: true,
       userId: updatedUser.id,
       kycStatus: updatedUser.kycStatus,
     })
   } catch (error) {
-    console.error("Error updating KYC status:", error)
+    console.error("🔐 ADMIN KYC PUT: ❌ Error updating KYC status:", error)
     return NextResponse.json({ error: "Failed to update KYC status" }, { status: 500 })
   }
 }

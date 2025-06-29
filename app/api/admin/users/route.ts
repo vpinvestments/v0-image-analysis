@@ -4,6 +4,8 @@ import { db } from "@/lib/database"
 
 export async function GET(request: NextRequest) {
   try {
+    console.log("🔐 ADMIN USERS: Starting users fetch...")
+
     const authHeader = request.headers.get("authorization")
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -20,15 +22,29 @@ export async function GET(request: NextRequest) {
     const admin = await db.getUserById(payload.userId)
 
     if (!admin || !admin.isAdmin) {
+      console.log("🔐 ADMIN USERS: User is not admin:", admin?.email)
       return NextResponse.json({ error: "Not an admin" }, { status: 403 })
     }
 
-    // Get all users (excluding sensitive data)
+    console.log("🔐 ADMIN USERS: Admin verified, fetching users...")
+
     const users = await db.getAllUsersAsync()
 
-    return NextResponse.json({ users })
+    console.log("🔐 ADMIN USERS: ✅ Fetched", users.length, "users")
+
+    return NextResponse.json({
+      success: true,
+      users: users.map((user) => ({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        kycStatus: user.kycStatus,
+        isAdmin: user.isAdmin,
+        createdAt: user.createdAt,
+      })),
+    })
   } catch (error) {
-    console.error("Error fetching users:", error)
+    console.error("🔐 ADMIN USERS: ❌ Error fetching users:", error)
     return NextResponse.json({ error: "Failed to fetch users" }, { status: 500 })
   }
 }

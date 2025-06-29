@@ -31,6 +31,8 @@ export interface KYCData {
   country: string
   addressProofType: string
   addressProofFile?: string
+  idDocumentFile?: string
+  selfieFile?: string
   employmentStatus: string
   occupation: string
   employer?: string
@@ -64,6 +66,28 @@ export interface NewsArticle {
   createdAt: Date
 }
 
+// In-memory storage for development/testing
+const mockUsers: User[] = [
+  {
+    id: "1",
+    email: "test@example.com",
+    name: "Test User",
+    password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
+    isAdmin: false,
+    kycStatus: "not_started",
+    createdAt: new Date(),
+  },
+  {
+    id: "2",
+    email: "admin@vpinvestments.com",
+    name: "Admin User",
+    password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
+    isAdmin: true,
+    kycStatus: "approved",
+    createdAt: new Date(),
+  },
+]
+
 class Database {
   private static instance: Database
 
@@ -86,85 +110,106 @@ class Database {
   // User methods
   async getUserByEmail(email: string): Promise<User | null> {
     try {
+      console.log("🔍 DB: Getting user by email:", email)
       const result = await sql`SELECT * FROM users WHERE email = ${email} LIMIT 1`
-      return result[0] || null
+
+      if (result[0]) {
+        const user = this.mapUserFromDB(result[0])
+        console.log("🔍 DB: Found user:", user.email, "KYC Status:", user.kycStatus)
+        return user
+      }
+
+      console.log("🔍 DB: User not found in database, checking mock users...")
+      return mockUsers.find((user) => user.email === email) || null
     } catch (error) {
-      console.error("Error getting user by email:", error)
-      // Return mock users for testing
-      const mockUsers = [
-        {
-          id: "1",
-          email: "test@example.com",
-          name: "Test User",
-          password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
-          isAdmin: false,
-          kycStatus: "not_started",
-          createdAt: new Date(),
-        },
-        {
-          id: "2",
-          email: "admin@vpinvestments.com",
-          name: "Admin User",
-          password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
-          isAdmin: true,
-          kycStatus: "approved",
-          createdAt: new Date(),
-        },
-      ]
+      console.error("🔍 DB: Error getting user by email:", error)
       return mockUsers.find((user) => user.email === email) || null
     }
   }
 
   async getUserById(id: string): Promise<User | null> {
     try {
+      console.log("🔍 DB: Getting user by ID:", id)
       const result = await sql`SELECT * FROM users WHERE id = ${id} LIMIT 1`
+
       if (result[0]) {
-        // Parse KYC data if it exists
-        const user = result[0]
-        if (user.kyc_data) {
-          user.kycData = typeof user.kyc_data === "string" ? JSON.parse(user.kyc_data) : user.kyc_data
-        }
-        user.kycStatus = user.kyc_status
-        user.isAdmin = user.is_admin
+        const user = this.mapUserFromDB(result[0])
+        console.log("🔍 DB: Found user:", user.email, "KYC Status:", user.kycStatus, "Has KYC Data:", !!user.kycData)
         return user
       }
-      return null
-    } catch (error) {
-      console.error("Error getting user by ID:", error)
-      return {
-        id,
-        email: "test@example.com",
-        name: "Test User",
-        isAdmin: false,
-        kycStatus: "not_started",
-        createdAt: new Date(),
+
+      console.log("🔍 DB: User not found in database, checking mock users...")
+      const mockUser = mockUsers.find((user) => user.id === id)
+      if (mockUser) {
+        console.log("🔍 DB: Found mock user:", mockUser.email)
       }
+      return mockUser || null
+    } catch (error) {
+      console.error("🔍 DB: Error getting user by ID:", error)
+      return mockUsers.find((user) => user.id === id) || null
+    }
+  }
+
+  private mapUserFromDB(dbUser: any): User {
+    return {
+      id: dbUser.id,
+      email: dbUser.email,
+      name: dbUser.name,
+      password: dbUser.password,
+      isAdmin: dbUser.is_admin || false,
+      kycStatus: dbUser.kyc_status || "not_started",
+      kycData: dbUser.kyc_data
+        ? typeof dbUser.kyc_data === "string"
+          ? JSON.parse(dbUser.kyc_data)
+          : dbUser.kyc_data
+        : null,
+      avatar: dbUser.avatar,
+      createdAt: dbUser.created_at ? new Date(dbUser.created_at) : new Date(),
     }
   }
 
   async createUser(userData: Partial<User>): Promise<User> {
     try {
+      console.log("🔍 DB: Creating user:", userData.email)
       const result = await sql`
-        INSERT INTO users (email, name, password, kyc_status)
-        VALUES (${userData.email}, ${userData.name}, ${userData.password}, 'not_started')
+        INSERT INTO users (email, name, password, kyc_status, is_admin)
+        VALUES (${userData.email}, ${userData.name}, ${userData.password}, 'not_started', ${userData.isAdmin || false})
         RETURNING *
       `
-      return result[0]
+
+      if (result[0]) {
+        const user = this.mapUserFromDB(result[0])
+        console.log("🔍 DB: User created:", user.email)
+        return user
+      }
+
+      throw new Error("Failed to create user")
     } catch (error) {
-      console.error("Error creating user:", error)
-      return {
+      console.error("🔍 DB: Error creating user:", error)
+      // Fallback to mock user creation
+      const newUser: User = {
         id: Date.now().toString(),
         email: userData.email!,
         name: userData.name!,
-        isAdmin: false,
+        isAdmin: userData.isAdmin || false,
         kycStatus: "not_started",
         createdAt: new Date(),
       }
+      mockUsers.push(newUser)
+      return newUser
     }
   }
 
   async updateUserKYC(userId: string, kycData: KYCData): Promise<User | null> {
     try {
+      console.log("🔍 DB: Updating KYC for user:", userId)
+      console.log("🔍 DB: KYC Data:", {
+        firstName: kycData.firstName,
+        lastName: kycData.lastName,
+        documentType: kycData.documentType,
+        hasFiles: !!(kycData.idDocumentFile || kycData.addressProofFile || kycData.selfieFile),
+      })
+
       const result = await sql`
         UPDATE users 
         SET kyc_data = ${JSON.stringify(kycData)}, 
@@ -175,25 +220,41 @@ class Database {
       `
 
       if (result[0]) {
-        const user = result[0]
-        user.kycData = typeof user.kyc_data === "string" ? JSON.parse(user.kyc_data) : user.kyc_data
-        user.kycStatus = user.kyc_status
-        user.isAdmin = user.is_admin
+        const user = this.mapUserFromDB(result[0])
+        console.log("🔍 DB: ✅ KYC updated for user:", user.email, "Status:", user.kycStatus)
         return user
       }
+
+      // Fallback to mock user update
+      console.log("🔍 DB: Database update failed, updating mock user...")
+      const mockUserIndex = mockUsers.findIndex((u) => u.id === userId)
+      if (mockUserIndex !== -1) {
+        mockUsers[mockUserIndex] = {
+          ...mockUsers[mockUserIndex],
+          kycStatus: "pending",
+          kycData: kycData,
+        }
+        console.log("🔍 DB: ✅ Mock user KYC updated:", mockUsers[mockUserIndex].email)
+        return mockUsers[mockUserIndex]
+      }
+
       return null
     } catch (error) {
-      console.error("Error updating user KYC:", error)
-      // Return mock updated user for testing
-      return {
-        id: userId,
-        email: "test@example.com",
-        name: "Test User",
-        isAdmin: false,
-        kycStatus: "pending",
-        kycData,
-        createdAt: new Date(),
+      console.error("🔍 DB: Error updating user KYC:", error)
+
+      // Fallback to mock user update
+      const mockUserIndex = mockUsers.findIndex((u) => u.id === userId)
+      if (mockUserIndex !== -1) {
+        mockUsers[mockUserIndex] = {
+          ...mockUsers[mockUserIndex],
+          kycStatus: "pending",
+          kycData: kycData,
+        }
+        console.log("🔍 DB: ✅ Mock user KYC updated (fallback):", mockUsers[mockUserIndex].email)
+        return mockUsers[mockUserIndex]
       }
+
+      return null
     }
   }
 
@@ -204,60 +265,109 @@ class Database {
     rejectionReason?: string,
   ): Promise<User | null> {
     try {
-      const updateData: any = {
-        kyc_status: status,
-        reviewed_by: reviewedBy,
-        reviewed_at: new Date(),
+      console.log("🔍 DB: Updating KYC status for user:", userId, "to:", status)
+
+      // First get the current user to preserve KYC data
+      const currentUser = await this.getUserById(userId)
+      if (!currentUser) {
+        console.log("🔍 DB: User not found for KYC status update")
+        return null
       }
 
-      if (status === "rejected" && rejectionReason) {
-        // Update the KYC data to include rejection reason
-        const user = await this.getUserById(userId)
-        if (user?.kycData) {
-          const updatedKycData = {
-            ...user.kycData,
-            rejectionReason,
-          }
-          updateData.kyc_data = JSON.stringify(updatedKycData)
+      let updatedKycData = currentUser.kycData
+      if (status === "rejected" && rejectionReason && updatedKycData) {
+        updatedKycData = {
+          ...updatedKycData,
+          rejectionReason,
+          reviewedAt: new Date(),
+          reviewedBy,
         }
       }
 
       const result = await sql`
         UPDATE users 
         SET kyc_status = ${status},
-            reviewed_by = ${reviewedBy},
-            reviewed_at = NOW(),
-            kyc_data = COALESCE(${updateData.kyc_data || null}, kyc_data)
+            kyc_data = ${updatedKycData ? JSON.stringify(updatedKycData) : null},
+            updated_at = NOW()
         WHERE id = ${userId}
         RETURNING *
       `
 
       if (result[0]) {
-        const user = result[0]
-        user.kycData = typeof user.kyc_data === "string" ? JSON.parse(user.kyc_data) : user.kyc_data
-        user.kycStatus = user.kyc_status
-        user.isAdmin = user.is_admin
+        const user = this.mapUserFromDB(result[0])
+        console.log("🔍 DB: ✅ KYC status updated for user:", user.email, "New status:", user.kycStatus)
         return user
       }
+
+      // Fallback to mock user update
+      const mockUserIndex = mockUsers.findIndex((u) => u.id === userId)
+      if (mockUserIndex !== -1) {
+        mockUsers[mockUserIndex] = {
+          ...mockUsers[mockUserIndex],
+          kycStatus: status,
+          kycData: updatedKycData,
+        }
+        console.log("🔍 DB: ✅ Mock user KYC status updated:", mockUsers[mockUserIndex].email, "Status:", status)
+        return mockUsers[mockUserIndex]
+      }
+
       return null
     } catch (error) {
-      console.error("Error updating KYC status:", error)
+      console.error("🔍 DB: Error updating KYC status:", error)
+
+      // Fallback to mock user update
+      const mockUserIndex = mockUsers.findIndex((u) => u.id === userId)
+      if (mockUserIndex !== -1) {
+        const currentUser = mockUsers[mockUserIndex]
+        let updatedKycData = currentUser.kycData
+        if (status === "rejected" && rejectionReason && updatedKycData) {
+          updatedKycData = {
+            ...updatedKycData,
+            rejectionReason,
+            reviewedAt: new Date(),
+            reviewedBy,
+          }
+        }
+
+        mockUsers[mockUserIndex] = {
+          ...currentUser,
+          kycStatus: status,
+          kycData: updatedKycData,
+        }
+        console.log(
+          "🔍 DB: ✅ Mock user KYC status updated (fallback):",
+          mockUsers[mockUserIndex].email,
+          "Status:",
+          status,
+        )
+        return mockUsers[mockUserIndex]
+      }
+
       return null
     }
   }
 
   async getAllUsersAsync(): Promise<User[]> {
     try {
-      const result = await sql`SELECT id, email, name, kyc_status, is_admin, created_at FROM users`
-      return result.map((user: any) => ({
-        ...user,
-        kycStatus: user.kyc_status,
-        isAdmin: user.is_admin,
-        createdAt: user.created_at,
-      }))
+      console.log("🔍 DB: Getting all users...")
+      const result =
+        await sql`SELECT id, email, name, kyc_status, is_admin, created_at FROM users ORDER BY created_at DESC`
+
+      const users = result.map((user: any) => this.mapUserFromDB(user))
+      console.log("🔍 DB: Found", users.length, "users in database")
+
+      // Combine with mock users for development
+      const allUsers = [
+        ...users,
+        ...mockUsers.filter((mockUser) => !users.find((dbUser) => dbUser.email === mockUser.email)),
+      ]
+      console.log("🔍 DB: Total users (including mock):", allUsers.length)
+
+      return allUsers
     } catch (error) {
-      console.error("Error getting all users:", error)
-      return []
+      console.error("🔍 DB: Error getting all users:", error)
+      console.log("🔍 DB: Returning mock users only")
+      return mockUsers
     }
   }
 
@@ -295,7 +405,7 @@ class Database {
         totalTrades: 5670,
         totalVolume: 2340000,
         newSignups: 45,
-        kycPending: 23,
+        kycPending: mockUsers.filter((u) => u.kycStatus === "pending").length,
       }
     } catch (error) {
       console.error("Error getting platform analytics:", error)

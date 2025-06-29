@@ -54,7 +54,7 @@ export function KYCForm({ user: initialUser }: KYCFormProps = {}) {
     expectedInvestmentAmount: currentUser?.kycData?.expectedInvestmentAmount || "",
     isPEP: currentUser?.kycData?.isPEP || false,
     pepDetails: currentUser?.kycData?.pepDetails || "",
-    isBeneficialOwner: currentUser?.kycData?.isBeneficialOwner || false,
+    isBeneficialOwner: currentUser?.kycData?.isBeneficialOwner !== false, // Default to true
     beneficialOwnerDetails: currentUser?.kycData?.beneficialOwnerDetails || "",
     sanctionsCheck: currentUser?.kycData?.sanctionsCheck || false,
     termsAccepted: currentUser?.kycData?.termsAccepted || false,
@@ -109,20 +109,24 @@ export function KYCForm({ user: initialUser }: KYCFormProps = {}) {
       return
     }
 
+    console.log("🔐 KYC FORM: Starting KYC submission...")
     setIsSubmitting(true)
     setErrorMessage("")
 
     try {
-      // Upload files first
+      // Upload files first (if any)
       const uploadedFiles: { [key: string]: string } = {}
 
       if (files.idDocument) {
+        console.log("🔐 KYC FORM: Uploading ID document...")
         uploadedFiles.idDocumentFile = await uploadFile(files.idDocument)
       }
       if (files.proofOfAddress) {
+        console.log("🔐 KYC FORM: Uploading proof of address...")
         uploadedFiles.addressProofFile = await uploadFile(files.proofOfAddress)
       }
       if (files.selfie) {
+        console.log("🔐 KYC FORM: Uploading selfie...")
         uploadedFiles.selfieFile = await uploadFile(files.selfie)
       }
 
@@ -131,6 +135,13 @@ export function KYCForm({ user: initialUser }: KYCFormProps = {}) {
         ...formData,
         ...uploadedFiles,
       }
+
+      console.log("🔐 KYC FORM: Submitting KYC data:", {
+        firstName: kycData.firstName,
+        lastName: kycData.lastName,
+        documentType: kycData.documentType,
+        hasFiles: Object.keys(uploadedFiles).length > 0,
+      })
 
       const response = await fetch("/api/kyc/submit", {
         method: "POST",
@@ -141,21 +152,25 @@ export function KYCForm({ user: initialUser }: KYCFormProps = {}) {
         body: JSON.stringify(kycData),
       })
 
+      console.log("🔐 KYC FORM: KYC submission response:", response.status)
+
       if (!response.ok) {
         const errorData = await response.json()
         throw new Error(errorData.error || "Failed to submit KYC")
       }
 
       const result = await response.json()
+      console.log("🔐 KYC FORM: ✅ KYC submitted successfully:", result.kycStatus)
 
       // Refresh user data to get updated KYC status
       if (refreshUser) {
+        console.log("🔐 KYC FORM: Refreshing user data...")
         await refreshUser()
       }
 
       setSubmitStatus("success")
     } catch (error) {
-      console.error("KYC submission error:", error)
+      console.error("🔐 KYC FORM: ❌ KYC submission error:", error)
       setErrorMessage(error instanceof Error ? error.message : "An error occurred")
       setSubmitStatus("error")
     } finally {
