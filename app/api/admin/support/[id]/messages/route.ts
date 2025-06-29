@@ -6,14 +6,14 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   try {
     const user = await getUserFromSession()
     if (!user || !user.isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
     }
 
     const ticketId = params.id
     const body = await request.json()
-    const { message, isInternal = false } = body
+    const { message, is_internal = false } = body
 
-    console.log("🔧 Admin API: Adding admin message to ticket:", ticketId)
+    console.log("🎫 Admin API: Adding admin message to ticket:", ticketId)
 
     if (!message || !message.trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
@@ -24,19 +24,13 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    const ticketMessage = await db.addSupportTicketMessage(
-      ticketId,
-      null, // Admin messages don't have user_id
-      message.trim(),
-      isInternal,
-      user.name || "Admin",
-    )
+    const newMessage = await db.addSupportTicketMessage(ticketId, user.id, message.trim(), is_internal, user.name)
 
-    console.log("🔧 Admin API: ✅ Admin message added to ticket:", ticketId)
+    console.log("🎫 Admin API: ✅ Admin message added to ticket:", ticketId)
 
-    return NextResponse.json({ message: ticketMessage })
+    return NextResponse.json({ message: newMessage })
   } catch (error) {
-    console.error("🔧 Admin API: Error adding admin message:", error)
+    console.error("🎫 Admin API: Error adding admin message:", error)
     return NextResponse.json({ error: "Failed to add message" }, { status: 500 })
   }
 }

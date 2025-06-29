@@ -448,7 +448,7 @@ class Database {
         INSERT INTO support_tickets (
           ticket_number, user_id, email, name, subject, message, category, priority, status, created_at, updated_at
         ) VALUES (
-          ${ticketNumber}, ${ticketData.userId}, ${ticketData.email}, ${ticketData.name}, 
+          ${ticketNumber}, ${ticketData.userId || null}, ${ticketData.email}, ${ticketData.name}, 
           ${ticketData.subject}, ${ticketData.message}, ${ticketData.category}, ${ticketData.priority}, 
           'open', NOW(), NOW()
         ) RETURNING *
@@ -629,9 +629,9 @@ class Database {
 
   private mapTicketFromDB(dbTicket: any): SupportTicket {
     return {
-      id: dbTicket.id,
+      id: dbTicket.id.toString(),
       ticket_number: dbTicket.ticket_number,
-      user_id: dbTicket.user_id,
+      user_id: dbTicket.user_id?.toString(),
       email: dbTicket.email,
       name: dbTicket.name,
       subject: dbTicket.subject,
@@ -647,9 +647,9 @@ class Database {
 
   private mapMessageFromDB(dbMessage: any): SupportMessage {
     return {
-      id: dbMessage.id,
-      ticket_id: dbMessage.ticket_id,
-      user_id: dbMessage.user_id,
+      id: dbMessage.id.toString(),
+      ticket_id: dbMessage.ticket_id.toString(),
+      user_id: dbMessage.user_id?.toString(),
       message: dbMessage.message,
       is_internal: dbMessage.is_internal,
       admin_name: dbMessage.admin_name,
