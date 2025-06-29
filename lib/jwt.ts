@@ -4,8 +4,9 @@
  * and keep the secret on the server.
  */
 import { randomUUID } from "crypto"
+import jwt from "jsonwebtoken"
 
-const SECRET = "demo-secret"
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
 
 /* ------------------------------------------------------------------ */
 /*  Safer base64-URL helpers                                           */
@@ -33,19 +34,26 @@ function b64urlDecode(input: string): string {
   return Buffer.from(base64, "base64").toString("utf8")
 }
 
+export interface JWTPayload {
+  id: string
+  email: string
+  name: string
+  isAdmin?: boolean
+}
+
 /**
- * Create a signed token that expires in 24 h.
+ * Create a signed token that expires in 7 days.
  */
-export function createToken(payload: Record<string, unknown>): string {
+export function createToken(payload: JWTPayload): string {
   const header = { alg: "HS256", typ: "JWT" }
-  const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 // 24 h
+  const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7 // 7 days
 
   const body = { ...payload, jti: randomUUID(), exp }
 
   const unsigned = `${b64urlEncode(JSON.stringify(header))}.${b64urlEncode(JSON.stringify(body))}`
 
   // 👇  DO NOT use this in real code – just for the demo
-  const signature = b64urlEncode(`${unsigned}.${SECRET}`)
+  const signature = b64urlEncode(`${unsigned}.${JWT_SECRET}`)
 
   return `${unsigned}.${signature}`
 }
@@ -53,20 +61,12 @@ export function createToken(payload: Record<string, unknown>): string {
 /**
  * Verify token and return payload or null.
  */
-export function verifyToken(token: string): Record<string, unknown> | null {
+export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
-    const [headerB64, bodyB64, sig] = token.split(".")
-    if (!headerB64 || !bodyB64 || !sig) return null
-
-    const unsigned = `${headerB64}.${bodyB64}`
-    const expectedSig = b64urlEncode(`${unsigned}.${SECRET}`)
-    if (sig !== expectedSig) return null
-
-    const payload = JSON.parse(b64urlDecode(bodyB64))
-    if (payload.exp && Date.now() / 1000 > payload.exp) return null
-
-    return payload
-  } catch {
+    const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload
+    return decoded
+  } catch (error) {
+    console.error("JWT verification failed:", error)
     return null
   }
 }
@@ -79,7 +79,7 @@ export const verifyJWT = verifyToken
 /**
  * Admin-only verification.
  */
-export function verifyAdminToken(token: string): Record<string, unknown> | null {
+export function verifyAdminToken(token: string): JWTPayload | null {
   const payload = verifyToken(token)
   if (!payload || !payload.isAdmin) return null
   return payload

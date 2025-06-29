@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/database"
+import { verifyToken } from "@/lib/jwt"
 
 async function getAuthenticatedUser(request: NextRequest) {
   try {
@@ -10,7 +11,9 @@ async function getAuthenticatedUser(request: NextRequest) {
 
     if (!token) return null
 
-    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString())
+    const payload = await verifyToken(token)
+    if (!payload) return null
+
     const user = await db.getUserById(payload.id)
     return user
   } catch (error) {

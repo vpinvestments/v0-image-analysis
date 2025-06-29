@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/database"
+import { verifyToken } from "@/lib/jwt"
 
 async function getAuthenticatedUser(request: NextRequest) {
   try {
@@ -8,11 +9,24 @@ async function getAuthenticatedUser(request: NextRequest) {
     const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null
     const token = cookieToken || headerToken
 
-    if (!token) return null
+    if (!token) {
+      console.log("🎫 API: No token found")
+      return null
+    }
 
-    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString())
+    const payload = await verifyToken(token)
+    if (!payload) {
+      console.log("🎫 API: Invalid token")
+      return null
+    }
+
     const user = await db.getUserById(payload.id)
-    return user
+    if (user) {
+      console.log("🎫 API: ✅ User authenticated:", user.email)
+      return user
+    }
+
+    return null
   } catch (error) {
     console.error("🎫 API: Auth error:", error)
     return null
@@ -25,10 +39,11 @@ export async function GET(request: NextRequest) {
 
     const user = await getAuthenticatedUser(request)
     if (!user) {
+      console.log("🎫 API: Unauthorized access attempt")
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    console.log("🎫 API: Getting tickets for user:", user.email)
+    console.log("🎫 API: Getting tickets for user:", user.email, "ID:", user.id)
 
     const tickets = await db.getUserSupportTickets(user.id, user.email)
 
@@ -60,6 +75,7 @@ export async function POST(request: NextRequest) {
     console.log("🎫 API: Creating support ticket:", { subject, category, priority, name, email })
 
     if (!subject || !message || !category || !name || !email) {
+      console.log("🎫 API: Missing required fields")
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 

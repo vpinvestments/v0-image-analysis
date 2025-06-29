@@ -1,5 +1,30 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/database"
+import { verifyToken } from "@/lib/jwt"
+
+async function getAuthenticatedAdmin(request: NextRequest) {
+  try {
+    const cookieToken = request.cookies.get("token")?.value
+    const authHeader = request.headers.get("authorization")
+    const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null
+    const token = cookieToken || headerToken
+
+    if (!token) return null
+
+    const payload = await verifyToken(token)
+    if (!payload) return null
+
+    const user = await db.getUserById(payload.id)
+    if (user && user.isAdmin) {
+      return user
+    }
+
+    return null
+  } catch (error) {
+    console.error("🎫 Admin API: Auth error:", error)
+    return null
+  }
+}
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -9,6 +34,11 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
     console.log("🎫 Admin API: Adding admin message to ticket:", ticketId)
     console.log("🎫 Admin API: Message data:", { message: message?.substring(0, 50), is_internal, admin_name })
+
+    const admin = await getAuthenticatedAdmin(request)
+    if (!admin) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
 
     if (!message || !message.trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
