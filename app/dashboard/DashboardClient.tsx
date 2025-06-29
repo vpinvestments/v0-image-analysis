@@ -384,6 +384,9 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     },
   ]
 
+  // Check if we have any data to show (either assets or transactions)
+  const hasPortfolioData = portfolioData && (portfolioData.assets.length > 0 || portfolioData.transactions.length > 0)
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
@@ -726,7 +729,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </div>
             </div>
 
-            {!portfolioData || portfolioData.assets.length === 0 ? (
+            {!hasPortfolioData ? (
               <Card className="bg-white/10 backdrop-blur-md border-white/20">
                 <CardContent className="text-center py-12">
                   <PieChart className="h-16 w-16 text-slate-400 mx-auto mb-4" />
@@ -755,23 +758,23 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     <CardContent>
                       <div className="text-3xl font-bold text-white">
                         {showBalance
-                          ? `$${portfolioData.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                          ? `$${(portfolioData?.totalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                           : "••••••"}
                       </div>
                       <div
                         className={`text-sm flex items-center mt-2 ${
-                          portfolioData.dayChangePercent >= 0 ? "text-green-400" : "text-red-400"
+                          (portfolioData?.dayChangePercent || 0) >= 0 ? "text-green-400" : "text-red-400"
                         }`}
                       >
-                        {portfolioData.dayChangePercent >= 0 ? (
+                        {(portfolioData?.dayChangePercent || 0) >= 0 ? (
                           <TrendingUp className="h-4 w-4 mr-1" />
                         ) : (
                           <TrendingDown className="h-4 w-4 mr-1" />
                         )}
                         {showBalance ? (
                           <>
-                            ${Math.abs(portfolioData.dayChange).toFixed(2)} (
-                            {Math.abs(portfolioData.dayChangePercent).toFixed(2)}%) 24h
+                            ${Math.abs(portfolioData?.dayChange || 0).toFixed(2)} (
+                            {Math.abs(portfolioData?.dayChangePercent || 0).toFixed(2)}%) 24h
                           </>
                         ) : (
                           "•••• (••••%) 24h"
@@ -789,12 +792,12 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                     </CardHeader>
                     <CardContent>
                       <div
-                        className={`text-3xl font-bold ${portfolioData.totalProfitLoss >= 0 ? "text-green-400" : "text-red-400"}`}
+                        className={`text-3xl font-bold ${(portfolioData?.totalProfitLoss || 0) >= 0 ? "text-green-400" : "text-red-400"}`}
                       >
                         {showBalance ? (
                           <>
-                            {portfolioData.totalProfitLoss >= 0 ? "+" : ""}$
-                            {Math.abs(portfolioData.totalProfitLoss).toLocaleString()}
+                            {(portfolioData?.totalProfitLoss || 0) >= 0 ? "+" : ""}$
+                            {Math.abs(portfolioData?.totalProfitLoss || 0).toLocaleString()}
                           </>
                         ) : (
                           "••••••"
@@ -803,8 +806,8 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                       <p className="text-slate-300 text-sm mt-2">
                         {showBalance ? (
                           <>
-                            {portfolioData.totalProfitLossPercent >= 0 ? "+" : ""}
-                            {portfolioData.totalProfitLossPercent.toFixed(2)}% total return
+                            {(portfolioData?.totalProfitLossPercent || 0) >= 0 ? "+" : ""}
+                            {(portfolioData?.totalProfitLossPercent || 0).toFixed(2)}% total return
                           </>
                         ) : (
                           "••••% total return"
@@ -821,7 +824,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {portfolioData.assets.length > 0 ? (
+                      {portfolioData && portfolioData.assets.length > 0 ? (
                         <>
                           <div className="text-2xl font-bold text-white">
                             {
@@ -839,134 +842,190 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                           </div>
                         </>
                       ) : (
-                        <div className="text-slate-400">No data</div>
+                        <div className="text-slate-400">No assets yet</div>
                       )}
                     </CardContent>
                   </Card>
                 </div>
 
-                {/* Assets Table */}
-                <Card className="bg-white/10 backdrop-blur-md border-white/20">
-                  <CardHeader>
-                    <CardTitle className="text-white">Your Assets (Real-Time Prices)</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="border-white/20">
-                            <TableHead className="text-slate-300">Asset</TableHead>
-                            <TableHead className="text-slate-300">Holdings</TableHead>
-                            <TableHead className="text-slate-300">Avg Buy Price</TableHead>
-                            <TableHead className="text-slate-300">Current Price</TableHead>
-                            <TableHead className="text-slate-300">Value</TableHead>
-                            <TableHead className="text-slate-300">P&L</TableHead>
-                            <TableHead className="text-slate-300">24h Change</TableHead>
-                            <TableHead className="text-slate-300">Allocation</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {portfolioData.assets.map((asset) => (
-                            <TableRow key={asset.symbol} className="border-white/10">
-                              <TableCell className="text-white font-medium">
-                                <div className="flex items-center space-x-2">
-                                  <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                                    {asset.symbol.slice(0, 2)}
-                                  </div>
-                                  <div>
-                                    <div className="font-medium">{asset.symbol}</div>
-                                    <div className="text-slate-400 text-sm">{asset.name}</div>
-                                  </div>
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-white">
-                                {showBalance ? asset.holdings.toFixed(6) : "••••••"}
-                              </TableCell>
-                              <TableCell className="text-white">
-                                $
-                                {asset.avgBuyPrice.toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                })}
-                              </TableCell>
-                              <TableCell className="text-white font-medium">
-                                $
-                                {asset.currentPrice.toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                })}
-                              </TableCell>
-                              <TableCell className="text-white font-medium">
-                                {showBalance
-                                  ? `$${asset.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                                  : "••••••"}
-                              </TableCell>
-                              <TableCell>
-                                <div
-                                  className={`flex items-center ${
-                                    asset.profitLoss >= 0 ? "text-green-400" : "text-red-400"
-                                  }`}
-                                >
-                                  {asset.profitLoss >= 0 ? (
-                                    <TrendingUp className="h-4 w-4 mr-1" />
-                                  ) : (
-                                    <TrendingDown className="h-4 w-4 mr-1" />
-                                  )}
-                                  <div>
-                                    <div className="font-medium">
-                                      {showBalance ? (
-                                        <>
-                                          {asset.profitLoss >= 0 ? "+" : ""}${Math.abs(asset.profitLoss).toFixed(2)}
-                                        </>
-                                      ) : (
-                                        "••••"
-                                      )}
-                                    </div>
-                                    <div className="text-xs">
-                                      {showBalance ? (
-                                        <>
-                                          {asset.profitLossPercent >= 0 ? "+" : ""}
-                                          {asset.profitLossPercent.toFixed(2)}%
-                                        </>
-                                      ) : (
-                                        "••••%"
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div
-                                  className={`flex items-center ${
-                                    asset.change24h >= 0 ? "text-green-400" : "text-red-400"
-                                  }`}
-                                >
-                                  {asset.change24h >= 0 ? (
-                                    <TrendingUp className="h-4 w-4 mr-1" />
-                                  ) : (
-                                    <TrendingDown className="h-4 w-4 mr-1" />
-                                  )}
-                                  {Math.abs(asset.change24h).toFixed(2)}%
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-white">
-                                <div className="flex items-center space-x-2">
-                                  <div className="w-16 bg-white/20 rounded-full h-2">
-                                    <div
-                                      className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full"
-                                      style={{ width: `${asset.allocation}%` }}
-                                    />
-                                  </div>
-                                  <span className="text-sm">{asset.allocation.toFixed(1)}%</span>
-                                </div>
-                              </TableCell>
+                {/* Show transactions if we have them but no assets yet */}
+                {portfolioData && portfolioData.transactions.length > 0 && portfolioData.assets.length === 0 && (
+                  <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <CardHeader>
+                      <CardTitle className="text-white">Your Transactions</CardTitle>
+                      <p className="text-slate-300 text-sm">
+                        Portfolio calculation in progress. Assets will appear once prices are fetched.
+                      </p>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="border-white/20">
+                              <TableHead className="text-slate-300">Date</TableHead>
+                              <TableHead className="text-slate-300">Type</TableHead>
+                              <TableHead className="text-slate-300">Symbol</TableHead>
+                              <TableHead className="text-slate-300">Quantity</TableHead>
+                              <TableHead className="text-slate-300">Price</TableHead>
+                              <TableHead className="text-slate-300">Total</TableHead>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </CardContent>
-                </Card>
+                          </TableHeader>
+                          <TableBody>
+                            {portfolioData.transactions.map((transaction) => (
+                              <TableRow key={transaction.id} className="border-white/10">
+                                <TableCell className="text-white">
+                                  {new Date(transaction.date).toLocaleDateString()}
+                                </TableCell>
+                                <TableCell>
+                                  <Badge
+                                    className={
+                                      transaction.type === "buy"
+                                        ? "bg-green-500/20 text-green-400"
+                                        : "bg-red-500/20 text-red-400"
+                                    }
+                                  >
+                                    {transaction.type.toUpperCase()}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className="text-white font-medium">{transaction.symbol}</TableCell>
+                                <TableCell className="text-white">{transaction.quantity}</TableCell>
+                                <TableCell className="text-white">${transaction.price.toLocaleString()}</TableCell>
+                                <TableCell className="text-white font-medium">
+                                  ${transaction.total.toLocaleString()}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Assets Table - only show if we have assets */}
+                {portfolioData && portfolioData.assets.length > 0 && (
+                  <Card className="bg-white/10 backdrop-blur-md border-white/20">
+                    <CardHeader>
+                      <CardTitle className="text-white">Your Assets (Real-Time Prices)</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="border-white/20">
+                              <TableHead className="text-slate-300">Asset</TableHead>
+                              <TableHead className="text-slate-300">Holdings</TableHead>
+                              <TableHead className="text-slate-300">Avg Buy Price</TableHead>
+                              <TableHead className="text-slate-300">Current Price</TableHead>
+                              <TableHead className="text-slate-300">Value</TableHead>
+                              <TableHead className="text-slate-300">P&L</TableHead>
+                              <TableHead className="text-slate-300">24h Change</TableHead>
+                              <TableHead className="text-slate-300">Allocation</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {portfolioData.assets.map((asset) => (
+                              <TableRow key={asset.symbol} className="border-white/10">
+                                <TableCell className="text-white font-medium">
+                                  <div className="flex items-center space-x-2">
+                                    <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                      {asset.symbol.slice(0, 2)}
+                                    </div>
+                                    <div>
+                                      <div className="font-medium">{asset.symbol}</div>
+                                      <div className="text-slate-400 text-sm">{asset.name}</div>
+                                    </div>
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-white">
+                                  {showBalance ? asset.holdings.toFixed(6) : "••••••"}
+                                </TableCell>
+                                <TableCell className="text-white">
+                                  $
+                                  {asset.avgBuyPrice.toLocaleString(undefined, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })}
+                                </TableCell>
+                                <TableCell className="text-white font-medium">
+                                  $
+                                  {asset.currentPrice.toLocaleString(undefined, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })}
+                                </TableCell>
+                                <TableCell className="text-white font-medium">
+                                  {showBalance
+                                    ? `$${asset.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                                    : "••••••"}
+                                </TableCell>
+                                <TableCell>
+                                  <div
+                                    className={`flex items-center ${
+                                      asset.profitLoss >= 0 ? "text-green-400" : "text-red-400"
+                                    }`}
+                                  >
+                                    {asset.profitLoss >= 0 ? (
+                                      <TrendingUp className="h-4 w-4 mr-1" />
+                                    ) : (
+                                      <TrendingDown className="h-4 w-4 mr-1" />
+                                    )}
+                                    <div>
+                                      <div className="font-medium">
+                                        {showBalance ? (
+                                          <>
+                                            {asset.profitLoss >= 0 ? "+" : ""}${Math.abs(asset.profitLoss).toFixed(2)}
+                                          </>
+                                        ) : (
+                                          "••••"
+                                        )}
+                                      </div>
+                                      <div className="text-xs">
+                                        {showBalance ? (
+                                          <>
+                                            {asset.profitLossPercent >= 0 ? "+" : ""}
+                                            {asset.profitLossPercent.toFixed(2)}%
+                                          </>
+                                        ) : (
+                                          "••••%"
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div
+                                    className={`flex items-center ${
+                                      asset.change24h >= 0 ? "text-green-400" : "text-red-400"
+                                    }`}
+                                  >
+                                    {asset.change24h >= 0 ? (
+                                      <TrendingUp className="h-4 w-4 mr-1" />
+                                    ) : (
+                                      <TrendingDown className="h-4 w-4 mr-1" />
+                                    )}
+                                    {Math.abs(asset.change24h).toFixed(2)}%
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-white">
+                                  <div className="flex items-center space-x-2">
+                                    <div className="w-16 bg-white/20 rounded-full h-2">
+                                      <div
+                                        className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full"
+                                        style={{ width: `${asset.allocation}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-sm">{asset.allocation.toFixed(1)}%</span>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
               </>
             )}
           </TabsContent>
