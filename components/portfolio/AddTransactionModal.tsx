@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar, DollarSign, Hash, TrendingUp, TrendingDown } from "lucide-react"
+import { ArrowUpRight, ArrowDownRight, Calculator, Calendar, Building2 } from "lucide-react"
 
 interface Transaction {
   id: string
@@ -30,26 +30,26 @@ interface AddTransactionModalProps {
 }
 
 const popularCryptos = [
-  "BTC",
-  "ETH",
-  "BNB",
-  "SOL",
-  "ADA",
-  "XRP",
-  "DOT",
-  "DOGE",
-  "AVAX",
-  "MATIC",
-  "LINK",
-  "UNI",
-  "LTC",
-  "BCH",
-  "ATOM",
-  "FTM",
-  "ALGO",
-  "VET",
-  "ICP",
-  "NEAR",
+  { symbol: "BTC", name: "Bitcoin" },
+  { symbol: "ETH", name: "Ethereum" },
+  { symbol: "BNB", name: "Binance Coin" },
+  { symbol: "SOL", name: "Solana" },
+  { symbol: "ADA", name: "Cardano" },
+  { symbol: "XRP", name: "Ripple" },
+  { symbol: "DOT", name: "Polkadot" },
+  { symbol: "DOGE", name: "Dogecoin" },
+  { symbol: "AVAX", name: "Avalanche" },
+  { symbol: "MATIC", name: "Polygon" },
+  { symbol: "LINK", name: "Chainlink" },
+  { symbol: "UNI", name: "Uniswap" },
+  { symbol: "LTC", name: "Litecoin" },
+  { symbol: "BCH", name: "Bitcoin Cash" },
+  { symbol: "ATOM", name: "Cosmos" },
+  { symbol: "FTM", name: "Fantom" },
+  { symbol: "ALGO", name: "Algorand" },
+  { symbol: "VET", name: "VeChain" },
+  { symbol: "ICP", name: "Internet Computer" },
+  { symbol: "NEAR", name: "NEAR Protocol" },
 ]
 
 const exchanges = [
@@ -67,76 +67,63 @@ const exchanges = [
 ]
 
 export function AddTransactionModal({ isOpen, onClose, onSubmit, userId }: AddTransactionModalProps) {
-  const [formData, setFormData] = useState({
-    type: "buy" as "buy" | "sell",
-    symbol: "",
-    quantity: "",
-    price: "",
-    date: new Date().toISOString().split("T")[0],
-    exchange: "",
-    fees: "",
-  })
+  const [type, setType] = useState<"buy" | "sell">("buy")
+  const [symbol, setSymbol] = useState("")
+  const [customSymbol, setCustomSymbol] = useState("")
+  const [quantity, setQuantity] = useState("")
+  const [price, setPrice] = useState("")
+  const [fees, setFees] = useState("")
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0])
+  const [exchange, setExchange] = useState("")
   const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [error, setError] = useState("")
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {}
-
-    if (!formData.symbol.trim()) {
-      newErrors.symbol = "Symbol is required"
-    }
-    if (!formData.quantity || Number(formData.quantity) <= 0) {
-      newErrors.quantity = "Quantity must be greater than 0"
-    }
-    if (!formData.price || Number(formData.price) <= 0) {
-      newErrors.price = "Price must be greater than 0"
-    }
-    if (!formData.date) {
-      newErrors.date = "Date is required"
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
+  const finalSymbol = symbol === "custom" ? customSymbol.toUpperCase() : symbol
+  const numQuantity = Number.parseFloat(quantity) || 0
+  const numPrice = Number.parseFloat(price) || 0
+  const numFees = Number.parseFloat(fees) || 0
+  const subtotal = numQuantity * numPrice
+  const total = type === "buy" ? subtotal + numFees : subtotal - numFees
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError("")
 
-    if (!validateForm()) {
+    if (!finalSymbol || !quantity || !price || !date) {
+      setError("Please fill in all required fields")
+      return
+    }
+
+    if (numQuantity <= 0 || numPrice <= 0) {
+      setError("Quantity and price must be greater than 0")
       return
     }
 
     setLoading(true)
-    try {
-      const quantity = Number(formData.quantity)
-      const price = Number(formData.price)
-      const fees = formData.fees ? Number(formData.fees) : 0
-      const total = quantity * price + (formData.type === "buy" ? fees : -fees)
 
+    try {
       await onSubmit({
-        type: formData.type,
-        symbol: formData.symbol.toUpperCase(),
-        quantity,
-        price,
-        total,
-        date: formData.date,
-        exchange: formData.exchange || undefined,
-        fees: fees || undefined,
+        type,
+        symbol: finalSymbol,
+        quantity: numQuantity,
+        price: numPrice,
+        total: Math.abs(total),
+        date,
+        exchange: exchange || undefined,
+        fees: numFees > 0 ? numFees : undefined,
       })
 
       // Reset form
-      setFormData({
-        type: "buy",
-        symbol: "",
-        quantity: "",
-        price: "",
-        date: new Date().toISOString().split("T")[0],
-        exchange: "",
-        fees: "",
-      })
-      setErrors({})
+      setType("buy")
+      setSymbol("")
+      setCustomSymbol("")
+      setQuantity("")
+      setPrice("")
+      setFees("")
+      setDate(new Date().toISOString().split("T")[0])
+      setExchange("")
     } catch (error) {
-      console.error("Error submitting transaction:", error)
+      setError(error instanceof Error ? error.message : "Failed to add transaction")
     } finally {
       setLoading(false)
     }
@@ -145,198 +132,234 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit, userId }: AddTr
   const handleClose = () => {
     if (!loading) {
       onClose()
-      setErrors({})
+      setError("")
     }
   }
 
-  const total =
-    formData.quantity && formData.price
-      ? Number(formData.quantity) * Number(formData.price) + (formData.fees ? Number(formData.fees) : 0)
-      : 0
-
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px] bg-slate-900 border-slate-700">
+      <DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
         <DialogHeader>
           <DialogTitle className="text-white flex items-center">
-            {formData.type === "buy" ? (
-              <TrendingUp className="h-5 w-5 mr-2 text-green-400" />
+            {type === "buy" ? (
+              <ArrowUpRight className="h-5 w-5 mr-2 text-green-400" />
             ) : (
-              <TrendingDown className="h-5 w-5 mr-2 text-red-400" />
+              <ArrowDownRight className="h-5 w-5 mr-2 text-red-400" />
             )}
-            Add {formData.type === "buy" ? "Buy" : "Sell"} Transaction
+            Add {type === "buy" ? "Buy" : "Sell"} Transaction
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Transaction Type */}
-          <div className="space-y-2">
-            <Label className="text-white">Transaction Type</Label>
-            <Select
-              value={formData.type}
-              onValueChange={(value: "buy" | "sell") => setFormData({ ...formData, type: value })}
+          <div className="flex space-x-2">
+            <Button
+              type="button"
+              variant={type === "buy" ? "default" : "outline"}
+              className={`flex-1 ${
+                type === "buy"
+                  ? "bg-green-600 hover:bg-green-700"
+                  : "border-slate-600 text-slate-300 hover:bg-slate-800"
+              }`}
+              onClick={() => setType("buy")}
             >
-              <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-600">
-                <SelectItem value="buy" className="text-white hover:bg-slate-700">
-                  <div className="flex items-center">
-                    <TrendingUp className="h-4 w-4 mr-2 text-green-400" />
-                    Buy
-                  </div>
-                </SelectItem>
-                <SelectItem value="sell" className="text-white hover:bg-slate-700">
-                  <div className="flex items-center">
-                    <TrendingDown className="h-4 w-4 mr-2 text-red-400" />
-                    Sell
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
+              <ArrowUpRight className="h-4 w-4 mr-2" />
+              Buy
+            </Button>
+            <Button
+              type="button"
+              variant={type === "sell" ? "default" : "outline"}
+              className={`flex-1 ${
+                type === "sell" ? "bg-red-600 hover:bg-red-700" : "border-slate-600 text-slate-300 hover:bg-slate-800"
+              }`}
+              onClick={() => setType("sell")}
+            >
+              <ArrowDownRight className="h-4 w-4 mr-2" />
+              Sell
+            </Button>
           </div>
 
-          {/* Symbol */}
+          {/* Cryptocurrency Selection */}
           <div className="space-y-2">
-            <Label className="text-white">Cryptocurrency Symbol</Label>
-            <Select value={formData.symbol} onValueChange={(value) => setFormData({ ...formData, symbol: value })}>
+            <Label htmlFor="symbol" className="text-slate-300">
+              Cryptocurrency *
+            </Label>
+            <Select value={symbol} onValueChange={setSymbol}>
               <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
-                <SelectValue placeholder="Select or type symbol" />
+                <SelectValue placeholder="Select cryptocurrency" />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
                 {popularCryptos.map((crypto) => (
-                  <SelectItem key={crypto} value={crypto} className="text-white hover:bg-slate-700">
-                    {crypto}
+                  <SelectItem key={crypto.symbol} value={crypto.symbol} className="text-white hover:bg-slate-700">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                        {crypto.symbol.slice(0, 2)}
+                      </div>
+                      <span className="font-medium">{crypto.symbol}</span>
+                      <span className="text-slate-400 text-sm">{crypto.name}</span>
+                    </div>
                   </SelectItem>
                 ))}
+                <SelectItem value="custom" className="text-white hover:bg-slate-700">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-6 h-6 bg-slate-600 rounded-full flex items-center justify-center text-white text-xs">
+                      ?
+                    </div>
+                    <span>Other (Custom)</span>
+                  </div>
+                </SelectItem>
               </SelectContent>
             </Select>
-            <Input
-              placeholder="Or type custom symbol (e.g., BTC)"
-              value={formData.symbol}
-              onChange={(e) => setFormData({ ...formData, symbol: e.target.value.toUpperCase() })}
-              className="bg-slate-800 border-slate-600 text-white placeholder:text-slate-400"
-            />
-            {errors.symbol && <p className="text-red-400 text-sm">{errors.symbol}</p>}
+
+            {symbol === "custom" && (
+              <Input
+                placeholder="Enter symbol (e.g., CUSTOM)"
+                value={customSymbol}
+                onChange={(e) => setCustomSymbol(e.target.value)}
+                className="bg-slate-800 border-slate-600 text-white placeholder-slate-400"
+              />
+            )}
           </div>
 
           {/* Quantity and Price */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-white flex items-center">
-                <Hash className="h-4 w-4 mr-1" />
-                Quantity
+              <Label htmlFor="quantity" className="text-slate-300">
+                Quantity *
               </Label>
               <Input
-                type="number"
-                step="any"
-                placeholder="0.00000000"
-                value={formData.quantity}
-                onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-                className="bg-slate-800 border-slate-600 text-white placeholder:text-slate-400"
-              />
-              {errors.quantity && <p className="text-red-400 text-sm">{errors.quantity}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-white flex items-center">
-                <DollarSign className="h-4 w-4 mr-1" />
-                Price per Unit
-              </Label>
-              <Input
+                id="quantity"
                 type="number"
                 step="any"
                 placeholder="0.00"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="bg-slate-800 border-slate-600 text-white placeholder:text-slate-400"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                className="bg-slate-800 border-slate-600 text-white placeholder-slate-400"
               />
-              {errors.price && <p className="text-red-400 text-sm">{errors.price}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="price" className="text-slate-300">
+                Price (USD) *
+              </Label>
+              <Input
+                id="price"
+                type="number"
+                step="any"
+                placeholder="0.00"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                className="bg-slate-800 border-slate-600 text-white placeholder-slate-400"
+              />
             </div>
           </div>
 
-          {/* Date */}
-          <div className="space-y-2">
-            <Label className="text-white flex items-center">
-              <Calendar className="h-4 w-4 mr-1" />
-              Transaction Date
-            </Label>
-            <Input
-              type="date"
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="bg-slate-800 border-slate-600 text-white"
-            />
-            {errors.date && <p className="text-red-400 text-sm">{errors.date}</p>}
-          </div>
-
-          {/* Exchange */}
-          <div className="space-y-2">
-            <Label className="text-white">Exchange (Optional)</Label>
-            <Select value={formData.exchange} onValueChange={(value) => setFormData({ ...formData, exchange: value })}>
-              <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
-                <SelectValue placeholder="Select exchange" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-600">
-                {exchanges.map((exchange) => (
-                  <SelectItem key={exchange} value={exchange} className="text-white hover:bg-slate-700">
-                    {exchange}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {/* Date and Exchange */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="date" className="text-slate-300 flex items-center">
+                <Calendar className="h-4 w-4 mr-1" />
+                Date *
+              </Label>
+              <Input
+                id="date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="bg-slate-800 border-slate-600 text-white"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="exchange" className="text-slate-300 flex items-center">
+                <Building2 className="h-4 w-4 mr-1" />
+                Exchange
+              </Label>
+              <Select value={exchange} onValueChange={setExchange}>
+                <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                  <SelectValue placeholder="Select exchange" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-600">
+                  {exchanges.map((ex) => (
+                    <SelectItem key={ex} value={ex} className="text-white hover:bg-slate-700">
+                      {ex}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Fees */}
           <div className="space-y-2">
-            <Label className="text-white">Fees (Optional)</Label>
+            <Label htmlFor="fees" className="text-slate-300">
+              Fees (USD)
+            </Label>
             <Input
+              id="fees"
               type="number"
               step="any"
               placeholder="0.00"
-              value={formData.fees}
-              onChange={(e) => setFormData({ ...formData, fees: e.target.value })}
-              className="bg-slate-800 border-slate-600 text-white placeholder:text-slate-400"
+              value={fees}
+              onChange={(e) => setFees(e.target.value)}
+              className="bg-slate-800 border-slate-600 text-white placeholder-slate-400"
             />
           </div>
 
-          {/* Total */}
-          {total > 0 && (
-            <div className="p-4 bg-slate-800 rounded-lg border border-slate-600">
-              <div className="flex justify-between items-center">
-                <span className="text-slate-300">Total {formData.type === "buy" ? "Cost" : "Received"}:</span>
-                <span className="text-white font-bold text-lg">
-                  ${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
+          {/* Transaction Summary */}
+          {numQuantity > 0 && numPrice > 0 && (
+            <div className="bg-slate-800/50 rounded-lg p-4 space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-300">Subtotal:</span>
+                <span className="text-white">${subtotal.toFixed(2)}</span>
               </div>
-              {formData.fees && Number(formData.fees) > 0 && (
-                <div className="flex justify-between items-center text-sm mt-1">
-                  <span className="text-slate-400">Including fees:</span>
-                  <span className="text-slate-400">${Number(formData.fees).toFixed(2)}</span>
+              {numFees > 0 && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-slate-300">Fees:</span>
+                  <span className="text-white">${numFees.toFixed(2)}</span>
                 </div>
               )}
+              <div className="flex items-center justify-between font-medium border-t border-slate-600 pt-2">
+                <span className="text-slate-300 flex items-center">
+                  <Calculator className="h-4 w-4 mr-1" />
+                  Total {type === "buy" ? "Cost" : "Received"}:
+                </span>
+                <span className={`text-lg ${type === "buy" ? "text-red-400" : "text-green-400"}`}>
+                  ${Math.abs(total).toFixed(2)}
+                </span>
+              </div>
             </div>
           )}
 
-          {/* Buttons */}
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-3">
+              <p className="text-red-400 text-sm">{error}</p>
+            </div>
+          )}
+
+          {/* Action Buttons */}
           <div className="flex space-x-3 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
               disabled={loading}
-              className="flex-1 border-slate-600 text-white hover:bg-slate-800 bg-transparent"
+              className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-800 bg-transparent"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={loading}
-              className={`flex-1 ${
-                formData.type === "buy" ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"
-              }`}
+              disabled={loading || !finalSymbol || !quantity || !price}
+              className={`flex-1 ${type === "buy" ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"}`}
             >
-              {loading ? "Adding..." : `Add ${formData.type === "buy" ? "Buy" : "Sell"} Transaction`}
+              {loading ? (
+                <div className="flex items-center">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Adding...
+                </div>
+              ) : (
+                `Add ${type === "buy" ? "Buy" : "Sell"} Transaction`
+              )}
             </Button>
           </div>
         </form>
