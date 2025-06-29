@@ -8,18 +8,17 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
     const ticket = await db.getSupportTicketById(ticketId)
     if (!ticket) {
-      console.log("🎫 Admin API: Ticket not found:", ticketId)
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    const messages = await db.getSupportMessages(ticketId)
+    const messages = await db.getSupportTicketMessages(ticketId)
 
-    console.log("🎫 Admin API: ✅ Found ticket:", ticket.ticket_number, "with", messages.length, "messages")
+    console.log("🎫 Admin API: ✅ Ticket details retrieved:", ticket.ticket_number)
+    console.log("🎫 Admin API: ✅ Found", messages.length, "messages")
 
     return NextResponse.json({
-      success: true,
       ticket,
-      messages: messages || [],
+      messages,
     })
   } catch (error) {
     console.error("🎫 Admin API: Error getting ticket details:", error)
@@ -37,34 +36,31 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   try {
     const ticketId = params.id
     const body = await request.json()
-    const { status, priority } = body
+    const { status } = body
 
-    console.log("🎫 Admin API: Updating ticket:", ticketId, { status, priority })
+    console.log("🎫 Admin API: Updating ticket status:", ticketId, "to", status)
 
-    if (!status && !priority) {
-      return NextResponse.json({ error: "Status or priority is required" }, { status: 400 })
+    if (!status) {
+      return NextResponse.json({ error: "Status is required" }, { status: 400 })
     }
 
-    let updatedTicket
-    if (status) {
-      updatedTicket = await db.updateSupportTicketStatus(ticketId, status)
-    }
+    const updatedTicket = await db.updateSupportTicketStatus(ticketId, status)
 
     if (!updatedTicket) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    console.log("🎫 Admin API: ✅ Ticket updated")
+    console.log("🎫 Admin API: ✅ Ticket status updated")
 
     return NextResponse.json({
       success: true,
       ticket: updatedTicket,
     })
   } catch (error) {
-    console.error("🎫 Admin API: Error updating ticket:", error)
+    console.error("🎫 Admin API: Error updating ticket status:", error)
     return NextResponse.json(
       {
-        error: "Failed to update ticket",
+        error: "Failed to update ticket status",
         details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 },

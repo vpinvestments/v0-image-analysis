@@ -18,8 +18,8 @@ export interface SupportTicket {
   user_id?: string
   email: string
   name: string
-  user_name?: string // Add this field
-  user_email?: string // Add this field
+  user_name?: string
+  user_email?: string
   subject: string
   message: string
   category: string
@@ -78,6 +78,14 @@ const mockUsers: User[] = [
     kycStatus: "approved",
     createdAt: new Date().toISOString(),
   },
+  {
+    id: "3",
+    email: "john.doe@example.com",
+    name: "John Doe",
+    isAdmin: false,
+    kycStatus: "pending",
+    createdAt: new Date().toISOString(),
+  },
 ]
 
 const mockTickets: SupportTicket[] = [
@@ -87,11 +95,11 @@ const mockTickets: SupportTicket[] = [
     user_id: "1",
     email: "test@example.com",
     name: "Test User",
-    user_name: "Test User", // Add this field
-    user_email: "test@example.com", // Add this field
+    user_name: "Test User",
+    user_email: "test@example.com",
     subject: "Login Issues",
     message:
-      "I'm having trouble logging into my account. When I try to enter my credentials, the page just refreshes without any error message.",
+      "I'm having trouble logging into my account. When I try to enter my credentials, the page just refreshes without any error message. This has been happening for the past 2 days and I need urgent help.",
     category: "account",
     priority: "high",
     status: "open",
@@ -101,14 +109,14 @@ const mockTickets: SupportTicket[] = [
   {
     id: "mock-2",
     ticket_number: "TK-MOCK-002",
-    user_id: "1",
-    email: "test@example.com",
-    name: "Test User",
-    user_name: "Test User", // Add this field
-    user_email: "test@example.com", // Add this field
+    user_id: "3",
+    email: "john.doe@example.com",
+    name: "John Doe",
+    user_name: "John Doe",
+    user_email: "john.doe@example.com",
     subject: "Trading Platform Performance",
     message:
-      "The trading platform is running very slowly today. Orders are taking a long time to execute and the charts are not updating in real-time.",
+      "The trading platform is running very slowly today. Orders are taking a long time to execute and the charts are not updating in real-time. This is affecting my trading strategy.",
     category: "trading",
     priority: "medium",
     status: "in_progress",
@@ -118,13 +126,14 @@ const mockTickets: SupportTicket[] = [
   {
     id: "mock-3",
     ticket_number: "TK-MOCK-003",
-    user_id: "2",
-    email: "admin@vpinvestments.com",
-    name: "Admin User",
-    user_name: "Admin User", // Add this field
-    user_email: "admin@vpinvestments.com", // Add this field
+    user_id: "1",
+    email: "test@example.com",
+    name: "Test User",
+    user_name: "Test User",
+    user_email: "test@example.com",
     subject: "Feature Request - Dark Mode",
-    message: "It would be great to have a dark mode option for the dashboard. Many users have requested this feature.",
+    message:
+      "It would be great to have a dark mode option for the dashboard. Many users have requested this feature and it would improve the user experience significantly.",
     category: "general",
     priority: "low",
     status: "resolved",
@@ -138,7 +147,7 @@ const mockMessages: SupportMessage[] = [
     id: "msg-1",
     ticket_id: "mock-2",
     message:
-      "Thank you for reporting this issue. We are currently investigating the performance problems and will update you shortly.",
+      "Thank you for reporting this issue. We are currently investigating the performance problems and will update you shortly. Our technical team is working on optimizing the platform.",
     is_internal: true,
     admin_name: "Support Team",
     created_at: new Date(Date.now() - 43200000).toISOString(), // 12 hours ago
@@ -147,10 +156,18 @@ const mockMessages: SupportMessage[] = [
     id: "msg-2",
     ticket_id: "mock-3",
     message:
-      "We've added dark mode to our development roadmap. This feature will be available in the next major update.",
+      "We've added dark mode to our development roadmap. This feature will be available in the next major update scheduled for Q2 2024.",
     is_internal: true,
     admin_name: "Development Team",
     created_at: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
+  },
+  {
+    id: "msg-3",
+    ticket_id: "mock-3",
+    message: "That's great news! Looking forward to the dark mode feature. Thank you for considering user feedback.",
+    is_internal: false,
+    user_name: "Test User",
+    created_at: new Date(Date.now() - 43200000).toISOString(), // 12 hours ago
   },
 ]
 
@@ -282,7 +299,12 @@ export class Database {
     try {
       console.log("🗄️ DB: Getting all support tickets")
       const result = await sql`
-        SELECT * FROM support_tickets 
+        SELECT 
+          id, ticket_number, user_id, email, name,
+          email as user_email, name as user_name,
+          subject, message, category, priority, status,
+          created_at, updated_at
+        FROM support_tickets 
         ORDER BY created_at DESC
       `
 
@@ -301,7 +323,12 @@ export class Database {
     try {
       console.log("🗄️ DB: Getting support ticket by ID:", ticketId)
       const result = await sql`
-        SELECT * FROM support_tickets 
+        SELECT 
+          id, ticket_number, user_id, email, name,
+          email as user_email, name as user_name,
+          subject, message, category, priority, status,
+          created_at, updated_at
+        FROM support_tickets 
         WHERE id = ${ticketId}
       `
 
@@ -337,7 +364,11 @@ export class Database {
       const result = await sql`
         INSERT INTO support_tickets (ticket_number, user_id, email, name, subject, message, category, priority, status, created_at, updated_at)
         VALUES (${ticketNumber}, ${data.userId || null}, ${data.email}, ${data.name}, ${data.subject}, ${data.message}, ${data.category}, ${data.priority}, 'open', NOW(), NOW())
-        RETURNING *
+        RETURNING 
+          id, ticket_number, user_id, email, name,
+          email as user_email, name as user_name,
+          subject, message, category, priority, status,
+          created_at, updated_at
       `
 
       const ticket = result[0] as SupportTicket
@@ -353,6 +384,8 @@ export class Database {
         user_id: data.userId,
         email: data.email,
         name: data.name,
+        user_name: data.name,
+        user_email: data.email,
         subject: data.subject,
         message: data.message,
         category: data.category,
@@ -421,7 +454,7 @@ export class Database {
       }
 
       mockMessages.push(mockMessage)
-      console.log("🗄️ DB: ✅ Mock support message created")
+      console.log("🗄️ DB: ✅ Mock support message created and added to store")
       return mockMessage
     }
   }
@@ -433,7 +466,11 @@ export class Database {
         UPDATE support_tickets 
         SET status = ${status}, updated_at = NOW()
         WHERE id = ${ticketId}
-        RETURNING *
+        RETURNING 
+          id, ticket_number, user_id, email, name,
+          email as user_email, name as user_name,
+          subject, message, category, priority, status,
+          created_at, updated_at
       `
 
       if (result.length > 0) {

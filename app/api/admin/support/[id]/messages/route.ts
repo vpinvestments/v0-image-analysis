@@ -8,19 +8,26 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     const { message, is_internal = true, admin_name = "Support Team" } = body
 
     console.log("🎫 Admin API: Adding admin message to ticket:", ticketId)
+    console.log("🎫 Admin API: Message data:", { message: message?.substring(0, 50), is_internal, admin_name })
 
     if (!message || !message.trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
     }
 
+    // Check if ticket exists
+    const ticket = await db.getSupportTicketById(ticketId)
+    if (!ticket) {
+      return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+    }
+
     const newMessage = await db.createSupportMessage({
-      ticket_id: ticketId,
+      ticketId: ticketId,
       message: message.trim(),
-      is_internal: is_internal,
-      admin_name: admin_name,
+      isInternal: is_internal,
+      adminName: admin_name,
     })
 
-    console.log("🎫 Admin API: ✅ Admin message added to ticket")
+    console.log("🎫 Admin API: ✅ Admin message added to ticket:", newMessage.id)
 
     return NextResponse.json({
       success: true,

@@ -47,6 +47,7 @@ export default function SupportManager() {
   const [loading, setLoading] = useState(true)
   const [replyMessage, setReplyMessage] = useState("")
   const [newStatus, setNewStatus] = useState("")
+  const [submittingReply, setSubmittingReply] = useState(false)
 
   const fetchTickets = async () => {
     try {
@@ -85,6 +86,9 @@ export default function SupportManager() {
       const response = await fetch(`/api/admin/support/${ticketId}`)
       if (response.ok) {
         const data = await response.json()
+        console.log("🎫 Admin: Ticket data received:", data.ticket)
+        console.log("🎫 Admin: Messages received:", data.messages)
+
         setSelectedTicket(data.ticket)
         setTicketMessages(data.messages || [])
         setNewStatus(data.ticket.status)
@@ -92,6 +96,8 @@ export default function SupportManager() {
         console.log("🎫 Admin: Fetched ticket details:", data.ticket.ticket_number)
       } else {
         console.error("🎫 Admin: Failed to fetch ticket details:", response.status)
+        const errorData = await response.json()
+        console.error("🎫 Admin: Error details:", errorData)
         toast({
           title: "Error",
           description: "Failed to fetch ticket details",
@@ -122,8 +128,8 @@ export default function SupportManager() {
 
       if (response.ok) {
         console.log("🎫 Admin: ✅ Ticket status updated")
-        fetchTickets()
-        fetchTicketDetails(selectedTicket.id)
+        await fetchTickets()
+        await fetchTicketDetails(selectedTicket.id)
         toast({
           title: "Success",
           description: "Ticket status updated successfully",
@@ -144,14 +150,21 @@ export default function SupportManager() {
   }
 
   const submitReply = async () => {
-    if (!selectedTicket || !replyMessage.trim()) return
+    if (!selectedTicket || !replyMessage.trim()) {
+      console.log("🎫 Admin: Cannot submit reply - missing ticket or message")
+      return
+    }
 
     try {
+      setSubmittingReply(true)
       console.log("🎫 Admin: Submitting admin reply to ticket:", selectedTicket.id)
+      console.log("🎫 Admin: Reply message:", replyMessage.substring(0, 100))
 
       const response = await fetch(`/api/admin/support/${selectedTicket.id}/messages`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           message: replyMessage,
           is_internal: true,
@@ -159,11 +172,14 @@ export default function SupportManager() {
         }),
       })
 
+      console.log("🎫 Admin: Reply response status:", response.status)
+
       if (response.ok) {
-        console.log("🎫 Admin: ✅ Admin reply submitted")
+        const responseData = await response.json()
+        console.log("🎫 Admin: ✅ Admin reply submitted successfully:", responseData)
         setReplyMessage("")
-        fetchTicketDetails(selectedTicket.id)
-        fetchTickets()
+        await fetchTicketDetails(selectedTicket.id)
+        await fetchTickets()
         toast({
           title: "Success",
           description: "Reply sent successfully",
@@ -180,6 +196,8 @@ export default function SupportManager() {
         description: error instanceof Error ? error.message : "Failed to send reply",
         variant: "destructive",
       })
+    } finally {
+      setSubmittingReply(false)
     }
   }
 
@@ -219,8 +237,6 @@ export default function SupportManager() {
     }
     return iconMap[category] || <HelpCircle className="h-4 w-4" />
   }
-
-  // Replace the existing avatar generation functions with these safer versions:
 
   const getInitials = (name: string | undefined | null): string => {
     if (!name || typeof name !== "string") return "?"
@@ -331,8 +347,8 @@ export default function SupportManager() {
                     <TableCell className="max-w-xs truncate">{ticket.subject}</TableCell>
                     <TableCell>
                       <div>
-                        <div className="font-medium">{ticket.user_name}</div>
-                        <div className="text-sm text-muted-foreground">{ticket.user_email}</div>
+                        <div className="font-medium">{ticket.user_name || ticket.name || "Unknown User"}</div>
+                        <div className="text-sm text-muted-foreground">{ticket.user_email || ticket.email}</div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -373,7 +389,8 @@ export default function SupportManager() {
                 {selectedTicket && getPriorityBadge(selectedTicket.priority)}
                 {selectedTicket && getStatusBadge(selectedTicket.status)}
                 <span>
-                  Customer: {selectedTicket?.user_name} ({selectedTicket?.user_email})
+                  Customer: {selectedTicket?.user_name || selectedTicket?.name || "Unknown"} (
+                  {selectedTicket?.user_email || selectedTicket?.email})
                 </span>
               </div>
             </DialogDescription>
@@ -410,13 +427,14 @@ export default function SupportManager() {
             <Card>
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
-                  {/* In the Original Message section, replace: */}
                   <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                    {getInitials(selectedTicket?.user_name)}
+                    {getInitials(selectedTicket?.user_name || selectedTicket?.name)}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="font-medium">{selectedTicket?.user_name}</span>
+                      <span className="font-medium">
+                        {selectedTicket?.user_name || selectedTicket?.name || "Unknown User"}
+                      </span>
                       <Badge variant="outline">Customer</Badge>
                       <span className="text-xs text-muted-foreground">
                         {selectedTicket && new Date(selectedTicket.created_at).toLocaleString()}
@@ -430,37 +448,42 @@ export default function SupportManager() {
 
             {/* Messages */}
             <div className="space-y-3 max-h-60 overflow-y-auto">
-              {ticketMessages.map((message) => (
-                <Card key={message.id}>
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      {/* In the Messages section, replace: */}
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold ${
-                          message.is_internal ? "bg-purple-500" : "bg-blue-500"
-                        }`}
-                      >
-                        {message.is_internal ? getInitials(message.admin_name) : getInitials(message.user_name)}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          {/* Also update the name display to handle undefined names: */}
-                          <span className="font-medium">
-                            {message.is_internal ? message.admin_name || "Support" : message.user_name || "Customer"}
-                          </span>
-                          <Badge variant={message.is_internal ? "default" : "outline"}>
-                            {message.is_internal ? "Support" : "Customer"}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            {new Date(message.created_at).toLocaleString()}
-                          </span>
+              {ticketMessages.length === 0 ? (
+                <div className="text-center py-4 text-muted-foreground">
+                  <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p>No additional messages</p>
+                </div>
+              ) : (
+                ticketMessages.map((message) => (
+                  <Card key={message.id}>
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold ${
+                            message.is_internal ? "bg-purple-500" : "bg-blue-500"
+                          }`}
+                        >
+                          {message.is_internal ? getInitials(message.admin_name) : getInitials(message.user_name)}
                         </div>
-                        <p className="whitespace-pre-wrap">{message.message}</p>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="font-medium">
+                              {message.is_internal ? message.admin_name || "Support" : message.user_name || "Customer"}
+                            </span>
+                            <Badge variant={message.is_internal ? "default" : "outline"}>
+                              {message.is_internal ? "Support" : "Customer"}
+                            </Badge>
+                            <span className="text-xs text-muted-foreground">
+                              {new Date(message.created_at).toLocaleString()}
+                            </span>
+                          </div>
+                          <p className="whitespace-pre-wrap">{message.message}</p>
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                ))
+              )}
             </div>
 
             {/* Reply Form */}
@@ -474,10 +497,20 @@ export default function SupportManager() {
                     onChange={(e) => setReplyMessage(e.target.value)}
                     placeholder="Type your reply to the customer..."
                     rows={4}
+                    disabled={submittingReply}
                   />
-                  <Button onClick={submitReply} disabled={!replyMessage.trim()} className="w-full">
-                    <Send className="h-4 w-4 mr-2" />
-                    Send Reply to Customer
+                  <Button onClick={submitReply} disabled={!replyMessage.trim() || submittingReply} className="w-full">
+                    {submittingReply ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        Sending Reply...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4 mr-2" />
+                        Send Reply to Customer
+                      </>
+                    )}
                   </Button>
                 </div>
               </CardContent>
