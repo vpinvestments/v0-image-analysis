@@ -10,10 +10,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Get user's tickets
-    const tickets = await db.getAllSupportTickets(50, 0)
-    const userTickets = tickets.filter((ticket) => ticket.user_id === user.id || ticket.email === user.email)
+    const tickets = await db.getUserSupportTickets(user.id, user.email)
 
-    return NextResponse.json({ tickets: userTickets })
+    return NextResponse.json({ tickets })
   } catch (error) {
     console.error("Error fetching user tickets:", error)
     return NextResponse.json({ error: "Failed to fetch tickets" }, { status: 500 })
@@ -24,16 +23,16 @@ export async function POST(request: NextRequest) {
   try {
     const user = await getUserFromSession()
     const body = await request.json()
-    const { subject, message, category, priority = "medium", name, email, userId } = body
+    const { subject, message, category, priority = "medium", name, email } = body
 
     if (!subject || !message || !category) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
     const ticket = await db.createSupportTicket({
-      userId: user?.id || userId,
-      email: email || user?.email,
-      name: name || user?.name,
+      userId: user?.id,
+      email: email || user?.email || "",
+      name: name || user?.name || "",
       subject,
       message,
       category,

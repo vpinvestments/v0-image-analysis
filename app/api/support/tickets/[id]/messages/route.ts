@@ -25,9 +25,9 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     // Add message (not internal since it's from user)
     const newMessage = await db.addSupportTicketMessage(params.id, user.id, message, false)
 
-    // Update ticket status to waiting for response if it was resolved
-    if (ticket.status === "resolved") {
-      await db.updateSupportTicket(params.id, { status: "waiting_customer" })
+    // Update ticket status to open if it was resolved
+    if (ticket.status === "resolved" || ticket.status === "closed") {
+      await db.updateSupportTicket(params.id, { status: "open" })
     }
 
     return NextResponse.json({ message: newMessage })

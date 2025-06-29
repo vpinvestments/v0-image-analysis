@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -42,7 +41,6 @@ interface SupportTicket {
   status: string
   created_at: string
   updated_at: string
-  message_count?: number
 }
 
 interface SupportMessage {
@@ -50,6 +48,7 @@ interface SupportMessage {
   message: string
   is_internal: boolean
   user_name?: string
+  admin_name?: string
   created_at: string
 }
 
@@ -68,7 +67,6 @@ export default function SupportClient() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [showTicketDialog, setShowTicketDialog] = useState(false)
-  const [showNewTicketForm, setShowNewTicketForm] = useState(false)
 
   // New ticket form state
   const [newTicket, setNewTicket] = useState({
@@ -140,17 +138,21 @@ export default function SupportClient() {
 
   const submitTicket = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newTicket.subject.trim() || !newTicket.message.trim()) return
+    if (!newTicket.subject.trim() || !newTicket.message.trim() || !newTicket.category) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      })
+      return
+    }
 
     try {
       setSubmitting(true)
       const response = await fetch("/api/support/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...newTicket,
-          userId: user?.id,
-        }),
+        body: JSON.stringify(newTicket),
       })
 
       if (response.ok) {
@@ -166,7 +168,6 @@ export default function SupportClient() {
           name: user?.name || "",
           email: user?.email || "",
         })
-        setShowNewTicketForm(false)
         fetchTickets()
       } else {
         throw new Error("Failed to submit ticket")
@@ -196,6 +197,7 @@ export default function SupportClient() {
       if (response.ok) {
         setReplyMessage("")
         fetchTicketDetails(selectedTicket.id)
+        fetchTickets()
         toast({
           title: "Success",
           description: "Reply sent successfully",
@@ -584,13 +586,13 @@ export default function SupportClient() {
                       <div
                         key={message.id}
                         className={`p-3 rounded-lg ${
-                          message.user_name ? "bg-blue-50 border-l-4 border-blue-400" : "bg-gray-50"
+                          message.admin_name ? "bg-blue-50 border-l-4 border-blue-400" : "bg-gray-50"
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
                             <User className="h-4 w-4" />
-                            <span className="font-medium">{message.user_name || "Support Team"}</span>
+                            <span className="font-medium">{message.admin_name || "You"}</span>
                           </div>
                           <span className="text-xs text-muted-foreground">
                             {new Date(message.created_at).toLocaleString()}
