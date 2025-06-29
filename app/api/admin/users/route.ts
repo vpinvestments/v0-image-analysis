@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
     const authHeader = request.headers.get("authorization")
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      console.log("🔐 ADMIN USERS: No authorization header")
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
     const payload = verifyToken(token)
 
     if (!payload || !payload.userId) {
+      console.log("🔐 ADMIN USERS: Invalid token")
       return NextResponse.json({ error: "Invalid token" }, { status: 401 })
     }
 
@@ -26,22 +28,22 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Not an admin" }, { status: 403 })
     }
 
-    console.log("🔐 ADMIN USERS: Admin verified, fetching users...")
-
     const users = await db.getAllUsersAsync()
+    console.log("🔐 ADMIN USERS: ✅ Returning", users.length, "users")
 
-    console.log("🔐 ADMIN USERS: ✅ Fetched", users.length, "users")
+    // Return users with KYC status information
+    const usersWithKYC = users.map((user) => ({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      kycStatus: user.kycStatus || "not_started",
+      isAdmin: user.isAdmin || false,
+      createdAt: user.createdAt || new Date(),
+    }))
 
     return NextResponse.json({
       success: true,
-      users: users.map((user) => ({
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        kycStatus: user.kycStatus,
-        isAdmin: user.isAdmin,
-        createdAt: user.createdAt,
-      })),
+      users: usersWithKYC,
     })
   } catch (error) {
     console.error("🔐 ADMIN USERS: ❌ Error fetching users:", error)

@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Loader2, CheckCircle, XCircle, AlertCircle, Clock } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 
 type User = {
   id: string
@@ -44,6 +45,8 @@ type KYCData = {
   country: string
   addressProofType: string
   addressProofFile?: string
+  idDocumentFile?: string
+  selfieFile?: string
   employmentStatus: string
   occupation: string
   employer?: string
@@ -85,6 +88,7 @@ export function UserKYCManager() {
   const [rejectionReason, setRejectionReason] = useState("")
   const [actionLoading, setActionLoading] = useState(false)
   const router = useRouter()
+  const { toast } = useToast()
 
   useEffect(() => {
     fetchUsers()
@@ -93,6 +97,7 @@ export function UserKYCManager() {
   const fetchUsers = async () => {
     try {
       setLoading(true)
+      setError(null)
       const token = localStorage.getItem("auth_token")
 
       if (!token) {
@@ -100,6 +105,7 @@ export function UserKYCManager() {
         return
       }
 
+      console.log("🔐 ADMIN: Fetching users...")
       const response = await fetch("/api/admin/users", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -107,13 +113,21 @@ export function UserKYCManager() {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to fetch users")
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to fetch users")
       }
 
       const data = await response.json()
-      setUsers(data.users)
+      console.log("🔐 ADMIN: Received users:", data.users?.length || 0)
+      setUsers(data.users || [])
     } catch (err) {
+      console.error("🔐 ADMIN: Error fetching users:", err)
       setError(err instanceof Error ? err.message : "An error occurred")
+      toast({
+        title: "Error",
+        description: "Failed to fetch users",
+        variant: "destructive",
+      })
     } finally {
       setLoading(false)
     }
@@ -121,6 +135,7 @@ export function UserKYCManager() {
 
   const viewKYCDetails = async (userId: string) => {
     try {
+      setError(null)
       const token = localStorage.getItem("auth_token")
 
       if (!token) {
@@ -128,6 +143,7 @@ export function UserKYCManager() {
         return
       }
 
+      console.log("🔐 ADMIN: Fetching KYC details for user:", userId)
       const response = await fetch(`/api/admin/users/${userId}/kyc`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -135,14 +151,28 @@ export function UserKYCManager() {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to fetch KYC details")
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to fetch KYC details")
       }
 
       const data = await response.json()
+      console.log("🔐 ADMIN: Received KYC data:", {
+        userId: data.userId,
+        email: data.email,
+        kycStatus: data.kycStatus,
+        hasKycData: !!data.kycData,
+      })
+
       setSelectedUser(data)
       setKycDetailsOpen(true)
     } catch (err) {
+      console.error("🔐 ADMIN: Error fetching KYC details:", err)
       setError(err instanceof Error ? err.message : "An error occurred")
+      toast({
+        title: "Error",
+        description: "Failed to fetch KYC details",
+        variant: "destructive",
+      })
     }
   }
 
@@ -151,8 +181,10 @@ export function UserKYCManager() {
 
     try {
       setActionLoading(true)
+      setError(null)
       const token = localStorage.getItem("auth_token")
 
+      console.log("🔐 ADMIN: Approving KYC for user:", selectedUser.userId)
       const response = await fetch(`/api/admin/users/${selectedUser.userId}/kyc`, {
         method: "PUT",
         headers: {
@@ -165,8 +197,12 @@ export function UserKYCManager() {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to approve KYC")
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to approve KYC")
       }
+
+      const data = await response.json()
+      console.log("🔐 ADMIN: KYC approved successfully:", data)
 
       // Update local state
       setUsers((prevUsers) =>
@@ -176,20 +212,33 @@ export function UserKYCManager() {
       setApprovalDialogOpen(false)
       setKycDetailsOpen(false)
       setSelectedUser(null)
+
+      toast({
+        title: "Success",
+        description: "KYC approved successfully",
+      })
     } catch (err) {
+      console.error("🔐 ADMIN: Error approving KYC:", err)
       setError(err instanceof Error ? err.message : "An error occurred")
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to approve KYC",
+        variant: "destructive",
+      })
     } finally {
       setActionLoading(false)
     }
   }
 
   const handleRejectKYC = async () => {
-    if (!selectedUser || !rejectionReason) return
+    if (!selectedUser || !rejectionReason.trim()) return
 
     try {
       setActionLoading(true)
+      setError(null)
       const token = localStorage.getItem("auth_token")
 
+      console.log("🔐 ADMIN: Rejecting KYC for user:", selectedUser.userId, "Reason:", rejectionReason)
       const response = await fetch(`/api/admin/users/${selectedUser.userId}/kyc`, {
         method: "PUT",
         headers: {
@@ -203,8 +252,12 @@ export function UserKYCManager() {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to reject KYC")
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to reject KYC")
       }
+
+      const data = await response.json()
+      console.log("🔐 ADMIN: KYC rejected successfully:", data)
 
       // Update local state
       setUsers((prevUsers) =>
@@ -215,8 +268,19 @@ export function UserKYCManager() {
       setKycDetailsOpen(false)
       setSelectedUser(null)
       setRejectionReason("")
+
+      toast({
+        title: "Success",
+        description: "KYC rejected successfully",
+      })
     } catch (err) {
+      console.error("🔐 ADMIN: Error rejecting KYC:", err)
       setError(err instanceof Error ? err.message : "An error occurred")
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to reject KYC",
+        variant: "destructive",
+      })
     } finally {
       setActionLoading(false)
     }
@@ -225,11 +289,11 @@ export function UserKYCManager() {
   const getStatusBadge = (status?: string) => {
     switch (status) {
       case "approved":
-        return <Badge className="bg-green-500">Approved</Badge>
+        return <Badge className="bg-green-500 hover:bg-green-600">Approved</Badge>
       case "rejected":
         return <Badge variant="destructive">Rejected</Badge>
       case "pending":
-        return <Badge className="bg-yellow-500">Pending</Badge>
+        return <Badge className="bg-yellow-500 hover:bg-yellow-600">Pending</Badge>
       case "not_started":
       default:
         return <Badge variant="outline">Not Started</Badge>
@@ -395,6 +459,22 @@ export function UserKYCManager() {
                       <p className="text-sm font-medium">Issuing Country</p>
                       <p className="text-gray-700">{selectedUser.kycData.documentIssuingCountry}</p>
                     </div>
+                    {selectedUser.kycData.idDocumentFile && (
+                      <div>
+                        <p className="text-sm font-medium">ID Document</p>
+                        <Button variant="outline" size="sm" className="mt-1 bg-transparent">
+                          View Document
+                        </Button>
+                      </div>
+                    )}
+                    {selectedUser.kycData.selfieFile && (
+                      <div>
+                        <p className="text-sm font-medium">Selfie</p>
+                        <Button variant="outline" size="sm" className="mt-1 bg-transparent">
+                          View Selfie
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -428,7 +508,7 @@ export function UserKYCManager() {
                     {selectedUser.kycData.addressProofFile && (
                       <div>
                         <p className="text-sm font-medium">Address Proof Document</p>
-                        <Button variant="outline" size="sm" className="mt-1">
+                        <Button variant="outline" size="sm" className="mt-1 bg-transparent">
                           View Document
                         </Button>
                       </div>
@@ -525,6 +605,16 @@ export function UserKYCManager() {
                       <p className="text-sm font-medium">Marketing Consent</p>
                       <p className="text-gray-700">{selectedUser.kycData.marketingConsent ? "Yes" : "No"}</p>
                     </div>
+                    <div>
+                      <p className="text-sm font-medium">Submitted At</p>
+                      <p className="text-gray-700">{new Date(selectedUser.kycData.submittedAt).toLocaleString()}</p>
+                    </div>
+                    {selectedUser.kycData.rejectionReason && (
+                      <div className="col-span-2">
+                        <p className="text-sm font-medium">Rejection Reason</p>
+                        <p className="text-red-600">{selectedUser.kycData.rejectionReason}</p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -537,7 +627,7 @@ export function UserKYCManager() {
             </div>
           )}
 
-          {selectedUser?.kycStatus === "pending" && (
+          {selectedUser?.kycStatus === "pending" && selectedUser?.kycData && (
             <DialogFooter className="flex justify-between sm:justify-between">
               <Button
                 variant="destructive"
@@ -545,6 +635,7 @@ export function UserKYCManager() {
                   setKycDetailsOpen(false)
                   setRejectionDialogOpen(true)
                 }}
+                disabled={actionLoading}
               >
                 Reject KYC
               </Button>
@@ -553,6 +644,7 @@ export function UserKYCManager() {
                   setKycDetailsOpen(false)
                   setApprovalDialogOpen(true)
                 }}
+                disabled={actionLoading}
               >
                 Approve KYC
               </Button>

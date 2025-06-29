@@ -86,6 +86,46 @@ const mockUsers: User[] = [
     kycStatus: "approved",
     createdAt: new Date(),
   },
+  {
+    id: "3",
+    email: "chris@example.com",
+    name: "Chris Black",
+    password: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password
+    isAdmin: false,
+    kycStatus: "pending",
+    kycData: {
+      firstName: "Chris",
+      lastName: "Black",
+      dateOfBirth: "1990-01-15",
+      nationality: "United States",
+      countryOfResidence: "United States",
+      documentType: "passport",
+      documentNumber: "123456789",
+      documentIssueDate: "2020-01-01",
+      documentExpiryDate: "2030-01-01",
+      documentIssuingCountry: "United States",
+      streetAddress: "123 Main St",
+      city: "New York",
+      postalCode: "10001",
+      country: "United States",
+      addressProofType: "utility_bill",
+      employmentStatus: "employed",
+      occupation: "Software Engineer",
+      employer: "Tech Corp",
+      annualIncome: "75000-100000",
+      sourceOfFunds: "salary",
+      investmentPurpose: "long_term_investment",
+      expectedInvestmentAmount: "10000-50000",
+      isPEP: false,
+      isBeneficialOwner: false,
+      sanctionsCheck: true,
+      termsAccepted: true,
+      privacyPolicyAccepted: true,
+      marketingConsent: false,
+      submittedAt: new Date(),
+    },
+    createdAt: new Date(),
+  },
 ]
 
 class Database {
@@ -120,10 +160,18 @@ class Database {
       }
 
       console.log("🔍 DB: User not found in database, checking mock users...")
-      return mockUsers.find((user) => user.email === email) || null
+      const mockUser = mockUsers.find((user) => user.email === email)
+      if (mockUser) {
+        console.log("🔍 DB: Found mock user:", mockUser.email, "KYC Status:", mockUser.kycStatus)
+      }
+      return mockUser || null
     } catch (error) {
       console.error("🔍 DB: Error getting user by email:", error)
-      return mockUsers.find((user) => user.email === email) || null
+      const mockUser = mockUsers.find((user) => user.email === email)
+      if (mockUser) {
+        console.log("🔍 DB: Fallback to mock user:", mockUser.email)
+      }
+      return mockUser || null
     }
   }
 
@@ -141,12 +189,23 @@ class Database {
       console.log("🔍 DB: User not found in database, checking mock users...")
       const mockUser = mockUsers.find((user) => user.id === id)
       if (mockUser) {
-        console.log("🔍 DB: Found mock user:", mockUser.email)
+        console.log(
+          "🔍 DB: Found mock user:",
+          mockUser.email,
+          "KYC Status:",
+          mockUser.kycStatus,
+          "Has KYC Data:",
+          !!mockUser.kycData,
+        )
       }
       return mockUser || null
     } catch (error) {
       console.error("🔍 DB: Error getting user by ID:", error)
-      return mockUsers.find((user) => user.id === id) || null
+      const mockUser = mockUsers.find((user) => user.id === id)
+      if (mockUser) {
+        console.log("🔍 DB: Fallback to mock user:", mockUser.email)
+      }
+      return mockUser || null
     }
   }
 
@@ -196,6 +255,7 @@ class Database {
         createdAt: new Date(),
       }
       mockUsers.push(newUser)
+      console.log("🔍 DB: Created mock user:", newUser.email)
       return newUser
     }
   }
@@ -400,8 +460,8 @@ class Database {
   async getPlatformAnalytics(days: number) {
     try {
       return {
-        totalUsers: 1250,
-        activeUsers: 890,
+        totalUsers: mockUsers.length,
+        activeUsers: mockUsers.filter((u) => !u.isAdmin).length,
         totalTrades: 5670,
         totalVolume: 2340000,
         newSignups: 45,
