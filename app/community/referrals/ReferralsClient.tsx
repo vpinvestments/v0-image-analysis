@@ -22,7 +22,10 @@ import {
   Calendar,
   Check,
   Star,
+  ArrowLeft,
 } from "lucide-react"
+
+import { useRouter } from "next/navigation"
 
 interface ReferralStats {
   totalReferrals: number
@@ -55,6 +58,7 @@ interface CommissionTier {
 }
 
 export default function ReferralsClient() {
+  const router = useRouter()
   const [stats, setStats] = useState<ReferralStats>({
     totalReferrals: 0,
     activeReferrals: 0,
@@ -268,6 +272,12 @@ export default function ReferralsClient() {
   return (
     <div className="min-h-screen bg-gray-50">
       <FluidContainer>
+        <div className="py-4">
+          <Button variant="ghost" onClick={() => router.push("/dashboard")} className="mb-4">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Dashboard
+          </Button>
+        </div>
         <div className="py-8">
           {/* Header */}
           <div className="mb-8">
@@ -571,7 +581,7 @@ export default function ReferralsClient() {
                     <p>• Commissions paid monthly</p>
                     <p>• Self-referrals not allowed</p>
                     <p>• Fraudulent activity will result in account suspension</p>
-                    <Button variant="outline" size="sm" className="w-full mt-3">
+                    <Button variant="outline" size="sm" className="w-full mt-3 bg-transparent">
                       Read Full Terms
                     </Button>
                   </div>
