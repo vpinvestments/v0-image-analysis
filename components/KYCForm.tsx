@@ -1,321 +1,297 @@
 "use client"
 
+import type React from "react"
+
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import {
-  Upload,
-  CheckCircle,
-  Clock,
-  AlertTriangle,
-  FileText,
-  Camera,
-  Shield,
-  User,
-  MapPin,
-  Briefcase,
-} from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+import { Upload, FileText, CheckCircle, AlertCircle, Clock, User } from "lucide-react"
 
 interface KYCFormProps {
-  user: {
+  user?: {
     id: string
     email: string
-    name?: string
-    kycStatus?: "not_started" | "pending" | "approved" | "rejected"
+    name: string
+    kycStatus?: "pending" | "approved" | "rejected" | "not_started"
   }
 }
 
-interface KYCData {
-  personalInfo: {
-    firstName: string
-    lastName: string
-    dateOfBirth: string
-    nationality: string
-    phoneNumber: string
-  }
-  address: {
-    street: string
-    city: string
-    state: string
-    postalCode: string
-    country: string
-  }
-  employment: {
-    status: string
-    employer: string
-    position: string
-    annualIncome: string
-  }
-  documents: {
-    idDocument: File | null
-    proofOfAddress: File | null
-    selfie: File | null
-  }
-}
-
-export function KYCForm({ user }: KYCFormProps) {
-  const { toast } = useToast()
-  const [currentStep, setCurrentStep] = useState(1)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [kycData, setKycData] = useState<KYCData>({
-    personalInfo: {
-      firstName: "",
-      lastName: "",
-      dateOfBirth: "",
-      nationality: "",
-      phoneNumber: "",
-    },
-    address: {
-      street: "",
-      city: "",
-      state: "",
-      postalCode: "",
-      country: "",
-    },
-    employment: {
-      status: "",
-      employer: "",
-      position: "",
-      annualIncome: "",
-    },
-    documents: {
-      idDocument: null,
-      proofOfAddress: null,
-      selfie: null,
-    },
+export function KYCForm({ user }: KYCFormProps = {}) {
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    dateOfBirth: "",
+    nationality: "",
+    address: "",
+    city: "",
+    postalCode: "",
+    country: "",
+    phoneNumber: "",
+    occupation: "",
+    sourceOfFunds: "",
+    expectedVolume: "",
+    idType: "",
+    idNumber: "",
   })
 
-  const totalSteps = 4
-  const progress = (currentStep / totalSteps) * 100
+  const [files, setFiles] = useState({
+    idDocument: null as File | null,
+    proofOfAddress: null as File | null,
+    selfie: null as File | null,
+  })
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle")
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleFileChange = (field: keyof typeof files, file: File | null) => {
+    setFiles((prev) => ({ ...prev, [field]: file }))
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+
+    try {
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      setSubmitStatus("success")
+    } catch (error) {
+      setSubmitStatus("error")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const getStatusIcon = (status?: string) => {
     switch (status) {
       case "approved":
-        return <CheckCircle className="h-8 w-8 text-green-400" />
+        return <CheckCircle className="h-5 w-5 text-green-400" />
       case "pending":
-        return <Clock className="h-8 w-8 text-yellow-400" />
+        return <Clock className="h-5 w-5 text-yellow-400" />
       case "rejected":
-        return <AlertTriangle className="h-8 w-8 text-red-400" />
+        return <AlertCircle className="h-5 w-5 text-red-400" />
       default:
-        return <Shield className="h-8 w-8 text-blue-400" />
+        return <User className="h-5 w-5 text-slate-400" />
     }
   }
 
   const getStatusColor = (status?: string) => {
     switch (status) {
       case "approved":
-        return "from-green-500 to-emerald-600"
+        return "bg-green-500/20 text-green-400 border-green-500/30"
       case "pending":
-        return "from-yellow-500 to-orange-600"
+        return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
       case "rejected":
-        return "from-red-500 to-pink-600"
+        return "bg-red-500/20 text-red-400 border-red-500/30"
       default:
-        return "from-blue-500 to-purple-600"
+        return "bg-slate-500/20 text-slate-400 border-slate-500/30"
     }
   }
 
-  const getStatusText = (status?: string) => {
-    switch (status) {
-      case "approved":
-        return "Verification Complete"
-      case "pending":
-        return "Under Review"
-      case "rejected":
-        return "Verification Rejected"
-      default:
-        return "Start Verification"
-    }
-  }
-
-  const handleFileUpload = (field: keyof KYCData["documents"], file: File) => {
-    setKycData((prev) => ({
-      ...prev,
-      documents: {
-        ...prev.documents,
-        [field]: file,
-      },
-    }))
-  }
-
-  const handleSubmit = async () => {
-    setIsSubmitting(true)
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-
-      toast({
-        title: "KYC Submitted Successfully",
-        description: "Your verification documents have been submitted for review.",
-      })
-
-      // Reset form or redirect
-    } catch (error) {
-      toast({
-        title: "Submission Failed",
-        description: "There was an error submitting your KYC documents. Please try again.",
-        variant: "destructive",
-      })
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  const nextStep = () => {
-    if (currentStep < totalSteps) {
-      setCurrentStep(currentStep + 1)
-    }
-  }
-
-  const prevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1)
-    }
-  }
-
-  // If already approved, show success state
-  if (user.kycStatus === "approved") {
+  if (user?.kycStatus === "approved") {
     return (
-      <div className="text-center py-12">
-        <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg mb-6">
-          <CheckCircle className="h-10 w-10 text-white" />
-        </div>
-        <h3 className="text-2xl font-bold text-white mb-3">Verification Complete!</h3>
-        <p className="text-slate-300 mb-6">Your account is fully verified and ready to use all platform features.</p>
-        <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 px-6 py-2">
-          <CheckCircle className="h-4 w-4 mr-2" />
-          KYC Approved
-        </Badge>
-      </div>
+      <Card className="bg-white/10 backdrop-blur-md border-white/20">
+        <CardContent className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <CheckCircle className="h-16 w-16 text-green-400 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-white mb-2">KYC Verified</h3>
+            <p className="text-slate-300">Your identity has been successfully verified</p>
+            <Badge className="mt-4 bg-green-500/20 text-green-400 border-green-500/30">Verification Complete</Badge>
+          </div>
+        </CardContent>
+      </Card>
     )
   }
 
-  // If pending, show pending state
-  if (user.kycStatus === "pending") {
+  if (submitStatus === "success") {
     return (
-      <div className="text-center py-12">
-        <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center shadow-lg mb-6">
-          <Clock className="h-10 w-10 text-white" />
-        </div>
-        <h3 className="text-2xl font-bold text-white mb-3">Under Review</h3>
-        <p className="text-slate-300 mb-6">
-          Your KYC documents are being reviewed. This typically takes 1-3 business days.
-        </p>
-        <Badge className="bg-gradient-to-r from-yellow-500 to-orange-600 text-white border-0 px-6 py-2">
-          <Clock className="h-4 w-4 mr-2" />
-          Review in Progress
-        </Badge>
-      </div>
+      <Card className="bg-white/10 backdrop-blur-md border-white/20">
+        <CardContent className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <Clock className="h-16 w-16 text-yellow-400 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-white mb-2">KYC Submitted</h3>
+            <p className="text-slate-300">Your documents have been submitted for review</p>
+            <p className="text-slate-400 text-sm mt-2">We'll notify you once the verification is complete</p>
+            <Badge className="mt-4 bg-yellow-500/20 text-yellow-400 border-yellow-500/30">Under Review</Badge>
+          </div>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
     <div className="space-y-6">
-      {/* Progress Header */}
-      <div className="text-center space-y-4">
-        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg">
-          {getStatusIcon(user.kycStatus)}
-        </div>
-        <div>
-          <h3 className="text-xl font-bold text-white mb-2">{getStatusText(user.kycStatus)}</h3>
-          <p className="text-slate-400">Complete the verification process to unlock all features</p>
-        </div>
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-300">
-              Step {currentStep} of {totalSteps}
-            </span>
-            <span className="text-white">{Math.round(progress)}% Complete</span>
+      {/* Status Header */}
+      <Card className="bg-white/10 backdrop-blur-md border-white/20">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              {getStatusIcon(user?.kycStatus)}
+              <div>
+                <CardTitle className="text-white">KYC Verification Status</CardTitle>
+                <CardDescription className="text-slate-300">
+                  Complete your identity verification to access all features
+                </CardDescription>
+              </div>
+            </div>
+            <Badge className={getStatusColor(user?.kycStatus)}>
+              {user?.kycStatus?.replace("_", " ").toUpperCase() || "NOT STARTED"}
+            </Badge>
           </div>
-          <Progress value={progress} className="h-2" />
-        </div>
-      </div>
+        </CardHeader>
+      </Card>
 
-      {/* Step Content */}
-      <Card className="glass-card border-white/10">
-        <CardContent className="p-6">
-          {currentStep === 1 && (
-            <div className="space-y-6">
-              <div className="text-center mb-6">
-                <User className="h-12 w-12 text-blue-400 mx-auto mb-3" />
-                <h4 className="text-lg font-semibold text-white">Personal Information</h4>
-                <p className="text-slate-400">Please provide your basic personal details</p>
+      {/* KYC Form */}
+      <Card className="bg-white/10 backdrop-blur-md border-white/20">
+        <CardHeader>
+          <CardTitle className="text-white">Personal Information</CardTitle>
+          <CardDescription className="text-slate-300">
+            Please provide accurate information as it appears on your official documents
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Personal Details */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="firstName" className="text-white">
+                  First Name *
+                </Label>
+                <Input
+                  id="firstName"
+                  value={formData.firstName}
+                  onChange={(e) => handleInputChange("firstName", e.target.value)}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                  placeholder="Enter your first name"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lastName" className="text-white">
+                  Last Name *
+                </Label>
+                <Input
+                  id="lastName"
+                  value={formData.lastName}
+                  onChange={(e) => handleInputChange("lastName", e.target.value)}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                  placeholder="Enter your last name"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="dateOfBirth" className="text-white">
+                  Date of Birth *
+                </Label>
+                <Input
+                  id="dateOfBirth"
+                  type="date"
+                  value={formData.dateOfBirth}
+                  onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
+                  className="bg-white/10 border-white/20 text-white"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="nationality" className="text-white">
+                  Nationality *
+                </Label>
+                <Select onValueChange={(value) => handleInputChange("nationality", value)}>
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                    <SelectValue placeholder="Select nationality" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="us">United States</SelectItem>
+                    <SelectItem value="uk">United Kingdom</SelectItem>
+                    <SelectItem value="ca">Canada</SelectItem>
+                    <SelectItem value="au">Australia</SelectItem>
+                    <SelectItem value="de">Germany</SelectItem>
+                    <SelectItem value="fr">France</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="phoneNumber" className="text-white">
+                Phone Number *
+              </Label>
+              <Input
+                id="phoneNumber"
+                value={formData.phoneNumber}
+                onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
+                className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                placeholder="+1 (555) 123-4567"
+                required
+              />
+            </div>
+
+            {/* Address Information */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">Address Information</h3>
+
+              <div className="space-y-2">
+                <Label htmlFor="address" className="text-white">
+                  Street Address *
+                </Label>
+                <Input
+                  id="address"
+                  value={formData.address}
+                  onChange={(e) => handleInputChange("address", e.target.value)}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                  placeholder="123 Main Street"
+                  required
+                />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-slate-300">
-                    First Name
+                  <Label htmlFor="city" className="text-white">
+                    City *
                   </Label>
                   <Input
-                    id="firstName"
-                    value={kycData.personalInfo.firstName}
-                    onChange={(e) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        personalInfo: { ...prev.personalInfo, firstName: e.target.value },
-                      }))
-                    }
-                    className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="Enter your first name"
+                    id="city"
+                    value={formData.city}
+                    onChange={(e) => handleInputChange("city", e.target.value)}
+                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                    placeholder="New York"
+                    required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-slate-300">
-                    Last Name
+                  <Label htmlFor="postalCode" className="text-white">
+                    Postal Code *
                   </Label>
                   <Input
-                    id="lastName"
-                    value={kycData.personalInfo.lastName}
-                    onChange={(e) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        personalInfo: { ...prev.personalInfo, lastName: e.target.value },
-                      }))
-                    }
-                    className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="Enter your last name"
+                    id="postalCode"
+                    value={formData.postalCode}
+                    onChange={(e) => handleInputChange("postalCode", e.target.value)}
+                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                    placeholder="10001"
+                    required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="dateOfBirth" className="text-slate-300">
-                    Date of Birth
+                  <Label htmlFor="country" className="text-white">
+                    Country *
                   </Label>
-                  <Input
-                    id="dateOfBirth"
-                    type="date"
-                    value={kycData.personalInfo.dateOfBirth}
-                    onChange={(e) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        personalInfo: { ...prev.personalInfo, dateOfBirth: e.target.value },
-                      }))
-                    }
-                    className="glass-input border-white/20 text-white"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nationality" className="text-slate-300">
-                    Nationality
-                  </Label>
-                  <Select
-                    value={kycData.personalInfo.nationality}
-                    onValueChange={(value) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        personalInfo: { ...prev.personalInfo, nationality: value },
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="glass-input border-white/20 text-white">
-                      <SelectValue placeholder="Select nationality" />
+                  <Select onValueChange={(value) => handleInputChange("country", value)}>
+                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                      <SelectValue placeholder="Select country" />
                     </SelectTrigger>
-                    <SelectContent className="glass-dropdown">
+                    <SelectContent>
                       <SelectItem value="us">United States</SelectItem>
                       <SelectItem value="uk">United Kingdom</SelectItem>
                       <SelectItem value="ca">Canada</SelectItem>
@@ -326,369 +302,250 @@ export function KYCForm({ user }: KYCFormProps) {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="phoneNumber" className="text-slate-300">
-                    Phone Number
-                  </Label>
-                  <Input
-                    id="phoneNumber"
-                    value={kycData.personalInfo.phoneNumber}
-                    onChange={(e) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        personalInfo: { ...prev.personalInfo, phoneNumber: e.target.value },
-                      }))
-                    }
-                    className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="+1 (555) 123-4567"
-                  />
-                </div>
               </div>
             </div>
-          )}
 
-          {currentStep === 2 && (
-            <div className="space-y-6">
-              <div className="text-center mb-6">
-                <MapPin className="h-12 w-12 text-green-400 mx-auto mb-3" />
-                <h4 className="text-lg font-semibold text-white">Address Information</h4>
-                <p className="text-slate-400">Please provide your current residential address</p>
-              </div>
+            {/* Financial Information */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">Financial Information</h3>
 
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="street" className="text-slate-300">
-                    Street Address
+                  <Label htmlFor="occupation" className="text-white">
+                    Occupation *
                   </Label>
                   <Input
-                    id="street"
-                    value={kycData.address.street}
-                    onChange={(e) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        address: { ...prev.address, street: e.target.value },
-                      }))
-                    }
-                    className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="123 Main Street"
+                    id="occupation"
+                    value={formData.occupation}
+                    onChange={(e) => handleInputChange("occupation", e.target.value)}
+                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                    placeholder="Software Engineer"
+                    required
                   />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="city" className="text-slate-300">
-                      City
-                    </Label>
-                    <Input
-                      id="city"
-                      value={kycData.address.city}
-                      onChange={(e) =>
-                        setKycData((prev) => ({
-                          ...prev,
-                          address: { ...prev.address, city: e.target.value },
-                        }))
-                      }
-                      className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                      placeholder="New York"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="state" className="text-slate-300">
-                      State/Province
-                    </Label>
-                    <Input
-                      id="state"
-                      value={kycData.address.state}
-                      onChange={(e) =>
-                        setKycData((prev) => ({
-                          ...prev,
-                          address: { ...prev.address, state: e.target.value },
-                        }))
-                      }
-                      className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                      placeholder="NY"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="postalCode" className="text-slate-300">
-                      Postal Code
-                    </Label>
-                    <Input
-                      id="postalCode"
-                      value={kycData.address.postalCode}
-                      onChange={(e) =>
-                        setKycData((prev) => ({
-                          ...prev,
-                          address: { ...prev.address, postalCode: e.target.value },
-                        }))
-                      }
-                      className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                      placeholder="10001"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="country" className="text-slate-300">
-                      Country
-                    </Label>
-                    <Select
-                      value={kycData.address.country}
-                      onValueChange={(value) =>
-                        setKycData((prev) => ({
-                          ...prev,
-                          address: { ...prev.address, country: value },
-                        }))
-                      }
-                    >
-                      <SelectTrigger className="glass-input border-white/20 text-white">
-                        <SelectValue placeholder="Select country" />
-                      </SelectTrigger>
-                      <SelectContent className="glass-dropdown">
-                        <SelectItem value="us">United States</SelectItem>
-                        <SelectItem value="uk">United Kingdom</SelectItem>
-                        <SelectItem value="ca">Canada</SelectItem>
-                        <SelectItem value="au">Australia</SelectItem>
-                        <SelectItem value="de">Germany</SelectItem>
-                        <SelectItem value="fr">France</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {currentStep === 3 && (
-            <div className="space-y-6">
-              <div className="text-center mb-6">
-                <Briefcase className="h-12 w-12 text-purple-400 mx-auto mb-3" />
-                <h4 className="text-lg font-semibold text-white">Employment Information</h4>
-                <p className="text-slate-400">Please provide your employment and income details</p>
-              </div>
-
-              <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="employmentStatus" className="text-slate-300">
-                    Employment Status
+                  <Label htmlFor="sourceOfFunds" className="text-white">
+                    Source of Funds *
                   </Label>
-                  <Select
-                    value={kycData.employment.status}
-                    onValueChange={(value) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        employment: { ...prev.employment, status: value },
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="glass-input border-white/20 text-white">
-                      <SelectValue placeholder="Select employment status" />
+                  <Select onValueChange={(value) => handleInputChange("sourceOfFunds", value)}>
+                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                      <SelectValue placeholder="Select source" />
                     </SelectTrigger>
-                    <SelectContent className="glass-dropdown">
-                      <SelectItem value="employed">Employed</SelectItem>
-                      <SelectItem value="self-employed">Self-Employed</SelectItem>
-                      <SelectItem value="unemployed">Unemployed</SelectItem>
-                      <SelectItem value="student">Student</SelectItem>
-                      <SelectItem value="retired">Retired</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="employer" className="text-slate-300">
-                      Employer
-                    </Label>
-                    <Input
-                      id="employer"
-                      value={kycData.employment.employer}
-                      onChange={(e) =>
-                        setKycData((prev) => ({
-                          ...prev,
-                          employment: { ...prev.employment, employer: e.target.value },
-                        }))
-                      }
-                      className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                      placeholder="Company name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="position" className="text-slate-300">
-                      Position
-                    </Label>
-                    <Input
-                      id="position"
-                      value={kycData.employment.position}
-                      onChange={(e) =>
-                        setKycData((prev) => ({
-                          ...prev,
-                          employment: { ...prev.employment, position: e.target.value },
-                        }))
-                      }
-                      className="glass-input border-white/20 text-white placeholder:text-slate-400"
-                      placeholder="Job title"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="annualIncome" className="text-slate-300">
-                    Annual Income
-                  </Label>
-                  <Select
-                    value={kycData.employment.annualIncome}
-                    onValueChange={(value) =>
-                      setKycData((prev) => ({
-                        ...prev,
-                        employment: { ...prev.employment, annualIncome: value },
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="glass-input border-white/20 text-white">
-                      <SelectValue placeholder="Select income range" />
-                    </SelectTrigger>
-                    <SelectContent className="glass-dropdown">
-                      <SelectItem value="under-25k">Under $25,000</SelectItem>
-                      <SelectItem value="25k-50k">$25,000 - $50,000</SelectItem>
-                      <SelectItem value="50k-100k">$50,000 - $100,000</SelectItem>
-                      <SelectItem value="100k-250k">$100,000 - $250,000</SelectItem>
-                      <SelectItem value="250k-500k">$250,000 - $500,000</SelectItem>
-                      <SelectItem value="over-500k">Over $500,000</SelectItem>
+                    <SelectContent>
+                      <SelectItem value="salary">Salary/Employment</SelectItem>
+                      <SelectItem value="business">Business Income</SelectItem>
+                      <SelectItem value="investments">Investment Returns</SelectItem>
+                      <SelectItem value="savings">Personal Savings</SelectItem>
+                      <SelectItem value="inheritance">Inheritance</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
-            </div>
-          )}
 
-          {currentStep === 4 && (
-            <div className="space-y-6">
-              <div className="text-center mb-6">
-                <FileText className="h-12 w-12 text-orange-400 mx-auto mb-3" />
-                <h4 className="text-lg font-semibold text-white">Document Upload</h4>
-                <p className="text-slate-400">Please upload the required verification documents</p>
+              <div className="space-y-2">
+                <Label htmlFor="expectedVolume" className="text-white">
+                  Expected Monthly Trading Volume *
+                </Label>
+                <Select onValueChange={(value) => handleInputChange("expectedVolume", value)}>
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                    <SelectValue placeholder="Select volume range" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0-1000">$0 - $1,000</SelectItem>
+                    <SelectItem value="1000-5000">$1,000 - $5,000</SelectItem>
+                    <SelectItem value="5000-10000">$5,000 - $10,000</SelectItem>
+                    <SelectItem value="10000-50000">$10,000 - $50,000</SelectItem>
+                    <SelectItem value="50000+">$50,000+</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
+            </div>
 
-              <div className="space-y-6">
+            {/* Identity Verification */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">Identity Verification</h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="idType" className="text-white">
+                    ID Document Type *
+                  </Label>
+                  <Select onValueChange={(value) => handleInputChange("idType", value)}>
+                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                      <SelectValue placeholder="Select ID type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="passport">Passport</SelectItem>
+                      <SelectItem value="drivers_license">Driver's License</SelectItem>
+                      <SelectItem value="national_id">National ID Card</SelectItem>
+                      <SelectItem value="other">Other Government ID</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="idNumber" className="text-white">
+                    ID Number *
+                  </Label>
+                  <Input
+                    id="idNumber"
+                    value={formData.idNumber}
+                    onChange={(e) => handleInputChange("idNumber", e.target.value)}
+                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                    placeholder="Enter ID number"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Document Upload */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">Document Upload</h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* ID Document */}
-                <div className="space-y-3">
-                  <Label className="text-slate-300">Government-issued ID</Label>
+                <div className="space-y-2">
+                  <Label className="text-white">ID Document *</Label>
                   <div className="border-2 border-dashed border-white/20 rounded-lg p-6 text-center hover:border-white/40 transition-colors">
-                    <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                    <p className="text-slate-300 mb-2">Upload your passport, driver's license, or national ID</p>
                     <input
                       type="file"
                       accept="image/*,.pdf"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0]
-                        if (file) handleFileUpload("idDocument", file)
-                      }}
+                      onChange={(e) => handleFileChange("idDocument", e.target.files?.[0] || null)}
                       className="hidden"
-                      id="id-upload"
+                      id="idDocument"
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => document.getElementById("id-upload")?.click()}
-                      className="glass-button border-white/20 text-white"
-                    >
-                      Choose File
-                    </Button>
-                    {kycData.documents.idDocument && (
-                      <p className="text-green-400 mt-2">✓ {kycData.documents.idDocument.name}</p>
-                    )}
+                    <label htmlFor="idDocument" className="cursor-pointer">
+                      {files.idDocument ? (
+                        <div className="space-y-2">
+                          <FileText className="h-8 w-8 text-green-400 mx-auto" />
+                          <p className="text-sm text-green-400">{files.idDocument.name}</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <Upload className="h-8 w-8 text-slate-400 mx-auto" />
+                          <p className="text-sm text-slate-300">Upload ID Document</p>
+                          <p className="text-xs text-slate-400">PNG, JPG or PDF</p>
+                        </div>
+                      )}
+                    </label>
                   </div>
                 </div>
 
                 {/* Proof of Address */}
-                <div className="space-y-3">
-                  <Label className="text-slate-300">Proof of Address</Label>
+                <div className="space-y-2">
+                  <Label className="text-white">Proof of Address *</Label>
                   <div className="border-2 border-dashed border-white/20 rounded-lg p-6 text-center hover:border-white/40 transition-colors">
-                    <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                    <p className="text-slate-300 mb-2">Upload a utility bill, bank statement, or lease agreement</p>
                     <input
                       type="file"
                       accept="image/*,.pdf"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0]
-                        if (file) handleFileUpload("proofOfAddress", file)
-                      }}
+                      onChange={(e) => handleFileChange("proofOfAddress", e.target.files?.[0] || null)}
                       className="hidden"
-                      id="address-upload"
+                      id="proofOfAddress"
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => document.getElementById("address-upload")?.click()}
-                      className="glass-button border-white/20 text-white"
-                    >
-                      Choose File
-                    </Button>
-                    {kycData.documents.proofOfAddress && (
-                      <p className="text-green-400 mt-2">✓ {kycData.documents.proofOfAddress.name}</p>
-                    )}
+                    <label htmlFor="proofOfAddress" className="cursor-pointer">
+                      {files.proofOfAddress ? (
+                        <div className="space-y-2">
+                          <FileText className="h-8 w-8 text-green-400 mx-auto" />
+                          <p className="text-sm text-green-400">{files.proofOfAddress.name}</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <Upload className="h-8 w-8 text-slate-400 mx-auto" />
+                          <p className="text-sm text-slate-300">Upload Proof of Address</p>
+                          <p className="text-xs text-slate-400">Utility bill or bank statement</p>
+                        </div>
+                      )}
+                    </label>
                   </div>
                 </div>
 
                 {/* Selfie */}
-                <div className="space-y-3">
-                  <Label className="text-slate-300">Selfie with ID</Label>
+                <div className="space-y-2">
+                  <Label className="text-white">Selfie with ID *</Label>
                   <div className="border-2 border-dashed border-white/20 rounded-lg p-6 text-center hover:border-white/40 transition-colors">
-                    <Camera className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                    <p className="text-slate-300 mb-2">Take a selfie holding your ID document</p>
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0]
-                        if (file) handleFileUpload("selfie", file)
-                      }}
+                      onChange={(e) => handleFileChange("selfie", e.target.files?.[0] || null)}
                       className="hidden"
-                      id="selfie-upload"
+                      id="selfie"
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => document.getElementById("selfie-upload")?.click()}
-                      className="glass-button border-white/20 text-white"
-                    >
-                      Choose File
-                    </Button>
-                    {kycData.documents.selfie && (
-                      <p className="text-green-400 mt-2">✓ {kycData.documents.selfie.name}</p>
-                    )}
+                    <label htmlFor="selfie" className="cursor-pointer">
+                      {files.selfie ? (
+                        <div className="space-y-2">
+                          <FileText className="h-8 w-8 text-green-400 mx-auto" />
+                          <p className="text-sm text-green-400">{files.selfie.name}</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <Upload className="h-8 w-8 text-slate-400 mx-auto" />
+                          <p className="text-sm text-slate-300">Upload Selfie</p>
+                          <p className="text-xs text-slate-400">Hold your ID next to your face</p>
+                        </div>
+                      )}
+                    </label>
                   </div>
                 </div>
               </div>
             </div>
-          )}
+
+            {/* Submit Button */}
+            <div className="flex justify-end space-x-4 pt-6">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-white/20 text-white hover:bg-white/10 bg-transparent"
+              >
+                Save Draft
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Clock className="h-4 w-4 mr-2 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  "Submit for Verification"
+                )}
+              </Button>
+            </div>
+          </form>
         </CardContent>
       </Card>
 
-      {/* Navigation Buttons */}
-      <div className="flex justify-between">
-        <Button
-          variant="outline"
-          onClick={prevStep}
-          disabled={currentStep === 1}
-          className="glass-button border-white/20 text-white disabled:opacity-50 bg-transparent"
-        >
-          Previous
-        </Button>
-
-        {currentStep < totalSteps ? (
-          <Button
-            onClick={nextStep}
-            className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
-          >
-            Next Step
-          </Button>
-        ) : (
-          <Button
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white"
-          >
-            {isSubmitting ? "Submitting..." : "Submit for Review"}
-          </Button>
-        )}
-      </div>
+      {/* Requirements */}
+      <Card className="bg-white/10 backdrop-blur-md border-white/20">
+        <CardHeader>
+          <CardTitle className="text-white">Verification Requirements</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <h4 className="font-semibold text-white">Accepted ID Documents:</h4>
+              <ul className="space-y-1 text-sm text-slate-300">
+                <li>• Government-issued passport</li>
+                <li>• Driver's license</li>
+                <li>• National ID card</li>
+                <li>• State-issued ID card</li>
+              </ul>
+            </div>
+            <div className="space-y-3">
+              <h4 className="font-semibold text-white">Document Requirements:</h4>
+              <ul className="space-y-1 text-sm text-slate-300">
+                <li>• Clear, high-resolution images</li>
+                <li>• All corners visible</li>
+                <li>• No glare or shadows</li>
+                <li>• Documents must be valid and unexpired</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
