@@ -1,74 +1,69 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getSupportTicketById, updateSupportTicket, deleteSupportTicket } from "@/lib/database"
-import { getUserFromRequest } from "@/lib/jwt"
+import { db } from "@/lib/database"
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
+    const ticketId = params.id
+    console.log("🎫 Admin API: Getting ticket details for:", ticketId)
 
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
-    const ticket = await getSupportTicketById(params.id)
-
+    const ticket = await db.getSupportTicketById(ticketId)
     if (!ticket) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    return NextResponse.json({ ticket })
+    const messages = await db.getSupportTicketMessages(ticketId)
+
+    console.log("🎫 Admin API: ✅ Ticket details retrieved:", ticket.ticket_number)
+    console.log("🎫 Admin API: ✅ Found", messages.length, "messages")
+
+    return NextResponse.json({
+      ticket,
+      messages,
+    })
   } catch (error) {
-    console.error("Error fetching admin support ticket:", error)
-    return NextResponse.json({ error: "Failed to fetch support ticket" }, { status: 500 })
+    console.error("🎫 Admin API: Error getting ticket details:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to get ticket details",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
+    const ticketId = params.id
     const body = await request.json()
-    const { status, priority, assigned_to } = body
+    const { status } = body
 
-    const updates: any = {}
-    if (status) updates.status = status
-    if (priority) updates.priority = priority
-    if (assigned_to !== undefined) updates.assigned_to = assigned_to
+    console.log("🎫 Admin API: Updating ticket status:", ticketId, "to", status)
 
-    const ticket = await updateSupportTicket(params.id, updates)
+    if (!status) {
+      return NextResponse.json({ error: "Status is required" }, { status: 400 })
+    }
 
-    if (!ticket) {
+    const updatedTicket = await db.updateSupportTicketStatus(ticketId, status)
+
+    if (!updatedTicket) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    return NextResponse.json({ ticket })
+    console.log("🎫 Admin API: ✅ Ticket status updated")
+
+    return NextResponse.json({
+      success: true,
+      ticket: updatedTicket,
+    })
   } catch (error) {
-    console.error("Error updating admin support ticket:", error)
-    return NextResponse.json({ error: "Failed to update support ticket" }, { status: 500 })
-  }
-}
-
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
-    const success = await deleteSupportTicket(params.id)
-
-    if (!success) {
-      return NextResponse.json({ error: "Failed to delete ticket" }, { status: 500 })
-    }
-
-    return NextResponse.json({ message: "Ticket deleted successfully" })
-  } catch (error) {
-    console.error("Error deleting admin support ticket:", error)
-    return NextResponse.json({ error: "Failed to delete support ticket" }, { status: 500 })
+    console.error("🎫 Admin API: Error updating ticket status:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to update ticket status",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }

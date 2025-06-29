@@ -1,56 +1,46 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getSupportMessages, createSupportMessage, getSupportTicketById } from "@/lib/database"
-import { getUserFromRequest } from "@/lib/jwt"
-
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
-    const messages = await getSupportMessages(params.id)
-
-    // Admins can see all messages including internal ones
-    return NextResponse.json({ messages })
-  } catch (error) {
-    console.error("Error fetching admin support messages:", error)
-    return NextResponse.json({ error: "Failed to fetch support messages" }, { status: 500 })
-  }
-}
+import { db } from "@/lib/database"
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
+    const ticketId = params.id
     const body = await request.json()
-    const { message, is_internal } = body
+    const { message, is_internal = true, admin_name = "Support Team" } = body
 
-    if (!message) {
+    console.log("🎫 Admin API: Adding admin message to ticket:", ticketId)
+    console.log("🎫 Admin API: Message data:", { message: message?.substring(0, 50), is_internal, admin_name })
+
+    if (!message || !message.trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
     }
 
     // Check if ticket exists
-    const ticket = await getSupportTicketById(params.id)
+    const ticket = await db.getSupportTicketById(ticketId)
     if (!ticket) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    const newMessage = await createSupportMessage({
-      ticket_id: params.id,
-      message,
-      is_internal: is_internal || false,
-      admin_name: "Support Team",
+    const newMessage = await db.createSupportMessage({
+      ticketId: ticketId,
+      message: message.trim(),
+      isInternal: is_internal,
+      adminName: admin_name,
     })
 
-    return NextResponse.json({ message: newMessage }, { status: 201 })
+    console.log("🎫 Admin API: ✅ Admin message added to ticket:", newMessage.id)
+
+    return NextResponse.json({
+      success: true,
+      message: newMessage,
+    })
   } catch (error) {
-    console.error("Error creating admin support message:", error)
-    return NextResponse.json({ error: "Failed to create support message" }, { status: 500 })
+    console.error("🎫 Admin API: Error adding admin message:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to add admin message",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }

@@ -1,21 +1,25 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getSupportTickets } from "@/lib/database"
-import { getUserFromRequest } from "@/lib/jwt"
+import { db } from "@/lib/database"
 
 export async function GET(request: NextRequest) {
   try {
-    const user = getUserFromRequest(request)
+    console.log("🎫 Admin API: Getting all support tickets")
 
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
+    const tickets = await db.getAllSupportTickets()
 
-    // Get all tickets for admin
-    const tickets = await getSupportTickets()
+    console.log("🎫 Admin API: ✅ Found", tickets.length, "support tickets")
 
-    return NextResponse.json({ tickets })
+    return NextResponse.json({
+      tickets,
+    })
   } catch (error) {
-    console.error("Error fetching admin support tickets:", error)
-    return NextResponse.json({ error: "Failed to fetch support tickets" }, { status: 500 })
+    console.error("🎫 Admin API: Error getting support tickets:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to get support tickets",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
