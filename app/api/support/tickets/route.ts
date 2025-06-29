@@ -1,38 +1,29 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/database"
+import { verifyToken } from "@/lib/jwt"
 
-// Simplified auth check that works with both cookies and headers
 async function getAuthenticatedUser(request: NextRequest) {
   try {
-    // Try to get token from cookies first
     const cookieToken = request.cookies.get("token")?.value
-
-    // Try Authorization header as fallback
     const authHeader = request.headers.get("authorization")
     const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null
-
     const token = cookieToken || headerToken
 
     if (!token) {
-      console.log("🎫 API: No authentication token found")
+      console.log("🎫 API: No token found")
       return null
     }
 
-    console.log("🎫 API: Token found, verifying...")
+    const payload = await verifyToken(token)
+    if (!payload) {
+      console.log("🎫 API: Invalid token")
+      return null
+    }
 
-    // Simple JWT decode without verification for now to debug
-    try {
-      const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString())
-      console.log("🎫 API: Token payload:", { id: payload.id, email: payload.email })
-
-      // Get user from database
-      const user = await db.getUserById(payload.id)
-      if (user) {
-        console.log("🎫 API: ✅ User authenticated:", user.email)
-        return user
-      }
-    } catch (decodeError) {
-      console.error("🎫 API: Token decode error:", decodeError)
+    const user = await db.getUserById(payload.id)
+    if (user) {
+      console.log("🎫 API: ✅ User authenticated:", user.email)
+      return user
     }
 
     return null
@@ -47,24 +38,30 @@ export async function GET(request: NextRequest) {
     console.log("🎫 API: GET /api/support/tickets")
 
     const user = await getAuthenticatedUser(request)
-
     if (!user) {
-      console.log("🎫 API: No authenticated user, returning mock tickets for demo")
-      // Return mock tickets for demo purposes
-      const allTickets = await db.getAllSupportTickets()
-      return NextResponse.json({ tickets: allTickets })
+      console.log("🎫 API: Unauthorized access attempt")
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    console.log("🎫 API: Getting support tickets for user:", user.id, user.email)
+    console.log("🎫 API: Getting tickets for user:", user.email, "ID:", user.id)
 
     const tickets = await db.getUserSupportTickets(user.id, user.email)
 
-    console.log("🎫 API: ✅ Found", tickets.length, "tickets for user")
+    console.log("🎫 API: ✅ Returning", tickets.length, "tickets")
 
-    return NextResponse.json({ tickets })
+    return NextResponse.json({
+      success: true,
+      tickets: tickets || [],
+    })
   } catch (error) {
-    console.error("🎫 API: Error fetching user tickets:", error)
-    return NextResponse.json({ error: "Failed to fetch tickets" }, { status: 500 })
+    console.error("🎫 API: Error getting support tickets:", error)
+    return NextResponse.json(
+      {
+        error: "Failed to get support tickets",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
 
@@ -73,40 +70,44 @@ export async function POST(request: NextRequest) {
     console.log("🎫 API: POST /api/support/tickets")
 
     const body = await request.json()
-    const { subject, message, category, priority = "medium", name, email } = body
+    const { subject, message, category, priority, name, email } = body
 
-    console.log("🎫 API: Creating support ticket:", { subject, category, priority })
+    console.log("🎫 API: Creating support ticket:", { subject, category, priority, name, email })
 
-    if (!subject || !message || !category) {
+    if (!subject || !message || !category || !name || !email) {
       console.log("🎫 API: Missing required fields")
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    // Get user if authenticated, but allow unauthenticated ticket creation
+    // Try to get authenticated user (optional for ticket creation)
     const user = await getAuthenticatedUser(request)
 
     const ticketData = {
       userId: user?.id,
-      email: email || user?.email || "",
-      name: name || user?.name || "",
+      email,
+      name,
       subject,
       message,
       category,
-      priority,
-    }
-
-    if (!ticketData.email || !ticketData.name) {
-      console.log("🎫 API: Missing email or name")
-      return NextResponse.json({ error: "Email and name are required" }, { status: 400 })
+      priority: priority || "medium",
     }
 
     const ticket = await db.createSupportTicket(ticketData)
 
     console.log("🎫 API: ✅ Support ticket created:", ticket.ticket_number)
 
-    return NextResponse.json({ ticket })
+    return NextResponse.json({
+      success: true,
+      ticket,
+    })
   } catch (error) {
     console.error("🎫 API: Error creating support ticket:", error)
-    return NextResponse.json({ error: "Failed to create ticket" }, { status: 500 })
+    return NextResponse.json(
+      {
+        error: "Failed to create support ticket",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
