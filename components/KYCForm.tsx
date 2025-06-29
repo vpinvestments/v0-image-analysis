@@ -3,380 +3,391 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
 import { Textarea } from "@/components/ui/textarea"
-import { Upload, FileText, CheckCircle, AlertCircle, Clock, User, X } from "lucide-react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import { useToast } from "@/hooks/use-toast"
 import { countries } from "@/lib/countries"
 
 interface KYCFormProps {
-  user?: {
-    id: string
-    email: string
-    name: string
-    kycStatus?: "pending" | "approved" | "rejected" | "not_started"
-    kycData?: any
-  }
+  onSubmit: (data: any) => void
+  isLoading: boolean
+  kycStatus?: string
 }
 
-export function KYCForm({ user: initialUser }: KYCFormProps = {}) {
-  const { user, token, refreshUser } = useAuth()
-  const currentUser = user || initialUser
-
+export function KYCForm({ onSubmit, isLoading, kycStatus }: KYCFormProps) {
+  const { toast } = useToast()
   const [formData, setFormData] = useState({
-    firstName: currentUser?.kycData?.firstName || "",
-    lastName: currentUser?.kycData?.lastName || "",
-    dateOfBirth: currentUser?.kycData?.dateOfBirth || "",
-    nationality: currentUser?.kycData?.nationality || "",
-    countryOfResidence: currentUser?.kycData?.countryOfResidence || "",
-    documentType: currentUser?.kycData?.documentType || "",
-    documentNumber: currentUser?.kycData?.documentNumber || "",
-    documentIssueDate: currentUser?.kycData?.documentIssueDate || "",
-    documentExpiryDate: currentUser?.kycData?.documentExpiryDate || "",
-    documentIssuingCountry: currentUser?.kycData?.documentIssuingCountry || "",
-    streetAddress: currentUser?.kycData?.streetAddress || "",
-    city: currentUser?.kycData?.city || "",
-    postalCode: currentUser?.kycData?.postalCode || "",
-    country: currentUser?.kycData?.country || "",
-    addressProofType: currentUser?.kycData?.addressProofType || "",
-    employmentStatus: currentUser?.kycData?.employmentStatus || "",
-    occupation: currentUser?.kycData?.occupation || "",
-    employer: currentUser?.kycData?.employer || "",
-    annualIncome: currentUser?.kycData?.annualIncome || "",
-    sourceOfFunds: currentUser?.kycData?.sourceOfFunds || "",
-    sourceOfFundsDetails: currentUser?.kycData?.sourceOfFundsDetails || "",
-    investmentPurpose: currentUser?.kycData?.investmentPurpose || "",
-    expectedInvestmentAmount: currentUser?.kycData?.expectedInvestmentAmount || "",
-    isPEP: currentUser?.kycData?.isPEP || false,
-    pepDetails: currentUser?.kycData?.pepDetails || "",
-    isBeneficialOwner: currentUser?.kycData?.isBeneficialOwner !== false, // Default to true
-    beneficialOwnerDetails: currentUser?.kycData?.beneficialOwnerDetails || "",
-    sanctionsCheck: currentUser?.kycData?.sanctionsCheck || false,
-    termsAccepted: currentUser?.kycData?.termsAccepted || false,
-    privacyPolicyAccepted: currentUser?.kycData?.privacyPolicyAccepted || false,
-    marketingConsent: currentUser?.kycData?.marketingConsent || false,
+    // Personal Information
+    firstName: "",
+    lastName: "",
+    dateOfBirth: "",
+    nationality: "",
+    countryOfResidence: "",
+
+    // Identity Document
+    documentType: "",
+    documentNumber: "",
+    documentIssueDate: "",
+    documentExpiryDate: "",
+    documentIssuingCountry: "",
+
+    // Address Information
+    streetAddress: "",
+    city: "",
+    postalCode: "",
+    country: "",
+    addressProofType: "",
+
+    // Employment Information
+    employmentStatus: "",
+    occupation: "",
+    employer: "",
+    annualIncome: "",
+    sourceOfFunds: "",
+    sourceOfFundsDetails: "",
+    investmentPurpose: "",
+    expectedInvestmentAmount: "",
+
+    // Compliance
+    isPEP: false,
+    pepDetails: "",
+    isBeneficialOwner: false,
+    beneficialOwnerDetails: "",
+    sanctionsCheck: false,
+    termsAccepted: false,
+    privacyPolicyAccepted: false,
+    marketingConsent: false,
+
+    // File uploads
+    idDocumentFile: "",
+    addressProofFile: "",
+    selfieFile: "",
   })
 
-  const [files, setFiles] = useState({
-    idDocument: null as File | null,
-    proofOfAddress: null as File | null,
-    selfie: null as File | null,
+  const [uploadingFiles, setUploadingFiles] = useState({
+    idDocument: false,
+    addressProof: false,
+    selfie: false,
   })
 
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle")
-  const [errorMessage, setErrorMessage] = useState("")
-
-  const handleInputChange = (field: string, value: string | boolean) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
+  const handleInputChange = (field: string, value: any) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }))
   }
 
-  const handleFileChange = (field: keyof typeof files, file: File | null) => {
-    setFiles((prev) => ({ ...prev, [field]: file }))
-  }
+  const handleFileUpload = async (file: File, type: "idDocument" | "addressProof" | "selfie") => {
+    if (!file) return
 
-  const uploadFile = async (file: File): Promise<string> => {
-    const formData = new FormData()
-    formData.append("file", file)
+    console.log("📁 Uploading file:", file.name, "Type:", type)
 
-    const response = await fetch("/api/upload", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    })
-
-    if (!response.ok) {
-      throw new Error("Failed to upload file")
-    }
-
-    const data = await response.json()
-    return data.url
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!token) {
-      setErrorMessage("You must be logged in to submit KYC")
-      setSubmitStatus("error")
-      return
-    }
-
-    console.log("🔐 KYC FORM: Starting KYC submission...")
-    setIsSubmitting(true)
-    setErrorMessage("")
+    setUploadingFiles((prev) => ({ ...prev, [type]: true }))
 
     try {
-      // Upload files first (if any)
-      const uploadedFiles: { [key: string]: string } = {}
-
-      if (files.idDocument) {
-        console.log("🔐 KYC FORM: Uploading ID document...")
-        uploadedFiles.idDocumentFile = await uploadFile(files.idDocument)
-      }
-      if (files.proofOfAddress) {
-        console.log("🔐 KYC FORM: Uploading proof of address...")
-        uploadedFiles.addressProofFile = await uploadFile(files.proofOfAddress)
-      }
-      if (files.selfie) {
-        console.log("🔐 KYC FORM: Uploading selfie...")
-        uploadedFiles.selfieFile = await uploadFile(files.selfie)
+      const token = localStorage.getItem("token")
+      if (!token) {
+        throw new Error("No authentication token")
       }
 
-      // Submit KYC data
-      const kycData = {
-        ...formData,
-        ...uploadedFiles,
-      }
+      const formData = new FormData()
+      formData.append("file", file)
 
-      console.log("🔐 KYC FORM: Submitting KYC data:", {
-        firstName: kycData.firstName,
-        lastName: kycData.lastName,
-        documentType: kycData.documentType,
-        hasFiles: Object.keys(uploadedFiles).length > 0,
-      })
-
-      const response = await fetch("/api/kyc/submit", {
+      const response = await fetch("/api/upload", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(kycData),
+        body: formData,
       })
-
-      console.log("🔐 KYC FORM: KYC submission response:", response.status)
 
       if (!response.ok) {
         const errorData = await response.json()
-        throw new Error(errorData.error || "Failed to submit KYC")
+        throw new Error(errorData.error || "Upload failed")
       }
 
       const result = await response.json()
-      console.log("🔐 KYC FORM: ✅ KYC submitted successfully:", result.kycStatus)
+      console.log("📁 Upload successful:", result)
 
-      // Refresh user data to get updated KYC status
-      if (refreshUser) {
-        console.log("🔐 KYC FORM: Refreshing user data...")
-        await refreshUser()
+      // Update form data with the file URL
+      const fieldMap = {
+        idDocument: "idDocumentFile",
+        addressProof: "addressProofFile",
+        selfie: "selfieFile",
       }
 
-      setSubmitStatus("success")
+      handleInputChange(fieldMap[type], result.url)
+
+      toast({
+        title: "File uploaded successfully",
+        description: `${file.name} has been uploaded.`,
+      })
     } catch (error) {
-      console.error("🔐 KYC FORM: ❌ KYC submission error:", error)
-      setErrorMessage(error instanceof Error ? error.message : "An error occurred")
-      setSubmitStatus("error")
+      console.error("📁 Upload error:", error)
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Failed to upload file",
+        variant: "destructive",
+      })
     } finally {
-      setIsSubmitting(false)
+      setUploadingFiles((prev) => ({ ...prev, [type]: false }))
     }
   }
 
-  const getStatusIcon = (status?: string) => {
-    switch (status) {
-      case "approved":
-        return <CheckCircle className="h-5 w-5 text-green-400" />
-      case "pending":
-        return <Clock className="h-5 w-5 text-yellow-400" />
-      case "rejected":
-        return <AlertCircle className="h-5 w-5 text-red-400" />
-      default:
-        return <User className="h-5 w-5 text-slate-400" />
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+
+    // Validate required files
+    if (!formData.idDocumentFile) {
+      toast({
+        title: "Missing ID Document",
+        description: "Please upload your ID document.",
+        variant: "destructive",
+      })
+      return
     }
+
+    if (!formData.addressProofFile) {
+      toast({
+        title: "Missing Address Proof",
+        description: "Please upload your address proof document.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (!formData.selfieFile) {
+      toast({
+        title: "Missing Selfie",
+        description: "Please upload a selfie photo.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (!formData.termsAccepted) {
+      toast({
+        title: "Terms not accepted",
+        description: "Please accept the terms and conditions.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (!formData.privacyPolicyAccepted) {
+      toast({
+        title: "Privacy policy not accepted",
+        description: "Please accept the privacy policy.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    onSubmit(formData)
   }
 
-  const getStatusColor = (status?: string) => {
-    switch (status) {
-      case "approved":
-        return "bg-green-500/20 text-green-400 border-green-500/30"
-      case "pending":
-        return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
-      case "rejected":
-        return "bg-red-500/20 text-red-400 border-red-500/30"
-      default:
-        return "bg-slate-500/20 text-slate-400 border-slate-500/30"
-    }
-  }
-
-  // Show approved status
-  if (currentUser?.kycStatus === "approved") {
+  if (kycStatus === "approved") {
     return (
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardContent className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <CheckCircle className="h-16 w-16 text-green-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">KYC Verified</h3>
-            <p className="text-slate-300">Your identity has been successfully verified</p>
-            <Badge className="mt-4 bg-green-500/20 text-green-400 border-green-500/30">Verification Complete</Badge>
-          </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-green-600">KYC Approved</CardTitle>
+          <CardDescription>
+            Your KYC verification has been approved. You now have full access to all platform features.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Badge variant="default" className="bg-green-100 text-green-800">
+            Verified
+          </Badge>
         </CardContent>
       </Card>
     )
   }
 
-  // Show pending status
-  if (currentUser?.kycStatus === "pending") {
+  if (kycStatus === "pending") {
     return (
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardContent className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <Clock className="h-16 w-16 text-yellow-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">KYC Under Review</h3>
-            <p className="text-slate-300">Your documents have been submitted and are being reviewed</p>
-            <p className="text-slate-400 text-sm mt-2">We'll notify you once the verification is complete</p>
-            <Badge className="mt-4 bg-yellow-500/20 text-yellow-400 border-yellow-500/30">Under Review</Badge>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  // Show rejected status
-  if (currentUser?.kycStatus === "rejected") {
-    return (
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardContent className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <AlertCircle className="h-16 w-16 text-red-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">KYC Rejected</h3>
-            <p className="text-slate-300">Your KYC application was not approved</p>
-            {currentUser?.kycData?.rejectionReason && (
-              <div className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
-                <p className="text-red-300 text-sm">
-                  <strong>Reason:</strong> {currentUser.kycData.rejectionReason}
-                </p>
-              </div>
-            )}
-            <Badge className="mt-4 bg-red-500/20 text-red-400 border-red-500/30">Rejected</Badge>
-            <div className="mt-4">
-              <Button onClick={() => window.location.reload()} className="bg-blue-600 hover:bg-blue-700 text-white">
-                Resubmit KYC
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  // Show success message after submission
-  if (submitStatus === "success") {
-    return (
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardContent className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <CheckCircle className="h-16 w-16 text-green-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">KYC Submitted Successfully</h3>
-            <p className="text-slate-300">Your documents have been submitted for review</p>
-            <p className="text-slate-400 text-sm mt-2">We'll notify you once the verification is complete</p>
-            <Badge className="mt-4 bg-yellow-500/20 text-yellow-400 border-yellow-500/30">Under Review</Badge>
-          </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-yellow-600">KYC Under Review</CardTitle>
+          <CardDescription>
+            Your KYC information has been submitted and is currently under review. We'll notify you once the review is
+            complete.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+            Pending Review
+          </Badge>
         </CardContent>
       </Card>
     )
   }
 
   return (
-    <div className="space-y-6">
-      {/* Status Header */}
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              {getStatusIcon(currentUser?.kycStatus)}
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <Tabs defaultValue="personal" className="w-full">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="personal">Personal</TabsTrigger>
+          <TabsTrigger value="identity">Identity</TabsTrigger>
+          <TabsTrigger value="address">Address</TabsTrigger>
+          <TabsTrigger value="employment">Employment</TabsTrigger>
+          <TabsTrigger value="compliance">Compliance</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="personal" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Personal Information</CardTitle>
+              <CardDescription>Please provide your basic personal information.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="firstName">First Name *</Label>
+                  <Input
+                    id="firstName"
+                    value={formData.firstName}
+                    onChange={(e) => handleInputChange("firstName", e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Input
+                    id="lastName"
+                    value={formData.lastName}
+                    onChange={(e) => handleInputChange("lastName", e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
               <div>
-                <CardTitle className="text-white">KYC Verification Status</CardTitle>
-                <CardDescription className="text-slate-300">
-                  Complete your identity verification to access all features
-                </CardDescription>
-              </div>
-            </div>
-            <Badge className={getStatusColor(currentUser?.kycStatus)}>
-              {currentUser?.kycStatus?.replace("_", " ").toUpperCase() || "NOT STARTED"}
-            </Badge>
-          </div>
-        </CardHeader>
-      </Card>
-
-      {/* Error Message */}
-      {submitStatus === "error" && errorMessage && (
-        <Card className="bg-red-500/10 border-red-500/20">
-          <CardContent className="p-4">
-            <div className="flex items-center space-x-2">
-              <AlertCircle className="h-5 w-5 text-red-400" />
-              <p className="text-red-300">{errorMessage}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* KYC Form */}
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardHeader>
-          <CardTitle className="text-white">Personal Information</CardTitle>
-          <CardDescription className="text-slate-300">
-            Please provide accurate information as it appears on your official documents
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Personal Details */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName" className="text-white">
-                  First Name *
-                </Label>
-                <Input
-                  id="firstName"
-                  value={formData.firstName}
-                  onChange={(e) => handleInputChange("firstName", e.target.value)}
-                  className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                  placeholder="Enter your first name"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName" className="text-white">
-                  Last Name *
-                </Label>
-                <Input
-                  id="lastName"
-                  value={formData.lastName}
-                  onChange={(e) => handleInputChange("lastName", e.target.value)}
-                  className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                  placeholder="Enter your last name"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="dateOfBirth" className="text-white">
-                  Date of Birth *
-                </Label>
+                <Label htmlFor="dateOfBirth">Date of Birth *</Label>
                 <Input
                   id="dateOfBirth"
                   type="date"
                   value={formData.dateOfBirth}
                   onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
-                  className="bg-white/10 border-white/20 text-white"
                   required
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="nationality" className="text-white">
-                  Nationality *
-                </Label>
-                <Select onValueChange={(value) => handleInputChange("nationality", value)} value={formData.nationality}>
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                    <SelectValue placeholder="Select nationality" />
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="nationality">Nationality *</Label>
+                  <Select
+                    value={formData.nationality}
+                    onValueChange={(value) => handleInputChange("nationality", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select nationality" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {countries.map((country) => (
+                        <SelectItem key={country.code} value={country.code}>
+                          {country.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="countryOfResidence">Country of Residence *</Label>
+                  <Select
+                    value={formData.countryOfResidence}
+                    onValueChange={(value) => handleInputChange("countryOfResidence", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select country" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {countries.map((country) => (
+                        <SelectItem key={country.code} value={country.code}>
+                          {country.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="identity" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Identity Document</CardTitle>
+              <CardDescription>
+                Please provide your government-issued ID information and upload a clear photo.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="documentType">Document Type *</Label>
+                <Select
+                  value={formData.documentType}
+                  onValueChange={(value) => handleInputChange("documentType", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select document type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="passport">Passport</SelectItem>
+                    <SelectItem value="drivers_license">Driver's License</SelectItem>
+                    <SelectItem value="national_id">National ID Card</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="documentNumber">Document Number *</Label>
+                <Input
+                  id="documentNumber"
+                  value={formData.documentNumber}
+                  onChange={(e) => handleInputChange("documentNumber", e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="documentIssueDate">Issue Date *</Label>
+                  <Input
+                    id="documentIssueDate"
+                    type="date"
+                    value={formData.documentIssueDate}
+                    onChange={(e) => handleInputChange("documentIssueDate", e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="documentExpiryDate">Expiry Date *</Label>
+                  <Input
+                    id="documentExpiryDate"
+                    type="date"
+                    value={formData.documentExpiryDate}
+                    onChange={(e) => handleInputChange("documentExpiryDate", e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="documentIssuingCountry">Issuing Country *</Label>
+                <Select
+                  value={formData.documentIssuingCountry}
+                  onValueChange={(value) => handleInputChange("documentIssuingCountry", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select country" />
                   </SelectTrigger>
                   <SelectContent>
                     {countries.map((country) => (
@@ -387,191 +398,106 @@ export function KYCForm({ user: initialUser }: KYCFormProps = {}) {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="countryOfResidence" className="text-white">
-                Country of Residence *
-              </Label>
-              <Select
-                onValueChange={(value) => handleInputChange("countryOfResidence", value)}
-                value={formData.countryOfResidence}
-              >
-                <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                  <SelectValue placeholder="Select country of residence" />
-                </SelectTrigger>
-                <SelectContent>
-                  {countries.map((country) => (
-                    <SelectItem key={country.code} value={country.code}>
-                      {country.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Identity Document */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">Identity Document</h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="documentType" className="text-white">
-                    Document Type *
-                  </Label>
-                  <Select
-                    onValueChange={(value) => handleInputChange("documentType", value)}
-                    value={formData.documentType}
-                  >
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select document type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="passport">Passport</SelectItem>
-                      <SelectItem value="drivers_license">Driver's License</SelectItem>
-                      <SelectItem value="national_id">National ID Card</SelectItem>
-                      <SelectItem value="other">Other Government ID</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="documentNumber" className="text-white">
-                    Document Number *
-                  </Label>
-                  <Input
-                    id="documentNumber"
-                    value={formData.documentNumber}
-                    onChange={(e) => handleInputChange("documentNumber", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="Enter document number"
-                    required
-                  />
-                </div>
+              <div>
+                <Label htmlFor="idDocument">Upload ID Document *</Label>
+                <Input
+                  id="idDocument"
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) handleFileUpload(file, "idDocument")
+                  }}
+                  disabled={uploadingFiles.idDocument}
+                />
+                {uploadingFiles.idDocument && <p className="text-sm text-gray-500">Uploading...</p>}
+                {formData.idDocumentFile && <p className="text-sm text-green-600">✓ File uploaded</p>}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="documentIssueDate" className="text-white">
-                    Issue Date *
-                  </Label>
-                  <Input
-                    id="documentIssueDate"
-                    type="date"
-                    value={formData.documentIssueDate}
-                    onChange={(e) => handleInputChange("documentIssueDate", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="documentExpiryDate" className="text-white">
-                    Expiry Date *
-                  </Label>
-                  <Input
-                    id="documentExpiryDate"
-                    type="date"
-                    value={formData.documentExpiryDate}
-                    onChange={(e) => handleInputChange("documentExpiryDate", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="documentIssuingCountry" className="text-white">
-                    Issuing Country *
-                  </Label>
-                  <Select
-                    onValueChange={(value) => handleInputChange("documentIssuingCountry", value)}
-                    value={formData.documentIssuingCountry}
-                  >
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {countries.map((country) => (
-                        <SelectItem key={country.code} value={country.code}>
-                          {country.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div>
+                <Label htmlFor="selfie">Upload Selfie *</Label>
+                <Input
+                  id="selfie"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) handleFileUpload(file, "selfie")
+                  }}
+                  disabled={uploadingFiles.selfie}
+                />
+                {uploadingFiles.selfie && <p className="text-sm text-gray-500">Uploading...</p>}
+                {formData.selfieFile && <p className="text-sm text-green-600">✓ File uploaded</p>}
+                <p className="text-sm text-gray-500">Please take a clear selfie holding your ID document</p>
               </div>
-            </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-            {/* Address Information */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">Address Information</h3>
-
-              <div className="space-y-2">
-                <Label htmlFor="streetAddress" className="text-white">
-                  Street Address *
-                </Label>
+        <TabsContent value="address" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Address Information</CardTitle>
+              <CardDescription>
+                Please provide your current residential address and upload proof of address.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="streetAddress">Street Address *</Label>
                 <Input
                   id="streetAddress"
                   value={formData.streetAddress}
                   onChange={(e) => handleInputChange("streetAddress", e.target.value)}
-                  className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                  placeholder="123 Main Street"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="city" className="text-white">
-                    City *
-                  </Label>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="city">City *</Label>
                   <Input
                     id="city"
                     value={formData.city}
                     onChange={(e) => handleInputChange("city", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="New York"
                     required
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="postalCode" className="text-white">
-                    Postal Code *
-                  </Label>
+                <div>
+                  <Label htmlFor="postalCode">Postal Code *</Label>
                   <Input
                     id="postalCode"
                     value={formData.postalCode}
                     onChange={(e) => handleInputChange("postalCode", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="10001"
                     required
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="country" className="text-white">
-                    Country *
-                  </Label>
-                  <Select onValueChange={(value) => handleInputChange("country", value)} value={formData.country}>
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {countries.map((country) => (
-                        <SelectItem key={country.code} value={country.code}>
-                          {country.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="addressProofType" className="text-white">
-                  Address Proof Type *
-                </Label>
+              <div>
+                <Label htmlFor="country">Country *</Label>
+                <Select value={formData.country} onValueChange={(value) => handleInputChange("country", value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map((country) => (
+                      <SelectItem key={country.code} value={country.code}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="addressProofType">Address Proof Type *</Label>
                 <Select
-                  onValueChange={(value) => handleInputChange("addressProofType", value)}
                   value={formData.addressProofType}
+                  onValueChange={(value) => handleInputChange("addressProofType", value)}
                 >
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                  <SelectTrigger>
                     <SelectValue placeholder="Select proof type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -582,482 +508,309 @@ export function KYCForm({ user: initialUser }: KYCFormProps = {}) {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
 
-            {/* Employment Information */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">Employment Information</h3>
+              <div>
+                <Label htmlFor="addressProof">Upload Address Proof *</Label>
+                <Input
+                  id="addressProof"
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) handleFileUpload(file, "addressProof")
+                  }}
+                  disabled={uploadingFiles.addressProof}
+                />
+                {uploadingFiles.addressProof && <p className="text-sm text-gray-500">Uploading...</p>}
+                {formData.addressProofFile && <p className="text-sm text-green-600">✓ File uploaded</p>}
+                <p className="text-sm text-gray-500">Document must be dated within the last 3 months</p>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="employmentStatus" className="text-white">
-                    Employment Status *
-                  </Label>
-                  <Select
-                    onValueChange={(value) => handleInputChange("employmentStatus", value)}
-                    value={formData.employmentStatus}
-                  >
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="employed">Employed</SelectItem>
-                      <SelectItem value="self_employed">Self-Employed</SelectItem>
-                      <SelectItem value="unemployed">Unemployed</SelectItem>
-                      <SelectItem value="student">Student</SelectItem>
-                      <SelectItem value="retired">Retired</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="occupation" className="text-white">
-                    Occupation *
-                  </Label>
-                  <Input
-                    id="occupation"
-                    value={formData.occupation}
-                    onChange={(e) => handleInputChange("occupation", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="Software Engineer"
-                    required
-                  />
-                </div>
+        <TabsContent value="employment" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Employment & Financial Information</CardTitle>
+              <CardDescription>
+                Please provide information about your employment and financial situation.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="employmentStatus">Employment Status *</Label>
+                <Select
+                  value={formData.employmentStatus}
+                  onValueChange={(value) => handleInputChange("employmentStatus", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select employment status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="employed">Employed</SelectItem>
+                    <SelectItem value="self_employed">Self-Employed</SelectItem>
+                    <SelectItem value="unemployed">Unemployed</SelectItem>
+                    <SelectItem value="retired">Retired</SelectItem>
+                    <SelectItem value="student">Student</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
-              {formData.employmentStatus === "employed" && (
-                <div className="space-y-2">
-                  <Label htmlFor="employer" className="text-white">
-                    Employer
-                  </Label>
+              <div>
+                <Label htmlFor="occupation">Occupation *</Label>
+                <Input
+                  id="occupation"
+                  value={formData.occupation}
+                  onChange={(e) => handleInputChange("occupation", e.target.value)}
+                  required
+                />
+              </div>
+
+              {(formData.employmentStatus === "employed" || formData.employmentStatus === "self_employed") && (
+                <div>
+                  <Label htmlFor="employer">Employer/Company Name</Label>
                   <Input
                     id="employer"
                     value={formData.employer}
                     onChange={(e) => handleInputChange("employer", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="Company name"
                   />
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="annualIncome" className="text-white">
-                    Annual Income *
-                  </Label>
-                  <Select
-                    onValueChange={(value) => handleInputChange("annualIncome", value)}
-                    value={formData.annualIncome}
-                  >
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select income range" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="0-25000">$0 - $25,000</SelectItem>
-                      <SelectItem value="25000-50000">$25,000 - $50,000</SelectItem>
-                      <SelectItem value="50000-100000">$50,000 - $100,000</SelectItem>
-                      <SelectItem value="100000-250000">$100,000 - $250,000</SelectItem>
-                      <SelectItem value="250000+">$250,000+</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="sourceOfFunds" className="text-white">
-                    Source of Funds *
-                  </Label>
-                  <Select
-                    onValueChange={(value) => handleInputChange("sourceOfFunds", value)}
-                    value={formData.sourceOfFunds}
-                  >
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select source" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="salary">Salary/Employment</SelectItem>
-                      <SelectItem value="business">Business Income</SelectItem>
-                      <SelectItem value="investments">Investment Returns</SelectItem>
-                      <SelectItem value="savings">Personal Savings</SelectItem>
-                      <SelectItem value="inheritance">Inheritance</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div>
+                <Label htmlFor="annualIncome">Annual Income *</Label>
+                <Select
+                  value={formData.annualIncome}
+                  onValueChange={(value) => handleInputChange("annualIncome", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select income range" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0-25000">$0 - $25,000</SelectItem>
+                    <SelectItem value="25000-50000">$25,000 - $50,000</SelectItem>
+                    <SelectItem value="50000-100000">$50,000 - $100,000</SelectItem>
+                    <SelectItem value="100000-250000">$100,000 - $250,000</SelectItem>
+                    <SelectItem value="250000-500000">$250,000 - $500,000</SelectItem>
+                    <SelectItem value="500000+">$500,000+</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="sourceOfFunds">Source of Funds *</Label>
+                <Select
+                  value={formData.sourceOfFunds}
+                  onValueChange={(value) => handleInputChange("sourceOfFunds", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select source of funds" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="salary">Salary/Employment Income</SelectItem>
+                    <SelectItem value="business">Business Income</SelectItem>
+                    <SelectItem value="investments">Investment Returns</SelectItem>
+                    <SelectItem value="inheritance">Inheritance</SelectItem>
+                    <SelectItem value="savings">Personal Savings</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {formData.sourceOfFunds === "other" && (
-                <div className="space-y-2">
-                  <Label htmlFor="sourceOfFundsDetails" className="text-white">
-                    Source of Funds Details
-                  </Label>
+                <div>
+                  <Label htmlFor="sourceOfFundsDetails">Please specify source of funds</Label>
                   <Textarea
                     id="sourceOfFundsDetails"
                     value={formData.sourceOfFundsDetails}
                     onChange={(e) => handleInputChange("sourceOfFundsDetails", e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                    placeholder="Please provide details about your source of funds"
                   />
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="investmentPurpose" className="text-white">
-                    Investment Purpose *
-                  </Label>
-                  <Select
-                    onValueChange={(value) => handleInputChange("investmentPurpose", value)}
-                    value={formData.investmentPurpose}
-                  >
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select purpose" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="long_term_investment">Long-term Investment</SelectItem>
-                      <SelectItem value="short_term_trading">Short-term Trading</SelectItem>
-                      <SelectItem value="portfolio_diversification">Portfolio Diversification</SelectItem>
-                      <SelectItem value="speculation">Speculation</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="expectedInvestmentAmount" className="text-white">
-                    Expected Investment Amount *
-                  </Label>
-                  <Select
-                    onValueChange={(value) => handleInputChange("expectedInvestmentAmount", value)}
-                    value={formData.expectedInvestmentAmount}
-                  >
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                      <SelectValue placeholder="Select amount range" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="0-1000">$0 - $1,000</SelectItem>
-                      <SelectItem value="1000-5000">$1,000 - $5,000</SelectItem>
-                      <SelectItem value="5000-10000">$5,000 - $10,000</SelectItem>
-                      <SelectItem value="10000-50000">$10,000 - $50,000</SelectItem>
-                      <SelectItem value="50000+">$50,000+</SelectItem>
-                    </SelectContent>
-                  </Select>
+              <div>
+                <Label htmlFor="investmentPurpose">Investment Purpose *</Label>
+                <Select
+                  value={formData.investmentPurpose}
+                  onValueChange={(value) => handleInputChange("investmentPurpose", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select investment purpose" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="long_term_investment">Long-term Investment</SelectItem>
+                    <SelectItem value="short_term_trading">Short-term Trading</SelectItem>
+                    <SelectItem value="portfolio_diversification">Portfolio Diversification</SelectItem>
+                    <SelectItem value="retirement_planning">Retirement Planning</SelectItem>
+                    <SelectItem value="speculation">Speculation</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="expectedInvestmentAmount">Expected Investment Amount *</Label>
+                <Select
+                  value={formData.expectedInvestmentAmount}
+                  onValueChange={(value) => handleInputChange("expectedInvestmentAmount", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select investment amount" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0-1000">$0 - $1,000</SelectItem>
+                    <SelectItem value="1000-5000">$1,000 - $5,000</SelectItem>
+                    <SelectItem value="5000-10000">$5,000 - $10,000</SelectItem>
+                    <SelectItem value="10000-50000">$10,000 - $50,000</SelectItem>
+                    <SelectItem value="50000-100000">$50,000 - $100,000</SelectItem>
+                    <SelectItem value="100000+">$100,000+</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="compliance" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Compliance & Legal</CardTitle>
+              <CardDescription>Please answer the following compliance questions and accept our terms.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Are you a Politically Exposed Person (PEP)? *</Label>
+                <div className="flex space-x-4">
+                  <label className="flex items-center space-x-2">
+                    <input
+                      type="radio"
+                      name="isPEP"
+                      checked={formData.isPEP === true}
+                      onChange={() => handleInputChange("isPEP", true)}
+                    />
+                    <span>Yes</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input
+                      type="radio"
+                      name="isPEP"
+                      checked={formData.isPEP === false}
+                      onChange={() => handleInputChange("isPEP", false)}
+                    />
+                    <span>No</span>
+                  </label>
                 </div>
               </div>
-            </div>
 
-            {/* Document Upload */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">Document Upload</h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* ID Document */}
-                <div className="space-y-2">
-                  <Label className="text-white">ID Document *</Label>
-                  <div className="border-2 border-dashed border-white/20 rounded-lg p-6 text-center hover:border-white/40 transition-colors">
-                    <input
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={(e) => handleFileChange("idDocument", e.target.files?.[0] || null)}
-                      className="hidden"
-                      id="idDocument"
-                    />
-                    <label htmlFor="idDocument" className="cursor-pointer">
-                      {files.idDocument ? (
-                        <div className="space-y-2">
-                          <FileText className="h-8 w-8 text-green-400 mx-auto" />
-                          <p className="text-sm text-green-400">{files.idDocument.name}</p>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.preventDefault()
-                              handleFileChange("idDocument", null)
-                            }}
-                            className="text-red-400 hover:text-red-300"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <Upload className="h-8 w-8 text-slate-400 mx-auto" />
-                          <p className="text-sm text-slate-300">Upload ID Document</p>
-                          <p className="text-xs text-slate-400">PNG, JPG or PDF</p>
-                        </div>
-                      )}
-                    </label>
-                  </div>
+              {formData.isPEP && (
+                <div>
+                  <Label htmlFor="pepDetails">Please provide details about your PEP status</Label>
+                  <Textarea
+                    id="pepDetails"
+                    value={formData.pepDetails}
+                    onChange={(e) => handleInputChange("pepDetails", e.target.value)}
+                  />
                 </div>
+              )}
 
-                {/* Proof of Address */}
-                <div className="space-y-2">
-                  <Label className="text-white">Proof of Address *</Label>
-                  <div className="border-2 border-dashed border-white/20 rounded-lg p-6 text-center hover:border-white/40 transition-colors">
+              <div className="space-y-2">
+                <Label>Are you the beneficial owner of the funds? *</Label>
+                <div className="flex space-x-4">
+                  <label className="flex items-center space-x-2">
                     <input
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={(e) => handleFileChange("proofOfAddress", e.target.files?.[0] || null)}
-                      className="hidden"
-                      id="proofOfAddress"
+                      type="radio"
+                      name="isBeneficialOwner"
+                      checked={formData.isBeneficialOwner === true}
+                      onChange={() => handleInputChange("isBeneficialOwner", true)}
                     />
-                    <label htmlFor="proofOfAddress" className="cursor-pointer">
-                      {files.proofOfAddress ? (
-                        <div className="space-y-2">
-                          <FileText className="h-8 w-8 text-green-400 mx-auto" />
-                          <p className="text-sm text-green-400">{files.proofOfAddress.name}</p>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.preventDefault()
-                              handleFileChange("proofOfAddress", null)
-                            }}
-                            className="text-red-400 hover:text-red-300"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <Upload className="h-8 w-8 text-slate-400 mx-auto" />
-                          <p className="text-sm text-slate-300">Upload Proof of Address</p>
-                          <p className="text-xs text-slate-400">Utility bill or bank statement</p>
-                        </div>
-                      )}
-                    </label>
-                  </div>
-                </div>
-
-                {/* Selfie */}
-                <div className="space-y-2">
-                  <Label className="text-white">Selfie with ID *</Label>
-                  <div className="border-2 border-dashed border-white/20 rounded-lg p-6 text-center hover:border-white/40 transition-colors">
+                    <span>Yes</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
                     <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleFileChange("selfie", e.target.files?.[0] || null)}
-                      className="hidden"
-                      id="selfie"
+                      type="radio"
+                      name="isBeneficialOwner"
+                      checked={formData.isBeneficialOwner === false}
+                      onChange={() => handleInputChange("isBeneficialOwner", false)}
                     />
-                    <label htmlFor="selfie" className="cursor-pointer">
-                      {files.selfie ? (
-                        <div className="space-y-2">
-                          <FileText className="h-8 w-8 text-green-400 mx-auto" />
-                          <p className="text-sm text-green-400">{files.selfie.name}</p>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.preventDefault()
-                              handleFileChange("selfie", null)
-                            }}
-                            className="text-red-400 hover:text-red-300"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <Upload className="h-8 w-8 text-slate-400 mx-auto" />
-                          <p className="text-sm text-slate-300">Upload Selfie</p>
-                          <p className="text-xs text-slate-400">Hold your ID next to your face</p>
-                        </div>
-                      )}
-                    </label>
-                  </div>
+                    <span>No</span>
+                  </label>
                 </div>
               </div>
-            </div>
 
-            {/* Compliance Declarations */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">Compliance Declarations</h3>
+              {!formData.isBeneficialOwner && (
+                <div>
+                  <Label htmlFor="beneficialOwnerDetails">Please provide details about the beneficial owner</Label>
+                  <Textarea
+                    id="beneficialOwnerDetails"
+                    value={formData.beneficialOwnerDetails}
+                    onChange={(e) => handleInputChange("beneficialOwnerDetails", e.target.value)}
+                  />
+                </div>
+              )}
 
               <div className="space-y-4">
-                <div className="flex items-start space-x-3">
+                <label className="flex items-center space-x-2">
                   <input
                     type="checkbox"
-                    id="isPEP"
-                    checked={formData.isPEP}
-                    onChange={(e) => handleInputChange("isPEP", e.target.checked)}
-                    className="mt-1"
-                  />
-                  <div className="space-y-1">
-                    <Label htmlFor="isPEP" className="text-white">
-                      I am a Politically Exposed Person (PEP)
-                    </Label>
-                    <p className="text-xs text-slate-400">
-                      A PEP is someone who holds or has held a prominent public position
-                    </p>
-                  </div>
-                </div>
-
-                {formData.isPEP && (
-                  <div className="space-y-2">
-                    <Label htmlFor="pepDetails" className="text-white">
-                      PEP Details *
-                    </Label>
-                    <Textarea
-                      id="pepDetails"
-                      value={formData.pepDetails}
-                      onChange={(e) => handleInputChange("pepDetails", e.target.value)}
-                      className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                      placeholder="Please provide details about your political exposure"
-                      required={formData.isPEP}
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-start space-x-3">
-                  <input
-                    type="checkbox"
-                    id="isBeneficialOwner"
-                    checked={formData.isBeneficialOwner}
-                    onChange={(e) => handleInputChange("isBeneficialOwner", e.target.checked)}
-                    className="mt-1"
-                  />
-                  <div className="space-y-1">
-                    <Label htmlFor="isBeneficialOwner" className="text-white">
-                      I am the beneficial owner of this account
-                    </Label>
-                    <p className="text-xs text-slate-400">Check this if you are acting on behalf of someone else</p>
-                  </div>
-                </div>
-
-                {!formData.isBeneficialOwner && (
-                  <div className="space-y-2">
-                    <Label htmlFor="beneficialOwnerDetails" className="text-white">
-                      Beneficial Owner Details *
-                    </Label>
-                    <Textarea
-                      id="beneficialOwnerDetails"
-                      value={formData.beneficialOwnerDetails}
-                      onChange={(e) => handleInputChange("beneficialOwnerDetails", e.target.value)}
-                      className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
-                      placeholder="Please provide details about the beneficial owner"
-                      required={!formData.isBeneficialOwner}
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-start space-x-3">
-                  <input
-                    type="checkbox"
-                    id="sanctionsCheck"
                     checked={formData.sanctionsCheck}
                     onChange={(e) => handleInputChange("sanctionsCheck", e.target.checked)}
-                    className="mt-1"
-                    required
                   />
-                  <Label htmlFor="sanctionsCheck" className="text-white">
-                    I confirm that I am not subject to any sanctions or restrictions *
-                  </Label>
-                </div>
+                  <span className="text-sm">I confirm that I am not subject to any sanctions or restrictions *</span>
+                </label>
 
-                <div className="flex items-start space-x-3">
+                <label className="flex items-center space-x-2">
                   <input
                     type="checkbox"
-                    id="termsAccepted"
                     checked={formData.termsAccepted}
                     onChange={(e) => handleInputChange("termsAccepted", e.target.checked)}
-                    className="mt-1"
-                    required
                   />
-                  <Label htmlFor="termsAccepted" className="text-white">
-                    I accept the Terms and Conditions *
-                  </Label>
-                </div>
+                  <span className="text-sm">
+                    I accept the{" "}
+                    <a href="/terms" className="text-blue-600 hover:underline">
+                      Terms and Conditions
+                    </a>{" "}
+                    *
+                  </span>
+                </label>
 
-                <div className="flex items-start space-x-3">
+                <label className="flex items-center space-x-2">
                   <input
                     type="checkbox"
-                    id="privacyPolicyAccepted"
                     checked={formData.privacyPolicyAccepted}
                     onChange={(e) => handleInputChange("privacyPolicyAccepted", e.target.checked)}
-                    className="mt-1"
-                    required
                   />
-                  <Label htmlFor="privacyPolicyAccepted" className="text-white">
-                    I accept the Privacy Policy *
-                  </Label>
-                </div>
+                  <span className="text-sm">
+                    I accept the{" "}
+                    <a href="/privacy" className="text-blue-600 hover:underline">
+                      Privacy Policy
+                    </a>{" "}
+                    *
+                  </span>
+                </label>
 
-                <div className="flex items-start space-x-3">
+                <label className="flex items-center space-x-2">
                   <input
                     type="checkbox"
-                    id="marketingConsent"
                     checked={formData.marketingConsent}
                     onChange={(e) => handleInputChange("marketingConsent", e.target.checked)}
-                    className="mt-1"
                   />
-                  <Label htmlFor="marketingConsent" className="text-white">
-                    I consent to receiving marketing communications
-                  </Label>
-                </div>
+                  <span className="text-sm">I consent to receiving marketing communications (optional)</span>
+                </label>
               </div>
-            </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
-            {/* Submit Button */}
-            <div className="flex justify-end space-x-4 pt-6">
-              <Button
-                type="button"
-                variant="outline"
-                className="border-white/20 text-white hover:bg-white/10 bg-transparent"
-                disabled={isSubmitting}
-              >
-                Save Draft
-              </Button>
-              <Button
-                type="submit"
-                disabled={
-                  isSubmitting || !formData.termsAccepted || !formData.privacyPolicyAccepted || !formData.sanctionsCheck
-                }
-                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Clock className="h-4 w-4 mr-2 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  "Submit for Verification"
-                )}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Requirements */}
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardHeader>
-          <CardTitle className="text-white">Verification Requirements</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-3">
-              <h4 className="font-semibold text-white">Accepted ID Documents:</h4>
-              <ul className="space-y-1 text-sm text-slate-300">
-                <li>• Government-issued passport</li>
-                <li>• Driver's license</li>
-                <li>• National ID card</li>
-                <li>• State-issued ID card</li>
-              </ul>
-            </div>
-            <div className="space-y-3">
-              <h4 className="font-semibold text-white">Document Requirements:</h4>
-              <ul className="space-y-1 text-sm text-slate-300">
-                <li>• Clear, high-resolution images</li>
-                <li>• All corners visible</li>
-                <li>• No glare or shadows</li>
-                <li>• Documents must be valid and unexpired</li>
-              </ul>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+      <div className="flex justify-end">
+        <Button
+          type="submit"
+          disabled={isLoading || !formData.termsAccepted || !formData.privacyPolicyAccepted}
+          className="w-full sm:w-auto"
+        >
+          {isLoading ? "Submitting..." : "Submit KYC Application"}
+        </Button>
+      </div>
+    </form>
   )
 }
-
-export default KYCForm
