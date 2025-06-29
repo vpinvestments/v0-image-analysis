@@ -220,6 +220,13 @@ export default function SupportManager() {
     return iconMap[category] || <HelpCircle className="h-4 w-4" />
   }
 
+  // Replace the existing avatar generation functions with these safer versions:
+
+  const getInitials = (name: string | undefined | null): string => {
+    if (!name || typeof name !== "string") return "?"
+    return name.charAt(0).toUpperCase()
+  }
+
   if (loading) {
     return (
       <Card>
@@ -403,8 +410,9 @@ export default function SupportManager() {
             <Card>
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
+                  {/* In the Original Message section, replace: */}
                   <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                    {selectedTicket?.user_name.charAt(0)}
+                    {getInitials(selectedTicket?.user_name)}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
@@ -426,17 +434,17 @@ export default function SupportManager() {
                 <Card key={message.id}>
                   <CardContent className="p-4">
                     <div className="flex items-start gap-3">
+                      {/* In the Messages section, replace: */}
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold ${
                           message.is_internal ? "bg-purple-500" : "bg-blue-500"
                         }`}
                       >
-                        {message.is_internal
-                          ? (message.admin_name || "A").charAt(0)
-                          : (message.user_name || "U").charAt(0)}
+                        {message.is_internal ? getInitials(message.admin_name) : getInitials(message.user_name)}
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
+                          {/* Also update the name display to handle undefined names: */}
                           <span className="font-medium">
                             {message.is_internal ? message.admin_name || "Support" : message.user_name || "Customer"}
                           </span>

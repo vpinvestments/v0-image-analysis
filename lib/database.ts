@@ -18,6 +18,8 @@ export interface SupportTicket {
   user_id?: string
   email: string
   name: string
+  user_name?: string // Add this field
+  user_email?: string // Add this field
   subject: string
   message: string
   category: string
@@ -85,6 +87,8 @@ const mockTickets: SupportTicket[] = [
     user_id: "1",
     email: "test@example.com",
     name: "Test User",
+    user_name: "Test User", // Add this field
+    user_email: "test@example.com", // Add this field
     subject: "Login Issues",
     message:
       "I'm having trouble logging into my account. When I try to enter my credentials, the page just refreshes without any error message.",
@@ -100,6 +104,8 @@ const mockTickets: SupportTicket[] = [
     user_id: "1",
     email: "test@example.com",
     name: "Test User",
+    user_name: "Test User", // Add this field
+    user_email: "test@example.com", // Add this field
     subject: "Trading Platform Performance",
     message:
       "The trading platform is running very slowly today. Orders are taking a long time to execute and the charts are not updating in real-time.",
@@ -115,6 +121,8 @@ const mockTickets: SupportTicket[] = [
     user_id: "2",
     email: "admin@vpinvestments.com",
     name: "Admin User",
+    user_name: "Admin User", // Add this field
+    user_email: "admin@vpinvestments.com", // Add this field
     subject: "Feature Request - Dark Mode",
     message: "It would be great to have a dark mode option for the dashboard. Many users have requested this feature.",
     category: "general",

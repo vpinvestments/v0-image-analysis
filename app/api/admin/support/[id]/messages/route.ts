@@ -5,7 +5,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   try {
     const ticketId = params.id
     const body = await request.json()
-    const { message, isInternal = true, adminName = "Support Team" } = body
+    const { message, is_internal = true, admin_name = "Support Team" } = body
 
     console.log("🎫 Admin API: Adding admin message to ticket:", ticketId)
 
@@ -16,8 +16,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     const newMessage = await db.createSupportMessage({
       ticket_id: ticketId,
       message: message.trim(),
-      is_internal: isInternal,
-      admin_name: adminName,
+      is_internal: is_internal,
+      admin_name: admin_name,
     })
 
     console.log("🎫 Admin API: ✅ Admin message added to ticket")
