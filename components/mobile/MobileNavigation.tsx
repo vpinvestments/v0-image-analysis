@@ -1,65 +1,88 @@
 "use client"
 
-import { useState } from "react"
-import { Dialog } from "@headlessui/react"
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline"
-import { NavLink } from "react-router-dom"
+import { HomeIcon, DocumentDuplicateIcon, UsersIcon, ChartBarIcon } from "@heroicons/react/outline"
+import { BellIcon, CogIcon, CreditCardIcon, KeyIcon, LogoutIcon, UserCircleIcon } from "@heroicons/react/solid"
+import { useTheme } from "next-themes"
+import { useRouter } from "next/router"
+import { useEffect, useState } from "react"
+
+import { classNames } from "@/utils/helpers"
 
 const navigation = [
-  { name: "Home", to: "/" },
-  { name: "About", to: "/about" },
-  { name: "Services", to: "/services" },
-  { name: "Contact", to: "/contact" },
+  { name: "Home", href: "/dashboard", icon: HomeIcon },
+  { name: "Projects", href: "/dashboard/projects", icon: DocumentDuplicateIcon },
+  { name: "Team", href: "/dashboard/team", icon: UsersIcon },
+  { name: "Reports", href: "/dashboard/reports", icon: ChartBarIcon },
+]
+const secondaryNavigation = [
+  { name: "Settings", href: "/dashboard/settings", icon: CogIcon },
+  { name: "Profile", href: "/dashboard/profile", icon: UserCircleIcon },
+]
+const profileNavigation = [
+  { name: "Your Profile", href: "#", icon: UserCircleIcon },
+  { name: "Notifications", href: "#", icon: BellIcon },
+  { name: "Security", href: "#", icon: KeyIcon },
+  { name: "Billing", href: "#", icon: CreditCardIcon },
+  { name: "Sign out", href: "#", icon: LogoutIcon },
 ]
 
 export default function MobileNavigation() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const router = useRouter()
+
+  useEffect(() => {
+    // Set the body class based on the current route
+    const handleRouteChange = (url: string) => {
+      document.body.className = url.replace("/", "")
+    }
+
+    router.events.on("routeChangeComplete", handleRouteChange)
+
+    // Cleanup function to remove the event listener
+    return () => {
+      router.events.off("routeChangeComplete", handleRouteChange)
+    }
+  }, [router])
 
   return (
-    <header className="bg-gray-900">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Global">
-        <div className="flex lg:hidden">
-          <button
-            type="button"
-            className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-white"
-            onClick={() => setMobileMenuOpen(true)}
-          >
-            <span className="sr-only">Open main menu</span>
-            <Bars3Icon className="h-6 w-6" aria-hidden="true" />
-          </button>
-        </div>
-      </nav>
-      <Dialog as="div" className="lg:hidden" open={mobileMenuOpen} onClose={setMobileMenuOpen}>
-        <div className="fixed inset-0 z-10" />
-        <Dialog.Panel className="fixed inset-y-0 right-0 z-10 w-full overflow-y-auto bg-gray-900 px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-white/10">
-          <div className="flex items-center justify-between">
+    <>
+      <div className="border-b border-gray-200 bg-white px-4 py-5 sm:px-6">
+        <div className="-ml-4 -mt-2 flex flex-wrap items-center justify-between sm:flex-nowrap">
+          <div className="ml-4 mt-2">
+            <h3 className="text-lg font-medium leading-6 text-gray-900">Dashboard</h3>
+          </div>
+          <div className="ml-4 mt-2 flex-shrink-0">
             <button
               type="button"
-              className="-m-2.5 rounded-md p-2.5 text-white"
-              onClick={() => setMobileMenuOpen(false)}
+              className="relative inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             >
-              <span className="sr-only">Close menu</span>
-              <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+              Add funds
             </button>
           </div>
-          <div className="mt-6 flow-root">
-            <div className="-my-6 divide-y divide-white/10">
-              <div className="space-y-2 py-6">
-                {navigation.map((item) => (
-                  <NavLink
-                    key={item.name}
-                    to={item.to}
-                    className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-white hover:bg-gray-800"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {item.name}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Dialog.Panel>
-      </Dialog>
-    </header>
+        </div>
+      </div>
+      <div className="sm:hidden">
+        <div className="border-b border-gray-200">
+          <nav className="-mb-px flex space-x-8" aria-label="Tab list">
+            {navigation.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                className={classNames(
+                  router.pathname === item.href
+                    ? "border-indigo-500 text-indigo-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300",
+                  "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium",
+                )}
+                aria-current={router.pathname === item.href ? "page" : undefined}
+              >
+                {item.name}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </>
   )
 }

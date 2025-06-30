@@ -70,12 +70,6 @@ export function Navigation() {
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen)
-    // Toggle blur effect for mobile menu
-    if (!isMenuOpen) {
-      document.body.classList.add("menu-open")
-    } else {
-      document.body.classList.remove("menu-open")
-    }
   }
 
   const handleDropdownToggle = (dropdown: string, e?: React.MouseEvent) => {
@@ -104,30 +98,12 @@ export function Navigation() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  // Add/remove blur effect when dropdown opens/closes
-  useEffect(() => {
-    const mainContent = document.getElementById("main-content")
-    if (mainContent) {
-      if (openDropdown || isMenuOpen || isProfileOpen) {
-        mainContent.classList.add("blurred")
-      } else {
-        mainContent.classList.remove("blurred")
-      }
-    }
-  }, [openDropdown, isMenuOpen, isProfileOpen])
+  const handleNavigation = () => {
+    setIsMenuOpen(false)
+    setOpenDropdown(null)
+    setIsProfileOpen(false)
+  }
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      document.body.classList.remove("menu-open")
-      const mainContent = document.getElementById("main-content")
-      if (mainContent) {
-        mainContent.classList.remove("blurred")
-      }
-    }
-  }, [])
-
-  /* ---------- category definitions ---------- */
   const categories: DropdownCategory[] = [
     {
       name: "Market Data",
@@ -343,22 +319,8 @@ export function Navigation() {
 
   const isAdmin = user?.email === "admin@vpinvestments.com"
 
-  const handleNavigation = () => {
-    setIsMenuOpen(false)
-    setOpenDropdown(null)
-    setIsProfileOpen(false)
-    document.body.classList.remove("menu-open")
-    const mainContent = document.getElementById("main-content")
-    if (mainContent) {
-      mainContent.classList.remove("blurred")
-    }
-  }
-
   return (
     <>
-      {/* Blur Overlay */}
-      <div className={cn("page-blur-overlay", (openDropdown || isMenuOpen || isProfileOpen) && "active")} />
-
       <header className="glass-nav sticky top-0 z-50 border-b">
         <FluidContainer>
           <div className="flex items-center justify-between h-16">
@@ -398,7 +360,6 @@ export function Navigation() {
                     onMouseEnter={() => setOpenDropdown(category.name)}
                     onClick={(e) => {
                       e.preventDefault()
-                      // Navigate to category page on click
                       window.location.href = `/${category.name.toLowerCase().replace(/\s+/g, "-")}`
                     }}
                   >
@@ -414,7 +375,6 @@ export function Navigation() {
                     />
                   </button>
 
-                  {/* Desktop Dropdown */}
                   <div
                     className={cn(
                       "absolute left-0 mt-2 w-80 rounded-xl glass-dropdown shadow-2xl transition-all duration-200 ease-in-out transform origin-top-left z-50",
@@ -468,7 +428,6 @@ export function Navigation() {
             {/* Desktop Right Side */}
             <div className="hidden md:flex items-center space-x-4">
               {user ? (
-                /* Profile Dropdown for logged in users */
                 <div className="relative" ref={profileRef}>
                   <button
                     onClick={toggleProfileDropdown}
@@ -495,7 +454,6 @@ export function Navigation() {
                     />
                   </button>
 
-                  {/* Profile Dropdown Menu */}
                   <div
                     className={cn(
                       "absolute right-0 mt-2 w-56 rounded-xl glass-dropdown shadow-2xl transition-all duration-200 ease-in-out transform origin-top-right z-50",
@@ -503,7 +461,6 @@ export function Navigation() {
                     )}
                   >
                     <div className="py-2">
-                      {/* User Info */}
                       <div className="px-4 py-3 border-b border-white/20 dark:border-white/10">
                         <div className="flex items-center space-x-3">
                           {user.avatarUrl ? (
@@ -526,7 +483,6 @@ export function Navigation() {
                         </div>
                       </div>
 
-                      {/* Menu Items */}
                       <div className="py-1">
                         <Link
                           href="/dashboard"
@@ -569,7 +525,6 @@ export function Navigation() {
                   </div>
                 </div>
               ) : (
-                /* Login/Register buttons for non-logged in users */
                 <div className="flex items-center space-x-2">
                   <Button
                     variant="outline"
@@ -602,7 +557,6 @@ export function Navigation() {
           </div>
         </FluidContainer>
 
-        {/* Mobile Navigation */}
         {isMenuOpen && (
           <div className="md:hidden glass-mobile-menu border-t border-white/30 dark:border-white/20">
             <div className="px-2 pt-2 pb-3 space-y-1">
@@ -627,17 +581,7 @@ export function Navigation() {
                         ? "bg-white/30 dark:bg-white/15 text-blue-700 dark:text-blue-300"
                         : "hover:bg-white/20 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400",
                     )}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      // For mobile, toggle dropdown OR navigate based on user preference
-                      if (openDropdown === `mobile-${category.name}`) {
-                        // If dropdown is open, navigate to page
-                        window.location.href = `/${category.name.toLowerCase().replace(/\s+/g, "-")}`
-                      } else {
-                        // If dropdown is closed, open it
-                        handleDropdownToggle(`mobile-${category.name}`, e)
-                      }
-                    }}
+                    onClick={(e) => handleDropdownToggle(`mobile-${category.name}`, e)}
                     type="button"
                   >
                     <span className="flex items-center">
@@ -689,7 +633,6 @@ export function Navigation() {
               <div className="pt-4 space-y-2">
                 {user ? (
                   <div className="space-y-2">
-                    {/* User Profile Section */}
                     <div className="flex items-center space-x-3 px-3 py-2 glass-card rounded-md">
                       {user.avatarUrl ? (
                         <img
@@ -710,7 +653,6 @@ export function Navigation() {
                       </div>
                     </div>
 
-                    {/* Menu Items */}
                     <Button
                       variant="outline"
                       className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
@@ -721,28 +663,6 @@ export function Navigation() {
                         Dashboard
                       </Link>
                     </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full glass-button border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 nav-text bg-transparent"
-                      asChild
-                    >
-                      <Link href="/dashboard/profile" onClick={handleNavigation}>
-                        <Settings className="h-4 w-4 mr-1" />
-                        Profile Settings
-                      </Link>
-                    </Button>
-                    {isAdmin && (
-                      <Button
-                        variant="outline"
-                        className="w-full glass-button border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 nav-text bg-transparent"
-                        asChild
-                      >
-                        <Link href="/admin" onClick={handleNavigation}>
-                          <Crown className="h-4 w-4 mr-1" />
-                          Admin Panel
-                        </Link>
-                      </Button>
-                    )}
                     <Button
                       variant="outline"
                       className="w-full glass-button border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 nav-text bg-transparent"

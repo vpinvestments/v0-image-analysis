@@ -1,14 +1,32 @@
 import { neon } from "@neondatabase/serverless"
 
-const sql = neon(process.env.DATABASE_URL!)
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL environment variable is not set")
+}
+
+export const sql = neon(process.env.DATABASE_URL)
+
+export async function testConnection() {
+  try {
+    const result = await sql`SELECT 1 as test`
+    console.log("✅ Database connection successful")
+    return true
+  } catch (error) {
+    console.error("❌ Database connection failed:", error)
+    return false
+  }
+}
 
 export interface User {
   id: string
   email: string
   name: string
   password?: string
+  is_admin?: boolean
   isAdmin?: boolean
+  kyc_status?: string
   kycStatus?: string
+  created_at?: string
   createdAt?: string
 }
 
@@ -30,17 +48,6 @@ export interface SupportTicket {
   updated_at: string
 }
 
-export interface SupportMessage {
-  id: string
-  ticket_id: string
-  message: string
-  is_internal: boolean
-  user_id?: string
-  user_name?: string
-  admin_name?: string
-  created_at: string
-}
-
 export interface CreateSupportTicketData {
   userId?: string
   email: string
@@ -54,10 +61,21 @@ export interface CreateSupportTicketData {
 export interface CreateSupportMessageData {
   ticketId: string
   message: string
-  isInternal: boolean
+  isInternal?: boolean
   userId?: string
   userName?: string
   adminName?: string
+}
+
+export interface SupportMessage {
+  id: string
+  ticket_id: string
+  message: string
+  is_internal: boolean
+  user_id?: string
+  user_name?: string
+  admin_name?: string
+  created_at: string
 }
 
 export class Database {
@@ -306,7 +324,7 @@ export class Database {
         VALUES (
           ${data.ticketId}, 
           ${data.message}, 
-          ${data.isInternal}, 
+          ${data.isInternal || false}, 
           ${data.userId || null}, 
           ${data.userName || null}, 
           ${data.adminName || null}
@@ -395,3 +413,15 @@ export class Database {
 
 export const db = new Database()
 export const getDatabase = () => db
+
+// Backwards compatibility exports
+export const getSupportTickets = (userId?: string) => db.getUserSupportTickets(userId)
+export const createSupportTicket = (data: CreateSupportTicketData) => db.createSupportTicket(data)
+export const getSupportTicketById = (id: string) => db.getSupportTicketById(id)
+export const updateSupportTicket = (id: string, status: string) => db.updateSupportTicketStatus(id, status)
+export const deleteSupportTicket = async (id: string) => {
+  await sql`DELETE FROM support_tickets WHERE id = ${id}`
+  return true
+}
+export const getSupportMessages = (ticketId: string) => db.getSupportMessages(ticketId)
+export const createSupportMessage = (data: CreateSupportMessageData) => db.createSupportMessage(data)

@@ -1,56 +1,68 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verifyToken } from "@/lib/jwt"
-import { db } from "@/lib/database"
+import { verify } from "jsonwebtoken"
+import { neon } from "@neondatabase/serverless"
+
+const sql = neon(process.env.DATABASE_URL!)
 
 export async function GET(request: NextRequest) {
-  try {
-    console.log("🔐 VERIFY: Starting token verification...")
+  console.log("🔐 VERIFY API: Starting token verification...")
 
+  try {
     const authHeader = request.headers.get("authorization")
+
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      console.log("🔐 VERIFY: No authorization header")
-      return NextResponse.json({ error: "No token provided" }, { status: 401 })
+      console.log("🔐 VERIFY API: ❌ No valid authorization header")
+      return NextResponse.json({ success: false, error: "No authorization header" }, { status: 401 })
     }
 
     const token = authHeader.substring(7)
-    console.log("🔐 VERIFY: Token length:", token.length)
+    console.log("🔐 VERIFY API: Extracted token, length:", token.length)
 
-    const payload = verifyToken(token)
-    if (!payload) {
-      console.log("🔐 VERIFY: Invalid token")
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 })
-    }
-
-    console.log("🔐 VERIFY: Token payload:", { userId: payload.userId, email: payload.email })
+    // Verify JWT token
+    const decoded = verify(token, process.env.JWT_SECRET || "fallback-secret") as any
+    console.log("🔐 VERIFY API: Token decoded:", {
+      userId: decoded.userId,
+      email: decoded.email,
+      isAdmin: decoded.isAdmin,
+    })
 
     // Get fresh user data from database
-    const user = await db.getUserById(payload.userId)
-    if (!user) {
-      console.log("🔐 VERIFY: User not found in database")
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
+    const users = await sql`
+      SELECT id, email, name, first_name, last_name, 
+             investment_experience, risk_tolerance, kyc_status, kyc_data, 
+             created_at, is_admin
+      FROM users 
+      WHERE id = ${decoded.userId}
+    `
+
+    if (users.length === 0) {
+      console.log("🔐 VERIFY API: ❌ User not found in database")
+      return NextResponse.json({ success: false, error: "User not found" }, { status: 404 })
     }
 
-    console.log("🔐 VERIFY: ✅ User verified:", {
+    const user = users[0]
+    const userData = {
+      id: user.id,
       email: user.email,
-      kycStatus: user.kycStatus,
-      isAdmin: user.isAdmin,
-      hasKycData: !!user.kycData,
-    })
+      name: user.name,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      investmentExperience: user.investment_experience,
+      riskTolerance: user.risk_tolerance,
+      kycStatus: user.kyc_status,
+      kycData: user.kyc_data,
+      createdAt: user.created_at,
+      isAdmin: user.is_admin || false,
+    }
+
+    console.log("🔐 VERIFY API: ✅ Token verification successful for:", user.email)
 
     return NextResponse.json({
       success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        kycStatus: user.kycStatus,
-        kycData: user.kycData,
-        isAdmin: user.isAdmin,
-        createdAt: user.createdAt,
-      },
+      user: userData,
     })
   } catch (error) {
-    console.error("🔐 VERIFY: ❌ Token verification error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    console.error("🔐 VERIFY API: ❌ Token verification failed:", error)
+    return NextResponse.json({ success: false, error: "Invalid token" }, { status: 401 })
   }
 }

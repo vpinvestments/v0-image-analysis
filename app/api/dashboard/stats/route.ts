@@ -26,32 +26,32 @@ export async function GET(request: NextRequest) {
     // Try to get portfolio value from transactions
     try {
       const portfolioQuery = `
-        SELECT 
-          SUM(
-            CASE 
-              WHEN type = 'buy' THEN quantity 
-              WHEN type = 'sell' THEN -quantity 
-              ELSE 0 
-            END
-          ) as total_quantity,
-          symbol,
-          AVG(
-            CASE 
-              WHEN type = 'buy' THEN price 
-              ELSE NULL 
-            END
-          ) as avg_buy_price
-        FROM portfolio_transactions 
-        WHERE user_id = $1 
-        GROUP BY symbol
-        HAVING SUM(
-          CASE 
-            WHEN type = 'buy' THEN quantity 
-            WHEN type = 'sell' THEN -quantity 
-            ELSE 0 
-          END
-        ) > 0
-      `
+       SELECT 
+         SUM(
+           CASE 
+             WHEN type = 'buy' THEN quantity 
+             WHEN type = 'sell' THEN -quantity 
+             ELSE 0 
+           END
+         ) as total_quantity,
+         symbol,
+         AVG(
+           CASE 
+             WHEN type = 'buy' THEN price 
+             ELSE NULL 
+           END
+         ) as avg_buy_price
+       FROM portfolio_transactions 
+       WHERE user_id = $1 
+       GROUP BY symbol
+       HAVING SUM(
+         CASE 
+           WHEN type = 'buy' THEN quantity 
+           WHEN type = 'sell' THEN -quantity 
+           ELSE 0 
+         END
+       ) > 0
+     `
 
       const portfolioResults = await sql(portfolioQuery, [userId])
 
@@ -78,12 +78,12 @@ export async function GET(request: NextRequest) {
     // Try to get referral stats
     try {
       const referralQuery = `
-        SELECT 
-          COUNT(*) as referral_count,
-          COALESCE(SUM(earnings), 0) as total_earnings
-        FROM referrals 
-        WHERE referrer_id = $1
-      `
+       SELECT 
+         COUNT(*) as referral_count,
+         COALESCE(SUM(earnings), 0) as total_earnings
+       FROM referrals 
+       WHERE referrer_id = $1
+     `
       const referralResults = await sql(referralQuery, [userId])
       if (referralResults.length > 0) {
         stats.referralCount = referralResults[0].referral_count || 0

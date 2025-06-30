@@ -1,28 +1,23 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useAuth } from "@/lib/auth-context"
+import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { BadgeAlertIcon as Alert } from "lucide-react"
-import { Loader2, LogIn } from "lucide-react"
-import Link from "next/link"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { useAuth } from "@/lib/auth-context"
+import { LogIn, AlertCircle } from "lucide-react"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-
   const { login } = useAuth()
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const redirect = searchParams.get("redirect") || "/dashboard"
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -31,16 +26,14 @@ export default function LoginPage() {
 
     try {
       const success = await login(email, password)
-
       if (success) {
-        console.log("Login successful, redirecting to:", redirect)
-        router.push(redirect)
+        router.push("/dashboard")
       } else {
-        setError("Invalid email or password")
+        setError("Invalid email or password. Please try again.")
       }
     } catch (error) {
       console.error("Login error:", error)
-      setError("An error occurred during login")
+      setError("An error occurred during login. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -54,125 +47,107 @@ export default function LoginPage() {
 
     try {
       const success = await login(testEmail, testPassword)
-
       if (success) {
-        console.log("Test login successful, redirecting to:", redirect)
-        router.push(redirect)
+        router.push("/dashboard")
       } else {
-        setError("Test login failed")
+        setError("Test login failed. Please try again.")
       }
     } catch (error) {
       console.error("Test login error:", error)
-      setError("An error occurred during test login")
+      setError("An error occurred during test login.")
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-transparent py-12 px-4 sm:px-6 lg:px-8">
-      <Card className="w-full max-w-md glass-card">
-        <CardHeader className="text-center">
-          <div className="mx-auto w-12 h-12 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center mb-4">
-            <LogIn className="h-6 w-6 text-white" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-purple-800 to-purple-700 px-4">
+      <Card className="w-full max-w-md bg-gray-900/90 border-gray-700 backdrop-blur-sm">
+        <CardHeader className="text-center pb-6">
+          <div className="mx-auto w-12 h-12 bg-gradient-to-r from-cyan-400 to-teal-500 rounded-xl flex items-center justify-center mb-4">
+            <LogIn className="w-6 h-6 text-white" />
           </div>
-          <CardTitle className="text-2xl font-bold text-foreground">Sign In</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Enter your credentials to access your account
-          </CardDescription>
+          <h1 className="text-2xl font-bold text-white">Sign In</h1>
+          <p className="text-gray-400 text-sm">Enter your credentials to access your account</p>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <Alert.Description>{error}</Alert.Description>
-              </Alert>
-            )}
+        <CardContent className="space-y-6">
+          {error && (
+            <Alert variant="destructive" className="bg-red-900/50 border-red-700">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription className="text-red-200">{error}</AlertDescription>
+            </Alert>
+          )}
 
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-foreground">
+              <label htmlFor="email" className="text-sm font-medium text-gray-300">
                 Email
-              </Label>
+              </label>
               <Input
                 id="email"
                 type="email"
+                placeholder="chris.black@vp-investments.ro"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
                 required
                 disabled={isLoading}
-                className="glass-input"
+                className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-cyan-400 focus:ring-cyan-400"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground">
+              <label htmlFor="password" className="text-sm font-medium text-gray-300">
                 Password
-              </Label>
+              </label>
               <Input
                 id="password"
                 type="password"
+                placeholder="••••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
                 required
                 disabled={isLoading}
-                className="glass-input"
+                className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-cyan-400 focus:ring-cyan-400"
               />
             </div>
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 text-white"
+              className="w-full bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 text-white font-medium py-3 rounded-lg transition-all duration-200"
               disabled={isLoading}
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                "Sign In"
-              )}
+              {isLoading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              Don't have an account?{" "}
-              <Link href="/register" className="font-medium text-primary hover:text-primary/80">
-                Sign up
-              </Link>
-            </p>
+          <div className="text-center">
+            <span className="text-gray-400 text-sm">{"Don't have an account? "}</span>
+            <Link href="/register" className="text-cyan-400 hover:text-cyan-300 font-medium text-sm">
+              Sign up
+            </Link>
           </div>
 
-          <div className="mt-4 space-y-2">
-            <div className="p-3 glass-card rounded-md">
-              <p className="text-xs text-muted-foreground text-center mb-2">
-                <strong>Test Accounts:</strong>
-              </p>
-              <div className="space-y-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="w-full text-xs glass-button"
-                  onClick={() => handleTestLogin("test@example.com", "password")}
-                  disabled={isLoading}
-                >
-                  Login as Test User
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="w-full text-xs glass-button"
-                  onClick={() => handleTestLogin("admin@vpinvestments.com", "password")}
-                  disabled={isLoading}
-                >
-                  Login as Admin
-                </Button>
-              </div>
+          <div className="bg-gray-800/50 rounded-lg p-4 space-y-3">
+            <p className="text-gray-300 text-sm font-medium text-center">Test Accounts:</p>
+            <div className="space-y-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full bg-gray-700 border-gray-600 text-gray-200 hover:bg-gray-600 hover:text-white"
+                onClick={() => handleTestLogin("test@example.com", "password123")}
+                disabled={isLoading}
+              >
+                Login as Test User
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full bg-gray-700 border-gray-600 text-gray-200 hover:bg-gray-600 hover:text-white"
+                onClick={() => handleTestLogin("admin@vpinvestments.com", "admin123")}
+                disabled={isLoading}
+              >
+                Login as Admin
+              </Button>
             </div>
           </div>
         </CardContent>
