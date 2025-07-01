@@ -1,74 +1,36 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getSupportTicketById, updateSupportTicket, deleteSupportTicket } from "@/lib/database"
-import { getUserFromRequest } from "@/lib/jwt"
+import { db } from "@/lib/database"
+import { getUserFromSession } from "@/lib/auth"
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const ticket = await getSupportTicketById(params.id)
+    const user = await getUserFromSession()
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
 
+    // Get ticket details
+    const ticket = await db.getSupportTicketById(params.id)
     if (!ticket) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    // Check if user has access to this ticket
-    const user = getUserFromRequest(request)
-    if (!user?.isAdmin && ticket.user_id !== user?.userId) {
+    // Check if user owns this ticket
+    if (ticket.user_id !== user.id && ticket.email !== user.email) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    return NextResponse.json({ ticket })
+    // Get ticket messages
+    const messages = await db.getSupportTicketMessages(params.id)
+    // Filter out internal messages for regular users
+    const publicMessages = messages.filter((msg) => !msg.is_internal)
+
+    return NextResponse.json({
+      ticket,
+      messages: publicMessages,
+    })
   } catch (error) {
-    console.error("Error fetching support ticket:", error)
-    return NextResponse.json({ error: "Failed to fetch support ticket" }, { status: 500 })
-  }
-}
-
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
-    const body = await request.json()
-    const { status, priority, assigned_to } = body
-
-    const updates: any = {}
-    if (status) updates.status = status
-    if (priority) updates.priority = priority
-    if (assigned_to !== undefined) updates.assigned_to = assigned_to
-
-    const ticket = await updateSupportTicket(params.id, updates)
-
-    if (!ticket) {
-      return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
-    }
-
-    return NextResponse.json({ ticket })
-  } catch (error) {
-    console.error("Error updating support ticket:", error)
-    return NextResponse.json({ error: "Failed to update support ticket" }, { status: 500 })
-  }
-}
-
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
-    const success = await deleteSupportTicket(params.id)
-
-    if (!success) {
-      return NextResponse.json({ error: "Failed to delete ticket" }, { status: 500 })
-    }
-
-    return NextResponse.json({ message: "Ticket deleted successfully" })
-  } catch (error) {
-    console.error("Error deleting support ticket:", error)
-    return NextResponse.json({ error: "Failed to delete support ticket" }, { status: 500 })
+    console.error("Error fetching ticket details:", error)
+    return NextResponse.json({ error: "Failed to fetch ticket details" }, { status: 500 })
   }
 }

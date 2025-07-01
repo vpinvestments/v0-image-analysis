@@ -18,8 +18,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import {
+  MessageSquare,
   Plus,
-  MessageCircle,
   Clock,
   CheckCircle,
   AlertCircle,
@@ -50,13 +50,12 @@ interface SupportTicket {
   id: string
   subject: string
   message: string
-  status: "open" | "in_progress" | "resolved" | "closed" | "pending"
+  status: "open" | "in_progress" | "resolved" | "closed"
   priority: "low" | "medium" | "high" | "urgent"
   category: string
   created_at: string
   updated_at: string
   messages?: SupportMessage[]
-  lastReply?: string
 }
 
 interface SupportMessage {
@@ -76,7 +75,6 @@ const statusConfig = {
   in_progress: { label: "In Progress", color: "bg-yellow-500", icon: AlertCircle },
   resolved: { label: "Resolved", color: "bg-green-500", icon: CheckCircle },
   closed: { label: "Closed", color: "bg-gray-500", icon: XCircle },
-  pending: { label: "Pending", color: "bg-blue-500", icon: Clock },
 }
 
 const priorityConfig = {
@@ -288,7 +286,6 @@ export default function DashboardSupportClient({ user }: DashboardSupportClientP
     open: tickets.filter((t) => t.status === "open").length,
     inProgress: tickets.filter((t) => t.status === "in_progress").length,
     resolved: tickets.filter((t) => t.status === "resolved").length,
-    pending: tickets.filter((t) => t.status === "pending").length,
   }
 
   return (
@@ -430,7 +427,7 @@ export default function DashboardSupportClient({ user }: DashboardSupportClientP
                   <p className="text-3xl font-bold text-gray-900">{ticketStats.total}</p>
                 </div>
                 <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                  <MessageCircle className="h-6 w-6 text-blue-600" />
+                  <MessageSquare className="h-6 w-6 text-blue-600" />
                 </div>
               </div>
             </CardContent>
@@ -445,20 +442,6 @@ export default function DashboardSupportClient({ user }: DashboardSupportClientP
                 </div>
                 <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
                   <Clock className="h-6 w-6 text-red-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Pending</p>
-                  <p className="text-3xl font-bold text-blue-600">{ticketStats.pending}</p>
-                </div>
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Clock className="h-6 w-6 text-blue-600" />
                 </div>
               </div>
             </CardContent>
@@ -520,7 +503,7 @@ export default function DashboardSupportClient({ user }: DashboardSupportClientP
                 {tickets.length === 0 ? (
                   <div className="text-center py-16">
                     <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                      <MessageCircle className="h-12 w-12 text-gray-400" />
+                      <MessageSquare className="h-12 w-12 text-gray-400" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">No support tickets</h3>
                     <p className="text-gray-600 mb-6 max-w-md mx-auto">
@@ -793,5 +776,3 @@ export default function DashboardSupportClient({ user }: DashboardSupportClientP
     </div>
   )
 }
-
-export { DashboardSupportClient }

@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 
 const QUOTES_URL = "https://quotes-gw.tradingview.com/v1/quotes/compact"
 const SCANNER_URL = "https://scanner.tradingview.com/crypto/scan"
@@ -151,66 +151,6 @@ export async function GET(req: Request) {
   return ok(d, "static-fallback")
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const { symbols } = await request.json()
-
-    if (!symbols || !Array.isArray(symbols)) {
-      return NextResponse.json({ error: "Invalid symbols array" }, { status: 400 })
-    }
-
-    console.log("TradingView API called with symbols:", symbols)
-
-    // For now, return mock data since TradingView API requires special setup
-    // In production, you would integrate with TradingView's real API
-    const mockPrices: Record<string, { price: number; changePercent24h: number }> = {
-      BTC: { price: 43250.5, changePercent24h: 2.45 },
-      ETH: { price: 2650.75, changePercent24h: 1.85 },
-      BNB: { price: 315.2, changePercent24h: -0.75 },
-      SOL: { price: 98.45, changePercent24h: 3.2 },
-      ADA: { price: 0.485, changePercent24h: 1.15 },
-      XRP: { price: 0.625, changePercent24h: -1.25 },
-      DOT: { price: 7.85, changePercent24h: 0.95 },
-      DOGE: { price: 0.085, changePercent24h: 4.5 },
-      AVAX: { price: 38.75, changePercent24h: 2.1 },
-      MATIC: { price: 0.875, changePercent24h: 1.75 },
-      LINK: { price: 15.25, changePercent24h: 0.85 },
-      UNI: { price: 6.45, changePercent24h: -0.45 },
-      LTC: { price: 72.5, changePercent24h: 1.25 },
-      BCH: { price: 245.75, changePercent24h: 0.65 },
-      ATOM: { price: 10.85, changePercent24h: 2.35 },
-      FTM: { price: 0.325, changePercent24h: 3.85 },
-      ALGO: { price: 0.185, changePercent24h: 1.45 },
-      VET: { price: 0.0285, changePercent24h: 2.75 },
-      ICP: { price: 12.45, changePercent24h: -0.85 },
-      NEAR: { price: 2.85, changePercent24h: 1.95 },
-    }
-
-    const quotes: Record<string, { price: number; changePercent24h: number }> = {}
-
-    symbols.forEach((symbol: string) => {
-      if (mockPrices[symbol]) {
-        quotes[symbol] = mockPrices[symbol]
-      } else {
-        // Generate realistic mock data for unknown symbols
-        const basePrice = Math.random() * 1000 + 1
-        const change = (Math.random() - 0.5) * 10 // -5% to +5%
-        quotes[symbol] = {
-          price: Math.round(basePrice * 100) / 100,
-          changePercent24h: Math.round(change * 100) / 100,
-        }
-      }
-    })
-
-    console.log("Returning TradingView quotes:", quotes)
-
-    return NextResponse.json({ quotes })
-  } catch (error) {
-    console.error("TradingView API error:", error)
-    return NextResponse.json({ error: "Failed to fetch quotes" }, { status: 500 })
-  }
-}
-
 /* ======================================================== */
 /* =================== Helper utilities =================== */
 /* ======================================================== */
@@ -299,15 +239,6 @@ const COINGECKO_MAP: Record<string, string> = {
   SHIB: "shiba-inu",
   MATIC: "matic-network",
   LTC: "litecoin",
-  LINK: "chainlink",
-  UNI: "uniswap",
-  BCH: "bitcoin-cash",
-  ATOM: "cosmos",
-  FTM: "fantom",
-  ALGO: "algorand",
-  VET: "vechain",
-  ICP: "internet-computer",
-  NEAR: "near-protocol",
   // add more as needed
 }
 
@@ -327,15 +258,6 @@ const PAPRIKA_MAP: Record<string, string> = {
   SHIB: "shib-shiba-inu",
   MATIC: "matic-polygon",
   LTC: "ltc-litecoin",
-  LINK: "link-chainlink",
-  UNI: "uni-uniswap",
-  BCH: "bch-bitcoin-cash",
-  ATOM: "atom-cosmos",
-  FTM: "ftm-fantom",
-  ALGO: "algo-algorand",
-  VET: "vet-vechain",
-  ICP: "icp-internet-computer",
-  NEAR: "near-near-protocol",
   // add more as needed
 }
 

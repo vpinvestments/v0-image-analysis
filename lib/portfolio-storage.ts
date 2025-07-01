@@ -131,122 +131,45 @@ class PortfolioStorageService {
   }
 
   /**
-   * Fetches real-time prices from CoinGecko API as a fallback when TradingView fails
+   * Fetches real-time prices from our TradingView proxy.
+   * Returns an empty record if the response is not JSON or the request fails.
    */
-  private async getCoinGeckoPrices(
+  private async getTradingViewPrices(
     symbols: string[],
   ): Promise<Record<string, { price: number; changePercent24h: number }>> {
     try {
-      console.log("Fetching CoinGecko prices for symbols:", symbols)
-
-      // Map common symbols to CoinGecko IDs
-      const symbolToId: Record<string, string> = {
-        BTC: "bitcoin",
-        ETH: "ethereum",
-        BNB: "binancecoin",
-        SOL: "solana",
-        ADA: "cardano",
-        XRP: "ripple",
-        DOT: "polkadot",
-        DOGE: "dogecoin",
-        AVAX: "avalanche-2",
-        MATIC: "matic-network",
-        LINK: "chainlink",
-        UNI: "uniswap",
-        LTC: "litecoin",
-        BCH: "bitcoin-cash",
-        ATOM: "cosmos",
-        FTM: "fantom",
-        ALGO: "algorand",
-        VET: "vechain",
-        ICP: "internet-computer",
-        NEAR: "near",
-      }
-
-      const coinIds = symbols.map((symbol) => symbolToId[symbol] || symbol.toLowerCase()).join(",")
-
-      const response = await fetch(
-        `https://api.coingecko.com/api/v3/simple/price?ids=${coinIds}&vs_currencies=usd&include_24hr_change=true`,
-        {
-          headers: {
-            Accept: "application/json",
-          },
-        },
-      )
-
-      if (!response.ok) {
-        console.warn(`CoinGecko API returned status ${response.status}`)
-        return {}
-      }
-
-      const data = await response.json()
-      console.log("CoinGecko response:", data)
-
-      const result: Record<string, { price: number; changePercent24h: number }> = {}
-
-      symbols.forEach((symbol) => {
-        const coinId = symbolToId[symbol] || symbol.toLowerCase()
-        const coinData = data[coinId]
-
-        if (coinData && coinData.usd) {
-          result[symbol] = {
-            price: coinData.usd,
-            changePercent24h: coinData.usd_24h_change || 0,
-          }
-        }
-      })
-
-      console.log("Processed CoinGecko prices:", result)
-      return result
-    } catch (error) {
-      console.error("Error fetching CoinGecko prices:", error)
-      return {}
-    }
-  }
-
-  /**
-   * Fetches real-time prices from our TradingView proxy with CoinGecko fallback
-   */
-  private async getRealTimePrices(
-    symbols: string[],
-  ): Promise<Record<string, { price: number; changePercent24h: number }>> {
-    try {
-      console.log("Fetching real-time prices for symbols:", symbols)
-
-      // Try TradingView first
-      try {
-        const baseUrl = process.env.NEXT_PUBLIC_VERCEL_URL
+      // Build an absolute URL so the request works in both edge/server runtimes
+      const baseUrl =
+        process.env.NEXT_PUBLIC_VERCEL_URL
           ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
           : "http://localhost:3000"
 
-        const response = await fetch(`${baseUrl}/api/tradingview/quotes`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ symbols }),
-        })
+      const response = await fetch(`${baseUrl}/api/tradingview/quotes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbols }),
+      })
 
-        if (response.ok) {
-          const contentType = response.headers.get("content-type") ?? ""
-          if (contentType.includes("application/json")) {
-            const data = (await response.json()) as { quotes?: Record<string, any> }
-            const quotes = data?.quotes ?? {}
-
-            if (Object.keys(quotes).length > 0) {
-              console.log("Successfully fetched TradingView prices:", quotes)
-              return quotes
-            }
-          }
-        }
-
-        console.warn("TradingView API failed or returned no data, falling back to CoinGecko")
-      } catch (error) {
-        console.warn("TradingView API error, falling back to CoinGecko:", error)
+      if (!response.ok) {
+        console.warn(
+          `TradingView API returned status ${response.status} – falling back to empty quotes.`,
+        )
+        return {}
       }
 
-      // Fallback to CoinGecko
-      return await this.getCoinGeckoPrices(symbols)
+      // Ensure we only attempt JSON parsing when the response is actually JSON
+      const contentType = response.headers.get("content-type") ?? ""
+      if (!contentType.includes("application/json")) {
+        console.warn(
+          `TradingView API responded with non-JSON content-type (${contentType}).`,
+        )
+        return {}
+      }
+
+      const data = (await response.json()) as { quotes?: Record<string, any> }
+      return data?.quotes ?? {}
     } catch (error) {
-      console.error("Error fetching real-time prices:", error)
+      console.error("Error fetching TradingView prices:", error)
       return {}
     }
   }
@@ -285,35 +208,19 @@ class PortfolioStorageService {
           holdings[transaction.symbol].totalCost += transaction.total
         } else {
           holdings[transaction.symbol].quantity -= transaction.quantity
-          // For sells, we reduce the cost basis proportionally
-          const sellRatio = transaction.quantity / (holdings[transaction.symbol].quantity + transaction.quantity)
-          holdings[transaction.symbol].totalCost -= holdings[transaction.symbol].totalCost * sellRatio
+          holdings[transaction.symbol].totalCost -= transaction.total
         }
         holdings[transaction.symbol].transactions++
       }
 
       console.log("Calculated holdings:", holdings)
 
-      // Get unique symbols for price fetching (only positive holdings)
+      // Get unique symbols for price fetching
       const symbols = Object.keys(holdings).filter((symbol) => holdings[symbol].quantity > 0)
       console.log("Fetching real prices for symbols:", symbols)
 
-      if (symbols.length === 0) {
-        console.log("No assets with positive holdings, returning empty portfolio")
-        return {
-          totalValue: 0,
-          totalCost: 0,
-          totalProfitLoss: 0,
-          totalProfitLossPercent: 0,
-          dayChange: 0,
-          dayChangePercent: 0,
-          assets: [],
-          transactions,
-        }
-      }
-
       // Fetch real cryptocurrency prices
-      const realPrices = await this.getRealTimePrices(symbols)
+      const realPrices = await this.getTradingViewPrices(symbols)
       console.log("Fetched real prices:", realPrices)
 
       // Create assets array
@@ -326,37 +233,27 @@ class PortfolioStorageService {
           const priceData = realPrices[symbol]
 
           if (!priceData) {
-            console.warn(`No price data found for ${symbol}, using fallback price of $1`)
-            // Use a fallback price to prevent the asset from being excluded
-            const fallbackPrice = 1
-            const avgBuyPrice = holding.totalCost / holding.quantity
-            const currentValue = holding.quantity * fallbackPrice
-            const profitLoss = currentValue - holding.totalCost
-            const profitLossPercent = holding.totalCost > 0 ? (profitLoss / holding.totalCost) * 100 : 0
-
-            assets.push({
-              symbol,
-              name: this.getCoinName(symbol),
-              holdings: holding.quantity,
-              avgBuyPrice,
-              currentPrice: fallbackPrice,
-              value: currentValue,
-              profitLoss,
-              profitLossPercent,
-              change24h: 0,
-              change7d: 0,
-              allocation: 0, // Will be calculated after we have total value
-            })
-
-            totalValue += currentValue
-            totalCost += holding.totalCost
+            console.warn(`No price data found for ${symbol}, skipping`)
             continue
           }
 
           const avgBuyPrice = holding.totalCost / holding.quantity
           const currentValue = holding.quantity * priceData.price
           const profitLoss = currentValue - holding.totalCost
-          const profitLossPercent = holding.totalCost > 0 ? (profitLoss / holding.totalCost) * 100 : 0
+          const profitLossPercent = (profitLoss / holding.totalCost) * 100
+
+          // Calculate 7-day change from historical data
+          const change7d = 0
+          // try {
+          //   const historicalData = await cryptoDataAPI.getHistoricalData(symbol, 7)
+          //   if (historicalData.length >= 2) {
+          //     const weekAgoPrice = historicalData[0]
+          //     const currentPrice = priceData.price
+          //     change7d = ((currentPrice - weekAgoPrice) / weekAgoPrice) * 100
+          //   }
+          // } catch (error) {
+          //   console.warn(`Could not fetch 7-day data for ${symbol}:`, error)
+          // }
 
           assets.push({
             symbol,
@@ -368,7 +265,7 @@ class PortfolioStorageService {
             profitLoss,
             profitLossPercent,
             change24h: priceData.changePercent24h,
-            change7d: 0, // Would need historical data for this
+            change7d,
             allocation: 0, // Will be calculated after we have total value
           })
 
@@ -414,10 +311,8 @@ class PortfolioStorageService {
       console.log("Final portfolio data with real prices:", {
         totalValue: portfolioData.totalValue,
         totalCost: portfolioData.totalCost,
-        totalProfitLoss: portfolioData.totalProfitLoss,
         assetsCount: portfolioData.assets.length,
         transactionsCount: portfolioData.transactions.length,
-        sampleAsset: portfolioData.assets[0],
       })
 
       return portfolioData

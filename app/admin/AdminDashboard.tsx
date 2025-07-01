@@ -12,7 +12,6 @@ import {
   HelpCircle,
   Calendar,
   Trophy,
-  UserPlus,
 } from "lucide-react"
 import AnalyticsManager from "@/components/admin/AnalyticsManager"
 import UserKYCManager from "@/components/admin/UserKYCManager"
@@ -23,7 +22,6 @@ import PageManager from "@/components/admin/PageManager"
 import SupportManager from "@/components/admin/SupportManager"
 import EventsManager from "@/components/admin/EventsManager"
 import CompetitionsManager from "@/components/admin/CompetitionsManager"
-import ReferralManager from "@/components/admin/ReferralManager"
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("analytics")
@@ -37,7 +35,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-5 lg:grid-cols-10 mb-8">
+          <TabsList className="grid w-full grid-cols-5 lg:grid-cols-9 mb-8">
             <TabsTrigger value="analytics" className="flex items-center space-x-2">
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Analytics</span>
@@ -53,10 +51,6 @@ export default function AdminDashboard() {
             <TabsTrigger value="financial" className="flex items-center space-x-2">
               <DollarSign className="h-4 w-4" />
               <span className="hidden sm:inline">Financial</span>
-            </TabsTrigger>
-            <TabsTrigger value="referrals" className="flex items-center space-x-2">
-              <UserPlus className="h-4 w-4" />
-              <span className="hidden sm:inline">Referrals</span>
             </TabsTrigger>
             <TabsTrigger value="news" className="flex items-center space-x-2">
               <MessageSquare className="h-4 w-4" />
@@ -94,10 +88,6 @@ export default function AdminDashboard() {
 
           <TabsContent value="financial">
             <FinancialManager />
-          </TabsContent>
-
-          <TabsContent value="referrals">
-            <ReferralManager />
           </TabsContent>
 
           <TabsContent value="news">

@@ -13,7 +13,6 @@ interface User {
   investmentExperience?: string
   riskTolerance?: string
   kycStatus?: string
-  kycData?: any
   createdAt?: Date
   isAdmin?: boolean
 }
@@ -30,7 +29,6 @@ interface AuthContextType {
     riskTolerance?: string,
   ) => Promise<boolean>
   logout: () => void
-  refreshUser: () => Promise<void>
   loading: boolean
   isLoading: boolean
 }
@@ -76,7 +74,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               id: userData.id,
               name: userData.name,
               isAdmin: userData.isAdmin,
-              kycStatus: userData.kycStatus,
             })
 
             console.log("🔐 AUTH INIT: Verifying token with server...")
@@ -101,17 +98,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 hasUser: !!verificationData.user,
                 userEmail: verificationData.user?.email,
                 userIsAdmin: verificationData.user?.isAdmin,
-                userKycStatus: verificationData.user?.kycStatus,
-                hasKycData: !!verificationData.user?.kycData,
               })
 
               if (verificationData.success && verificationData.user) {
                 setToken(storedToken)
                 setUser(verificationData.user)
-
-                // Update localStorage with fresh user data
-                localStorage.setItem("auth_user", JSON.stringify(verificationData.user))
-
                 console.log("🔐 AUTH INIT: ✅ Session restored successfully for:", verificationData.user.email)
               } else {
                 throw new Error("Invalid verification response structure")
@@ -156,44 +147,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     initAuth()
   }, [])
 
-  const refreshUser = async () => {
-    if (!token) {
-      console.log("🔐 REFRESH USER: No token available")
-      return
-    }
-
-    try {
-      console.log("🔐 REFRESH USER: Refreshing user data...")
-
-      const response = await fetch("/api/auth/verify", {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      })
-
-      if (response.ok) {
-        const verificationData = await response.json()
-        console.log("🔐 REFRESH USER: Fresh user data:", {
-          email: verificationData.user?.email,
-          kycStatus: verificationData.user?.kycStatus,
-          hasKycData: !!verificationData.user?.kycData,
-        })
-
-        if (verificationData.success && verificationData.user) {
-          setUser(verificationData.user)
-          localStorage.setItem("auth_user", JSON.stringify(verificationData.user))
-          console.log("🔐 REFRESH USER: ✅ User data refreshed successfully")
-        }
-      } else {
-        console.log("🔐 REFRESH USER: ❌ Failed to refresh user data")
-      }
-    } catch (error) {
-      console.error("🔐 REFRESH USER: ❌ Error refreshing user:", error)
-    }
-  }
-
   const login = async (email: string, password: string): Promise<boolean> => {
     console.log("🔐 LOGIN: Attempting login for:", email)
 
@@ -229,7 +182,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         tokenLength: data.token?.length || 0,
         userEmail: data.user?.email,
         userIsAdmin: data.user?.isAdmin,
-        userKycStatus: data.user?.kycStatus,
         error: data.error,
       })
 
@@ -242,14 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem("auth_token", data.token)
         localStorage.setItem("auth_user", JSON.stringify(data.user))
 
-        console.log(
-          "🔐 LOGIN: ✅ Login successful for:",
-          data.user.email,
-          "Admin:",
-          data.user.isAdmin,
-          "KYC:",
-          data.user.kycStatus,
-        )
+        console.log("🔐 LOGIN: ✅ Login successful for:", data.user.email, "Admin:", data.user.isAdmin)
         return true
       } else {
         console.log("🔐 LOGIN: ❌ Login failed:", data.error || "Unknown error")
@@ -334,7 +279,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         logout,
-        refreshUser,
         loading,
         isLoading: loading,
       }}

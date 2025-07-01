@@ -1,77 +1,101 @@
 "use client"
-
-import type React from "react"
-
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { MessageSquare, RefreshCw, Send, User, Zap, CreditCard, Settings, Shield, HelpCircle } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { RefreshCw, MessageSquare, Clock, User, AlertCircle, CheckCircle, Plus } from "lucide-react"
+import { toast } from "@/hooks/use-toast"
 
 interface SupportTicket {
   id: string
   ticket_number: string
+  user_id?: string
+  email: string
+  name: string
   subject: string
   message: string
   category: string
   priority: string
   status: string
-  user_name: string
-  user_email: string
-  user_id?: string
+  assigned_to?: string
+  user_name?: string
+  assigned_to_name?: string
+  message_count: number
   created_at: string
   updated_at: string
 }
 
 interface SupportMessage {
   id: string
+  ticket_id: string
+  user_id?: string
   message: string
   is_internal: boolean
   user_name?: string
-  admin_name?: string
   created_at: string
 }
 
-export default function SupportManager() {
-  const { toast } = useToast()
+interface SupportStatistics {
+  total_tickets: number
+  open_tickets: number
+  in_progress_tickets: number
+  resolved_tickets: number
+  closed_tickets: number
+  urgent_tickets: number
+  high_priority_tickets: number
+  avg_resolution_time_hours: number
+}
+
+export function SupportManager() {
   const [tickets, setTickets] = useState<SupportTicket[]>([])
+  const [statistics, setStatistics] = useState<SupportStatistics>({
+    total_tickets: 0,
+    open_tickets: 0,
+    in_progress_tickets: 0,
+    resolved_tickets: 0,
+    closed_tickets: 0,
+    in_progress_tickets: 0,
+    resolved_tickets: 0,
+    closed_tickets: 0,
+    urgent_tickets: 0,
+    high_priority_tickets: 0,
+    avg_resolution_time_hours: 0,
+  })
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null)
   const [ticketMessages, setTicketMessages] = useState<SupportMessage[]>([])
-  const [showTicketDialog, setShowTicketDialog] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [replyMessage, setReplyMessage] = useState("")
-  const [newStatus, setNewStatus] = useState("")
-  const [submittingReply, setSubmittingReply] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [priorityFilter, setPriorityFilter] = useState<string>("all")
+  const [newMessage, setNewMessage] = useState("")
+  const [isInternal, setIsInternal] = useState(false)
+  const [showTicketDialog, setShowTicketDialog] = useState(false)
+  const [showMessageDialog, setShowMessageDialog] = useState(false)
 
-  const fetchTickets = async () => {
+  const fetchSupportData = async () => {
     try {
       setLoading(true)
-      console.log("🎫 Admin: Fetching all support tickets...")
+      const params = new URLSearchParams()
+      if (statusFilter && statusFilter !== "all") params.append("status", statusFilter)
+      if (priorityFilter && priorityFilter !== "all") params.append("priority", priorityFilter)
 
-      const response = await fetch("/api/admin/support")
+      const response = await fetch(`/api/admin/support?${params}`)
       if (response.ok) {
         const data = await response.json()
         setTickets(data.tickets || [])
-        console.log("🎫 Admin: Fetched", data.tickets?.length || 0, "tickets")
+        setStatistics(data.statistics || statistics)
       } else {
-        console.error("🎫 Admin: Failed to fetch tickets:", response.status)
-        toast({
-          title: "Error",
-          description: "Failed to fetch support tickets",
-          variant: "destructive",
-        })
+        console.error("Failed to fetch support data")
       }
     } catch (error) {
-      console.error("🎫 Admin: Error fetching tickets:", error)
+      console.error("Error fetching support data:", error)
       toast({
         title: "Error",
-        description: "Failed to fetch support tickets",
+        description: "Failed to fetch support data",
         variant: "destructive",
       })
     } finally {
@@ -81,31 +105,15 @@ export default function SupportManager() {
 
   const fetchTicketDetails = async (ticketId: string) => {
     try {
-      console.log("🎫 Admin: Fetching ticket details for:", ticketId)
-
       const response = await fetch(`/api/admin/support/${ticketId}`)
       if (response.ok) {
         const data = await response.json()
-        console.log("🎫 Admin: Ticket data received:", data.ticket)
-        console.log("🎫 Admin: Messages received:", data.messages)
-
         setSelectedTicket(data.ticket)
         setTicketMessages(data.messages || [])
-        setNewStatus(data.ticket.status)
         setShowTicketDialog(true)
-        console.log("🎫 Admin: Fetched ticket details:", data.ticket.ticket_number)
-      } else {
-        console.error("🎫 Admin: Failed to fetch ticket details:", response.status)
-        const errorData = await response.json()
-        console.error("🎫 Admin: Error details:", errorData)
-        toast({
-          title: "Error",
-          description: "Failed to fetch ticket details",
-          variant: "destructive",
-        })
       }
     } catch (error) {
-      console.error("🎫 Admin: Error fetching ticket details:", error)
+      console.error("Error fetching ticket details:", error)
       toast({
         title: "Error",
         description: "Failed to fetch ticket details",
@@ -114,96 +122,67 @@ export default function SupportManager() {
     }
   }
 
-  const updateTicketStatus = async () => {
-    if (!selectedTicket || !newStatus) return
-
+  const updateTicketStatus = async (ticketId: string, status: string, priority?: string) => {
     try {
-      console.log("🎫 Admin: Updating ticket status:", selectedTicket.id, "to", newStatus)
-
-      const response = await fetch(`/api/admin/support/${selectedTicket.id}`, {
+      const response = await fetch(`/api/admin/support/${ticketId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify({ status, priority }),
       })
 
       if (response.ok) {
-        console.log("🎫 Admin: ✅ Ticket status updated")
-        await fetchTickets()
-        await fetchTicketDetails(selectedTicket.id)
         toast({
           title: "Success",
-          description: "Ticket status updated successfully",
+          description: "Ticket updated successfully",
         })
-      } else {
-        const errorData = await response.json()
-        console.error("🎫 Admin: Failed to update ticket status:", errorData)
-        throw new Error(errorData.error || "Failed to update ticket status")
+        fetchSupportData()
+        if (selectedTicket?.id === ticketId) {
+          fetchTicketDetails(ticketId)
+        }
       }
     } catch (error) {
-      console.error("🎫 Admin: Error updating ticket status:", error)
+      console.error("Error updating ticket:", error)
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to update ticket status",
+        description: "Failed to update ticket",
         variant: "destructive",
       })
     }
   }
 
-  const submitReply = async () => {
-    if (!selectedTicket || !replyMessage.trim()) {
-      console.log("🎫 Admin: Cannot submit reply - missing ticket or message")
-      return
-    }
+  const addMessage = async () => {
+    if (!selectedTicket || !newMessage.trim()) return
 
     try {
-      setSubmittingReply(true)
-      console.log("🎫 Admin: Submitting admin reply to ticket:", selectedTicket.id)
-      console.log("🎫 Admin: Reply message:", replyMessage.substring(0, 100))
-
       const response = await fetch(`/api/admin/support/${selectedTicket.id}/messages`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: replyMessage,
-          is_internal: true,
-          admin_name: "Admin Support",
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: newMessage, isInternal }),
       })
-
-      console.log("🎫 Admin: Reply response status:", response.status)
 
       if (response.ok) {
-        const responseData = await response.json()
-        console.log("🎫 Admin: ✅ Admin reply submitted successfully:", responseData)
-        setReplyMessage("")
-        await fetchTicketDetails(selectedTicket.id)
-        await fetchTickets()
+        setNewMessage("")
+        setIsInternal(false)
+        setShowMessageDialog(false)
+        fetchTicketDetails(selectedTicket.id)
         toast({
           title: "Success",
-          description: "Reply sent successfully",
+          description: "Message added successfully",
         })
-      } else {
-        const errorData = await response.json()
-        console.error("🎫 Admin: Failed to submit reply:", errorData)
-        throw new Error(errorData.error || "Failed to send reply")
       }
     } catch (error) {
-      console.error("🎫 Admin: Error sending reply:", error)
+      console.error("Error adding message:", error)
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to send reply",
+        description: "Failed to add message",
         variant: "destructive",
       })
-    } finally {
-      setSubmittingReply(false)
     }
   }
 
   useEffect(() => {
-    fetchTickets()
-  }, [])
+    fetchSupportData()
+  }, [statusFilter, priorityFilter])
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, "default" | "destructive" | "outline" | "secondary"> = {
@@ -226,48 +205,17 @@ export default function SupportManager() {
     return <Badge variant={variants[priority] || "default"}>{priority}</Badge>
   }
 
-  const getCategoryIcon = (category: string) => {
-    const iconMap: Record<string, React.ReactNode> = {
-      account: <User className="h-4 w-4" />,
-      trading: <Zap className="h-4 w-4" />,
-      payments: <CreditCard className="h-4 w-4" />,
-      technical: <Settings className="h-4 w-4" />,
-      security: <Shield className="h-4 w-4" />,
-      general: <HelpCircle className="h-4 w-4" />,
-    }
-    return iconMap[category] || <HelpCircle className="h-4 w-4" />
-  }
-
-  const getInitials = (name: string | undefined | null): string => {
-    if (!name || typeof name !== "string") return "?"
-    return name.charAt(0).toUpperCase()
-  }
-
   if (loading) {
     return (
-      <Card>
-        <CardContent className="flex items-center justify-center py-8">
-          <RefreshCw className="h-8 w-8 animate-spin" />
-          <span className="ml-2">Loading support tickets...</span>
-        </CardContent>
-      </Card>
+      <div className="flex items-center justify-center p-8">
+        <RefreshCw className="h-8 w-8 animate-spin" />
+      </div>
     )
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold">Support Management</h2>
-          <p className="text-muted-foreground">Manage customer support tickets and responses</p>
-        </div>
-        <Button onClick={fetchTickets} variant="outline">
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Refresh
-        </Button>
-      </div>
-
-      {/* Support Stats */}
+      {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -275,67 +223,104 @@ export default function SupportManager() {
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{tickets.length}</div>
+            <div className="text-2xl font-bold">{statistics.total_tickets}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Open Tickets</CardTitle>
-            <MessageSquare className="h-4 w-4 text-red-500" />
+            <AlertCircle className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-500">{tickets.filter((t) => t.status === "open").length}</div>
+            <div className="text-2xl font-bold">{statistics.open_tickets}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">In Progress</CardTitle>
-            <MessageSquare className="h-4 w-4 text-yellow-500" />
+            <Clock className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-yellow-500">
-              {tickets.filter((t) => t.status === "in_progress").length}
-            </div>
+            <div className="text-2xl font-bold">{statistics.in_progress_tickets}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Resolved</CardTitle>
-            <MessageSquare className="h-4 w-4 text-green-500" />
+            <CardTitle className="text-sm font-medium">Avg Resolution</CardTitle>
+            <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-500">
-              {tickets.filter((t) => t.status === "resolved").length}
+            <div className="text-2xl font-bold">
+              {statistics.avg_resolution_time_hours ? `${Math.round(statistics.avg_resolution_time_hours)}h` : "N/A"}
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Filters and Actions */}
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+        <div className="flex gap-2">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="open">Open</SelectItem>
+              <SelectItem value="in_progress">In Progress</SelectItem>
+              <SelectItem value="waiting_customer">Waiting Customer</SelectItem>
+              <SelectItem value="resolved">Resolved</SelectItem>
+              <SelectItem value="closed">Closed</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="All Priorities" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Priorities</SelectItem>
+              <SelectItem value="low">Low</SelectItem>
+              <SelectItem value="medium">Medium</SelectItem>
+              <SelectItem value="high">High</SelectItem>
+              <SelectItem value="urgent">Urgent</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <Button onClick={fetchSupportData} variant="outline" size="sm">
+          <RefreshCw className="h-4 w-4 mr-2" />
+          Refresh
+        </Button>
       </div>
 
       {/* Tickets Table */}
       <Card>
         <CardHeader>
           <CardTitle>Support Tickets</CardTitle>
-          <CardDescription>All customer support tickets</CardDescription>
+          <CardDescription>Manage customer support requests and inquiries</CardDescription>
         </CardHeader>
         <CardContent>
           {tickets.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>No support tickets found</p>
+              <p className="text-sm">Support tickets will appear here when customers submit requests</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Ticket #</TableHead>
-                  <TableHead>Subject</TableHead>
                   <TableHead>Customer</TableHead>
+                  <TableHead>Subject</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead>Priority</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Messages</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
@@ -344,21 +329,24 @@ export default function SupportManager() {
                 {tickets.map((ticket) => (
                   <TableRow key={ticket.id}>
                     <TableCell className="font-mono text-sm">{ticket.ticket_number}</TableCell>
-                    <TableCell className="max-w-xs truncate">{ticket.subject}</TableCell>
                     <TableCell>
                       <div>
-                        <div className="font-medium">{ticket.user_name || ticket.name || "Unknown User"}</div>
-                        <div className="text-sm text-muted-foreground">{ticket.user_email || ticket.email}</div>
+                        <div className="font-medium">{ticket.name}</div>
+                        <div className="text-sm text-muted-foreground">{ticket.email}</div>
                       </div>
                     </TableCell>
+                    <TableCell className="max-w-xs truncate">{ticket.subject}</TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        {getCategoryIcon(ticket.category)}
-                        <Badge variant="outline">{ticket.category}</Badge>
-                      </div>
+                      <Badge variant="outline">{ticket.category}</Badge>
                     </TableCell>
                     <TableCell>{getPriorityBadge(ticket.priority)}</TableCell>
                     <TableCell>{getStatusBadge(ticket.status)}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <MessageSquare className="h-4 w-4" />
+                        {ticket.message_count}
+                      </div>
+                    </TableCell>
                     <TableCell>{new Date(ticket.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <Button variant="outline" size="sm" onClick={() => fetchTicketDetails(ticket.id)}>
@@ -377,147 +365,154 @@ export default function SupportManager() {
       <Dialog open={showTicketDialog} onOpenChange={setShowTicketDialog}>
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
-              Ticket #{selectedTicket?.ticket_number} - {selectedTicket?.subject}
-            </DialogTitle>
-            <DialogDescription>
-              <div className="flex items-center gap-4 mt-2">
-                <div className="flex items-center gap-2">
-                  {selectedTicket && getCategoryIcon(selectedTicket.category)}
-                  <span>{selectedTicket?.category}</span>
+            <DialogTitle>Ticket #{selectedTicket?.ticket_number}</DialogTitle>
+            <DialogDescription>{selectedTicket?.subject}</DialogDescription>
+          </DialogHeader>
+
+          {selectedTicket && (
+            <div className="space-y-6">
+              {/* Ticket Info */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Customer</Label>
+                  <div className="mt-1">
+                    <div className="font-medium">{selectedTicket.name}</div>
+                    <div className="text-sm text-muted-foreground">{selectedTicket.email}</div>
+                  </div>
                 </div>
-                {selectedTicket && getPriorityBadge(selectedTicket.priority)}
-                {selectedTicket && getStatusBadge(selectedTicket.status)}
-                <span>
-                  Customer: {selectedTicket?.user_name || selectedTicket?.name || "Unknown"} (
-                  {selectedTicket?.user_email || selectedTicket?.email})
-                </span>
+                <div>
+                  <Label>Category</Label>
+                  <div className="mt-1">
+                    <Badge variant="outline">{selectedTicket.category}</Badge>
+                  </div>
+                </div>
+                <div>
+                  <Label>Priority</Label>
+                  <div className="mt-1">{getPriorityBadge(selectedTicket.priority)}</div>
+                </div>
+                <div>
+                  <Label>Status</Label>
+                  <div className="mt-1">{getStatusBadge(selectedTicket.status)}</div>
+                </div>
               </div>
-            </DialogDescription>
+
+              {/* Quick Actions */}
+              <div className="flex gap-2">
+                <Select
+                  value={selectedTicket.status}
+                  onValueChange={(status) => updateTicketStatus(selectedTicket.id, status)}
+                >
+                  <SelectTrigger className="w-40">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="open">Open</SelectItem>
+                    <SelectItem value="in_progress">In Progress</SelectItem>
+                    <SelectItem value="waiting_customer">Waiting Customer</SelectItem>
+                    <SelectItem value="resolved">Resolved</SelectItem>
+                    <SelectItem value="closed">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select
+                  value={selectedTicket.priority}
+                  onValueChange={(priority) => updateTicketStatus(selectedTicket.id, selectedTicket.status, priority)}
+                >
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Low</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="urgent">Urgent</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Button onClick={() => setShowMessageDialog(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Message
+                </Button>
+              </div>
+
+              {/* Messages */}
+              <div className="space-y-4">
+                <Label>Messages</Label>
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {ticketMessages.map((message) => (
+                    <div
+                      key={message.id}
+                      className={`p-3 rounded-lg ${
+                        message.is_internal ? "bg-yellow-50 border-l-4 border-yellow-400" : "bg-gray-50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4" />
+                          <span className="font-medium">{message.user_name || "Customer"}</span>
+                          {message.is_internal && (
+                            <Badge variant="secondary" className="text-xs">
+                              Internal
+                            </Badge>
+                          )}
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(message.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="text-sm whitespace-pre-wrap">{message.message}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Message Dialog */}
+      <Dialog open={showMessageDialog} onOpenChange={setShowMessageDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Message</DialogTitle>
+            <DialogDescription>Add a response to ticket #{selectedTicket?.ticket_number}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
-            {/* Status Update */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex-1">
-                    <Label htmlFor="status">Update Status</Label>
-                    <Select value={newStatus} onValueChange={setNewStatus}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="open">Open</SelectItem>
-                        <SelectItem value="in_progress">In Progress</SelectItem>
-                        <SelectItem value="waiting_customer">Waiting for Customer</SelectItem>
-                        <SelectItem value="resolved">Resolved</SelectItem>
-                        <SelectItem value="closed">Closed</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button onClick={updateTicketStatus} disabled={newStatus === selectedTicket?.status}>
-                    Update Status
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Original Message */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                    {getInitials(selectedTicket?.user_name || selectedTicket?.name)}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="font-medium">
-                        {selectedTicket?.user_name || selectedTicket?.name || "Unknown User"}
-                      </span>
-                      <Badge variant="outline">Customer</Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {selectedTicket && new Date(selectedTicket.created_at).toLocaleString()}
-                      </span>
-                    </div>
-                    <p className="whitespace-pre-wrap">{selectedTicket?.message}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Messages */}
-            <div className="space-y-3 max-h-60 overflow-y-auto">
-              {ticketMessages.length === 0 ? (
-                <div className="text-center py-4 text-muted-foreground">
-                  <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p>No additional messages</p>
-                </div>
-              ) : (
-                ticketMessages.map((message) => (
-                  <Card key={message.id}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold ${
-                            message.is_internal ? "bg-purple-500" : "bg-blue-500"
-                          }`}
-                        >
-                          {message.is_internal ? getInitials(message.admin_name) : getInitials(message.user_name)}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="font-medium">
-                              {message.is_internal ? message.admin_name || "Support" : message.user_name || "Customer"}
-                            </span>
-                            <Badge variant={message.is_internal ? "default" : "outline"}>
-                              {message.is_internal ? "Support" : "Customer"}
-                            </Badge>
-                            <span className="text-xs text-muted-foreground">
-                              {new Date(message.created_at).toLocaleString()}
-                            </span>
-                          </div>
-                          <p className="whitespace-pre-wrap">{message.message}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
-              )}
+            <div>
+              <Label htmlFor="message">Message</Label>
+              <Textarea
+                id="message"
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                placeholder="Type your message here..."
+                rows={4}
+              />
             </div>
 
-            {/* Reply Form */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="space-y-3">
-                  <Label htmlFor="reply">Admin Reply</Label>
-                  <Textarea
-                    id="reply"
-                    value={replyMessage}
-                    onChange={(e) => setReplyMessage(e.target.value)}
-                    placeholder="Type your reply to the customer..."
-                    rows={4}
-                    disabled={submittingReply}
-                  />
-                  <Button onClick={submitReply} disabled={!replyMessage.trim() || submittingReply} className="w-full">
-                    {submittingReply ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Sending Reply...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-4 w-4 mr-2" />
-                        Send Reply to Customer
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="internal"
+                checked={isInternal}
+                onChange={(e) => setIsInternal(e.target.checked)}
+              />
+              <Label htmlFor="internal">Internal note (not visible to customer)</Label>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowMessageDialog(false)}>
+                Cancel
+              </Button>
+              <Button onClick={addMessage} disabled={!newMessage.trim()}>
+                Add Message
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
     </div>
   )
 }
+
+export default SupportManager

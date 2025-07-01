@@ -4,121 +4,91 @@ import { db } from "@/lib/database"
 
 export async function GET(request: NextRequest, { params }: { params: { userId: string } }) {
   try {
-    console.log("🔍 ADMIN KYC GET: Fetching KYC data for user:", params.userId)
-
     const authHeader = request.headers.get("authorization")
+
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      console.log("🔍 ADMIN KYC GET: No authorization header")
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const token = authHeader.substring(7)
+    const token = authHeader.split(" ")[1]
     const payload = verifyToken(token)
 
-    if (!payload) {
-      console.log("🔍 ADMIN KYC GET: Invalid token")
+    if (!payload || !payload.userId) {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 })
     }
 
-    // Verify admin access
-    const adminUser = await db.getUserById(payload.userId)
-    if (!adminUser || !adminUser.isAdmin) {
-      console.log("🔍 ADMIN KYC GET: User is not admin:", payload.userId)
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
+    const admin = await db.getUserById(payload.userId)
+
+    if (!admin || !admin.isAdmin) {
+      return NextResponse.json({ error: "Not an admin" }, { status: 403 })
     }
 
-    // Get user and KYC data
-    const user = await db.getUserById(params.userId)
+    const userId = params.userId
+    const user = await db.getUserById(userId)
+
     if (!user) {
-      console.log("🔍 ADMIN KYC GET: User not found:", params.userId)
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
-    console.log("🔍 ADMIN KYC GET: ✅ Found user:", user.email, "KYC Status:", user.kycStatus)
-
+    // Return user KYC data
     return NextResponse.json({
-      success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        kycStatus: user.kycStatus,
-        kycData: user.kycData,
-        createdAt: user.createdAt,
-      },
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      kycStatus: user.kycStatus,
+      kycData: user.kycData,
     })
   } catch (error) {
-    console.error("🔍 ADMIN KYC GET: ❌ Error:", error)
-    return NextResponse.json(
-      {
-        error: "Failed to fetch KYC data",
-      },
-      { status: 500 },
-    )
+    console.error("Error fetching user KYC:", error)
+    return NextResponse.json({ error: "Failed to fetch user KYC data" }, { status: 500 })
   }
 }
 
 export async function PUT(request: NextRequest, { params }: { params: { userId: string } }) {
   try {
-    console.log("✅ ADMIN KYC PUT: Updating KYC status for user:", params.userId)
-
     const authHeader = request.headers.get("authorization")
+
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      console.log("✅ ADMIN KYC PUT: No authorization header")
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const token = authHeader.substring(7)
+    const token = authHeader.split(" ")[1]
     const payload = verifyToken(token)
 
-    if (!payload) {
-      console.log("✅ ADMIN KYC PUT: Invalid token")
+    if (!payload || !payload.userId) {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 })
     }
 
-    // Verify admin access
-    const adminUser = await db.getUserById(payload.userId)
-    if (!adminUser || !adminUser.isAdmin) {
-      console.log("✅ ADMIN KYC PUT: User is not admin:", payload.userId)
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
+    const admin = await db.getUserById(payload.userId)
+
+    if (!admin || !admin.isAdmin) {
+      return NextResponse.json({ error: "Not an admin" }, { status: 403 })
     }
 
+    const userId = params.userId
     const { status, rejectionReason } = await request.json()
 
-    if (!["approved", "rejected", "pending"].includes(status)) {
-      console.log("✅ ADMIN KYC PUT: Invalid status:", status)
+    if (!status || !["approved", "rejected"].includes(status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 })
     }
 
-    console.log("✅ ADMIN KYC PUT: Updating status to:", status)
+    if (status === "rejected" && !rejectionReason) {
+      return NextResponse.json({ error: "Rejection reason required" }, { status: 400 })
+    }
 
-    // Update KYC status
-    const updatedUser = await db.updateUserKYCStatus(params.userId, status, rejectionReason)
+    const updatedUser = await db.updateKYCStatus(userId, status as "approved" | "rejected", admin.id, rejectionReason)
 
     if (!updatedUser) {
-      console.log("✅ ADMIN KYC PUT: User not found:", params.userId)
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
-    console.log("✅ ADMIN KYC PUT: ✅ KYC status updated successfully for:", updatedUser.email)
-
     return NextResponse.json({
       success: true,
-      message: `KYC ${status} successfully`,
-      user: {
-        id: updatedUser.id,
-        email: updatedUser.email,
-        name: updatedUser.name,
-        kycStatus: updatedUser.kycStatus,
-      },
+      userId: updatedUser.id,
+      kycStatus: updatedUser.kycStatus,
     })
   } catch (error) {
-    console.error("✅ ADMIN KYC PUT: ❌ Error:", error)
-    return NextResponse.json(
-      {
-        error: "Failed to update KYC status",
-      },
-      { status: 500 },
-    )
+    console.error("Error updating KYC status:", error)
+    return NextResponse.json({ error: "Failed to update KYC status" }, { status: 500 })
   }
 }

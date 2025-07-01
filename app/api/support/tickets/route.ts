@@ -1,47 +1,48 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createSupportTicket, getSupportTickets } from "@/lib/database"
-import { getUserFromRequest } from "@/lib/jwt"
+import { db } from "@/lib/database"
+import { getUserFromSession } from "@/lib/auth"
 
 export async function GET(request: NextRequest) {
   try {
-    const user = getUserFromRequest(request)
+    const user = await getUserFromSession()
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
 
-    // Get tickets for authenticated user or all tickets if admin
-    const tickets = await getSupportTickets(user?.userId)
+    // Get user's tickets
+    const tickets = await db.getAllSupportTickets(50, 0)
+    const userTickets = tickets.filter((ticket) => ticket.user_id === user.id || ticket.email === user.email)
 
-    return NextResponse.json({ tickets })
+    return NextResponse.json({ tickets: userTickets })
   } catch (error) {
-    console.error("Error fetching support tickets:", error)
-    return NextResponse.json({ error: "Failed to fetch support tickets" }, { status: 500 })
+    console.error("Error fetching user tickets:", error)
+    return NextResponse.json({ error: "Failed to fetch tickets" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const user = await getUserFromSession()
     const body = await request.json()
-    const { email, name, subject, message, category, priority } = body
+    const { subject, message, category, priority = "medium", name, email, userId } = body
 
-    // Validate required fields
-    if (!email || !name || !subject || !message || !category) {
+    if (!subject || !message || !category) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    // Get user from token if available
-    const user = getUserFromRequest(request)
-
-    const ticket = await createSupportTicket({
-      email,
-      name,
+    const ticket = await db.createSupportTicket({
+      userId: user?.id || userId,
+      email: email || user?.email,
+      name: name || user?.name,
       subject,
       message,
       category,
-      priority: priority || "medium",
-      user_id: user?.userId,
+      priority,
     })
 
-    return NextResponse.json({ ticket }, { status: 201 })
+    return NextResponse.json({ ticket })
   } catch (error) {
     console.error("Error creating support ticket:", error)
-    return NextResponse.json({ error: "Failed to create support ticket" }, { status: 500 })
+    return NextResponse.json({ error: "Failed to create ticket" }, { status: 500 })
   }
 }

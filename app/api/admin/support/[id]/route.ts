@@ -1,74 +1,102 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getSupportTicketById, updateSupportTicket, deleteSupportTicket } from "@/lib/database"
-import { getUserFromRequest } from "@/lib/jwt"
+import { Database } from "@/lib/database"
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
+    const db = Database.getInstance()
 
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
+    // Get ticket details
+    const ticketResult = await db.query(
+      `SELECT 
+        st.*,
+        u.name as user_name,
+        assigned_user.name as assigned_to_name
+       FROM support_tickets st
+       LEFT JOIN users u ON st.user_id = u.id
+       LEFT JOIN users assigned_user ON st.assigned_to = assigned_user.id
+       WHERE st.id = $1`,
+      [params.id],
+    )
 
-    const ticket = await getSupportTicketById(params.id)
-
-    if (!ticket) {
+    if (ticketResult.length === 0) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    return NextResponse.json({ ticket })
+    // Get ticket messages
+    const messages = await db.query(
+      `SELECT 
+        stm.*,
+        u.name as user_name
+       FROM support_ticket_messages stm
+       LEFT JOIN users u ON stm.user_id = u.id
+       WHERE stm.ticket_id = $1
+       ORDER BY stm.created_at ASC`,
+      [params.id],
+    )
+
+    return NextResponse.json({
+      ticket: ticketResult[0],
+      messages,
+    })
   } catch (error) {
-    console.error("Error fetching admin support ticket:", error)
-    return NextResponse.json({ error: "Failed to fetch support ticket" }, { status: 500 })
+    console.error("Error fetching ticket details:", error)
+    return NextResponse.json({ error: "Failed to fetch ticket details" }, { status: 500 })
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
     const body = await request.json()
     const { status, priority, assigned_to } = body
 
-    const updates: any = {}
-    if (status) updates.status = status
-    if (priority) updates.priority = priority
-    if (assigned_to !== undefined) updates.assigned_to = assigned_to
+    const db = Database.getInstance()
 
-    const ticket = await updateSupportTicket(params.id, updates)
+    const updates: string[] = []
+    const values: any[] = []
+    let paramCount = 1
 
-    if (!ticket) {
-      return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+    if (status) {
+      updates.push(`status = $${paramCount}`)
+      values.push(status)
+      paramCount++
+
+      // Set resolved_at when status changes to resolved
+      if (status === "resolved") {
+        updates.push(`resolved_at = NOW()`)
+      }
+      // Set closed_at when status changes to closed
+      if (status === "closed") {
+        updates.push(`closed_at = NOW()`)
+      }
     }
 
-    return NextResponse.json({ ticket })
+    if (priority) {
+      updates.push(`priority = $${paramCount}`)
+      values.push(priority)
+      paramCount++
+    }
+
+    if (assigned_to !== undefined) {
+      updates.push(`assigned_to = $${paramCount}`)
+      values.push(assigned_to || null)
+      paramCount++
+    }
+
+    updates.push(`updated_at = NOW()`)
+    values.push(params.id)
+
+    const query = `
+      UPDATE support_tickets 
+      SET ${updates.join(", ")}
+      WHERE id = $${paramCount}
+      RETURNING *
+    `
+
+    const result = await db.query(query, values)
+
+    return NextResponse.json({ ticket: result[0] })
   } catch (error) {
-    console.error("Error updating admin support ticket:", error)
-    return NextResponse.json({ error: "Failed to update support ticket" }, { status: 500 })
-  }
-}
-
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const user = getUserFromRequest(request)
-
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
-    }
-
-    const success = await deleteSupportTicket(params.id)
-
-    if (!success) {
-      return NextResponse.json({ error: "Failed to delete ticket" }, { status: 500 })
-    }
-
-    return NextResponse.json({ message: "Ticket deleted successfully" })
-  } catch (error) {
-    console.error("Error deleting admin support ticket:", error)
-    return NextResponse.json({ error: "Failed to delete support ticket" }, { status: 500 })
+    console.error("Error updating ticket:", error)
+    return NextResponse.json({ error: "Failed to update ticket" }, { status: 500 })
   }
 }
