@@ -1,9 +1,15 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
+import type React from "react"
+import { useState, useEffect } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { FluidContainer } from "@/components/fluid-container"
-import Link from "next/link"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Users,
   MessageSquare,
@@ -12,236 +18,658 @@ import {
   Calendar,
   Award,
   UserPlus2,
-  Target,
-  ArrowRight,
-  Check,
+  Heart,
+  MessageCircle,
+  Share2,
+  Eye,
+  Clock,
+  Star,
+  Plus,
+  ThumbsUp,
+  Send,
+  Hash,
+  Flame,
+  BarChart3,
+  Crown,
 } from "lucide-react"
+import Link from "next/link"
+import { useAuth } from "@/lib/auth-context"
 
-const communityFeatures = [
-  {
-    id: "forums",
-    title: "Trading Forums",
-    description: "Discussion boards and trading conversations",
-    href: "/community/forums",
-    icon: MessageSquare,
-    color: "blue",
-    features: ["Active trading discussions", "Market analysis sharing", "Strategy discussions", "Q&A with experts"],
-  },
-  {
-    id: "social-trading",
-    title: "Social Trading",
-    description: "Copy trades and follow top traders",
-    href: "/community/social-trading",
-    icon: TrendingUp,
-    color: "green",
-    features: ["Copy successful traders", "Performance tracking", "Risk management tools", "Real-time notifications"],
-  },
-  {
-    id: "competitions",
-    title: "Competitions",
-    description: "Trading contests and challenges",
-    href: "/community/competitions",
-    icon: Trophy,
-    color: "purple",
-    features: ["Monthly trading contests", "Prize pools and rewards", "Skill-based matching", "Leaderboard rankings"],
-  },
-  {
-    id: "events",
-    title: "Events & Webinars",
-    description: "Live events and educational sessions",
-    href: "/community/events",
-    icon: Calendar,
-    color: "orange",
-    features: ["Expert-led webinars", "Live trading sessions", "Market analysis events", "Networking opportunities"],
-  },
-  {
-    id: "leaderboards",
-    title: "Leaderboards",
-    description: "Top performers and rankings",
-    href: "/community/leaderboards",
-    icon: Award,
-    color: "red",
-    features: ["Performance rankings", "Achievement badges", "Monthly champions", "Skill recognition"],
-  },
-  {
-    id: "referrals",
-    title: "Referral Program",
-    description: "Earn rewards for referrals",
-    href: "/community/referrals",
-    icon: UserPlus2,
-    color: "indigo",
-    features: ["Referral bonuses", "Tiered rewards system", "Tracking dashboard", "Instant payouts"],
-  },
-  {
-    id: "challenges",
-    title: "Challenges",
-    description: "Community trading challenges",
-    href: "/community/challenges",
-    icon: Target,
-    color: "pink",
-    features: ["Weekly challenges", "Skill development", "Community goals", "Achievement rewards"],
-  },
-]
+interface CommunityStats {
+  total_members: number
+  total_posts: number
+  posts_this_week: number
+  active_members: number
+  active_competitions: number
+  upcoming_events: number
+}
 
-const colorClasses = {
-  blue: {
-    icon: "bg-blue-500",
-    button: "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700",
-  },
-  green: {
-    icon: "bg-green-500",
-    button: "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700",
-  },
-  purple: {
-    icon: "bg-purple-500",
-    button: "bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700",
-  },
-  orange: {
-    icon: "bg-orange-500",
-    button: "bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700",
-  },
-  red: {
-    icon: "bg-red-500",
-    button: "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700",
-  },
-  indigo: {
-    icon: "bg-indigo-500",
-    button: "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700",
-  },
-  pink: {
-    icon: "bg-pink-500",
-    button: "bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700",
-  },
+interface Post {
+  id: string
+  title?: string
+  content: string
+  category: string
+  post_type: string
+  tags: string[]
+  likes_count: number
+  comments_count: number
+  views_count: number
+  created_at: string
+  author_name: string
+  author_avatar?: string
+  author_badges: Array<{
+    id: string
+    name: string
+    icon: string
+    color: string
+  }>
+}
+
+interface Member {
+  id: string
+  name: string
+  email: string
+  avatar_url?: string
+  created_at: string
+  post_count: number
+  total_likes: number
+  total_comments: number
+  followers_count: number
+  following_count: number
+  badges: Array<{
+    id: string
+    name: string
+    icon: string
+    color: string
+  }>
+}
+
+interface TopContributor {
+  id: string
+  name: string
+  avatar_url?: string
+  post_count: number
+  total_likes: number
+}
+
+interface TrendingTopic {
+  tag: string
+  count: number
 }
 
 export default function CommunityClient() {
+  const { user, token } = useAuth()
+  const [stats, setStats] = useState<CommunityStats | null>(null)
+  const [posts, setPosts] = useState<Post[]>([])
+  const [members, setMembers] = useState<Member[]>([])
+  const [topContributors, setTopContributors] = useState<TopContributor[]>([])
+  const [trendingTopics, setTrendingTopics] = useState<TrendingTopic[]>([])
+  const [loading, setLoading] = useState(true)
+  const [activeTab, setActiveTab] = useState("feed")
+  const [sortBy, setSortBy] = useState("recent")
+  const [categoryFilter, setCategoryFilter] = useState("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [newPostContent, setNewPostContent] = useState("")
+  const [newPostTitle, setNewPostTitle] = useState("")
+  const [newPostCategory, setNewPostCategory] = useState("general")
+  const [showCreatePost, setShowCreatePost] = useState(false)
+
+  useEffect(() => {
+    fetchCommunityData()
+  }, [sortBy, categoryFilter])
+
+  const fetchCommunityData = async () => {
+    try {
+      setLoading(true)
+
+      // Fetch community stats
+      const statsResponse = await fetch("/api/community/stats")
+      const statsData = await statsResponse.json()
+      setStats(statsData.stats)
+      setTopContributors(statsData.topContributors || [])
+      setTrendingTopics(statsData.trendingTopics || [])
+
+      // Fetch posts
+      const postsParams = new URLSearchParams({
+        sort: sortBy,
+        limit: "20",
+      })
+      if (categoryFilter !== "all") {
+        postsParams.append("category", categoryFilter)
+      }
+
+      const postsResponse = await fetch(`/api/community/posts?${postsParams}`)
+      const postsData = await postsResponse.json()
+      setPosts(postsData.posts || [])
+
+      // Fetch members
+      const membersResponse = await fetch("/api/community/members?limit=12&sort=active")
+      const membersData = await membersResponse.json()
+      setMembers(membersData.members || [])
+    } catch (error) {
+      console.error("Failed to fetch community data:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCreatePost = async () => {
+    if (!newPostContent.trim() || !token) return
+
+    try {
+      const response = await fetch("/api/community/posts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title: newPostTitle.trim() || null,
+          content: newPostContent.trim(),
+          category: newPostCategory,
+          postType: "post",
+        }),
+      })
+
+      if (response.ok) {
+        setNewPostContent("")
+        setNewPostTitle("")
+        setNewPostCategory("general")
+        setShowCreatePost(false)
+        fetchCommunityData() // Refresh posts
+      }
+    } catch (error) {
+      console.error("Failed to create post:", error)
+    }
+  }
+
+  const handleLikePost = async (postId: string) => {
+    if (!token) return
+
+    try {
+      const response = await fetch(`/api/community/posts/${postId}/like`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      if (response.ok) {
+        fetchCommunityData() // Refresh posts to update like counts
+      }
+    } catch (error) {
+      console.error("Failed to like post:", error)
+    }
+  }
+
+  const getPostTypeIcon = (type: string) => {
+    switch (type) {
+      case "trade":
+        return <TrendingUp className="h-4 w-4" />
+      case "analysis":
+        return <BarChart3 className="h-4 w-4" />
+      case "question":
+        return <MessageCircle className="h-4 w-4" />
+      default:
+        return <MessageSquare className="h-4 w-4" />
+    }
+  }
+
+  const getPostTypeColor = (type: string) => {
+    switch (type) {
+      case "trade":
+        return "text-green-600 bg-green-50"
+      case "analysis":
+        return "text-purple-600 bg-purple-50"
+      case "question":
+        return "text-blue-600 bg-blue-50"
+      default:
+        return "text-gray-600 bg-gray-50"
+    }
+  }
+
+  const getBadgeIcon = (iconName: string) => {
+    const icons: { [key: string]: React.ReactNode } = {
+      UserPlus: <UserPlus2 className="h-3 w-3" />,
+      MessageSquare: <MessageSquare className="h-3 w-3" />,
+      TrendingUp: <TrendingUp className="h-3 w-3" />,
+      BarChart: <BarChart3 className="h-3 w-3" />,
+      Heart: <Heart className="h-3 w-3" />,
+      Trophy: <Trophy className="h-3 w-3" />,
+      Award: <Award className="h-3 w-3" />,
+      Crown: <Crown className="h-3 w-3" />,
+    }
+    return icons[iconName] || <Star className="h-3 w-3" />
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
+          <div className="py-6">
+            <div className="animate-pulse">
+              <div className="h-8 bg-gray-200 rounded w-64 mb-4"></div>
+              <div className="h-4 bg-gray-200 rounded w-96 mb-8"></div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-white p-6 rounded-lg shadow-sm">
+                    <div className="h-8 bg-gray-200 rounded w-16 mb-2"></div>
+                    <div className="h-4 bg-gray-200 rounded w-24"></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
-      <FluidContainer>
-        {/* Breadcrumb */}
-        <div className="pt-6 pb-4">
-          <nav className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-            <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-              Home
-            </Link>
-            <span>{">"}</span>
-            <span className="text-gray-900 dark:text-gray-100">Community</span>
-          </nav>
-        </div>
-
-        {/* Header */}
-        <div className="text-center py-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Community Hub</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-            Connect with traders, share insights, and grow together in our vibrant cryptocurrency and investment
-            community
-          </p>
-        </div>
-
-        {/* Community Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-16">
-          {communityFeatures.map((feature) => {
-            const IconComponent = feature.icon
-            const colors = colorClasses[feature.color as keyof typeof colorClasses]
-
-            return (
-              <Card
-                key={feature.id}
-                className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              >
-                <CardContent className="p-8">
-                  {/* Icon and Title */}
-                  <div className="flex items-start space-x-4 mb-6">
-                    <div className={`${colors.icon} p-3 rounded-xl flex-shrink-0`}>
-                      <IconComponent className="h-6 w-6 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{feature.title}</h3>
-                      <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{feature.description}</p>
-                    </div>
-                  </div>
-
-                  {/* Features List */}
-                  <div className="space-y-3 mb-8">
-                    {feature.features.map((item, index) => (
-                      <div key={index} className="flex items-center space-x-3">
-                        <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                        <span className="text-sm text-gray-600 dark:text-gray-300">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Action Button */}
-                  <Button
-                    asChild
-                    className={`w-full ${colors.button} text-white font-semibold py-3 rounded-xl transition-all duration-300 hover:shadow-lg`}
-                  >
-                    <Link href={feature.href} className="flex items-center justify-center space-x-2">
-                      <span>Explore {feature.title}</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-
-        {/* Community Stats Section */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 mb-16 border border-gray-200 dark:border-gray-700">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Join Our Growing Community</h2>
-            <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Be part of a thriving ecosystem of traders, investors, and crypto enthusiasts
+    <div className="min-h-screen bg-gray-50">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
+        <div className="py-6">
+          {/* Header */}
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Community Hub</h1>
+            <p className="text-gray-600">
+              Connect with {(stats?.total_members ?? 0).toLocaleString()} fellow traders and investors
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2">15,847+</div>
-              <div className="text-sm text-gray-600 dark:text-gray-300">Active Members</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 dark:text-green-400 mb-2">3,421</div>
-              <div className="text-sm text-gray-600 dark:text-gray-300">Active Traders</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">8,934</div>
-              <div className="text-sm text-gray-600 dark:text-gray-300">Forum Posts</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-orange-600 dark:text-orange-400 mb-2">127</div>
-              <div className="text-sm text-gray-600 dark:text-gray-300">Events Hosted</div>
-            </div>
-          </div>
-        </div>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center">
+                  <Users className="h-6 w-6 text-blue-600 mr-2" />
+                  <div>
+                    <p className="text-lg font-bold text-gray-900">{(stats?.total_members ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">Members</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-        {/* Call to Action */}
-        <div className="text-center pb-16">
-          <div className="bg-gradient-to-r from-blue-600 to-green-500 rounded-2xl p-8 text-white">
-            <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-lg mb-6 opacity-90">Join thousands of traders and investors in our community today</p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild className="bg-white text-blue-600 hover:bg-gray-100 font-semibold px-8 py-3">
-                <Link href="/register">
-                  <Users className="h-4 w-4 mr-2" />
-                  Join Community
-                </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-600 font-semibold px-8 py-3"
-              >
-                <Link href="/community/forums">
-                  <MessageSquare className="h-4 w-4 mr-2" />
-                  Browse Forums
-                </Link>
-              </Button>
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center">
+                  <MessageSquare className="h-6 w-6 text-green-600 mr-2" />
+                  <div>
+                    <p className="text-lg font-bold text-gray-900">{(stats?.total_posts ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">Posts</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center">
+                  <Flame className="h-6 w-6 text-orange-600 mr-2" />
+                  <div>
+                    <p className="text-lg font-bold text-gray-900">{(stats?.active_members ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">Active</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center">
+                  <Trophy className="h-6 w-6 text-yellow-600 mr-2" />
+                  <div>
+                    <p className="text-lg font-bold text-gray-900">
+                      {(stats?.active_competitions ?? 0).toLocaleString()}
+                    </p>
+                    <p className="text-xs text-gray-600">Contests</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center">
+                  <Calendar className="h-6 w-6 text-purple-600 mr-2" />
+                  <div>
+                    <p className="text-lg font-bold text-gray-900">{(stats?.upcoming_events ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">Events</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center">
+                  <TrendingUp className="h-6 w-6 text-indigo-600 mr-2" />
+                  <div>
+                    <p className="text-lg font-bold text-gray-900">{(stats?.posts_this_week ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">This Week</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            {/* Main Content */}
+            <div className="lg:col-span-3">
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+                  <TabsList className="grid w-full sm:w-auto grid-cols-3">
+                    <TabsTrigger value="feed">Feed</TabsTrigger>
+                    <TabsTrigger value="members">Members</TabsTrigger>
+                    <TabsTrigger value="trending">Trending</TabsTrigger>
+                  </TabsList>
+
+                  <div className="flex flex-wrap gap-2">
+                    <Select value={sortBy} onValueChange={setSortBy}>
+                      <SelectTrigger className="w-32">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="recent">Recent</SelectItem>
+                        <SelectItem value="popular">Popular</SelectItem>
+                        <SelectItem value="trending">Trending</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                      <SelectTrigger className="w-32">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Topics</SelectItem>
+                        <SelectItem value="trading">Trading</SelectItem>
+                        <SelectItem value="analysis">Analysis</SelectItem>
+                        <SelectItem value="education">Education</SelectItem>
+                        <SelectItem value="general">General</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    {user && (
+                      <Button onClick={() => setShowCreatePost(!showCreatePost)} size="sm">
+                        <Plus className="h-4 w-4 mr-1" />
+                        Post
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <TabsContent value="feed" className="space-y-4">
+                  {/* Create Post */}
+                  {showCreatePost && user && (
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="space-y-3">
+                          <Input
+                            placeholder="Post title (optional)"
+                            value={newPostTitle}
+                            onChange={(e) => setNewPostTitle(e.target.value)}
+                          />
+                          <Textarea
+                            placeholder="Share your thoughts with the community..."
+                            value={newPostContent}
+                            onChange={(e) => setNewPostContent(e.target.value)}
+                            rows={3}
+                          />
+                          <div className="flex justify-between items-center">
+                            <Select value={newPostCategory} onValueChange={setNewPostCategory}>
+                              <SelectTrigger className="w-32">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="general">General</SelectItem>
+                                <SelectItem value="trading">Trading</SelectItem>
+                                <SelectItem value="analysis">Analysis</SelectItem>
+                                <SelectItem value="education">Education</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <div className="flex gap-2">
+                              <Button variant="outline" onClick={() => setShowCreatePost(false)}>
+                                Cancel
+                              </Button>
+                              <Button onClick={handleCreatePost} disabled={!newPostContent.trim()}>
+                                <Send className="h-4 w-4 mr-1" />
+                                Post
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Posts Feed */}
+                  {posts.map((post) => (
+                    <Card key={post.id} className="hover:shadow-md transition-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex items-start space-x-3">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={post.author_avatar || "/placeholder.svg"} alt={post.author_name} />
+                            <AvatarFallback>{post.author_name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center space-x-2 mb-2">
+                              <p className="font-semibold text-gray-900">{post.author_name}</p>
+                              {(post.author_badges ?? []).slice(0, 2).map((badge) => (
+                                <Badge key={badge.id} variant="secondary" className="text-xs px-1.5 py-0.5">
+                                  <span className="mr-1">{getBadgeIcon(badge.icon)}</span>
+                                  {badge.name}
+                                </Badge>
+                              ))}
+                              <div
+                                className={`flex items-center px-2 py-1 rounded-full text-xs ${getPostTypeColor(post.post_type)}`}
+                              >
+                                {getPostTypeIcon(post.post_type)}
+                                <span className="ml-1 capitalize">{post.post_type}</span>
+                              </div>
+                              <span className="text-xs text-gray-500 flex items-center">
+                                <Clock className="h-3 w-3 mr-1" />
+                                {new Date(post.created_at).toLocaleDateString()}
+                              </span>
+                            </div>
+
+                            {post.title && <h3 className="font-semibold text-gray-900 mb-2">{post.title}</h3>}
+
+                            <p className="text-gray-700 mb-3 whitespace-pre-wrap">{post.content}</p>
+
+                            {post.tags && post.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1 mb-3">
+                                {post.tags.map((tag, index) => (
+                                  <Badge key={index} variant="outline" className="text-xs">
+                                    <Hash className="h-3 w-3 mr-1" />
+                                    {tag}
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="flex items-center space-x-4 text-sm text-gray-500">
+                              <button
+                                onClick={() => handleLikePost(post.id)}
+                                className="flex items-center space-x-1 hover:text-red-600 transition-colors"
+                              >
+                                <ThumbsUp className="h-4 w-4" />
+                                <span>{post.likes_count}</span>
+                              </button>
+                              <div className="flex items-center space-x-1">
+                                <MessageCircle className="h-4 w-4" />
+                                <span>{post.comments_count}</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Eye className="h-4 w-4" />
+                                <span>{post.views_count}</span>
+                              </div>
+                              <button className="flex items-center space-x-1 hover:text-blue-600 transition-colors">
+                                <Share2 className="h-4 w-4" />
+                                <span>Share</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </TabsContent>
+
+                <TabsContent value="members" className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {members.map((member) => (
+                      <Card key={member.id} className="hover:shadow-md transition-shadow">
+                        <CardContent className="p-4">
+                          <div className="flex items-center space-x-3">
+                            <Avatar className="h-12 w-12">
+                              <AvatarImage src={member.avatar_url || "/placeholder.svg"} alt={member.name} />
+                              <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-gray-900">{member.name}</h3>
+                              <div className="flex flex-wrap gap-1 mb-2">
+                                {(member.badges ?? []).slice(0, 3).map((badge) => (
+                                  <Badge key={badge.id} variant="secondary" className="text-xs">
+                                    {getBadgeIcon(badge.icon)}
+                                    <span className="ml-1">{badge.name}</span>
+                                  </Badge>
+                                ))}
+                              </div>
+                              <div className="flex items-center space-x-4 text-xs text-gray-500">
+                                <span>{member.post_count} posts</span>
+                                <span>{member.total_likes} likes</span>
+                                <span>{member.followers_count} followers</span>
+                              </div>
+                            </div>
+                            <Button variant="outline" size="sm">
+                              Follow
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="trending" className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Trending Topics</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          {trendingTopics.map((topic, index) => (
+                            <div
+                              key={topic.tag}
+                              className="flex items-center justify-between p-2 rounded hover:bg-gray-50"
+                            >
+                              <div className="flex items-center">
+                                <span className="text-sm font-medium text-gray-600 mr-2">#{index + 1}</span>
+                                <Badge variant="outline">
+                                  <Hash className="h-3 w-3 mr-1" />
+                                  {topic.tag}
+                                </Badge>
+                              </div>
+                              <span className="text-sm text-gray-500">{topic.count} posts</span>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Top Contributors</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3">
+                          {topContributors.map((contributor, index) => (
+                            <div key={contributor.id} className="flex items-center space-x-3">
+                              <div className="flex items-center justify-center w-6 h-6 rounded-full bg-yellow-100 text-yellow-800 text-xs font-bold">
+                                {index + 1}
+                              </div>
+                              <Avatar className="h-8 w-8">
+                                <AvatarImage
+                                  src={contributor.avatar_url || "/placeholder.svg"}
+                                  alt={contributor.name}
+                                />
+                                <AvatarFallback>{contributor.name.charAt(0)}</AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1">
+                                <p className="font-medium text-sm">{contributor.name}</p>
+                                <p className="text-xs text-gray-500">
+                                  {contributor.total_likes} likes • {contributor.post_count} posts
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+
+            {/* Sidebar */}
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <Link href="/community/competitions">
+                    <Button variant="outline" className="w-full justify-start">
+                      <Trophy className="h-4 w-4 mr-2" />
+                      Join Competition
+                    </Button>
+                  </Link>
+                  <Link href="/community/events">
+                    <Button variant="outline" className="w-full justify-start">
+                      <Calendar className="h-4 w-4 mr-2" />
+                      Upcoming Events
+                    </Button>
+                  </Link>
+                  <Link href="/community/leaderboards">
+                    <Button variant="outline" className="w-full justify-start">
+                      <Award className="h-4 w-4 mr-2" />
+                      Leaderboards
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Community Guidelines</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2 text-sm text-gray-600">
+                    <div className="flex items-start space-x-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <p>Be respectful and professional</p>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <p>Share knowledge and insights</p>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <p>No spam or financial advice</p>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <div className="w-2 h-2 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <p>Report inappropriate content</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>
-      </FluidContainer>
+      </div>
     </div>
   )
 }

@@ -1,51 +1,70 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
+import { neon } from "@neondatabase/serverless"
 
-export async function GET() {
+const sql = neon(process.env.DATABASE_URL!)
+
+export async function GET(request: NextRequest) {
   try {
-    // Mock statistics for the social trading platform
-    const stats = {
-      totalTraders: 5280,
-      activeTradersLast30Days: 3150,
-      totalFollowers: 187500,
-      averageReturn: 68.4,
-      topPerformerReturn: 312.7,
-      totalTradingVolume: 425000000,
-      averageWinRate: 67.2,
-      platformBreakdown: [
-        { name: "Binance", percentage: 42, traders: 2218 },
-        { name: "Coinbase", percentage: 28, traders: 1478 },
-        { name: "Kraken", percentage: 15, traders: 792 },
-        { name: "FTX", percentage: 8, traders: 422 },
-        { name: "Others", percentage: 7, traders: 370 },
-      ],
-      tradingStyleBreakdown: [
-        { style: "Day Trading", percentage: 35 },
-        { style: "Swing", percentage: 25 },
-        { style: "HODL", percentage: 20 },
-        { style: "DeFi", percentage: 12 },
-        { style: "Algorithmic", percentage: 8 },
-      ],
-      monthlyGrowth: [
-        { month: "Jan", traders: 3200, volume: 280000000 },
-        { month: "Feb", traders: 3450, volume: 310000000 },
-        { month: "Mar", traders: 3800, volume: 345000000 },
-        { month: "Apr", traders: 4200, volume: 375000000 },
-        { month: "May", traders: 4750, volume: 400000000 },
-        { month: "Jun", traders: 5280, volume: 425000000 },
-      ],
-      assetDistribution: [
-        { symbol: "BTC", percentage: 38 },
-        { symbol: "ETH", percentage: 32 },
-        { symbol: "SOL", percentage: 8 },
-        { symbol: "ADA", percentage: 5 },
-        { symbol: "DOT", percentage: 4 },
-        { symbol: "Others", percentage: 13 },
-      ],
+    // Get platform statistics
+    const stats = await sql`
+      SELECT 
+        COUNT(*) as total_traders,
+        COUNT(*) FILTER (WHERE verified = true) as verified_traders,
+        SUM(followers_count) as total_followers,
+        SUM(copiers_count) as total_copiers,
+        AVG(total_return) as avg_return,
+        AVG(win_rate) as avg_win_rate,
+        SUM(total_trades) as total_trades
+      FROM social_traders 
+      WHERE is_public = true
+    `
+
+    const platformStats = stats[0]
+
+    // Get platform breakdown
+    const platformBreakdown = await sql`
+      SELECT 
+        platform,
+        COUNT(*) as trader_count,
+        AVG(total_return) as avg_return,
+        AVG(win_rate) as avg_win_rate
+      FROM social_traders 
+      WHERE is_public = true
+      GROUP BY platform
+      ORDER BY trader_count DESC
+    `
+
+    // Get recent activity
+    const recentActivity = await sql`
+      SELECT 
+        COUNT(*) as recent_trades
+      FROM trader_trades 
+      WHERE opened_at >= NOW() - INTERVAL '24 hours'
+    `
+
+    const formattedStats = {
+      totalTraders: Number(platformStats.total_traders),
+      verifiedTraders: Number(platformStats.verified_traders),
+      totalFollowers: Number(platformStats.total_followers),
+      totalCopiers: Number(platformStats.total_copiers),
+      avgReturn: Number.parseFloat(platformStats.avg_return) || 0,
+      avgWinRate: Number.parseFloat(platformStats.avg_win_rate) || 0,
+      totalTrades: Number(platformStats.total_trades),
+      recentTrades: Number(recentActivity[0].recent_trades),
+      platformBreakdown: platformBreakdown.map((p: any) => ({
+        platform: p.platform,
+        traderCount: Number(p.trader_count),
+        avgReturn: Number.parseFloat(p.avg_return) || 0,
+        avgWinRate: Number.parseFloat(p.avg_win_rate) || 0,
+      })),
     }
 
-    return NextResponse.json(stats)
+    return NextResponse.json({
+      success: true,
+      stats: formattedStats,
+    })
   } catch (error) {
-    console.error("Error fetching social trading stats:", error)
-    return NextResponse.json({ error: "Failed to fetch social trading statistics" }, { status: 500 })
+    console.error("Get stats error:", error)
+    return NextResponse.json({ success: false, error: "Failed to get platform statistics" }, { status: 500 })
   }
 }

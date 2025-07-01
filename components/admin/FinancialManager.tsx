@@ -230,5 +230,3 @@ export function FinancialManager() {
     </div>
   )
 }
-
-export default FinancialManager

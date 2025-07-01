@@ -514,5 +514,3 @@ export function SupportManager() {
     </div>
   )
 }
-
-export default SupportManager

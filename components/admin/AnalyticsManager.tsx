@@ -257,5 +257,3 @@ export function AnalyticsManager() {
     </div>
   )
 }
-
-export default AnalyticsManager

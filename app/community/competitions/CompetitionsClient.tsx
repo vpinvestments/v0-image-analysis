@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Progress } from "@/components/ui/progress"
-import { Trophy, Calendar, Users, DollarSign, Clock, Medal, Star, Gift, Target, Zap, AlertCircle } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+import { Trophy, Calendar, Users, DollarSign, Clock, Medal, Star, Gift, Target, Zap } from "lucide-react"
 
 interface Competition {
   id: string
@@ -43,109 +42,189 @@ interface Competition {
   difficulty: "Beginner" | "Intermediate" | "Advanced"
 }
 
-interface CompetitionStats {
-  activeCompetitions: number
-  upcomingCompetitions: number
-  endedCompetitions: number
-  totalParticipants: number
-  totalPrizePool: number
-  avgMonthlyReturn: number
-  recentWinners: {
-    name: string
-    competition: string
-    prize: string
-  }[]
-}
-
 export default function CompetitionsClient() {
   const [competitions, setCompetitions] = useState<Competition[]>([])
-  const [stats, setStats] = useState<CompetitionStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<"active" | "upcoming" | "ended">("active")
-  const [joiningCompetition, setJoiningCompetition] = useState<string | null>(null)
-  const { toast } = useToast()
 
   useEffect(() => {
-    fetchCompetitions()
-    fetchStats()
-  }, [activeTab])
-
-  const fetchCompetitions = async () => {
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/competitions?status=${activeTab}`)
-      const data = await response.json()
-
-      if (data.success) {
-        setCompetitions(data.competitions)
-      } else {
-        throw new Error(data.error)
-      }
-    } catch (error) {
-      console.error("Error fetching competitions:", error)
-      toast({
-        title: "Error",
-        description: "Failed to load competitions. Please try again.",
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const fetchStats = async () => {
-    try {
-      const response = await fetch("/api/competitions/stats")
-      const data = await response.json()
-
-      if (data.success) {
-        setStats(data.stats)
-      }
-    } catch (error) {
-      console.error("Error fetching stats:", error)
-    }
-  }
-
-  const handleJoinCompetition = async (competitionId: string) => {
-    try {
-      setJoiningCompetition(competitionId)
-
-      // Simulate user data (in real app, get from auth context)
-      const userData = {
-        userId: Math.floor(Math.random() * 1000) + 1,
-        username: `Trader_${Math.floor(Math.random() * 1000)}`,
-      }
-
-      const response = await fetch(`/api/competitions/${competitionId}/join`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+    // Simulate API call
+    setTimeout(() => {
+      setCompetitions([
+        {
+          id: "1",
+          title: "Monthly Trading Championship",
+          description: "Compete with the best traders for the monthly championship title and substantial prizes.",
+          status: "active",
+          startDate: "2024-01-01",
+          endDate: "2024-01-31",
+          participants: 234,
+          maxParticipants: 500,
+          prizePool: 50000,
+          entryFee: 100,
+          duration: "30 days",
+          rules: [
+            "Minimum 10 trades required",
+            "Maximum position size: 20% of portfolio",
+            "No leverage above 3x allowed",
+            "Must maintain minimum $1000 balance",
+          ],
+          prizes: [
+            { position: "1st", reward: "$25,000", percentage: 50 },
+            { position: "2nd", reward: "$15,000", percentage: 30 },
+            { position: "3rd", reward: "$7,500", percentage: 15 },
+            { position: "4th-10th", reward: "$2,500", percentage: 5 },
+          ],
+          leaderboard: [
+            {
+              rank: 1,
+              trader: { name: "Mike Rodriguez", avatar: "/placeholder.svg?height=40&width=40", badge: "Champion" },
+              return: 28.7,
+              trades: 45,
+              winRate: 82.2,
+            },
+            {
+              rank: 2,
+              trader: { name: "Alex Chen", avatar: "/placeholder.svg?height=40&width=40", badge: "Elite" },
+              return: 24.3,
+              trades: 38,
+              winRate: 78.9,
+            },
+            {
+              rank: 3,
+              trader: { name: "Sarah Johnson", avatar: "/placeholder.svg?height=40&width=40", badge: "Pro" },
+              return: 21.8,
+              trades: 52,
+              winRate: 75.0,
+            },
+          ],
+          category: "General Trading",
+          difficulty: "Advanced",
         },
-        body: JSON.stringify(userData),
-      })
+        {
+          id: "2",
+          title: "DeFi Yield Challenge",
+          description: "Maximize your yields in the DeFi ecosystem while managing risk effectively.",
+          status: "active",
+          startDate: "2024-01-15",
+          endDate: "2024-02-15",
+          participants: 156,
+          maxParticipants: 300,
+          prizePool: 25000,
+          entryFee: 50,
+          duration: "31 days",
+          rules: [
+            "DeFi protocols only",
+            "Minimum 5 different protocols",
+            "Risk assessment required",
+            "Weekly reporting mandatory",
+          ],
+          prizes: [
+            { position: "1st", reward: "$12,500", percentage: 50 },
+            { position: "2nd", reward: "$7,500", percentage: 30 },
+            { position: "3rd", reward: "$3,750", percentage: 15 },
+            { position: "4th-10th", reward: "$1,250", percentage: 5 },
+          ],
+          leaderboard: [
+            {
+              rank: 1,
+              trader: { name: "Emma Wilson", avatar: "/placeholder.svg?height=40&width=40", badge: "DeFi Expert" },
+              return: 18.5,
+              trades: 23,
+              winRate: 87.0,
+            },
+            {
+              rank: 2,
+              trader: { name: "James Park", avatar: "/placeholder.svg?height=40&width=40", badge: "Analyst" },
+              return: 16.2,
+              trades: 19,
+              winRate: 84.2,
+            },
+          ],
+          category: "DeFi",
+          difficulty: "Intermediate",
+        },
+        {
+          id: "3",
+          title: "Beginner's Trading Cup",
+          description: "Perfect competition for new traders to learn and compete in a safe environment.",
+          status: "upcoming",
+          startDate: "2024-02-01",
+          endDate: "2024-02-14",
+          participants: 0,
+          maxParticipants: 200,
+          prizePool: 10000,
+          entryFee: 25,
+          duration: "14 days",
+          rules: [
+            "New traders only (< 6 months experience)",
+            "Educational resources provided",
+            "Mentorship available",
+            "Risk limits enforced",
+          ],
+          prizes: [
+            { position: "1st", reward: "$5,000", percentage: 50 },
+            { position: "2nd", reward: "$3,000", percentage: 30 },
+            { position: "3rd", reward: "$1,500", percentage: 15 },
+            { position: "4th-10th", reward: "$500", percentage: 5 },
+          ],
+          leaderboard: [],
+          category: "Education",
+          difficulty: "Beginner",
+        },
+        {
+          id: "4",
+          title: "Scalping Masters Tournament",
+          description: "High-frequency trading competition for experienced scalpers.",
+          status: "ended",
+          startDate: "2023-12-01",
+          endDate: "2023-12-31",
+          participants: 89,
+          maxParticipants: 100,
+          prizePool: 30000,
+          entryFee: 200,
+          duration: "31 days",
+          rules: [
+            "Minimum 100 trades",
+            "Maximum hold time: 4 hours",
+            "High-frequency strategies only",
+            "Advanced traders only",
+          ],
+          prizes: [
+            { position: "1st", reward: "$15,000", percentage: 50 },
+            { position: "2nd", reward: "$9,000", percentage: 30 },
+            { position: "3rd", reward: "$4,500", percentage: 15 },
+            { position: "4th-10th", reward: "$1,500", percentage: 5 },
+          ],
+          leaderboard: [
+            {
+              rank: 1,
+              trader: {
+                name: "Lightning_Trader",
+                avatar: "/placeholder.svg?height=40&width=40",
+                badge: "Scalping King",
+              },
+              return: 45.6,
+              trades: 234,
+              winRate: 68.4,
+            },
+            {
+              rank: 2,
+              trader: { name: "Speed_Demon", avatar: "/placeholder.svg?height=40&width=40", badge: "Pro Scalper" },
+              return: 38.9,
+              trades: 198,
+              winRate: 71.2,
+            },
+          ],
+          category: "Scalping",
+          difficulty: "Advanced",
+        },
+      ])
+      setLoading(false)
+    }, 1000)
+  }, [])
 
-      const data = await response.json()
-
-      if (data.success) {
-        toast({
-          title: "Success!",
-          description: data.message,
-        })
-        // Refresh competitions to show updated participant count
-        fetchCompetitions()
-      } else {
-        throw new Error(data.error)
-      }
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to join competition. Please try again.",
-        variant: "destructive",
-      })
-    } finally {
-      setJoiningCompetition(null)
-    }
-  }
+  const filteredCompetitions = competitions.filter((comp) => comp.status === activeTab)
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -171,20 +250,6 @@ export default function CompetitionsClient() {
       default:
         return "bg-gray-100 text-gray-800"
     }
-  }
-
-  const getTimeRemaining = (endDate: string) => {
-    const end = new Date(endDate)
-    const now = new Date()
-    const diff = end.getTime() - now.getTime()
-
-    if (diff <= 0) return "Ended"
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-
-    if (days > 0) return `${days}d ${hours}h remaining`
-    return `${hours}h remaining`
   }
 
   if (loading) {
@@ -244,177 +309,154 @@ export default function CompetitionsClient() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
-              {competitions.length === 0 ? (
-                <Card className="p-8 text-center">
-                  <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No competitions found</h3>
-                  <p className="text-gray-500">
-                    {activeTab === "active" && "No active competitions at the moment."}
-                    {activeTab === "upcoming" && "No upcoming competitions scheduled."}
-                    {activeTab === "ended" && "No completed competitions to display."}
-                  </p>
-                </Card>
-              ) : (
-                competitions.map((competition) => (
-                  <Card key={competition.id} className="hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2 mb-2">
-                            <h3 className="text-xl font-bold text-gray-900">{competition.title}</h3>
-                            <div className={`w-3 h-3 rounded-full ${getStatusColor(competition.status)}`}></div>
-                            {competition.status === "active" && (
-                              <Badge variant="outline" className="text-xs">
-                                {getTimeRemaining(competition.endDate)}
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-gray-600 mb-3">{competition.description}</p>
-                          <div className="flex flex-wrap gap-2">
-                            <Badge variant="outline">{competition.category}</Badge>
-                            <Badge className={getDifficultyColor(competition.difficulty)}>
-                              {competition.difficulty}
-                            </Badge>
-                          </div>
+              {filteredCompetitions.map((competition) => (
+                <Card key={competition.id} className="hover:shadow-lg transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <h3 className="text-xl font-bold text-gray-900">{competition.title}</h3>
+                          <div className={`w-3 h-3 rounded-full ${getStatusColor(competition.status)}`}></div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-green-600">
-                            ${competition.prizePool.toLocaleString()}
-                          </div>
-                          <div className="text-sm text-gray-500">Prize Pool</div>
+                        <p className="text-gray-600 mb-3">{competition.description}</p>
+                        <div className="flex flex-wrap gap-2">
+                          <Badge variant="outline">{competition.category}</Badge>
+                          <Badge className={getDifficultyColor(competition.difficulty)}>{competition.difficulty}</Badge>
                         </div>
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-6">
-                        {/* Competition Stats */}
-                        <div className="grid grid-cols-3 gap-4">
-                          <div className="text-center">
-                            <div className="flex items-center justify-center mb-2">
-                              <Users className="h-5 w-5 text-blue-600 mr-1" />
-                              <span className="text-lg font-semibold">
-                                {competition.participants}/{competition.maxParticipants}
-                              </span>
-                            </div>
-                            <p className="text-sm text-gray-500">Participants</p>
-                          </div>
-                          <div className="text-center">
-                            <div className="flex items-center justify-center mb-2">
-                              <DollarSign className="h-5 w-5 text-green-600 mr-1" />
-                              <span className="text-lg font-semibold">${competition.entryFee}</span>
-                            </div>
-                            <p className="text-sm text-gray-500">Entry Fee</p>
-                          </div>
-                          <div className="text-center">
-                            <div className="flex items-center justify-center mb-2">
-                              <Clock className="h-5 w-5 text-purple-600 mr-1" />
-                              <span className="text-lg font-semibold">{competition.duration}</span>
-                            </div>
-                            <p className="text-sm text-gray-500">Duration</p>
-                          </div>
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-green-600">
+                          ${competition.prizePool.toLocaleString()}
                         </div>
-
-                        {/* Progress Bar for Active Competitions */}
-                        {competition.status === "active" && (
-                          <div>
-                            <div className="flex justify-between text-sm mb-2">
-                              <span>Competition Progress</span>
-                              <span>
-                                {Math.round((competition.participants / competition.maxParticipants) * 100)}% Full
-                              </span>
-                            </div>
-                            <Progress value={(competition.participants / competition.maxParticipants) * 100} />
+                        <div className="text-sm text-gray-500">Prize Pool</div>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-6">
+                      {/* Competition Stats */}
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="text-center">
+                          <div className="flex items-center justify-center mb-2">
+                            <Users className="h-5 w-5 text-blue-600 mr-1" />
+                            <span className="text-lg font-semibold">
+                              {competition.participants}/{competition.maxParticipants}
+                            </span>
                           </div>
-                        )}
-
-                        {/* Leaderboard Preview */}
-                        {competition.leaderboard.length > 0 && (
-                          <div>
-                            <h4 className="font-semibold text-gray-900 mb-3 flex items-center">
-                              <Medal className="h-4 w-4 mr-2" />
-                              Current Leaderboard
-                            </h4>
-                            <div className="space-y-2">
-                              {competition.leaderboard.slice(0, 3).map((entry) => (
-                                <div key={entry.rank} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-sm font-bold">
-                                    {entry.rank}
-                                  </div>
-                                  <Avatar className="h-8 w-8">
-                                    <AvatarImage
-                                      src={entry.trader.avatar || "/placeholder.svg"}
-                                      alt={entry.trader.name}
-                                    />
-                                    <AvatarFallback>{entry.trader.name.charAt(0)}</AvatarFallback>
-                                  </Avatar>
-                                  <div className="flex-1">
-                                    <div className="flex items-center space-x-2">
-                                      <span className="font-medium text-gray-900">{entry.trader.name}</span>
-                                      {entry.trader.badge && (
-                                        <Badge variant="secondary" className="text-xs">
-                                          {entry.trader.badge}
-                                        </Badge>
-                                      )}
-                                    </div>
-                                    <div className="text-xs text-gray-500">
-                                      {entry.trades} trades • {entry.winRate}% win rate
-                                    </div>
-                                  </div>
-                                  <div className="text-right">
-                                    <div className="font-bold text-green-600">+{entry.return}%</div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
+                          <p className="text-sm text-gray-500">Participants</p>
+                        </div>
+                        <div className="text-center">
+                          <div className="flex items-center justify-center mb-2">
+                            <DollarSign className="h-5 w-5 text-green-600 mr-1" />
+                            <span className="text-lg font-semibold">${competition.entryFee}</span>
                           </div>
-                        )}
+                          <p className="text-sm text-gray-500">Entry Fee</p>
+                        </div>
+                        <div className="text-center">
+                          <div className="flex items-center justify-center mb-2">
+                            <Clock className="h-5 w-5 text-purple-600 mr-1" />
+                            <span className="text-lg font-semibold">{competition.duration}</span>
+                          </div>
+                          <p className="text-sm text-gray-500">Duration</p>
+                        </div>
+                      </div>
 
-                        {/* Prize Distribution */}
+                      {/* Progress Bar for Active Competitions */}
+                      {competition.status === "active" && (
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Competition Progress</span>
+                            <span>
+                              {Math.round((competition.participants / competition.maxParticipants) * 100)}% Full
+                            </span>
+                          </div>
+                          <Progress value={(competition.participants / competition.maxParticipants) * 100} />
+                        </div>
+                      )}
+
+                      {/* Leaderboard Preview */}
+                      {competition.leaderboard.length > 0 && (
                         <div>
                           <h4 className="font-semibold text-gray-900 mb-3 flex items-center">
-                            <Gift className="h-4 w-4 mr-2" />
-                            Prize Distribution
+                            <Medal className="h-4 w-4 mr-2" />
+                            Current Leaderboard
                           </h4>
-                          <div className="grid grid-cols-2 gap-3">
-                            {competition.prizes.map((prize, index) => (
-                              <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                                <span className="text-sm font-medium">{prize.position}</span>
-                                <span className="text-sm font-bold text-green-600">{prize.reward}</span>
+                          <div className="space-y-2">
+                            {competition.leaderboard.slice(0, 3).map((entry) => (
+                              <div key={entry.rank} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-sm font-bold">
+                                  {entry.rank}
+                                </div>
+                                <Avatar className="h-8 w-8">
+                                  <AvatarImage
+                                    src={entry.trader.avatar || "/placeholder.svg"}
+                                    alt={entry.trader.name}
+                                  />
+                                  <AvatarFallback>{entry.trader.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1">
+                                  <div className="flex items-center space-x-2">
+                                    <span className="font-medium text-gray-900">{entry.trader.name}</span>
+                                    {entry.trader.badge && (
+                                      <Badge variant="secondary" className="text-xs">
+                                        {entry.trader.badge}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <div className="text-xs text-gray-500">
+                                    {entry.trades} trades • {entry.winRate}% win rate
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <div className="font-bold text-green-600">+{entry.return}%</div>
+                                </div>
                               </div>
                             ))}
                           </div>
                         </div>
+                      )}
 
-                        {/* Action Button */}
-                        <div className="pt-4">
-                          {competition.status === "active" && (
-                            <Button
-                              className="w-full"
-                              onClick={() => handleJoinCompetition(competition.id)}
-                              disabled={joiningCompetition === competition.id}
-                            >
-                              <Target className="h-4 w-4 mr-2" />
-                              {joiningCompetition === competition.id ? "Joining..." : "Join Competition"}
-                            </Button>
-                          )}
-                          {competition.status === "upcoming" && (
-                            <Button variant="outline" className="w-full">
-                              <Calendar className="h-4 w-4 mr-2" />
-                              Register Interest
-                            </Button>
-                          )}
-                          {competition.status === "ended" && (
-                            <Button variant="outline" className="w-full">
-                              <Trophy className="h-4 w-4 mr-2" />
-                              View Results
-                            </Button>
-                          )}
+                      {/* Prize Distribution */}
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-3 flex items-center">
+                          <Gift className="h-4 w-4 mr-2" />
+                          Prize Distribution
+                        </h4>
+                        <div className="grid grid-cols-2 gap-3">
+                          {competition.prizes.map((prize, index) => (
+                            <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                              <span className="text-sm font-medium">{prize.position}</span>
+                              <span className="text-sm font-bold text-green-600">{prize.reward}</span>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))
-              )}
+
+                      {/* Action Button */}
+                      <div className="pt-4">
+                        {competition.status === "active" && (
+                          <Button className="w-full">
+                            <Target className="h-4 w-4 mr-2" />
+                            Join Competition
+                          </Button>
+                        )}
+                        {competition.status === "upcoming" && (
+                          <Button variant="outline" className="w-full">
+                            <Calendar className="h-4 w-4 mr-2" />
+                            Register Interest
+                          </Button>
+                        )}
+                        {competition.status === "ended" && (
+                          <Button variant="outline" className="w-full">
+                            <Trophy className="h-4 w-4 mr-2" />
+                            View Results
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
 
             {/* Sidebar */}
@@ -428,35 +470,24 @@ export default function CompetitionsClient() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {stats ? (
-                    <div className="space-y-4">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Active Competitions</span>
-                        <span className="font-semibold">{stats.activeCompetitions}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Total Participants</span>
-                        <span className="font-semibold">{stats.totalParticipants}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Total Prize Pool</span>
-                        <span className="font-semibold">${stats.totalPrizePool.toLocaleString()}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Avg. Monthly Return</span>
-                        <span className="font-semibold text-green-600">+{stats.avgMonthlyReturn.toFixed(1)}%</span>
-                      </div>
+                  <div className="space-y-4">
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Active Competitions</span>
+                      <span className="font-semibold">2</span>
                     </div>
-                  ) : (
-                    <div className="animate-pulse space-y-4">
-                      {[...Array(4)].map((_, i) => (
-                        <div key={i} className="flex justify-between">
-                          <div className="h-4 bg-gray-200 rounded w-24"></div>
-                          <div className="h-4 bg-gray-200 rounded w-12"></div>
-                        </div>
-                      ))}
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Total Participants</span>
+                      <span className="font-semibold">390</span>
                     </div>
-                  )}
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Total Prize Pool</span>
+                      <span className="font-semibold">$75,000</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Avg. Monthly Return</span>
+                      <span className="font-semibold text-green-600">+15.2%</span>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -469,35 +500,24 @@ export default function CompetitionsClient() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {stats?.recentWinners ? (
-                    <div className="space-y-3">
-                      {stats.recentWinners.map((winner, index) => (
-                        <div key={index} className="flex items-center space-x-3">
-                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold">
-                            <Trophy className="h-4 w-4" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 truncate">{winner.name}</p>
-                            <p className="text-xs text-gray-500">{winner.competition}</p>
-                          </div>
-                          <div className="text-sm font-bold text-green-600">{winner.prize}</div>
+                  <div className="space-y-3">
+                    {[
+                      { name: "Lightning_Trader", competition: "Scalping Masters", prize: "$15,000" },
+                      { name: "DeFi_King", competition: "Yield Challenge", prize: "$8,500" },
+                      { name: "Crypto_Wizard", competition: "Weekly Sprint", prize: "$2,000" },
+                    ].map((winner, index) => (
+                      <div key={index} className="flex items-center space-x-3">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold">
+                          <Trophy className="h-4 w-4" />
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="animate-pulse space-y-3">
-                      {[...Array(3)].map((_, i) => (
-                        <div key={i} className="flex items-center space-x-3">
-                          <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
-                          <div className="flex-1">
-                            <div className="h-4 bg-gray-200 rounded w-3/4 mb-1"></div>
-                            <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                          </div>
-                          <div className="h-4 bg-gray-200 rounded w-12"></div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900 truncate">{winner.name}</p>
+                          <p className="text-xs text-gray-500">{winner.competition}</p>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <div className="text-sm font-bold text-green-600">{winner.prize}</div>
+                      </div>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
 

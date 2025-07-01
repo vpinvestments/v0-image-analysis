@@ -295,5 +295,3 @@ export function PageManager() {
     </div>
   )
 }
-
-export default PageManager

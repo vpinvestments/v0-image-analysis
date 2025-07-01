@@ -1,305 +1,199 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
+import { neon } from "@neondatabase/serverless"
 
-export async function GET(request: Request) {
+const sql = neon(process.env.DATABASE_URL!)
+
+export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const sortBy = searchParams.get("sortBy") || "total_return"
-    const platform = searchParams.get("platform") || "all"
     const search = searchParams.get("search") || ""
+    const platform = searchParams.get("platform") || ""
+    const sortBy = searchParams.get("sortBy") || "total_return"
     const limit = Number.parseInt(searchParams.get("limit") || "20")
     const offset = Number.parseInt(searchParams.get("offset") || "0")
 
-    // Mock data for traders
-    const mockTraders = [
-      {
-        id: "trader-1",
-        name: "Alex Thompson",
-        username: "cryptoalex",
-        avatar: "/placeholder.svg?height=100&width=100",
-        bio: "Professional crypto trader with 5+ years experience. Specializing in BTC, ETH, and DeFi tokens.",
-        followers: 1250,
-        following: 85,
-        totalReturn: 127.5,
-        monthlyReturn: 12.3,
-        weeklyReturn: 3.7,
-        winRate: 68,
-        riskScore: 7.2,
-        tradingStyle: "Swing",
-        platforms: ["Binance", "Coinbase Pro"],
-        verified: true,
-        joinedDate: "2021-03-15",
-        portfolio: {
-          totalValue: 245000,
-          assets: [
-            { symbol: "BTC", percentage: 45, value: 110250 },
-            { symbol: "ETH", percentage: 30, value: 73500 },
-            { symbol: "SOL", percentage: 15, value: 36750 },
-            { symbol: "LINK", percentage: 10, value: 24500 },
-          ],
-        },
-        recentTrades: [
-          {
-            id: "trade-1",
-            pair: "BTC/USDT",
-            type: "buy",
-            amount: 0.5,
-            price: 42000,
-            timestamp: "2023-06-20T14:30:00Z",
-            profit: null,
-          },
-          {
-            id: "trade-2",
-            pair: "ETH/USDT",
-            type: "sell",
-            amount: 2.5,
-            price: 2800,
-            timestamp: "2023-06-18T09:15:00Z",
-            profit: 12.5,
-          },
-        ],
-      },
-      {
-        id: "trader-2",
-        name: "Sophia Chen",
-        username: "sophiatrading",
-        avatar: "/placeholder.svg?height=100&width=100",
-        bio: "Technical analyst and day trader. I focus on momentum strategies and chart patterns.",
-        followers: 875,
-        following: 120,
-        totalReturn: 95.2,
-        monthlyReturn: 8.7,
-        weeklyReturn: 2.1,
-        winRate: 72,
-        riskScore: 6.5,
-        tradingStyle: "Day Trading",
-        platforms: ["Kraken", "FTX"],
-        verified: true,
-        joinedDate: "2021-05-22",
-        portfolio: {
-          totalValue: 180000,
-          assets: [
-            { symbol: "ETH", percentage: 40, value: 72000 },
-            { symbol: "DOT", percentage: 25, value: 45000 },
-            { symbol: "AVAX", percentage: 20, value: 36000 },
-            { symbol: "MATIC", percentage: 15, value: 27000 },
-          ],
-        },
-        recentTrades: [
-          {
-            id: "trade-3",
-            pair: "DOT/USDT",
-            type: "buy",
-            amount: 100,
-            price: 18.5,
-            timestamp: "2023-06-21T10:45:00Z",
-            profit: null,
-          },
-          {
-            id: "trade-4",
-            pair: "AVAX/USDT",
-            type: "sell",
-            amount: 50,
-            price: 22.3,
-            timestamp: "2023-06-19T16:20:00Z",
-            profit: 9.8,
-          },
-        ],
-      },
-      {
-        id: "trader-3",
-        name: "Marcus Johnson",
-        username: "mjcrypto",
-        avatar: "/placeholder.svg?height=100&width=100",
-        bio: "Long-term investor focused on fundamentals. Building a diversified crypto portfolio for sustainable growth.",
-        followers: 2100,
-        following: 45,
-        totalReturn: 215.8,
-        monthlyReturn: 5.2,
-        weeklyReturn: 1.3,
-        winRate: 81,
-        riskScore: 4.8,
-        tradingStyle: "HODL",
-        platforms: ["Binance", "Kraken", "Coinbase Pro"],
-        verified: true,
-        joinedDate: "2020-11-08",
-        portfolio: {
-          totalValue: 520000,
-          assets: [
-            { symbol: "BTC", percentage: 50, value: 260000 },
-            { symbol: "ETH", percentage: 30, value: 156000 },
-            { symbol: "ADA", percentage: 10, value: 52000 },
-            { symbol: "XRP", percentage: 10, value: 52000 },
-          ],
-        },
-        recentTrades: [
-          {
-            id: "trade-5",
-            pair: "BTC/USDT",
-            type: "buy",
-            amount: 1.2,
-            price: 41500,
-            timestamp: "2023-06-15T08:30:00Z",
-            profit: null,
-          },
-          {
-            id: "trade-6",
-            pair: "ADA/USDT",
-            type: "buy",
-            amount: 5000,
-            price: 0.52,
-            timestamp: "2023-06-10T11:45:00Z",
-            profit: null,
-          },
-        ],
-      },
-      {
-        id: "trader-4",
-        name: "Elena Rodriguez",
-        username: "elenatrader",
-        avatar: "/placeholder.svg?height=100&width=100",
-        bio: "DeFi specialist and yield farmer. Exploring innovative protocols and maximizing returns through staking and liquidity provision.",
-        followers: 1450,
-        following: 230,
-        totalReturn: 178.3,
-        monthlyReturn: 15.7,
-        weeklyReturn: 4.2,
-        winRate: 65,
-        riskScore: 8.1,
-        tradingStyle: "DeFi",
-        platforms: ["Uniswap", "Aave", "Compound"],
-        verified: true,
-        joinedDate: "2021-02-14",
-        portfolio: {
-          totalValue: 320000,
-          assets: [
-            { symbol: "ETH", percentage: 35, value: 112000 },
-            { symbol: "AAVE", percentage: 20, value: 64000 },
-            { symbol: "UNI", percentage: 15, value: 48000 },
-            { symbol: "SNX", percentage: 15, value: 48000 },
-            { symbol: "COMP", percentage: 15, value: 48000 },
-          ],
-        },
-        recentTrades: [
-          {
-            id: "trade-7",
-            pair: "UNI/ETH",
-            type: "buy",
-            amount: 200,
-            price: 0.012,
-            timestamp: "2023-06-18T19:20:00Z",
-            profit: null,
-          },
-          {
-            id: "trade-8",
-            pair: "AAVE/ETH",
-            type: "sell",
-            amount: 10,
-            price: 0.05,
-            timestamp: "2023-06-16T14:10:00Z",
-            profit: 18.5,
-          },
-        ],
-      },
-      {
-        id: "trader-5",
-        name: "David Kim",
-        username: "cryptodavid",
-        avatar: "/placeholder.svg?height=100&width=100",
-        bio: "Algorithmic trader using custom indicators and bots. Focused on high-frequency trading and market inefficiencies.",
-        followers: 3200,
-        following: 75,
-        totalReturn: 312.7,
-        monthlyReturn: 18.9,
-        weeklyReturn: 5.6,
-        winRate: 62,
-        riskScore: 9.3,
-        tradingStyle: "Algorithmic",
-        platforms: ["Binance", "Bybit", "dYdX"],
-        verified: true,
-        joinedDate: "2020-08-30",
-        portfolio: {
-          totalValue: 780000,
-          assets: [
-            { symbol: "BTC", percentage: 30, value: 234000 },
-            { symbol: "ETH", percentage: 25, value: 195000 },
-            { symbol: "SOL", percentage: 20, value: 156000 },
-            { symbol: "DOGE", percentage: 15, value: 117000 },
-            { symbol: "ATOM", percentage: 10, value: 78000 },
-          ],
-        },
-        recentTrades: [
-          {
-            id: "trade-9",
-            pair: "SOL/USDT",
-            type: "buy",
-            amount: 500,
-            price: 25.8,
-            timestamp: "2023-06-21T05:15:00Z",
-            profit: null,
-          },
-          {
-            id: "trade-10",
-            pair: "DOGE/USDT",
-            type: "sell",
-            amount: 20000,
-            price: 0.068,
-            timestamp: "2023-06-20T22:30:00Z",
-            profit: 22.4,
-          },
-        ],
-      },
-    ]
+    console.log("Fetching traders with params:", { search, platform, sortBy, limit, offset })
 
-    // Filter by platform if specified
-    let filteredTraders = mockTraders
-    if (platform !== "all") {
-      filteredTraders = mockTraders.filter((trader) =>
-        trader.platforms.some((p) => p.toLowerCase() === platform.toLowerCase()),
-      )
+    // Get traders using tagged template literals
+    const traders = await sql`
+      SELECT 
+        id,
+        display_name,
+        bio,
+        badge,
+        verified,
+        platform,
+        avatar_url,
+        total_return,
+        monthly_return,
+        yearly_return,
+        win_rate,
+        max_drawdown,
+        sharpe_ratio,
+        total_trades,
+        avg_hold_time_hours,
+        risk_score,
+        followers_count,
+        copiers_count,
+        min_copy_amount,
+        max_copy_amount,
+        copy_fee_percentage,
+        allow_copying,
+        created_at
+      FROM social_traders 
+      WHERE is_public = true
+      ORDER BY total_return DESC
+      LIMIT ${limit} OFFSET ${offset}
+    `
+
+    console.log(`Found ${traders.length} traders`)
+
+    if (traders.length === 0) {
+      return NextResponse.json({
+        success: true,
+        traders: [],
+        message: "No traders found",
+      })
     }
 
-    // Filter by search term if provided
-    if (search) {
-      const searchLower = search.toLowerCase()
-      filteredTraders = filteredTraders.filter(
-        (trader) =>
-          trader.name.toLowerCase().includes(searchLower) ||
-          trader.username.toLowerCase().includes(searchLower) ||
-          trader.bio.toLowerCase().includes(searchLower),
-      )
-    }
+    // Get portfolios for each trader
+    const traderIds = traders.map((t: any) => t.id)
 
-    // Sort traders based on sortBy parameter
-    filteredTraders.sort((a, b) => {
-      switch (sortBy) {
-        case "total_return":
-          return b.totalReturn - a.totalReturn
-        case "monthly_return":
-          return b.monthlyReturn - a.monthlyReturn
-        case "weekly_return":
-          return b.weeklyReturn - a.weeklyReturn
-        case "win_rate":
-          return b.winRate - a.winRate
-        case "followers":
-          return b.followers - a.followers
-        case "risk_score":
-          return a.riskScore - b.riskScore // Lower risk score first
-        default:
-          return b.totalReturn - a.totalReturn
+    const portfolios = await sql`
+      SELECT 
+        trader_id,
+        asset_symbol,
+        asset_name,
+        percentage,
+        color
+      FROM trader_portfolios 
+      WHERE trader_id = ANY(${traderIds})
+      ORDER BY percentage DESC
+    `
+
+    const recentTrades = await sql`
+      SELECT 
+        trader_id,
+        asset_symbol,
+        trade_type,
+        return_percentage,
+        opened_at,
+        status
+      FROM trader_trades 
+      WHERE trader_id = ANY(${traderIds})
+        AND opened_at >= NOW() - INTERVAL '7 days'
+      ORDER BY opened_at DESC
+    `
+
+    const strategies = await sql`
+      SELECT 
+        trader_id,
+        strategy_name,
+        description,
+        risk_level,
+        is_primary
+      FROM trader_strategies 
+      WHERE trader_id = ANY(${traderIds}) AND is_primary = true
+    `
+
+    // Group data by trader
+    const portfoliosByTrader = portfolios.reduce((acc: any, portfolio: any) => {
+      if (!acc[portfolio.trader_id]) acc[portfolio.trader_id] = []
+      acc[portfolio.trader_id].push({
+        asset: portfolio.asset_symbol,
+        percentage: Number.parseFloat(portfolio.percentage),
+        color: portfolio.color,
+      })
+      return acc
+    }, {})
+
+    const tradesByTrader = recentTrades.reduce((acc: any, trade: any) => {
+      if (!acc[trade.trader_id]) acc[trade.trader_id] = []
+      acc[trade.trader_id].push({
+        asset: trade.asset_symbol,
+        type: trade.trade_type,
+        return: Number.parseFloat(trade.return_percentage) || 0,
+        date: formatTimeAgo(trade.opened_at),
+        status: trade.status,
+      })
+      return acc
+    }, {})
+
+    const strategiesByTrader = strategies.reduce((acc: any, strategy: any) => {
+      acc[strategy.trader_id] = {
+        name: strategy.strategy_name,
+        description: strategy.description,
+        riskLevel: strategy.risk_level,
       }
-    })
+      return acc
+    }, {})
 
-    // Apply pagination
-    const paginatedTraders = filteredTraders.slice(offset, offset + limit)
+    // Format the response
+    const formattedTraders = traders.map((trader: any) => ({
+      id: trader.id,
+      name: trader.display_name,
+      avatar: trader.avatar_url || "/placeholder.svg?height=60&width=60",
+      badge: trader.badge,
+      verified: trader.verified,
+      platform: trader.platform,
+      followers: trader.followers_count,
+      copiers: trader.copiers_count,
+      totalReturn: Number.parseFloat(trader.total_return),
+      monthlyReturn: Number.parseFloat(trader.monthly_return),
+      yearlyReturn: Number.parseFloat(trader.yearly_return),
+      winRate: Number.parseFloat(trader.win_rate),
+      maxDrawdown: Number.parseFloat(trader.max_drawdown),
+      sharpeRatio: Number.parseFloat(trader.sharpe_ratio),
+      totalTrades: trader.total_trades,
+      avgHoldTime: `${Math.round((trader.avg_hold_time_hours / 24) * 10) / 10} days`,
+      riskScore: trader.risk_score,
+      portfolio: portfoliosByTrader[trader.id] || [],
+      recentTrades: (tradesByTrader[trader.id] || []).slice(0, 3),
+      description: trader.bio,
+      strategy: strategiesByTrader[trader.id]?.name || "Multi-Strategy Approach",
+      experience: calculateExperience(trader.created_at),
+      minCopyAmount: Number.parseFloat(trader.min_copy_amount),
+      maxCopyAmount: Number.parseFloat(trader.max_copy_amount),
+      copyFee: Number.parseFloat(trader.copy_fee_percentage),
+      allowCopying: trader.allow_copying,
+    }))
+
+    console.log(`Returning ${formattedTraders.length} formatted traders`)
 
     return NextResponse.json({
-      traders: paginatedTraders,
-      total: filteredTraders.length,
-      page: Math.floor(offset / limit) + 1,
-      totalPages: Math.ceil(filteredTraders.length / limit),
+      success: true,
+      traders: formattedTraders,
     })
   } catch (error) {
-    console.error("Error fetching traders:", error)
-    return NextResponse.json({ error: "Failed to fetch traders" }, { status: 500 })
+    console.error("Get traders error:", error)
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Failed to fetch traders",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
+}
+
+function formatTimeAgo(date: string): string {
+  const now = new Date()
+  const tradeDate = new Date(date)
+  const diffInHours = Math.floor((now.getTime() - tradeDate.getTime()) / (1000 * 60 * 60))
+
+  if (diffInHours < 1) return "Just now"
+  if (diffInHours < 24) return `${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`
+
+  const diffInDays = Math.floor(diffInHours / 24)
+  return `${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`
+}
+
+function calculateExperience(createdAt: string): string {
+  const now = new Date()
+  const startDate = new Date(createdAt)
+  const diffInYears = Math.floor((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 365))
+
+  if (diffInYears < 1) return "< 1 year"
+  return `${diffInYears}+ year${diffInYears > 1 ? "s" : ""}`
 }
